@@ -76,6 +76,9 @@ export const GlassSelectDemo = lazyWithRetry(() =>
 export const GlassSliderDemo = lazyWithRetry(() =>
   import("./glass-slider-demo").then((m) => ({ default: m.GlassSliderDemo }))
 )
+export const GlassSwitchDemo = lazyWithRetry(() =>
+  import("./glass-switch-demo").then((m) => ({ default: m.GlassSwitchDemo }))
+)
 export const TimeScrubberDemo = lazyWithRetry(() =>
   import("./time-scrubber-demo").then((m) => ({ default: m.TimeScrubberDemo }))
 )
@@ -179,6 +182,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "glass-select-demo": GlassSelectDemo,
   "glass-slider": GlassSliderDemo,
   "glass-slider-demo": GlassSliderDemo,
+  "glass-switch": GlassSwitchDemo,
+  "glass-switch-demo": GlassSwitchDemo,
   badge: BadgeDemo,
   "badge-demo": BadgeDemo,
   card: CardDemo,

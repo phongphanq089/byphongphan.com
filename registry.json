@@ -947,6 +947,57 @@
       ]
     },
     {
+      "name": "glass-switch",
+      "type": "registry:component",
+      "title": "Glass Switch",
+      "description": "WebGL2 SDF liquid glass switch built natively on @base-ui/react/switch where the pill knob swells into a refracting glass lens as it slides across the track.",
+      "category": "glass",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react",
+        "three"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/animated/glass-switch.tsx",
+          "type": "registry:component",
+          "target": "components/glass-switch.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/shared.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/shared.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/glass/draw.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/glass/draw.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/glass/physics.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/glass/physics.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/glass/runtime.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/glass/runtime.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/glass/tokens.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/glass/tokens.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/glass/useGlassCanvas.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/glass/useGlassCanvas.ts"
+        }
+      ]
+    },
+    {
       "name": "slide-to-unlock",
       "type": "registry:component",
       "title": "Slide to Unlock",

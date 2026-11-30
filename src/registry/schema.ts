@@ -11,6 +11,7 @@ export type ComponentSchematicType =
   | "glass-date-picker"
   | "glass-checkbox"
   | "glass-radio"
+  | "glass-switch"
   | "badge"
   | "card"
   | "unboxing-bucket"

@@ -343,6 +343,17 @@
     "registryDependencies": []
   },
   {
+    "name": "glass-switch",
+    "type": "registry:component",
+    "title": "Glass Switch",
+    "description": "WebGL2 SDF liquid glass switch built natively on @base-ui/react/switch where the pill knob swells into a refracting glass lens as it slides across the track.",
+    "dependencies": [
+      "@base-ui/react",
+      "three"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "slide-to-unlock",
     "type": "registry:component",
     "title": "Slide to Unlock",

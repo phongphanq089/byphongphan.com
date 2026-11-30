@@ -24,17 +24,14 @@ npm install @base-ui/react three
 
 import { Radio as RadioPrimitive } from "@base-ui/react/radio"
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group"
-import {
-  createContext,
-  useContext,
-  useId,
-  useRef,
-  type ReactNode,
-} from "react"
+import { createContext, useContext, useId, useRef, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
-import { GLASS_CAP_BOX, useGlassCap } from "./liquid-glass/controls/glass/use-glass-cap"
+import {
+  GLASS_CAP_BOX,
+  useGlassCap,
+} from "./liquid-glass/controls/glass/use-glass-cap"
 import {
   focusRing,
   useSyncedState,
@@ -86,7 +83,9 @@ export function GlassRadioGroup({
 }: GlassRadioGroupProps) {
   const [current, setCurrent] = useSyncedState<unknown>(
     value ?? defaultValue,
-    onValueChange ? (next) => onValueChange(next, undefined as never) : undefined
+    onValueChange
+      ? (next) => onValueChange(next, undefined as never)
+      : undefined
   )
 
   return (

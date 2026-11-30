@@ -17,6 +17,7 @@ import { GLASS_POPOVER_VARIANTS } from "./glass-popover-variants"
 import { GLASS_RADIO_VARIANTS } from "./glass-radio-variants"
 import { GLASS_SELECT_VARIANTS } from "./glass-select-variants"
 import { GLASS_SLIDER_VARIANTS } from "./glass-slider-variants"
+import { GLASS_SWITCH_VARIANTS } from "./glass-switch-variants"
 import { LETTER_3D_SWAP_VARIANTS } from "./letter-3d-swap-variants"
 import { LINE_NAV_VARIANTS } from "./line-nav-variants"
 import { MAP_VARIANTS } from "./map-variants"
@@ -48,6 +49,7 @@ export * from "./glass-popover-variants"
 export * from "./glass-radio-variants"
 export * from "./glass-select-variants"
 export * from "./glass-slider-variants"
+export * from "./glass-switch-variants"
 export * from "./letter-3d-swap-variants"
 export * from "./line-nav-variants"
 export * from "./map-variants"
@@ -93,6 +95,7 @@ export const ALL_VARIANTS: ComponentVariant[] = [
   ...GLASS_RADIO_VARIANTS,
   ...GLASS_SELECT_VARIANTS,
   ...GLASS_SLIDER_VARIANTS,
+  ...GLASS_SWITCH_VARIANTS,
 ]
 
 export const VARIANTS_MAP = new Map<string, ComponentVariant>(
@@ -133,4 +136,5 @@ export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   "glass-radio": GLASS_RADIO_VARIANTS,
   "glass-select": GLASS_SELECT_VARIANTS,
   "glass-slider": GLASS_SLIDER_VARIANTS,
+  "glass-switch": GLASS_SWITCH_VARIANTS,
 }

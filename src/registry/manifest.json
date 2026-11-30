@@ -188,6 +188,10 @@
       "slug": "glass-radio"
     },
     {
+      "category": "glass",
+      "slug": "glass-switch"
+    },
+    {
       "category": "button",
       "slug": "slide-to-unlock"
     }

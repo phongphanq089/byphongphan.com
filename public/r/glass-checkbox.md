@@ -28,7 +28,10 @@ import { useId, useRef, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
-import { GLASS_CAP_BOX, useGlassCap } from "./liquid-glass/controls/glass/use-glass-cap"
+import {
+  GLASS_CAP_BOX,
+  useGlassCap,
+} from "./liquid-glass/controls/glass/use-glass-cap"
 import {
   focusRing,
   useSyncedState,

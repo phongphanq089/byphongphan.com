@@ -1,0 +1,83 @@
+---
+title: Glass Switch
+description: WebGL2 SDF liquid glass switch built natively on @base-ui/react/switch where the pill knob swells into a refracting glass lens as it slides across the track.
+component: true
+badge: Base UI
+---
+
+<ComponentPreview name="glass-switch-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="glass-switch" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install required dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react three" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="glass-switch" title="components/glass-switch.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import { useState } from "react"
+
+import { GlassSwitch } from "@/components/glass-switch"
+```
+
+```tsx
+export function NotificationSwitch() {
+  const [enabled, setEnabled] = useState(true)
+
+  return (
+    <GlassSwitch
+      checked={enabled}
+      onCheckedChange={setEnabled}
+      label="Push notifications"
+      description="Receive instant build and deploy alerts."
+    />
+  )
+}
+```
+
+---
+
+## Features
+
+- **Native `@base-ui/react/switch` Accessibility**: Full keyboard Space/Enter toggling, ARIA switch role, form `name`/`value`, and label association.
+- **Drag & Tap Physics**: Tap to toggle with spring bounce, or drag the pill knob directly across the track while it swells into a clear refracting lens.
+- **CSS Fallback**: Renders a smooth CSS switch before Three.js hydrates or when WebGL2 is unavailable.
+
+---
+
+## API Reference
+
+### GlassSwitch
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `checked` | `boolean` | `undefined` | Controlled checked state. |
+| `defaultChecked` | `boolean` | `false` | Initial uncontrolled checked state. |
+| `onCheckedChange` | `(checked: boolean) => void` | `undefined` | Callback fired when state changes. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Switch track height (`22px`, `28px`, `36px`). |
+| `labelSide` | `"left" \| "right"` | `"right"` | Placement of label relative to the switch. |
+| `color` | `string` | `undefined` | Active track fill color (hex, `rgb()`, or named color). |
+| `lensScale` | `number` | `1.55` | Pressed lens scale relative to resting knob. |
