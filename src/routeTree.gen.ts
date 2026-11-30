@@ -13,6 +13,7 @@ import { Route as SiteRouteRouteImport } from './routes/_site/route'
 import { Route as BrandAppRouteImport } from './routes/brand-app'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as UiRouteRouteImport } from './routes/ui/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
@@ -41,6 +42,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShowcaseRoute = ShowcaseRouteImport.update({
+  id: '/showcase',
+  path: '/showcase',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/brand-app': typeof BrandAppRoute
   '/profile': typeof ProfileRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/showcase': typeof ShowcaseRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/brand-app': typeof BrandAppRoute
   '/profile': typeof ProfileRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/showcase': typeof ShowcaseRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/brand-app': typeof BrandAppRoute
   '/profile': typeof ProfileRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/showcase': typeof ShowcaseRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_site/mcp': typeof SiteMcpRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/brand-app'
     | '/profile'
     | '/robots.txt'
+    | '/showcase'
     | '/sitemap.xml'
     | '/mcp'
     | '/blocks-preview/$slug'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/brand-app'
     | '/profile'
     | '/robots.txt'
+    | '/showcase'
     | '/sitemap.xml'
     | '/mcp'
     | '/blocks-preview/$slug'
@@ -177,6 +188,7 @@ export interface FileRouteTypes {
     | '/brand-app'
     | '/profile'
     | '/robots.txt'
+    | '/showcase'
     | '/sitemap.xml'
     | '/_site/mcp'
     | '/blocks-preview/$slug'
@@ -194,6 +206,7 @@ export interface RootRouteChildren {
   BrandAppRoute: typeof BrandAppRoute
   ProfileRoute: typeof ProfileRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  ShowcaseRoute: typeof ShowcaseRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BlocksPreviewSlugRoute: typeof BlocksPreviewSlugRoute
 }
@@ -226,6 +239,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/showcase': {
+      id: '/showcase'
+      path: '/showcase'
+      fullPath: '/showcase'
+      preLoaderRoute: typeof ShowcaseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -340,6 +360,7 @@ const rootRouteChildren: RootRouteChildren = {
   BrandAppRoute: BrandAppRoute,
   ProfileRoute: ProfileRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  ShowcaseRoute: ShowcaseRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BlocksPreviewSlugRoute: BlocksPreviewSlugRoute,
 }
