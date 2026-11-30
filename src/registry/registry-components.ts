@@ -11,6 +11,7 @@ import {
   ElasticSliderSchematic,
   FlipClockSchematic,
   GlassDropdownMenuSchematic,
+  GlassPopoverSchematic,
   GlassSelectSchematic,
   Letter3DSwapSchematic,
   LineNavSchematic,
@@ -618,6 +619,46 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
         path: "animated/liquid-glass/glass-card.tsx",
         type: "registry:component",
         target: "components/liquid-glass/glass-card.tsx",
+      },
+      {
+        path: "animated/liquid-glass/glass-layer.tsx",
+        type: "registry:component",
+        target: "components/liquid-glass/glass-layer.tsx",
+      },
+      {
+        path: "animated/liquid-glass/engine.ts",
+        type: "registry:component",
+        target: "components/liquid-glass/engine.ts",
+      },
+      {
+        path: "animated/liquid-glass/dom-snapshot.ts",
+        type: "registry:component",
+        target: "components/liquid-glass/dom-snapshot.ts",
+      },
+    ],
+  },
+  {
+    name: "glass-popover",
+    title: "Glass Popover",
+    description:
+      "WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover: a pill trigger morphs into a floating glass card and returns letter by letter on close.",
+    type: "registry:component",
+    category: "glass",
+    schematic: GlassPopoverSchematic,
+    schematicType: "glass-popover",
+    isNew: true,
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: [],
+    files: [
+      {
+        path: "animated/glass-popover.tsx",
+        type: "registry:component",
+        target: "components/glass-popover.tsx",
+      },
+      {
+        path: "animated/liquid-glass/glass-popup.tsx",
+        type: "registry:component",
+        target: "components/liquid-glass/glass-popup.tsx",
       },
       {
         path: "animated/liquid-glass/glass-layer.tsx",

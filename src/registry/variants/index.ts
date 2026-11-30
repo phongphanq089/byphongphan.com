@@ -9,6 +9,7 @@ import { CRADLE_TEXT_VARIANTS } from "./cradle-text-variants"
 import { DRAWER_VARIANTS } from "./drawer-variants"
 import { ELASTIC_SLIDER_VARIANTS } from "./elastic-slider-variants"
 import { GLASS_DROPDOWN_MENU_VARIANTS } from "./glass-dropdown-menu-variants"
+import { GLASS_POPOVER_VARIANTS } from "./glass-popover-variants"
 import { GLASS_SELECT_VARIANTS } from "./glass-select-variants"
 import { LETTER_3D_SWAP_VARIANTS } from "./letter-3d-swap-variants"
 import { LINE_NAV_VARIANTS } from "./line-nav-variants"
@@ -33,6 +34,7 @@ export * from "./cradle-text-variants"
 export * from "./drawer-variants"
 export * from "./elastic-slider-variants"
 export * from "./glass-dropdown-menu-variants"
+export * from "./glass-popover-variants"
 export * from "./glass-select-variants"
 export * from "./letter-3d-swap-variants"
 export * from "./line-nav-variants"
@@ -71,6 +73,7 @@ export const ALL_VARIANTS: ComponentVariant[] = [
   ...SCROLL_AREA_VARIANTS,
   ...DRAWER_VARIANTS,
   ...GLASS_DROPDOWN_MENU_VARIANTS,
+  ...GLASS_POPOVER_VARIANTS,
   ...GLASS_SELECT_VARIANTS,
 ]
 
@@ -104,5 +107,6 @@ export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   "scroll-area": SCROLL_AREA_VARIANTS,
   drawer: DRAWER_VARIANTS,
   "glass-dropdown-menu": GLASS_DROPDOWN_MENU_VARIANTS,
+  "glass-popover": GLASS_POPOVER_VARIANTS,
   "glass-select": GLASS_SELECT_VARIANTS,
 }

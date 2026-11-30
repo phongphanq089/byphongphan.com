@@ -57,7 +57,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 
 ---
 
-## UI Components & Primitives (28)
+## UI Components & Primitives (29)
 
 | Component | Category | Description | Direct Install |
 | :--- | :--- | :--- | :--- |
@@ -88,6 +88,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 | [Spotlight Text](https://byphongphan.com/component-ui/text/spotlight-text) | `text` | Interactive giant cropped typography with procedural canvas grain texture, radial pointer-tracking spotlight mask, and autonomous figure-8 drift. | `pnpm dlx shadcn add https://byphongphan.com/r/spotlight-text.json` |
 | [Glass Select](https://byphongphan.com/component-ui/glass/glass-select) | `glass` | WebGL2 SDF liquid glass select built natively on @base-ui/react/select: the list swells out of its trigger on a stretching neck that thins, snaps, and retracts smoothly. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-select.json` |
 | [Glass Dropdown Menu](https://byphongphan.com/component-ui/glass/glass-dropdown-menu) | `glass` | WebGL2 SDF liquid glass dropdown menu built natively on @base-ui/react/menu: the menu swells out of its trigger on a stretching neck, morphs, or grows smoothly. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-dropdown-menu.json` |
+| [Glass Popover](https://byphongphan.com/component-ui/glass/glass-popover) | `glass` | WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover: a pill trigger morphs into a floating glass card and returns letter by letter on close. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-popover.json` |
 | [Slide to Unlock](https://byphongphan.com/component-ui/button/slide-to-unlock) | `button` | The iconic iOS tactile slider featuring authentic text shimmer, squircle thumb, spring recoil physics, and velocity flick commitment. | `pnpm dlx shadcn add https://byphongphan.com/r/slide-to-unlock.json` |
 
 ---

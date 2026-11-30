@@ -160,6 +160,10 @@
       "slug": "glass-dropdown-menu"
     },
     {
+      "category": "glass",
+      "slug": "glass-popover"
+    },
+    {
       "category": "button",
       "slug": "slide-to-unlock"
     }

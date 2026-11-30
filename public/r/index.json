@@ -263,6 +263,17 @@
     "registryDependencies": []
   },
   {
+    "name": "glass-popover",
+    "type": "registry:component",
+    "title": "Glass Popover",
+    "description": "WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover: a pill trigger morphs into a floating glass card and returns letter by letter on close.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "slide-to-unlock",
     "type": "registry:component",
     "title": "Slide to Unlock",

@@ -15,6 +15,7 @@ import { ScrollAreaSchematic } from "./scroll-area-schematic"
 import { DrawerSchematic } from "./drawer-schematic"
 import { ElasticSliderSchematic } from "./elastic-slider-schematic"
 import { GlassDropdownMenuSchematic } from "./glass-dropdown-menu-schematic"
+import { GlassPopoverSchematic } from "./glass-popover-schematic"
 import { GlassSelectSchematic } from "./glass-select-schematic"
 import { SelectSchematic } from "./select-schematic"
 import { SlideToUnlockSchematic } from "./slide-to-unlock-schematic"
@@ -46,6 +47,7 @@ export * from "./scroll-area-schematic"
 export * from "./drawer-schematic"
 export * from "./elastic-slider-schematic"
 export * from "./glass-dropdown-menu-schematic"
+export * from "./glass-popover-schematic"
 export * from "./glass-select-schematic"
 export * from "./glass-select-schematic"
 export * from "./letter-3d-swap-schematic"
@@ -75,6 +77,7 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   select: SelectSchematic,
   "glass-select": GlassSelectSchematic,
   "glass-dropdown-menu": GlassDropdownMenuSchematic,
+  "glass-popover": GlassPopoverSchematic,
   badge: BadgeSchematic,
   card: CardSchematic,
   "unboxing-bucket": UnboxingBucketSchematic,

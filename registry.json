@@ -602,6 +602,47 @@
       ]
     },
     {
+      "name": "glass-popover",
+      "type": "registry:component",
+      "title": "Glass Popover",
+      "description": "WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover: a pill trigger morphs into a floating glass card and returns letter by letter on close.",
+      "category": "glass",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/animated/glass-popover.tsx",
+          "type": "registry:component",
+          "target": "components/glass-popover.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/glass-popup.tsx",
+          "type": "registry:component",
+          "target": "components/liquid-glass/glass-popup.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/dom-snapshot.ts"
+        }
+      ]
+    },
+    {
       "name": "slide-to-unlock",
       "type": "registry:component",
       "title": "Slide to Unlock",

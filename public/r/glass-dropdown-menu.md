@@ -20,8 +20,6 @@ npm install @base-ui/react lucide-react
       - Copy and paste the component into your project:
       ```tsx
 // animated/glass-dropdown-menu.tsx
-"use client"
-
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import type * as React from "react"
@@ -381,7 +379,7 @@ export function GlassDropdownMenuCheckboxItem({
             className="inline-flex h-5 w-8.5 shrink-0 items-center rounded-full bg-current/20 p-0.5 transition-colors duration-200 outline-none data-checked:bg-current/85 data-disabled:opacity-60"
             keepMounted
           >
-            <span className="pointer-events-none block size-4 rounded-full bg-white shadow-sm transition-transform duration-150 dark:bg-neutral-950 in-[[data-slot=glass-dropdown-menu-checkbox-item][data-checked]]:translate-x-3.5" />
+            <span className="pointer-events-none block size-4 rounded-full bg-white shadow-sm transition-transform duration-150 in-[[data-slot=glass-dropdown-menu-checkbox-item][data-checked]]:translate-x-3.5 dark:bg-neutral-950" />
           </MenuPrimitive.CheckboxItemIndicator>
         </>
       ) : (
@@ -441,10 +439,7 @@ export function GlassDropdownMenuSub(
   props: MenuPrimitive.SubmenuRoot.Props
 ): React.ReactElement {
   return (
-    <MenuPrimitive.SubmenuRoot
-      data-slot="glass-dropdown-menu-sub"
-      {...props}
-    />
+    <MenuPrimitive.SubmenuRoot data-slot="glass-dropdown-menu-sub" {...props} />
   )
 }
 
