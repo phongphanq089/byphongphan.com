@@ -731,6 +731,47 @@
       ]
     },
     {
+      "name": "glass-combobox",
+      "type": "registry:component",
+      "title": "Glass Combobox",
+      "description": "WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering, multi-select chips, and stretch/morph/grow opening physics.",
+      "category": "glass",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/animated/glass-combobox.tsx",
+          "type": "registry:component",
+          "target": "components/glass-combobox.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/glass-popup.tsx",
+          "type": "registry:component",
+          "target": "components/liquid-glass/glass-popup.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/dom-snapshot.ts"
+        }
+      ]
+    },
+    {
       "name": "slide-to-unlock",
       "type": "registry:component",
       "title": "Slide to Unlock",

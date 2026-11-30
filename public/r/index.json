@@ -297,6 +297,17 @@
     "registryDependencies": []
   },
   {
+    "name": "glass-combobox",
+    "type": "registry:component",
+    "title": "Glass Combobox",
+    "description": "WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering, multi-select chips, and stretch/morph/grow opening physics.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "slide-to-unlock",
     "type": "registry:component",
     "title": "Slide to Unlock",

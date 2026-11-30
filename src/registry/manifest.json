@@ -172,6 +172,10 @@
       "slug": "glass-slider"
     },
     {
+      "category": "glass",
+      "slug": "glass-combobox"
+    },
+    {
       "category": "button",
       "slug": "slide-to-unlock"
     }
