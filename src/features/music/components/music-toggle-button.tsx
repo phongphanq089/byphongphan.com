@@ -2,7 +2,6 @@ import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
-import AnimatedButton from "@/shared/ui/animation/animated-button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/core"
 
 import { useMusicStore } from "../store/music-store"
@@ -53,7 +52,7 @@ export function MusicToggleButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <AnimatedButton
+        <button
           type="button"
           onClick={handleClick}
           aria-label={
@@ -61,14 +60,15 @@ export function MusicToggleButton({
               ? `Music playing: ${currentTrack?.title || "Lo-Fi"}`
               : "Open Lo-Fi Music Player"
           }
-          className={cn("flex items-center gap-1.5", className)}
+          className={cn(
+            "group inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 transition-colors outline-none hover:opacity-75 focus-visible:ring-2 focus-visible:ring-primary active:scale-95",
+            className
+          )}
         >
           <span
             className={cn(
-              "mr-2 text-[10px] font-bold tracking-wider whitespace-nowrap uppercase transition-colors",
-              active || isPlaying
-                ? "text-pp-primary"
-                : "text-muted-foreground group-hover:text-foreground"
+              "text-[10px] font-bold tracking-wider whitespace-nowrap uppercase transition-colors",
+              active || isPlaying ? "text-pp-primary" : "text-current"
             )}
           >
             LO-FI
@@ -80,7 +80,7 @@ export function MusicToggleButton({
                 key={index}
                 className={cn(
                   "w-[2px] rounded-full transition-colors",
-                  isPlaying ? "bg-pp-primary" : "bg-muted-foreground/50"
+                  isPlaying ? "bg-pp-primary" : "bg-current opacity-50"
                 )}
                 animate={{
                   height: isPlaying ? Math.max(3, height * 12) : 3,
@@ -93,7 +93,7 @@ export function MusicToggleButton({
               />
             ))}
           </div>
-        </AnimatedButton>
+        </button>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={8}>
         <div className="flex flex-col gap-0.5 text-xs">

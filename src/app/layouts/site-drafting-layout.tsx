@@ -1,16 +1,14 @@
 import { Outlet, useRouterState } from "@tanstack/react-router"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo } from "react"
 
 import { DraftingTimeReadout, FullWidthCaliperRuler } from "@/features/home"
 import { ScrollIndicator } from "@/registry/animated/scroll-indicator"
 import { HOME_TOC_ITEMS } from "@/shared/config"
 import { useScrollToTop } from "@/shared/hooks/use-scroll-to-top"
 import { useTocRailSections } from "@/shared/hooks/use-toc-rail-sections"
-import { cn } from "@/shared/lib/utils"
 import { ArchitecturalSpine } from "@/shared/ui/system/architectural-spine"
 import { EdgeBlur } from "@/shared/ui/system/edge-blur"
 import ProgressWhileScroll from "@/shared/ui/system/progress-while-scroll"
-import { Header } from "@/widgets"
 import { Footer } from "@/widgets/profile-footer"
 import BottomMenu from "@/widgets/profile-header/bottom-menu"
 
@@ -28,61 +26,14 @@ export interface SiteDraftingLayoutProps {
  *   - Edge-to-edge CAD Caliper Ruler at #banner
  *   - Origin & Time live status bar
  *   - Continuous 6-hairline architectural drafting spine
- *   - ProfileHeader floating island (hidden at top, revealed when scrolled > 300px)
  *   - LineNav-style ScrollIndicator on the right rail
  * - Subpages (`/blog`, `/resources`, `/mcp`, etc.):
- *   - Standard sticky ProfileHeader for immediate navigation
  *   - Full-width content with responsive GridContainer maxWidth
  * - All routes:
- *   - Bottom floating dynamic dock (BottomMenu + ProgressWhileScroll)
+ *   - Bottom centered Liquid Glass dynamic dock (BottomMenu + ProgressWhileScroll)
  *   - EdgeBlur
  *   - Production Footer with PhongPhan spotlight watermark
  */
-const HOME_HEADER_SCROLL_THRESHOLD = 300
-
-/**
- * Isolates scroll threshold tracking from SiteDraftingLayout so scrolling
- * never re-renders the entire page tree or invalidates layout contexts.
- */
-function FloatingSiteHeader({ isHome }: { isHome: boolean }) {
-  const [isPastThreshold, setIsPastThreshold] = useState(false)
-
-  useEffect(() => {
-    if (!isHome || typeof window === "undefined") return
-
-    const updateVisibility = () => {
-      const next = window.scrollY > HOME_HEADER_SCROLL_THRESHOLD
-      setIsPastThreshold((prev) => (prev === next ? prev : next))
-    }
-
-    const rafId = window.requestAnimationFrame(updateVisibility)
-    window.addEventListener("scroll", updateVisibility, { passive: true })
-    return () => {
-      window.cancelAnimationFrame(rafId)
-      window.removeEventListener("scroll", updateVisibility)
-    }
-  }, [isHome])
-
-  const isHomeHeaderVisible = isHome && isPastThreshold
-
-  return (
-    <div
-      className={cn(
-        "z-50 w-full transition-all duration-300 ease-out select-none",
-        isHome
-          ? cn(
-              "fixed top-0 right-0 left-0",
-              isHomeHeaderVisible
-                ? "pointer-events-auto translate-y-0 opacity-100"
-                : "pointer-events-none -translate-y-full opacity-0"
-            )
-          : "sticky top-0 overflow-visible"
-      )}
-    >
-      <Header />
-    </div>
-  )
-}
 
 /**
  * Mounts home TOC section measurement listeners only when viewing `/`.
@@ -93,7 +44,7 @@ function HomeScrollRail() {
   return (
     <ScrollIndicator
       sections={homeRailSections}
-      className="fixed top-1/2 right-2 z-40 flex h-[340px] -translate-y-1/2 sm:right-6 sm:h-[440px]"
+      className="fixed top-1/2 right-6 z-40 hidden h-[440px] -translate-y-1/2 lg:flex"
     />
   )
 }
@@ -124,11 +75,6 @@ export function SiteDraftingLayout({ children }: SiteDraftingLayoutProps) {
   return (
     <GridLayoutContext.Provider value={gridContextValue}>
       <div className="relative min-h-screen w-full overflow-x-clip bg-background text-foreground antialiased selection:bg-pp-secondary/25">
-        {/* ─── FLOATING PROFILE HEADER ─── */}
-        {/* On Home: hidden by default at top, slides down when y > 300px */}
-        {/* On Subpages: sticky at top for immediate navigation & search */}
-        <FloatingSiteHeader isHome={isHome} />
-
         {/* ─── SCROLL INDICATOR RAIL (LINENAV PROXIMITY WAVE) ─── */}
         {isHome && <HomeScrollRail />}
 
@@ -156,9 +102,9 @@ export function SiteDraftingLayout({ children }: SiteDraftingLayoutProps) {
           {children ?? <Outlet />}
         </main>
 
-        {/* ─── BOTTOM FLOATING DYNAMIC DOCK ─── */}
-        <div className="mf:translate-x-0 fixed bottom-6 left-1/2 z-50 -translate-x-1/2 select-none lg:right-8 lg:bottom-8 lg:left-auto xl:right-8">
-          <div className="flex items-center gap-2 sm:gap-3">
+        {/* ─── BOTTOM FLOATING LIQUID GLASS DOCK ─── */}
+        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 select-none sm:bottom-6">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <BottomMenu />
             <ProgressWhileScroll />
           </div>
