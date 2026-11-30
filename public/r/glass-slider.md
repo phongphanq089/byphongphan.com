@@ -4,14 +4,14 @@
 
 ## Installation
 
-
+  
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/glass-slider.json
 ```
 
-
-
+  
+    
       - Install required dependencies:
       ```bash
 npm install @base-ui/react three lucide-react
@@ -20,8 +20,6 @@ npm install @base-ui/react three lucide-react
       - Copy and paste the component into your project:
       ```tsx
 // animated/glass-slider.tsx
-
-
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import { useId, useRef, type PointerEvent, type ReactNode } from "react"
 
@@ -398,9 +396,9 @@ export default GlassSlider
 ```
 
       - Update the import paths to match your project directory structure.
+    
 
-
-
+  
 
 ---
 

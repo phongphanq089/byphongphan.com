@@ -4,14 +4,14 @@
 
 ## Installation
 
-
+  
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/glass-tabs.json
 ```
 
-
-
+  
+    
       - Install required dependencies:
       ```bash
 npm install @base-ui/react motion lucide-react
@@ -20,8 +20,6 @@ npm install @base-ui/react motion lucide-react
       - Copy and paste the component into your project:
       ```tsx
 // animated/glass-tabs.tsx
-
-
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { motion } from "motion/react"
 import * as React from "react"
@@ -271,9 +269,9 @@ export default GlassTabs
 ```
 
       - Update the import paths to match your project directory structure.
+    
 
-
-
+  
 
 ---
 
