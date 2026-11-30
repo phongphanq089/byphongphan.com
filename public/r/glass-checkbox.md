@@ -4,14 +4,14 @@
 
 ## Installation
 
-
+  
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/glass-checkbox.json
 ```
 
-
-
+  
+    
       - Install required dependencies:
       ```bash
 npm install @base-ui/react three lucide-react
@@ -20,8 +20,6 @@ npm install @base-ui/react three lucide-react
       - Copy and paste the component into your project:
       ```tsx
 // animated/glass-checkbox.tsx
-
-
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { CheckIcon, MinusIcon } from "lucide-react"
 import { useId, useRef, type ReactNode } from "react"
@@ -221,9 +219,9 @@ export default GlassCheckbox
 ```
 
       - Update the import paths to match your project directory structure.
+    
 
-
-
+  
 
 ---
 

@@ -4,14 +4,14 @@
 
 ## Installation
 
-
+  
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/glass-switch.json
 ```
 
-
-
+  
+    
       - Install required dependencies:
       ```bash
 npm install @base-ui/react three
@@ -20,8 +20,6 @@ npm install @base-ui/react three
       - Copy and paste the component into your project:
       ```tsx
 // animated/glass-switch.tsx
-
-
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
 import { useId, useRef, type PointerEvent, type ReactNode } from "react"
 
@@ -325,9 +323,9 @@ export default GlassSwitch
 ```
 
       - Update the import paths to match your project directory structure.
+    
 
-
-
+  
 
 ---
 

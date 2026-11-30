@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 
 export interface SpotlightTextProps {
   /** The large typography string displayed (defaults to "byphongphan") */
@@ -165,15 +165,23 @@ export function SpotlightText({
     initialized: false,
   })
 
-  const grainUrl = useMemo(() => {
-    return createGrainDataUrl({
-      size: 240,
-      isLight,
-      intensity: grainIntensity,
-      contrast: grainContrast,
-      density: grainDensity,
-      paperTint: isPaper,
+  const [grainUrl, setGrainUrl] = useState<string>("")
+
+  // Generate grain texture after hydration so SSR and initial client render match
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => {
+      setGrainUrl(
+        createGrainDataUrl({
+          size: 240,
+          isLight,
+          intensity: grainIntensity,
+          contrast: grainContrast,
+          density: grainDensity,
+          paperTint: isPaper,
+        })
+      )
     })
+    return () => cancelAnimationFrame(rafId)
   }, [isLight, isPaper, grainIntensity, grainContrast, grainDensity])
 
   const updateFontSize = useCallback(() => {

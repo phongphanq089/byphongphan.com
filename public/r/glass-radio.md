@@ -4,14 +4,14 @@
 
 ## Installation
 
-
+  
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/glass-radio.json
 ```
 
-
-
+  
+    
       - Install required dependencies:
       ```bash
 npm install @base-ui/react three
@@ -20,8 +20,6 @@ npm install @base-ui/react three
       - Copy and paste the component into your project:
       ```tsx
 // animated/glass-radio.tsx
-
-
 import { Radio as RadioPrimitive } from "@base-ui/react/radio"
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group"
 import { createContext, useContext, useId, useRef, type ReactNode } from "react"
@@ -244,9 +242,9 @@ export default GlassRadioGroup
 ```
 
       - Update the import paths to match your project directory structure.
+    
 
-
-
+  
 
 ---
 
