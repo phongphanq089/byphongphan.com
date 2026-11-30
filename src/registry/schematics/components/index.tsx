@@ -19,6 +19,7 @@ import { GlassCheckboxSchematic } from "./glass-checkbox-schematic"
 import { GlassComboboxSchematic } from "./glass-combobox-schematic"
 import { GlassDatePickerSchematic } from "./glass-date-picker-schematic"
 import { GlassDropdownMenuSchematic } from "./glass-dropdown-menu-schematic"
+import { GlassGroupSchematic } from "./glass-group-schematic"
 import { GlassPopoverSchematic } from "./glass-popover-schematic"
 import { GlassRadioSchematic } from "./glass-radio-schematic"
 import { GlassSelectSchematic } from "./glass-select-schematic"
@@ -59,6 +60,7 @@ export * from "./glass-checkbox-schematic"
 export * from "./glass-combobox-schematic"
 export * from "./glass-date-picker-schematic"
 export * from "./glass-dropdown-menu-schematic"
+export * from "./glass-group-schematic"
 export * from "./glass-popover-schematic"
 export * from "./glass-radio-schematic"
 export * from "./glass-select-schematic"
@@ -102,6 +104,7 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   "glass-radio": GlassRadioSchematic,
   "glass-switch": GlassSwitchSchematic,
   "glass-tabs": GlassTabsSchematic,
+  "glass-group": GlassGroupSchematic,
   badge: BadgeSchematic,
   card: CardSchematic,
   "unboxing-bucket": UnboxingBucketSchematic,

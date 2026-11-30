@@ -57,7 +57,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 
 ---
 
-## UI Components & Primitives (37)
+## UI Components & Primitives (38)
 
 | Component                                                                                                | Category       | Description                                                                                                                                                                     | Direct Install                                                                  |
 | :------------------------------------------------------------------------------------------------------- | :------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------ |
@@ -97,6 +97,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 | [Glass Radio](https://byphongphan.com/component-ui/glass/glass-radio)                                    | `glass`        | WebGL2 SDF liquid glass radio group built natively on @base-ui/react/radio-group and @base-ui/react/radio with refracting glass caps and CSS fallback.                          | `pnpm dlx shadcn add https://byphongphan.com/r/glass-radio.json`                |
 | [Glass Switch](https://byphongphan.com/component-ui/glass/glass-switch)                                  | `glass`        | WebGL2 SDF liquid glass switch built natively on @base-ui/react/switch where the pill knob swells into a refracting glass lens as it slides across the track.                   | `pnpm dlx shadcn add https://byphongphan.com/r/glass-switch.json`               |
 | [Glass Tabs](https://byphongphan.com/component-ui/glass/glass-tabs)                                      | `glass`        | WebGL2 SDF liquid glass tabs built natively on @base-ui/react/tabs (following COSS UI's Tabs anatomy) with a spring-animated active pill and underline variant.                 | `pnpm dlx shadcn add https://byphongphan.com/r/glass-tabs.json`                 |
+| [Glass Group](https://byphongphan.com/component-ui/glass/glass-group)                                    | `glass`        | WebGL2 SDF liquid glass button group where related actions share one refracting or tinted glass lens, nest into separated clusters, and attach to GlassDropdownMenu.            | `pnpm dlx shadcn add https://byphongphan.com/r/glass-group.json`                |
 | [Slide to Unlock](https://byphongphan.com/component-ui/button/slide-to-unlock)                           | `button`       | The iconic iOS tactile slider featuring authentic text shimmer, squircle thumb, spring recoil physics, and velocity flick commitment.                                           | `pnpm dlx shadcn add https://byphongphan.com/r/slide-to-unlock.json`            |
 
 ---

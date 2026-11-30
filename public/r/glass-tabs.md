@@ -221,7 +221,10 @@ export function GlassTabsTab({
           className={cn(
             "absolute inset-0 [[data-glass-moving]_&]:opacity-0",
             variant === "default"
-              ? cn(isVertical ? "rounded-xl" : "rounded-full", highlightClassName)
+              ? cn(
+                  isVertical ? "rounded-xl" : "rounded-full",
+                  highlightClassName
+                )
               : "rounded-lg bg-black/[0.06] dark:bg-white/[0.12]"
           )}
         />

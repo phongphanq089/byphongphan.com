@@ -13,6 +13,7 @@ export type ComponentSchematicType =
   | "glass-radio"
   | "glass-switch"
   | "glass-tabs"
+  | "glass-group"
   | "badge"
   | "card"
   | "unboxing-bucket"

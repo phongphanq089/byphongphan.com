@@ -366,6 +366,17 @@
     "registryDependencies": []
   },
   {
+    "name": "glass-group",
+    "type": "registry:component",
+    "title": "Glass Group",
+    "description": "WebGL2 SDF liquid glass button group where related actions share one refracting or tinted glass lens, nest into separated clusters, and attach to GlassDropdownMenu.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "slide-to-unlock",
     "type": "registry:component",
     "title": "Slide to Unlock",

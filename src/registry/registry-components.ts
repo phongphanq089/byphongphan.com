@@ -15,6 +15,7 @@ import {
   GlassComboboxSchematic,
   GlassDatePickerSchematic,
   GlassDropdownMenuSchematic,
+  GlassGroupSchematic,
   GlassPopoverSchematic,
   GlassRadioSchematic,
   GlassSelectSchematic,
@@ -1052,6 +1053,56 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
         path: "animated/liquid-glass/glass-lens.tsx",
         type: "registry:component",
         target: "components/liquid-glass/glass-lens.tsx",
+      },
+      {
+        path: "animated/liquid-glass/glass-layer.tsx",
+        type: "registry:component",
+        target: "components/liquid-glass/glass-layer.tsx",
+      },
+      {
+        path: "animated/liquid-glass/engine.ts",
+        type: "registry:component",
+        target: "components/liquid-glass/engine.ts",
+      },
+      {
+        path: "animated/liquid-glass/dom-snapshot.ts",
+        type: "registry:component",
+        target: "components/liquid-glass/dom-snapshot.ts",
+      },
+    ],
+  },
+  {
+    name: "glass-group",
+    title: "Glass Group",
+    description:
+      "WebGL2 SDF liquid glass button group where related actions share one refracting or tinted glass lens, nest into separated clusters, and attach to GlassDropdownMenu.",
+    type: "registry:component",
+    category: "glass",
+    schematic: GlassGroupSchematic,
+    schematicType: "glass-group",
+    isNew: true,
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: [],
+    files: [
+      {
+        path: "animated/glass-group.tsx",
+        type: "registry:component",
+        target: "components/glass-group.tsx",
+      },
+      {
+        path: "animated/glass-dropdown-menu.tsx",
+        type: "registry:component",
+        target: "components/glass-dropdown-menu.tsx",
+      },
+      {
+        path: "animated/liquid-glass/glass-popup.tsx",
+        type: "registry:component",
+        target: "components/liquid-glass/glass-popup.tsx",
+      },
+      {
+        path: "animated/liquid-glass/glass-card.tsx",
+        type: "registry:component",
+        target: "components/liquid-glass/glass-card.tsx",
       },
       {
         path: "animated/liquid-glass/glass-layer.tsx",

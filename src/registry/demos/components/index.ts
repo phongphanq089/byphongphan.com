@@ -60,6 +60,11 @@ export const GlassDropdownMenuDemo = lazyWithRetry(() =>
     default: m.GlassDropdownMenuDemo,
   }))
 )
+export const GlassGroupDemo = lazyWithRetry(() =>
+  import("./glass-group-demo").then((m) => ({
+    default: m.GlassGroupDemo,
+  }))
+)
 export const GlassPopoverDemo = lazyWithRetry(() =>
   import("./glass-popover-demo").then((m) => ({
     default: m.GlassPopoverDemo,
@@ -177,6 +182,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "glass-date-picker-demo": GlassDatePickerDemo,
   "glass-dropdown-menu": GlassDropdownMenuDemo,
   "glass-dropdown-menu-demo": GlassDropdownMenuDemo,
+  "glass-group": GlassGroupDemo,
+  "glass-group-demo": GlassGroupDemo,
   "glass-popover": GlassPopoverDemo,
   "glass-popover-demo": GlassPopoverDemo,
   "glass-radio": GlassRadioDemo,

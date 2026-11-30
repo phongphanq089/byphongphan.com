@@ -23,7 +23,7 @@ npm install @base-ui/react lucide-react
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import type * as React from "react"
-import { createContext, useContext } from "react"
+import { Children, createContext, useContext } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -91,18 +91,30 @@ export type GlassDropdownMenuTriggerProps = MenuPrimitive.Trigger.Props & {
   size?: "sm" | "default" | "lg"
   /** Use "morph" if the parent GlassDropdownMenu uses opening="morph" for letter-by-letter label reveal. */
   opening?: GlassPopupOpening
+  /** Render the trigger onto its single child element (e.g. a GlassGroupItem). */
+  asChild?: boolean
 }
 
 export function GlassDropdownMenuTrigger({
   className,
   size = "default",
   opening,
+  asChild = false,
   children,
   ...props
 }: GlassDropdownMenuTriggerProps): React.ReactElement {
   const popup = useContext(GlassPopupContext)
   const inheritedOpening = useContext(GlassDropdownMenuOpeningContext)
   const resolvedOpening = opening ?? inheritedOpening
+
+  if (asChild) {
+    return (
+      <MenuPrimitive.Trigger
+        render={Children.only(children) as React.ReactElement}
+        {...props}
+      />
+    )
+  }
 
   return (
     <MenuPrimitive.Trigger
