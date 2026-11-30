@@ -24,6 +24,7 @@ import { GlassRadioSchematic } from "./glass-radio-schematic"
 import { GlassSelectSchematic } from "./glass-select-schematic"
 import { GlassSliderSchematic } from "./glass-slider-schematic"
 import { GlassSwitchSchematic } from "./glass-switch-schematic"
+import { GlassTabsSchematic } from "./glass-tabs-schematic"
 import { SelectSchematic } from "./select-schematic"
 import { SlideToUnlockSchematic } from "./slide-to-unlock-schematic"
 import { SpotlightCardSchematic } from "./spotlight-card-schematic"
@@ -63,6 +64,7 @@ export * from "./glass-radio-schematic"
 export * from "./glass-select-schematic"
 export * from "./glass-slider-schematic"
 export * from "./glass-switch-schematic"
+export * from "./glass-tabs-schematic"
 export * from "./glass-select-schematic"
 export * from "./letter-3d-swap-schematic"
 export * from "./select-schematic"
@@ -99,6 +101,7 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   "glass-checkbox": GlassCheckboxSchematic,
   "glass-radio": GlassRadioSchematic,
   "glass-switch": GlassSwitchSchematic,
+  "glass-tabs": GlassTabsSchematic,
   badge: BadgeSchematic,
   card: CardSchematic,
   "unboxing-bucket": UnboxingBucketSchematic,

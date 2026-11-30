@@ -192,6 +192,10 @@
       "slug": "glass-switch"
     },
     {
+      "category": "glass",
+      "slug": "glass-tabs"
+    },
+    {
       "category": "button",
       "slug": "slide-to-unlock"
     }

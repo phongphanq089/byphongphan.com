@@ -134,8 +134,7 @@ export function GlassSwitch({
         s.press = { x: s.pressed ? 1 : 0, v: 0 }
         return false
       }
-      const travelling =
-        s.dragPos === null && Math.abs(s.pos.x - target) > 0.08
+      const travelling = s.dragPos === null && Math.abs(s.pos.x - target) > 0.08
       const a =
         s.dragPos !== null
           ? stepSpring(s.pos, target, 40, 1, dt)

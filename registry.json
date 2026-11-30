@@ -998,6 +998,48 @@
       ]
     },
     {
+      "name": "glass-tabs",
+      "type": "registry:component",
+      "title": "Glass Tabs",
+      "description": "WebGL2 SDF liquid glass tabs built natively on @base-ui/react/tabs (following COSS UI's Tabs anatomy) with a spring-animated active pill and underline variant.",
+      "category": "glass",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react",
+        "motion",
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/animated/glass-tabs.tsx",
+          "type": "registry:component",
+          "target": "components/glass-tabs.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/glass-lens.tsx",
+          "type": "registry:component",
+          "target": "components/liquid-glass/glass-lens.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/dom-snapshot.ts"
+        }
+      ]
+    },
+    {
       "name": "slide-to-unlock",
       "type": "registry:component",
       "title": "Slide to Unlock",

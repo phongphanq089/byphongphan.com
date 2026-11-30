@@ -354,6 +354,18 @@
     "registryDependencies": []
   },
   {
+    "name": "glass-tabs",
+    "type": "registry:component",
+    "title": "Glass Tabs",
+    "description": "WebGL2 SDF liquid glass tabs built natively on @base-ui/react/tabs (following COSS UI's Tabs anatomy) with a spring-animated active pill and underline variant.",
+    "dependencies": [
+      "@base-ui/react",
+      "motion",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "slide-to-unlock",
     "type": "registry:component",
     "title": "Slide to Unlock",
