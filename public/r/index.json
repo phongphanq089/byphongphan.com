@@ -320,6 +320,29 @@
     "registryDependencies": []
   },
   {
+    "name": "glass-checkbox",
+    "type": "registry:component",
+    "title": "Glass Checkbox",
+    "description": "WebGL2 SDF liquid glass checkbox built natively on @base-ui/react/checkbox with a refracting glass cap, animated stroke check, indeterminate state, and CSS fallback.",
+    "dependencies": [
+      "@base-ui/react",
+      "three",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
+    "name": "glass-radio",
+    "type": "registry:component",
+    "title": "Glass Radio",
+    "description": "WebGL2 SDF liquid glass radio group built natively on @base-ui/react/radio-group and @base-ui/react/radio with refracting glass caps and CSS fallback.",
+    "dependencies": [
+      "@base-ui/react",
+      "three"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "slide-to-unlock",
     "type": "registry:component",
     "title": "Slide to Unlock",

@@ -57,7 +57,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 
 ---
 
-## UI Components & Primitives (33)
+## UI Components & Primitives (35)
 
 | Component                                                                                                | Category       | Description                                                                                                                                                                     | Direct Install                                                                  |
 | :------------------------------------------------------------------------------------------------------- | :------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------ |
@@ -93,6 +93,8 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 | [Glass Slider](https://byphongphan.com/component-ui/glass/glass-slider)                                  | `glass`        | WebGL2 SDF liquid glass slider built natively on @base-ui/react/slider where the resting pill morphs into a refracting glass lens with velocity-driven squash and stretch.      | `pnpm dlx shadcn add https://byphongphan.com/r/glass-slider.json`               |
 | [Glass Combobox](https://byphongphan.com/component-ui/glass/glass-combobox)                              | `glass`        | WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering, multi-select chips, and stretch/morph/grow opening physics.                     | `pnpm dlx shadcn add https://byphongphan.com/r/glass-combobox.json`             |
 | [Glass Date Picker](https://byphongphan.com/component-ui/glass/glass-date-picker)                        | `glass`        | WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) with stretch, morph, and grow opening physics.                         | `pnpm dlx shadcn add https://byphongphan.com/r/glass-date-picker.json`          |
+| [Glass Checkbox](https://byphongphan.com/component-ui/glass/glass-checkbox)                              | `glass`        | WebGL2 SDF liquid glass checkbox built natively on @base-ui/react/checkbox with a refracting glass cap, animated stroke check, indeterminate state, and CSS fallback.           | `pnpm dlx shadcn add https://byphongphan.com/r/glass-checkbox.json`             |
+| [Glass Radio](https://byphongphan.com/component-ui/glass/glass-radio)                                    | `glass`        | WebGL2 SDF liquid glass radio group built natively on @base-ui/react/radio-group and @base-ui/react/radio with refracting glass caps and CSS fallback.                          | `pnpm dlx shadcn add https://byphongphan.com/r/glass-radio.json`                |
 | [Slide to Unlock](https://byphongphan.com/component-ui/button/slide-to-unlock)                           | `button`       | The iconic iOS tactile slider featuring authentic text shimmer, squircle thumb, spring recoil physics, and velocity flick commitment.                                           | `pnpm dlx shadcn add https://byphongphan.com/r/slide-to-unlock.json`            |
 
 ---

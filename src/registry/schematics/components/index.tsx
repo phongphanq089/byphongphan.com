@@ -15,10 +15,12 @@ import { ScrollAreaSchematic } from "./scroll-area-schematic"
 import { DrawerSchematic } from "./drawer-schematic"
 import { ElasticSliderSchematic } from "./elastic-slider-schematic"
 import { GlassButtonSchematic } from "./glass-button-schematic"
+import { GlassCheckboxSchematic } from "./glass-checkbox-schematic"
 import { GlassComboboxSchematic } from "./glass-combobox-schematic"
 import { GlassDatePickerSchematic } from "./glass-date-picker-schematic"
 import { GlassDropdownMenuSchematic } from "./glass-dropdown-menu-schematic"
 import { GlassPopoverSchematic } from "./glass-popover-schematic"
+import { GlassRadioSchematic } from "./glass-radio-schematic"
 import { GlassSelectSchematic } from "./glass-select-schematic"
 import { GlassSliderSchematic } from "./glass-slider-schematic"
 import { SelectSchematic } from "./select-schematic"
@@ -51,10 +53,12 @@ export * from "./scroll-area-schematic"
 export * from "./drawer-schematic"
 export * from "./elastic-slider-schematic"
 export * from "./glass-button-schematic"
+export * from "./glass-checkbox-schematic"
 export * from "./glass-combobox-schematic"
 export * from "./glass-date-picker-schematic"
 export * from "./glass-dropdown-menu-schematic"
 export * from "./glass-popover-schematic"
+export * from "./glass-radio-schematic"
 export * from "./glass-select-schematic"
 export * from "./glass-slider-schematic"
 export * from "./glass-select-schematic"
@@ -90,6 +94,8 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   "glass-slider": GlassSliderSchematic,
   "glass-combobox": GlassComboboxSchematic,
   "glass-date-picker": GlassDatePickerSchematic,
+  "glass-checkbox": GlassCheckboxSchematic,
+  "glass-radio": GlassRadioSchematic,
   badge: BadgeSchematic,
   card: CardSchematic,
   "unboxing-bucket": UnboxingBucketSchematic,

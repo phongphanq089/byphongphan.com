@@ -180,6 +180,14 @@
       "slug": "glass-date-picker"
     },
     {
+      "category": "glass",
+      "slug": "glass-checkbox"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-radio"
+    },
+    {
       "category": "button",
       "slug": "slide-to-unlock"
     }

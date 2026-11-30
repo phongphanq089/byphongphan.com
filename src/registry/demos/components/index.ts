@@ -40,6 +40,11 @@ export const GlassButtonDemo = lazyWithRetry(() =>
     default: m.GlassButtonDemo,
   }))
 )
+export const GlassCheckboxDemo = lazyWithRetry(() =>
+  import("./glass-checkbox-demo").then((m) => ({
+    default: m.GlassCheckboxDemo,
+  }))
+)
 export const GlassComboboxDemo = lazyWithRetry(() =>
   import("./glass-combobox-demo").then((m) => ({
     default: m.GlassComboboxDemo,
@@ -58,6 +63,11 @@ export const GlassDropdownMenuDemo = lazyWithRetry(() =>
 export const GlassPopoverDemo = lazyWithRetry(() =>
   import("./glass-popover-demo").then((m) => ({
     default: m.GlassPopoverDemo,
+  }))
+)
+export const GlassRadioDemo = lazyWithRetry(() =>
+  import("./glass-radio-demo").then((m) => ({
+    default: m.GlassRadioDemo,
   }))
 )
 export const GlassSelectDemo = lazyWithRetry(() =>
@@ -153,6 +163,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   select: SelectDemo,
   "glass-button": GlassButtonDemo,
   "glass-button-demo": GlassButtonDemo,
+  "glass-checkbox": GlassCheckboxDemo,
+  "glass-checkbox-demo": GlassCheckboxDemo,
   "glass-combobox": GlassComboboxDemo,
   "glass-combobox-demo": GlassComboboxDemo,
   "glass-date-picker": GlassDatePickerDemo,
@@ -161,6 +173,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "glass-dropdown-menu-demo": GlassDropdownMenuDemo,
   "glass-popover": GlassPopoverDemo,
   "glass-popover-demo": GlassPopoverDemo,
+  "glass-radio": GlassRadioDemo,
+  "glass-radio-demo": GlassRadioDemo,
   "glass-select": GlassSelectDemo,
   "glass-select-demo": GlassSelectDemo,
   "glass-slider": GlassSliderDemo,

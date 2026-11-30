@@ -172,10 +172,7 @@ export function GlassDatePicker({
   const selectedDate = isControlled ? value : internalDate
   const [month, setMonth] = React.useState<Date | undefined>(selectedDate)
 
-  const handleSelect = (
-    nextDate: Date | undefined,
-    closeOnSelect = true
-  ) => {
+  const handleSelect = (nextDate: Date | undefined, closeOnSelect = true) => {
     if (!isControlled) {
       setInternalDate(nextDate)
     }
@@ -270,10 +267,7 @@ export function GlassDatePicker({
                   Clear
                 </button>
               )}
-              <GlassPopoverClose
-                variant="solid"
-                className="h-8 px-4 text-xs"
-              >
+              <GlassPopoverClose variant="solid" className="h-8 px-4 text-xs">
                 Done
               </GlassPopoverClose>
             </div>
@@ -383,18 +377,11 @@ export function GlassDateRangePicker({
             Dropdown: GlassCalendarDropdown,
             ...calendarProps?.components,
           }}
-          className={cn(
-            "[--cell-size:--spacing(9)]",
-            calendarProps?.className
-          )}
+          className={cn("[--cell-size:--spacing(9)]", calendarProps?.className)}
         />
 
         <div className="flex items-center justify-between gap-2 border-t border-current/10 pt-2.5">
-          <GlassButton
-            size="sm"
-            pull={false}
-            onClick={() => selectLastDays(6)}
-          >
+          <GlassButton size="sm" pull={false} onClick={() => selectLastDays(6)}>
             Last 7 days
           </GlassButton>
           <div className="flex items-center gap-1.5">
