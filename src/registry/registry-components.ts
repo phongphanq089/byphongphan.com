@@ -10,6 +10,7 @@ import {
   DrawerSchematic,
   ElasticSliderSchematic,
   FlipClockSchematic,
+  GlassButtonSchematic,
   GlassDropdownMenuSchematic,
   GlassPopoverSchematic,
   GlassSelectSchematic,
@@ -659,6 +660,41 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
         path: "animated/liquid-glass/glass-popup.tsx",
         type: "registry:component",
         target: "components/liquid-glass/glass-popup.tsx",
+      },
+      {
+        path: "animated/liquid-glass/glass-layer.tsx",
+        type: "registry:component",
+        target: "components/liquid-glass/glass-layer.tsx",
+      },
+      {
+        path: "animated/liquid-glass/engine.ts",
+        type: "registry:component",
+        target: "components/liquid-glass/engine.ts",
+      },
+      {
+        path: "animated/liquid-glass/dom-snapshot.ts",
+        type: "registry:component",
+        target: "components/liquid-glass/dom-snapshot.ts",
+      },
+    ],
+  },
+  {
+    name: "glass-button",
+    title: "Glass Button",
+    description:
+      "WebGL2 SDF liquid glass button built natively on @base-ui/react/button that swells under the pointer, grows on press, and stretches like gel when held and dragged.",
+    type: "registry:component",
+    category: "glass",
+    schematic: GlassButtonSchematic,
+    schematicType: "glass-button",
+    isNew: true,
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: [],
+    files: [
+      {
+        path: "animated/button/glass-button.tsx",
+        type: "registry:component",
+        target: "components/button/glass-button.tsx",
       },
       {
         path: "animated/liquid-glass/glass-layer.tsx",

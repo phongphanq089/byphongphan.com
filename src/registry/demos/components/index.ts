@@ -35,6 +35,11 @@ export const ElasticSliderDemo = lazyWithRetry(() =>
 export const FlipClockDemo = lazyWithRetry(() =>
   import("./time-scrubber-demo").then((m) => ({ default: m.TimeScrubberDemo }))
 )
+export const GlassButtonDemo = lazyWithRetry(() =>
+  import("./glass-button-demo").then((m) => ({
+    default: m.GlassButtonDemo,
+  }))
+)
 export const GlassDropdownMenuDemo = lazyWithRetry(() =>
   import("./glass-dropdown-menu-demo").then((m) => ({
     default: m.GlassDropdownMenuDemo,
@@ -133,6 +138,8 @@ export const UnderlineToBackgroundDemo = lazyWithRetry(() =>
 
 export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   select: SelectDemo,
+  "glass-button": GlassButtonDemo,
+  "glass-button-demo": GlassButtonDemo,
   "glass-dropdown-menu": GlassDropdownMenuDemo,
   "glass-dropdown-menu-demo": GlassDropdownMenuDemo,
   "glass-popover": GlassPopoverDemo,

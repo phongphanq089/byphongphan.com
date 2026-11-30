@@ -274,6 +274,17 @@
     "registryDependencies": []
   },
   {
+    "name": "glass-button",
+    "type": "registry:component",
+    "title": "Glass Button",
+    "description": "WebGL2 SDF liquid glass button built natively on @base-ui/react/button that swells under the pointer, grows on press, and stretches like gel when held and dragged.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "slide-to-unlock",
     "type": "registry:component",
     "title": "Slide to Unlock",

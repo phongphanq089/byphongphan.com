@@ -164,6 +164,10 @@
       "slug": "glass-popover"
     },
     {
+      "category": "glass",
+      "slug": "glass-button"
+    },
+    {
       "category": "button",
       "slug": "slide-to-unlock"
     }

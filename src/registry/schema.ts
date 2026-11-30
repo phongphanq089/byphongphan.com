@@ -5,6 +5,7 @@ export type ComponentSchematicType =
   | "glass-select"
   | "glass-dropdown-menu"
   | "glass-popover"
+  | "glass-button"
   | "badge"
   | "card"
   | "unboxing-bucket"

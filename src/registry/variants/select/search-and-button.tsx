@@ -34,7 +34,7 @@ export function SearchAndButton() {
   return (
     <Field className="w-xs">
       <Popover onOpenChange={setOpen} open={open}>
-        <PopoverTrigger asChild>
+        <PopoverTrigger>
           <Button
             aria-expanded={open}
             className="w-full justify-between border-input bg-background px-3 font-normal outline-offset-0 outline-none hover:bg-background focus-visible:outline-[3px]"

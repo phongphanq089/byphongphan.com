@@ -20,13 +20,11 @@ npm install @base-ui/react lucide-react
       - Copy and paste the component into your project:
       ```tsx
 // animated/glass-popover.tsx
-"use client"
-
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import type * as React from "react"
 import { createContext, useContext } from "react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 import {
   type GlassPopupFrom,
@@ -286,17 +284,17 @@ import {
 ```
 
 ```tsx
-export function RemindPopover() {
+export function DeployPopover() {
   return (
     <GlassPopover opening="morph" from="bottom">
-      <GlassPopoverTrigger>Remind me</GlassPopoverTrigger>
+      <GlassPopoverTrigger>Deploy</GlassPopoverTrigger>
       <GlassPopoverContent over="center">
-        <GlassPopoverTitle>Schedule Reminder</GlassPopoverTitle>
+        <GlassPopoverTitle>Deploy Build</GlassPopoverTitle>
         <GlassPopoverDescription>
-          Choose when you want to be notified.
+          Choose a target environment for release v2.4.
         </GlassPopoverDescription>
-        <GlassPopoverClose variant="quiet">In an hour</GlassPopoverClose>
-        <GlassPopoverClose variant="solid">Tomorrow morning</GlassPopoverClose>
+        <GlassPopoverClose variant="quiet">Stage to Preview</GlassPopoverClose>
+        <GlassPopoverClose variant="solid">Ship to Production</GlassPopoverClose>
       </GlassPopoverContent>
     </GlassPopover>
   )
