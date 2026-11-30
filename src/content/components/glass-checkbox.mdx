@@ -1,0 +1,85 @@
+---
+title: Glass Checkbox
+description: WebGL2 SDF liquid glass checkbox built natively on @base-ui/react/checkbox with a refracting glass cap, animated stroke check, indeterminate state, and CSS fallback.
+component: true
+badge: Base UI
+---
+
+<ComponentPreview name="glass-checkbox-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="glass-checkbox" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install required dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react three lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="glass-checkbox" title="components/glass-checkbox.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import { useState } from "react"
+
+import { GlassCheckbox } from "@/components/glass-checkbox"
+```
+
+```tsx
+export function DeviceTrust() {
+  const [checked, setChecked] = useState(true)
+
+  return (
+    <GlassCheckbox
+      checked={checked}
+      onCheckedChange={setChecked}
+      label="Remember this device"
+      description="Keep your session active for 30 days."
+    />
+  )
+}
+```
+
+---
+
+## Features
+
+- **Native `@base-ui/react/checkbox` Accessibility**: Full keyboard, form `name`/`value`, `required`, and `indeterminate` support.
+- **Refracting Glass Cap**: An overhanging WebGL2 glass lens sits over a recessed well and swells smoothly on pointer press.
+- **Animated Check & Indeterminate Marks**: The check stroke and indeterminate dash animate in sync with the spring fill.
+- **CSS Fallback**: Renders a crisp CSS checkbox before Three.js hydrates or when WebGL2 is unavailable.
+
+---
+
+## API Reference
+
+### GlassCheckbox
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `checked` | `boolean` | `undefined` | Controlled checked state. |
+| `defaultChecked` | `boolean` | `false` | Initial uncontrolled checked state. |
+| `indeterminate` | `boolean` | `false` | Renders the mixed indeterminate state. |
+| `onCheckedChange` | `(checked: boolean) => void` | `undefined` | Callback fired when checked state changes. |
+| `shape` | `"rounded" \| "circle"` | `"rounded"` | Box corner geometry. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Box size (`18px`, `22px`, `28px`). |
+| `color` | `string` | `undefined` | Checked fill color (hex, `rgb()`, or named color). |
+| `swell` | `number` | `1.18` | Glass cap press swell multiplier. |

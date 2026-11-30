@@ -57,7 +57,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 
 ---
 
-## UI Components & Primitives (27)
+## UI Components & Primitives (38)
 
 | Component | Category | Description | Direct Install |
 | :--- | :--- | :--- | :--- |
@@ -87,6 +87,17 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 | [Corner Button](https://byphongphan.com/component-ui/button/corner-button) | `button` | An animated tactile button featuring orbiting corner dots, expanding dashed CAD lines, and smooth ambient backdrop glow transitions. | `pnpm dlx shadcn add https://byphongphan.com/r/corner-button.json` |
 | [Spotlight Text](https://byphongphan.com/component-ui/text/spotlight-text) | `text` | Interactive giant cropped typography with procedural canvas grain texture, radial pointer-tracking spotlight mask, and autonomous figure-8 drift. | `pnpm dlx shadcn add https://byphongphan.com/r/spotlight-text.json` |
 | [Glass Select](https://byphongphan.com/component-ui/glass/glass-select) | `glass` | WebGL2 SDF liquid glass select built natively on @base-ui/react/select: the list swells out of its trigger on a stretching neck that thins, snaps, and retracts smoothly. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-select.json` |
+| [Glass Dropdown Menu](https://byphongphan.com/component-ui/glass/glass-dropdown-menu) | `glass` | WebGL2 SDF liquid glass dropdown menu built natively on @base-ui/react/menu: the menu swells out of its trigger on a stretching neck, morphs, or grows smoothly. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-dropdown-menu.json` |
+| [Glass Popover](https://byphongphan.com/component-ui/glass/glass-popover) | `glass` | WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover: a pill trigger morphs into a floating glass card and returns letter by letter on close. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-popover.json` |
+| [Glass Button](https://byphongphan.com/component-ui/glass/glass-button) | `glass` | WebGL2 SDF liquid glass button built natively on @base-ui/react/button that swells under the pointer, grows on press, and stretches like gel when held and dragged. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-button.json` |
+| [Glass Slider](https://byphongphan.com/component-ui/glass/glass-slider) | `glass` | WebGL2 SDF liquid glass slider built natively on @base-ui/react/slider where the resting pill morphs into a refracting glass lens with velocity-driven squash and stretch. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-slider.json` |
+| [Glass Combobox](https://byphongphan.com/component-ui/glass/glass-combobox) | `glass` | WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering, multi-select chips, and stretch/morph/grow opening physics. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-combobox.json` |
+| [Glass Date Picker](https://byphongphan.com/component-ui/glass/glass-date-picker) | `glass` | WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) with stretch, morph, and grow opening physics. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-date-picker.json` |
+| [Glass Checkbox](https://byphongphan.com/component-ui/glass/glass-checkbox) | `glass` | WebGL2 SDF liquid glass checkbox built natively on @base-ui/react/checkbox with a refracting glass cap, animated stroke check, indeterminate state, and CSS fallback. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-checkbox.json` |
+| [Glass Radio](https://byphongphan.com/component-ui/glass/glass-radio) | `glass` | WebGL2 SDF liquid glass radio group built natively on @base-ui/react/radio-group and @base-ui/react/radio with refracting glass caps and CSS fallback. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-radio.json` |
+| [Glass Switch](https://byphongphan.com/component-ui/glass/glass-switch) | `glass` | WebGL2 SDF liquid glass switch built natively on @base-ui/react/switch where the pill knob swells into a refracting glass lens as it slides across the track. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-switch.json` |
+| [Glass Tabs](https://byphongphan.com/component-ui/glass/glass-tabs) | `glass` | WebGL2 SDF liquid glass tabs built natively on @base-ui/react/tabs (following COSS UI's Tabs anatomy) with a spring-animated active pill and underline variant. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-tabs.json` |
+| [Glass Group](https://byphongphan.com/component-ui/glass/glass-group) | `glass` | WebGL2 SDF liquid glass button group where related actions share one refracting or tinted glass lens, nest into separated clusters, and attach to GlassDropdownMenu. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-group.json` |
 | [Slide to Unlock](https://byphongphan.com/component-ui/button/slide-to-unlock) | `button` | The iconic iOS tactile slider featuring authentic text shimmer, squircle thumb, spring recoil physics, and velocity flick commitment. | `pnpm dlx shadcn add https://byphongphan.com/r/slide-to-unlock.json` |
 
 ---

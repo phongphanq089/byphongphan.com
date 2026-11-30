@@ -104,10 +104,11 @@ export const studioMdxComponents: MDXComponents = {
 }
 
 const VARIANT_PATH_PREFIX = "variants/"
+const DEMO_PATH_PREFIX = "demos/components/"
 
 /**
  * Resolve every source file a studio item ships: the main file, any helper
- * files, and one file per registered variant (`registry/variants/{slug}/{id}.tsx`).
+ * files, its demo file (if present), and its registered variant files.
  */
 export function getStudioResolvedFiles(item: StudioItem): StudioResolvedFile[] {
   const main = getStudioSourceFiles(item).map((file) => ({
@@ -117,20 +118,52 @@ export function getStudioResolvedFiles(item: StudioItem): StudioResolvedFile[] {
     isVariant: false,
   }))
 
+  const demoPath = `${DEMO_PATH_PREFIX}${item.slug}-demo.tsx`
+  const demoCode = getRawRegistrySource(demoPath)
+  const demoFile: StudioResolvedFile[] = demoCode
+    ? [
+        {
+          path: demoPath,
+          name: `${item.slug}-demo.tsx`,
+          code: demoCode,
+          isVariant: true,
+        },
+      ]
+    : []
+
+  const seenPaths = new Set<string>(main.map((f) => f.path))
+  if (demoFile.length > 0) seenPaths.add(demoPath)
+
   const variants = (item.variants ?? [])
     .map((variant): StudioResolvedFile | null => {
-      const path = `${VARIANT_PATH_PREFIX}${item.slug}/${variant.id}.tsx`
-      const code = getRawRegistrySource(path)
-      if (!code) return null
-      return {
-        path,
-        name: `${variant.id}.tsx`,
-        code,
-        isVariant: true,
-        variantId: variant.id,
+      const perVariantPath = `${VARIANT_PATH_PREFIX}${item.slug}/${variant.id}.tsx`
+      const perVariantCode = getRawRegistrySource(perVariantPath)
+      if (perVariantCode) {
+        return {
+          path: perVariantPath,
+          name: `${variant.id}.tsx`,
+          code: perVariantCode,
+          isVariant: true,
+          variantId: variant.id,
+        }
       }
+
+      const groupedPath = `${VARIANT_PATH_PREFIX}${item.slug}-variants.tsx`
+      const groupedCode = getRawRegistrySource(groupedPath)
+      if (groupedCode && !seenPaths.has(groupedPath)) {
+        seenPaths.add(groupedPath)
+        return {
+          path: groupedPath,
+          name: `${item.slug}-variants.tsx`,
+          code: groupedCode,
+          isVariant: true,
+          variantId: variant.id,
+        }
+      }
+
+      return null
     })
     .filter((file): file is StudioResolvedFile => file !== null)
 
-  return [...main, ...variants]
+  return [...main, ...demoFile, ...variants]
 }

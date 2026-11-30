@@ -14,7 +14,18 @@ import { PluckedTextSchematic } from "./plucked-text-schematic"
 import { ScrollAreaSchematic } from "./scroll-area-schematic"
 import { DrawerSchematic } from "./drawer-schematic"
 import { ElasticSliderSchematic } from "./elastic-slider-schematic"
+import { GlassButtonSchematic } from "./glass-button-schematic"
+import { GlassCheckboxSchematic } from "./glass-checkbox-schematic"
+import { GlassComboboxSchematic } from "./glass-combobox-schematic"
+import { GlassDatePickerSchematic } from "./glass-date-picker-schematic"
+import { GlassDropdownMenuSchematic } from "./glass-dropdown-menu-schematic"
+import { GlassGroupSchematic } from "./glass-group-schematic"
+import { GlassPopoverSchematic } from "./glass-popover-schematic"
+import { GlassRadioSchematic } from "./glass-radio-schematic"
 import { GlassSelectSchematic } from "./glass-select-schematic"
+import { GlassSliderSchematic } from "./glass-slider-schematic"
+import { GlassSwitchSchematic } from "./glass-switch-schematic"
+import { GlassTabsSchematic } from "./glass-tabs-schematic"
 import { SelectSchematic } from "./select-schematic"
 import { SlideToUnlockSchematic } from "./slide-to-unlock-schematic"
 import { SpotlightCardSchematic } from "./spotlight-card-schematic"
@@ -44,6 +55,18 @@ export * from "./plucked-text-schematic"
 export * from "./scroll-area-schematic"
 export * from "./drawer-schematic"
 export * from "./elastic-slider-schematic"
+export * from "./glass-button-schematic"
+export * from "./glass-checkbox-schematic"
+export * from "./glass-combobox-schematic"
+export * from "./glass-date-picker-schematic"
+export * from "./glass-dropdown-menu-schematic"
+export * from "./glass-group-schematic"
+export * from "./glass-popover-schematic"
+export * from "./glass-radio-schematic"
+export * from "./glass-select-schematic"
+export * from "./glass-slider-schematic"
+export * from "./glass-switch-schematic"
+export * from "./glass-tabs-schematic"
 export * from "./glass-select-schematic"
 export * from "./letter-3d-swap-schematic"
 export * from "./select-schematic"
@@ -71,6 +94,17 @@ export function DefaultComponentSchematic() {
 export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   select: SelectSchematic,
   "glass-select": GlassSelectSchematic,
+  "glass-dropdown-menu": GlassDropdownMenuSchematic,
+  "glass-popover": GlassPopoverSchematic,
+  "glass-button": GlassButtonSchematic,
+  "glass-slider": GlassSliderSchematic,
+  "glass-combobox": GlassComboboxSchematic,
+  "glass-date-picker": GlassDatePickerSchematic,
+  "glass-checkbox": GlassCheckboxSchematic,
+  "glass-radio": GlassRadioSchematic,
+  "glass-switch": GlassSwitchSchematic,
+  "glass-tabs": GlassTabsSchematic,
+  "glass-group": GlassGroupSchematic,
   badge: BadgeSchematic,
   card: CardSchematic,
   "unboxing-bucket": UnboxingBucketSchematic,

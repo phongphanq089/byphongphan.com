@@ -1,0 +1,96 @@
+---
+title: Glass Group
+description: WebGL2 SDF liquid glass button group where related actions share one refracting or tinted glass lens, nest into separated clusters, and attach to GlassDropdownMenu.
+component: true
+badge: Base UI
+---
+
+<ComponentPreview name="glass-group-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="glass-group" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install required dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="glass-group" title="components/glass-group.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import { ArchiveIcon, ArrowLeftIcon, FlagIcon } from "lucide-react"
+
+import {
+  GlassGroup,
+  GlassGroupItem,
+  GlassGroupSeparator,
+} from "@/components/glass-group"
+```
+
+```tsx
+export function MessageActions() {
+  return (
+    <GlassGroup aria-label="Message actions">
+      <GlassGroup material="clear">
+        <GlassGroupItem aria-label="Back">
+          <ArrowLeftIcon />
+        </GlassGroupItem>
+      </GlassGroup>
+
+      <GlassGroup material="tinted">
+        <GlassGroupItem>
+          <ArchiveIcon />
+          Archive
+        </GlassGroupItem>
+        <GlassGroupSeparator />
+        <GlassGroupItem>
+          <FlagIcon />
+          Report
+        </GlassGroupItem>
+      </GlassGroup>
+    </GlassGroup>
+  )
+}
+```
+
+---
+
+## Features
+
+- **Shared Liquid Glass Lens**: All items inside a `GlassGroup` share a single WebGL2 `GlassLayer` lens that swells on hover and grows on press.
+- **Nested Clusters**: Nesting `GlassGroup` inside `GlassGroup` automatically spaces clusters apart while keeping each cluster's glass unified.
+- **`GlassDropdownMenu` Integration**: Wrap a `GlassGroup` inside `GlassDropdownMenu` and pass `asChild` on `GlassDropdownMenuTrigger` so the group's glass grows directly into the menu.
+- **Clear & Tinted Materials**: Supports `material="tinted"` (with custom `bg-*` classes) and `material="clear"`, plus `horizontal` and `vertical` orientations.
+
+---
+
+## API Reference
+
+### GlassGroup
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Group layout direction. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Item height and padding preset (`32px`, `40px`, `48px`). |
+| `material` | `"tinted" \| "clear"` | `"tinted"` | Glass surface material. |
+| `tint` | `number` | `undefined` | Backdrop tint opacity (`0-1`) for `clear` glass. |

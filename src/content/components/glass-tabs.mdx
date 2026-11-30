@@ -1,0 +1,83 @@
+---
+title: Glass Tabs
+description: WebGL2 SDF liquid glass tabs built natively on @base-ui/react/tabs (following COSS UI's Tabs anatomy) with a spring-animated active pill and underline variant.
+component: true
+badge: Base UI
+---
+
+<ComponentPreview name="glass-tabs-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="glass-tabs" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install required dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react motion lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="glass-tabs" title="components/glass-tabs.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import {
+  GlassTabs,
+  GlassTabsList,
+  GlassTabsPanel,
+  GlassTabsTab,
+} from "@/components/glass-tabs"
+```
+
+```tsx
+export function SettingsTabs() {
+  return (
+    <GlassTabs defaultValue="tab-1">
+      <GlassTabsList>
+        <GlassTabsTab value="tab-1">Overview</GlassTabsTab>
+        <GlassTabsTab value="tab-2">Security</GlassTabsTab>
+        <GlassTabsTab value="tab-3">Alerts</GlassTabsTab>
+      </GlassTabsList>
+      <GlassTabsPanel value="tab-1">Overview content</GlassTabsPanel>
+      <GlassTabsPanel value="tab-2">Security content</GlassTabsPanel>
+      <GlassTabsPanel value="tab-3">Alerts content</GlassTabsPanel>
+    </GlassTabs>
+  )
+}
+```
+
+---
+
+## Features
+
+- **COSS UI Tabs Anatomy on `@base-ui/react/tabs`**: Exposes `GlassTabs`, `GlassTabsList`, `GlassTabsTab` (`GlassTabsTrigger` alias), and `GlassTabsPanel` (`GlassTabsContent` alias) with full keyboard arrow navigation.
+- **Liquid Glass Track + Spring Pill**: `variant="default"` renders a WebGL2 `GlassLayer` pill bar with a spring-animated specular active indicator; `variant="underline"` renders a crisp underline rail.
+- **Horizontal & Vertical Orientations**: Switch seamlessly via `orientation="horizontal" | "vertical"`.
+
+---
+
+## API Reference
+
+### GlassTabsList
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"default" \| "underline"` | `"default"` | Visual style of the tab list and indicator. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Height and padding scale for enclosed tabs. |
