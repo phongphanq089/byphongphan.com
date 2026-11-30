@@ -168,6 +168,10 @@
       "slug": "glass-button"
     },
     {
+      "category": "glass",
+      "slug": "glass-slider"
+    },
+    {
       "category": "button",
       "slug": "slide-to-unlock"
     }

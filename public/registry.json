@@ -679,6 +679,58 @@
       ]
     },
     {
+      "name": "glass-slider",
+      "type": "registry:component",
+      "title": "Glass Slider",
+      "description": "WebGL2 SDF liquid glass slider built natively on @base-ui/react/slider where the resting pill morphs into a refracting glass lens with velocity-driven squash and stretch.",
+      "category": "glass",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react",
+        "three",
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/animated/glass-slider.tsx",
+          "type": "registry:component",
+          "target": "components/glass-slider.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/shared.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/shared.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/glass/draw.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/glass/draw.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/glass/physics.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/glass/physics.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/glass/runtime.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/glass/runtime.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/glass/tokens.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/glass/tokens.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/controls/glass/useGlassCanvas.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/controls/glass/useGlassCanvas.ts"
+        }
+      ]
+    },
+    {
       "name": "slide-to-unlock",
       "type": "registry:component",
       "title": "Slide to Unlock",

@@ -12,6 +12,7 @@ import { GLASS_BUTTON_VARIANTS } from "./glass-button-variants"
 import { GLASS_DROPDOWN_MENU_VARIANTS } from "./glass-dropdown-menu-variants"
 import { GLASS_POPOVER_VARIANTS } from "./glass-popover-variants"
 import { GLASS_SELECT_VARIANTS } from "./glass-select-variants"
+import { GLASS_SLIDER_VARIANTS } from "./glass-slider-variants"
 import { LETTER_3D_SWAP_VARIANTS } from "./letter-3d-swap-variants"
 import { LINE_NAV_VARIANTS } from "./line-nav-variants"
 import { MAP_VARIANTS } from "./map-variants"
@@ -38,6 +39,7 @@ export * from "./glass-button-variants"
 export * from "./glass-dropdown-menu-variants"
 export * from "./glass-popover-variants"
 export * from "./glass-select-variants"
+export * from "./glass-slider-variants"
 export * from "./letter-3d-swap-variants"
 export * from "./line-nav-variants"
 export * from "./map-variants"
@@ -78,6 +80,7 @@ export const ALL_VARIANTS: ComponentVariant[] = [
   ...GLASS_DROPDOWN_MENU_VARIANTS,
   ...GLASS_POPOVER_VARIANTS,
   ...GLASS_SELECT_VARIANTS,
+  ...GLASS_SLIDER_VARIANTS,
 ]
 
 export const VARIANTS_MAP = new Map<string, ComponentVariant>(
@@ -113,4 +116,5 @@ export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   "glass-dropdown-menu": GLASS_DROPDOWN_MENU_VARIANTS,
   "glass-popover": GLASS_POPOVER_VARIANTS,
   "glass-select": GLASS_SELECT_VARIANTS,
+  "glass-slider": GLASS_SLIDER_VARIANTS,
 }

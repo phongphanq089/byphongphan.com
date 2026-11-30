@@ -285,6 +285,18 @@
     "registryDependencies": []
   },
   {
+    "name": "glass-slider",
+    "type": "registry:component",
+    "title": "Glass Slider",
+    "description": "WebGL2 SDF liquid glass slider built natively on @base-ui/react/slider where the resting pill morphs into a refracting glass lens with velocity-driven squash and stretch.",
+    "dependencies": [
+      "@base-ui/react",
+      "three",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "slide-to-unlock",
     "type": "registry:component",
     "title": "Slide to Unlock",

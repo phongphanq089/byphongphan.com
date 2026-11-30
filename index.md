@@ -57,7 +57,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 
 ---
 
-## UI Components & Primitives (30)
+## UI Components & Primitives (31)
 
 | Component                                                                                                | Category       | Description                                                                                                                                                                     | Direct Install                                                                  |
 | :------------------------------------------------------------------------------------------------------- | :------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------ |
@@ -90,6 +90,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 | [Glass Dropdown Menu](https://byphongphan.com/component-ui/glass/glass-dropdown-menu)                    | `glass`        | WebGL2 SDF liquid glass dropdown menu built natively on @base-ui/react/menu: the menu swells out of its trigger on a stretching neck, morphs, or grows smoothly.                | `pnpm dlx shadcn add https://byphongphan.com/r/glass-dropdown-menu.json`        |
 | [Glass Popover](https://byphongphan.com/component-ui/glass/glass-popover)                                | `glass`        | WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover: a pill trigger morphs into a floating glass card and returns letter by letter on close.               | `pnpm dlx shadcn add https://byphongphan.com/r/glass-popover.json`              |
 | [Glass Button](https://byphongphan.com/component-ui/glass/glass-button)                                  | `glass`        | WebGL2 SDF liquid glass button built natively on @base-ui/react/button that swells under the pointer, grows on press, and stretches like gel when held and dragged.             | `pnpm dlx shadcn add https://byphongphan.com/r/glass-button.json`               |
+| [Glass Slider](https://byphongphan.com/component-ui/glass/glass-slider)                                  | `glass`        | WebGL2 SDF liquid glass slider built natively on @base-ui/react/slider where the resting pill morphs into a refracting glass lens with velocity-driven squash and stretch.      | `pnpm dlx shadcn add https://byphongphan.com/r/glass-slider.json`               |
 | [Slide to Unlock](https://byphongphan.com/component-ui/button/slide-to-unlock)                           | `button`       | The iconic iOS tactile slider featuring authentic text shimmer, squircle thumb, spring recoil physics, and velocity flick commitment.                                           | `pnpm dlx shadcn add https://byphongphan.com/r/slide-to-unlock.json`            |
 
 ---

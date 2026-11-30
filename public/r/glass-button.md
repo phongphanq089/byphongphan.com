@@ -20,8 +20,6 @@ npm install @base-ui/react lucide-react
       - Copy and paste the component into your project:
       ```tsx
 // animated/button/glass-button.tsx
-"use client"
-
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import {
   Children,
@@ -31,7 +29,7 @@ import {
   type ReactNode,
 } from "react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 import { GlassLayer, type GlassMaterial } from "../liquid-glass/glass-layer"
 
