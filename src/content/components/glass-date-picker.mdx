@@ -1,0 +1,84 @@
+---
+title: Glass Date Picker
+description: WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) with stretch, morph, and grow opening physics.
+component: true
+badge: Base UI
+---
+
+<ComponentPreview name="glass-date-picker-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="glass-date-picker" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install required dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react @daypicker/react lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="glass-date-picker" title="components/glass-date-picker.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import { useState } from "react"
+
+import { GlassDatePicker } from "@/components/glass-date-picker"
+```
+
+```tsx
+export function EventDatePicker() {
+  const [date, setDate] = useState<Date | undefined>(new Date())
+
+  return (
+    <GlassDatePicker
+      value={date}
+      onValueChange={setDate}
+      opening="stretch"
+    />
+  )
+}
+```
+
+---
+
+## Features
+
+- **Composed with `GlassPopover` & `GlassButton`**: Combines `GlassPopover` for the liquid-glass calendar surface and `GlassButton` for quick actions (`Today`, `Last 7 days`).
+- **Single, Presets & Date Range**: Use `GlassDatePicker` for single dates (with optional `presets` sidebar) or `GlassDateRangePicker` for multi-month range selection.
+- **Dropdown Navigation**: Pass `calendarProps={{ captionLayout: "dropdown" }}` for fast month and year jumping.
+- **Three Opening Modes**: Supports `stretch` (default), `morph`, and `grow` transitions.
+
+---
+
+## API Reference
+
+### GlassDatePicker
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `Date` | `undefined` | Controlled selected date. |
+| `defaultValue` | `Date` | `undefined` | Initial uncontrolled date. |
+| `onValueChange` | `(date: Date \| undefined) => void` | `undefined` | Callback fired when a date is selected or cleared. |
+| `placeholder` | `string` | `"Pick a date"` | Placeholder text when no date is selected. |
+| `opening` | `"stretch" \| "morph" \| "grow"` | `"stretch"` | Opening transition preset. |
+| `over` | `"center" \| "edge"` | `"edge"` | Placement over trigger when `opening="morph"`. |
+| `showQuickActions` | `boolean` | `true` | Shows `Today`, `Clear`, and `Done` footer actions. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Trigger height preset. |

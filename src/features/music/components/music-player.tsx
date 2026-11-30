@@ -21,13 +21,7 @@ import { Button } from "@/shared/ui"
 
 import { useMusicStore } from "../store/music-store"
 import type { MusicTrack } from "../types"
-import {
-  Disc,
-  GlassFilter,
-  ROLL_KEYFRAMES,
-  RollingTime,
-  Tonearm,
-} from "./liquid-glass-card"
+import { Disc, ROLL_KEYFRAMES, RollingTime, Tonearm } from "./liquid-glass-card"
 
 interface MusicPlayerProps {
   className?: string
@@ -100,8 +94,6 @@ export function MusicPlayer({
   onClose,
   showCloseButton = true,
 }: MusicPlayerProps) {
-  const filterId = React.useId()
-
   // Store bindings
   const tracks = useMusicStore((s) => s.tracks)
   const currentIndex = useMusicStore((s) => s.currentIndex)
@@ -455,9 +447,6 @@ export function MusicPlayer({
           className
         )}
       >
-        {/* SVG Liquid Refraction Filter */}
-        <GlassFilter id={filterId} scale={30} />
-
         {/* 1. Header with Lo-Fi / Vinyl identity */}
         <div className="flex items-center justify-between border-b border-border/40 px-3.5 py-2.5 sm:px-5 sm:py-3 dark:border-white/10">
           <div className="flex items-center gap-2 sm:gap-2.5">
