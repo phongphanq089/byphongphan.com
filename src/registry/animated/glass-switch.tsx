@@ -1,5 +1,3 @@
-"use client"
-
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
 import { useId, useRef, type PointerEvent, type ReactNode } from "react"
 

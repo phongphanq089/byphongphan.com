@@ -4,14 +4,14 @@
 
 ## Installation
 
-  
+
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/glass-group.json
 ```
 
-  
-    
+
+
       - Install required dependencies:
       ```bash
 npm install @base-ui/react lucide-react
@@ -20,7 +20,7 @@ npm install @base-ui/react lucide-react
       - Copy and paste the component into your project:
       ```tsx
 // animated/glass-group.tsx
-"use client"
+
 
 import {
   Children,
@@ -280,9 +280,9 @@ export default GlassGroup
 ```
 
       - Update the import paths to match your project directory structure.
-    
 
-  
+
+
 
 ---
 

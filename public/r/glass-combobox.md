@@ -4,14 +4,14 @@
 
 ## Installation
 
-  
+
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/glass-combobox.json
 ```
 
-  
-    
+
+
       - Install required dependencies:
       ```bash
 npm install @base-ui/react lucide-react
@@ -20,7 +20,7 @@ npm install @base-ui/react lucide-react
       - Copy and paste the component into your project:
       ```tsx
 // animated/glass-combobox.tsx
-"use client"
+
 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
 import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react"
@@ -533,9 +533,9 @@ export default GlassCombobox
 ```
 
       - Update the import paths to match your project directory structure.
-    
 
-  
+
+
 
 ---
 

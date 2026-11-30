@@ -1,5 +1,3 @@
-"use client"
-
 import type { DateRange, DropdownOption, DropdownProps } from "@daypicker/react"
 import { CalendarIcon } from "lucide-react"
 import * as React from "react"

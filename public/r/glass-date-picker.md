@@ -4,14 +4,14 @@
 
 ## Installation
 
-  
+
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/glass-date-picker.json
 ```
 
-  
-    
+
+
       - Install required dependencies:
       ```bash
 npm install @base-ui/react @daypicker/react lucide-react
@@ -20,7 +20,7 @@ npm install @base-ui/react @daypicker/react lucide-react
       - Copy and paste the component into your project:
       ```tsx
 // animated/glass-date-picker.tsx
-"use client"
+
 
 import type { DateRange, DropdownOption, DropdownProps } from "@daypicker/react"
 import { CalendarIcon } from "lucide-react"
@@ -410,9 +410,9 @@ export default GlassDatePicker
 ```
 
       - Update the import paths to match your project directory structure.
-    
 
-  
+
+
 
 ---
 

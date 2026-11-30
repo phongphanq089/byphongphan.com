@@ -1,5 +1,3 @@
-"use client"
-
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import { useId, useRef, type PointerEvent, type ReactNode } from "react"
 

@@ -1,5 +1,3 @@
-"use client"
-
 // GlassPopup â the gooey popup, as a building block. A surface (a select's list, a menu, a
 // popover) and the control that opens it are one body of liquid glass: the surface swells out of
 // the whole anchor, a neck gathers between them, thins and snaps, both halves take the jolt, and
