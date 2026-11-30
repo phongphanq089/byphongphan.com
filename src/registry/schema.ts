@@ -8,6 +8,7 @@ export type ComponentSchematicType =
   | "glass-button"
   | "glass-slider"
   | "glass-combobox"
+  | "glass-date-picker"
   | "badge"
   | "card"
   | "unboxing-bucket"

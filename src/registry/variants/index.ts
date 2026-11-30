@@ -10,6 +10,7 @@ import { DRAWER_VARIANTS } from "./drawer-variants"
 import { ELASTIC_SLIDER_VARIANTS } from "./elastic-slider-variants"
 import { GLASS_BUTTON_VARIANTS } from "./glass-button-variants"
 import { GLASS_COMBOBOX_VARIANTS } from "./glass-combobox-variants"
+import { GLASS_DATE_PICKER_VARIANTS } from "./glass-date-picker-variants"
 import { GLASS_DROPDOWN_MENU_VARIANTS } from "./glass-dropdown-menu-variants"
 import { GLASS_POPOVER_VARIANTS } from "./glass-popover-variants"
 import { GLASS_SELECT_VARIANTS } from "./glass-select-variants"
@@ -38,6 +39,7 @@ export * from "./drawer-variants"
 export * from "./elastic-slider-variants"
 export * from "./glass-button-variants"
 export * from "./glass-combobox-variants"
+export * from "./glass-date-picker-variants"
 export * from "./glass-dropdown-menu-variants"
 export * from "./glass-popover-variants"
 export * from "./glass-select-variants"
@@ -80,6 +82,7 @@ export const ALL_VARIANTS: ComponentVariant[] = [
   ...DRAWER_VARIANTS,
   ...GLASS_BUTTON_VARIANTS,
   ...GLASS_COMBOBOX_VARIANTS,
+  ...GLASS_DATE_PICKER_VARIANTS,
   ...GLASS_DROPDOWN_MENU_VARIANTS,
   ...GLASS_POPOVER_VARIANTS,
   ...GLASS_SELECT_VARIANTS,
@@ -117,6 +120,7 @@ export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   drawer: DRAWER_VARIANTS,
   "glass-button": GLASS_BUTTON_VARIANTS,
   "glass-combobox": GLASS_COMBOBOX_VARIANTS,
+  "glass-date-picker": GLASS_DATE_PICKER_VARIANTS,
   "glass-dropdown-menu": GLASS_DROPDOWN_MENU_VARIANTS,
   "glass-popover": GLASS_POPOVER_VARIANTS,
   "glass-select": GLASS_SELECT_VARIANTS,

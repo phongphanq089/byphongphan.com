@@ -411,7 +411,7 @@ export function GlassComboboxItem({
       data-glass-item=""
       style={resolvedStyle}
       className={cn(
-        "relative flex h-10 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-2xl px-3.5 font-medium outline-none select-none transition-colors duration-100",
+        "relative flex h-10 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-2xl px-3.5 font-medium transition-colors duration-100 outline-none select-none",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40",
         "data-[highlighted]:bg-current/10",
         "data-[selected]:font-semibold",
@@ -480,10 +480,7 @@ export function GlassComboboxEmpty({
   return (
     <ComboboxPrimitive.Empty
       data-slot="glass-combobox-empty"
-      className={cn(
-        "text-center text-sm opacity-60 not-empty:py-4",
-        className
-      )}
+      className={cn("text-center text-sm opacity-60 not-empty:py-4", className)}
       {...props}
     />
   )
@@ -530,10 +527,7 @@ export const createGlassComboboxItems: typeof ComboboxPrimitive.createItems =
 export const useGlassComboboxFilter: typeof ComboboxPrimitive.useFilter =
   ComboboxPrimitive.useFilter
 
-export {
-  ComboboxPrimitive,
-  GlassComboboxContent as GlassComboboxPopup,
-}
+export { ComboboxPrimitive, GlassComboboxContent as GlassComboboxPopup }
 export default GlassCombobox
 
 ```

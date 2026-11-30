@@ -16,6 +16,7 @@ import { DrawerSchematic } from "./drawer-schematic"
 import { ElasticSliderSchematic } from "./elastic-slider-schematic"
 import { GlassButtonSchematic } from "./glass-button-schematic"
 import { GlassComboboxSchematic } from "./glass-combobox-schematic"
+import { GlassDatePickerSchematic } from "./glass-date-picker-schematic"
 import { GlassDropdownMenuSchematic } from "./glass-dropdown-menu-schematic"
 import { GlassPopoverSchematic } from "./glass-popover-schematic"
 import { GlassSelectSchematic } from "./glass-select-schematic"
@@ -51,6 +52,7 @@ export * from "./drawer-schematic"
 export * from "./elastic-slider-schematic"
 export * from "./glass-button-schematic"
 export * from "./glass-combobox-schematic"
+export * from "./glass-date-picker-schematic"
 export * from "./glass-dropdown-menu-schematic"
 export * from "./glass-popover-schematic"
 export * from "./glass-select-schematic"
@@ -87,6 +89,7 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   "glass-button": GlassButtonSchematic,
   "glass-slider": GlassSliderSchematic,
   "glass-combobox": GlassComboboxSchematic,
+  "glass-date-picker": GlassDatePickerSchematic,
   badge: BadgeSchematic,
   card: CardSchematic,
   "unboxing-bucket": UnboxingBucketSchematic,

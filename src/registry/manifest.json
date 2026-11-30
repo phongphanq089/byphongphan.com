@@ -176,6 +176,10 @@
       "slug": "glass-combobox"
     },
     {
+      "category": "glass",
+      "slug": "glass-date-picker"
+    },
+    {
       "category": "button",
       "slug": "slide-to-unlock"
     }

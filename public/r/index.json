@@ -308,6 +308,18 @@
     "registryDependencies": []
   },
   {
+    "name": "glass-date-picker",
+    "type": "registry:component",
+    "title": "Glass Date Picker",
+    "description": "WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) with stretch, morph, and grow opening physics.",
+    "dependencies": [
+      "@base-ui/react",
+      "@daypicker/react",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "slide-to-unlock",
     "type": "registry:component",
     "title": "Slide to Unlock",

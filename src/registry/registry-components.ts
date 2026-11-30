@@ -12,6 +12,7 @@ import {
   FlipClockSchematic,
   GlassButtonSchematic,
   GlassComboboxSchematic,
+  GlassDatePickerSchematic,
   GlassDropdownMenuSchematic,
   GlassPopoverSchematic,
   GlassSelectSchematic,
@@ -782,6 +783,66 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
         path: "animated/glass-combobox.tsx",
         type: "registry:component",
         target: "components/glass-combobox.tsx",
+      },
+      {
+        path: "animated/liquid-glass/glass-popup.tsx",
+        type: "registry:component",
+        target: "components/liquid-glass/glass-popup.tsx",
+      },
+      {
+        path: "animated/liquid-glass/glass-layer.tsx",
+        type: "registry:component",
+        target: "components/liquid-glass/glass-layer.tsx",
+      },
+      {
+        path: "animated/liquid-glass/engine.ts",
+        type: "registry:component",
+        target: "components/liquid-glass/engine.ts",
+      },
+      {
+        path: "animated/liquid-glass/dom-snapshot.ts",
+        type: "registry:component",
+        target: "components/liquid-glass/dom-snapshot.ts",
+      },
+    ],
+  },
+  {
+    name: "glass-date-picker",
+    title: "Glass Date Picker",
+    description:
+      "WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) with stretch, morph, and grow opening physics.",
+    type: "registry:component",
+    category: "glass",
+    schematic: GlassDatePickerSchematic,
+    schematicType: "glass-date-picker",
+    isNew: true,
+    dependencies: ["@base-ui/react", "@daypicker/react", "lucide-react"],
+    registryDependencies: [],
+    files: [
+      {
+        path: "animated/glass-date-picker.tsx",
+        type: "registry:component",
+        target: "components/glass-date-picker.tsx",
+      },
+      {
+        path: "animated/glass-popover.tsx",
+        type: "registry:component",
+        target: "components/glass-popover.tsx",
+      },
+      {
+        path: "animated/glass-combobox.tsx",
+        type: "registry:component",
+        target: "components/glass-combobox.tsx",
+      },
+      {
+        path: "animated/button/glass-button.tsx",
+        type: "registry:component",
+        target: "components/button/glass-button.tsx",
+      },
+      {
+        path: "ui/calendar.tsx",
+        type: "registry:ui",
+        target: "components/ui/calendar.tsx",
       },
       {
         path: "animated/liquid-glass/glass-popup.tsx",

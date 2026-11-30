@@ -772,6 +772,68 @@
       ]
     },
     {
+      "name": "glass-date-picker",
+      "type": "registry:component",
+      "title": "Glass Date Picker",
+      "description": "WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) with stretch, morph, and grow opening physics.",
+      "category": "glass",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react",
+        "@daypicker/react",
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/animated/glass-date-picker.tsx",
+          "type": "registry:component",
+          "target": "components/glass-date-picker.tsx"
+        },
+        {
+          "path": "src/registry/animated/glass-popover.tsx",
+          "type": "registry:component",
+          "target": "components/glass-popover.tsx"
+        },
+        {
+          "path": "src/registry/animated/glass-combobox.tsx",
+          "type": "registry:component",
+          "target": "components/glass-combobox.tsx"
+        },
+        {
+          "path": "src/registry/animated/button/glass-button.tsx",
+          "type": "registry:component",
+          "target": "components/button/glass-button.tsx"
+        },
+        {
+          "path": "src/registry/ui/calendar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/calendar.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/glass-popup.tsx",
+          "type": "registry:component",
+          "target": "components/liquid-glass/glass-popup.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
+          "type": "registry:component",
+          "target": "components/liquid-glass/glass-layer.tsx"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/engine.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/engine.ts"
+        },
+        {
+          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
+          "type": "registry:component",
+          "target": "components/liquid-glass/dom-snapshot.ts"
+        }
+      ]
+    },
+    {
       "name": "slide-to-unlock",
       "type": "registry:component",
       "title": "Slide to Unlock",
