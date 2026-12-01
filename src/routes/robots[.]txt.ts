@@ -7,10 +7,16 @@ export const Route = createFileRoute("/robots.txt")({
     handlers: {
       GET: async () => {
         const host = import.meta.env.VITE_SITE_URL || siteConfig.url
-        const robots = `User-agent: *
-					Allow: /
-					Disallow: /admin
-					Sitemap: ${host.replace(/\/$/, "")}/sitemap.xml`
+        const robots = [
+          "User-agent: *",
+          "Allow: /",
+          "Disallow: /admin",
+          "",
+          "User-agent: Google-Extended",
+          "Allow: /",
+          "",
+          `Sitemap: ${host.replace(/\/$/, "")}/sitemap.xml`,
+        ].join("\n")
         return new Response(robots, {
           headers: {
             "Content-Type": "text/plain",
