@@ -1,5 +1,3 @@
-"use client"
-
 // GlassPopup â the gooey popup, as a building block. A surface (a select's list, a menu, a
 // popover) and the control that opens it are one body of liquid glass: the surface swells out of
 // the whole anchor, a neck gathers between them, thins and snaps, both halves take the jolt, and
@@ -363,6 +361,7 @@ function createMorph(
   /** And how much covers the surface: the card's, or nearly all of it under a painted control, so the list keeps its colour. */
   let cardCover = CARD.tint
   let panelRadius = 24
+  let anchorRadius = 999
 
   const isOpen = () =>
     !!content &&
@@ -1261,7 +1260,7 @@ function createMorph(
       cy: s.body.cy - box.T,
       hx: s.body.hx,
       hy: s.body.hy,
-      radius: 999,
+      radius: anchorRadius,
       bodyX: 0,
       blob: s.blob,
       bevel: DESIGN_HEIGHT * 0.42,
@@ -1465,6 +1464,7 @@ function createMorph(
     }
     const tone = light ? "light" : "dark"
     if (host.dataset.glassTone !== tone) host.dataset.glassTone = tone
+    anchorRadius = parseFloat(getComputedStyle(host).borderTopLeftRadius) || 999
     if (content) {
       if (content.dataset.glassTone !== tone) content.dataset.glassTone = tone
       panelRadius =

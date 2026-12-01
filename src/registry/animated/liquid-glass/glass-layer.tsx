@@ -1,5 +1,3 @@
-"use client"
-
 // GlassLayer â turns any positioned element (a button, a link, a pill) into liquid glass.
 // Put it as the FIRST child of the host and mark the host with `data-glass-host`:
 //

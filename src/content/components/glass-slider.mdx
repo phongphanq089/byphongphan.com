@@ -1,0 +1,91 @@
+---
+title: Glass Slider
+description: WebGL2 SDF liquid glass slider built natively on @base-ui/react/slider where the resting pill morphs into a refracting glass lens with velocity-driven squash and stretch.
+component: true
+badge: Base UI
+---
+
+<ComponentPreview name="glass-slider-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="glass-slider" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install required dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react three lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="glass-slider" title="components/glass-slider.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import { Volume2Icon, VolumeXIcon } from "lucide-react"
+import { useState } from "react"
+
+import { GlassSlider } from "@/components/glass-slider"
+```
+
+```tsx
+export function VolumeSlider() {
+  const [volume, setVolume] = useState(64)
+
+  return (
+    <GlassSlider
+      label="Volume"
+      value={volume}
+      onValueChange={setVolume}
+      startIcon={<VolumeXIcon />}
+      endIcon={<Volume2Icon />}
+      formatValue={(v) => `${Math.round(v)}%`}
+    />
+  )
+}
+```
+
+---
+
+## Features
+
+- **Native `@base-ui/react/slider` Accessibility**: Preserves keyboard stepping, screen-reader labels, form `name` submission, and focus-visible rings.
+- **Resting Pill to Refracting Lens Morph**: At rest (`restFrost={1}`), the thumb is a crisp frosted pill; when pressed, it expands into a clear WebGL2 SDF lens that bends the track beneath it.
+- **Velocity-Driven Squash & Stretch**: Dragging quickly stretches the lens horizontally along its motion vector using damped spring physics.
+- **Configurable Optics**: Tune `refraction`, `dispersion`, `rimIntensity`, `magnification`, `restFrost`, and custom track `color`.
+
+---
+
+## API Reference
+
+### GlassSlider
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `number` | `undefined` | Controlled slider value. |
+| `defaultValue` | `number` | `50` | Initial uncontrolled value. |
+| `onValueChange` | `(value: number) => void` | `undefined` | Callback fired when the value changes. |
+| `min` | `number` | `0` | Minimum slider value. |
+| `max` | `number` | `100` | Maximum slider value. |
+| `step` | `number` | `1` | Step increment. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Track and lens scale preset. |
+| `color` | `string` | `undefined` | Filled track accent color (hex, `rgb()`, or named color). |
+| `restFrost` | `number` | `1` | Resting frost (`1` = white pill, `0` = clear glass). |
+| `refraction` | `number` | `37` | Lens edge refraction strength. |
+| `dispersion` | `number` | `0.12` | Chromatic dispersion intensity at the rim. |

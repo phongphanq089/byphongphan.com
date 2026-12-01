@@ -1,0 +1,82 @@
+---
+title: Glass Button
+description: WebGL2 SDF liquid glass button built natively on @base-ui/react/button that swells under the pointer, grows on press, and stretches like gel when held and dragged.
+component: true
+badge: Base UI
+---
+
+<ComponentPreview name="glass-button-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="glass-button" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install required dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="glass-button" title="components/button/glass-button.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import { ArrowRightIcon } from "lucide-react"
+
+import { GlassButton } from "@/components/button/glass-button"
+```
+
+```tsx
+export function ActionBar() {
+  return (
+    <div className="flex items-center gap-3">
+      <GlassButton icon={<ArrowRightIcon />}>Get started</GlassButton>
+      <GlassButton material="tinted" className="bg-sky-500 text-white">
+        Save
+      </GlassButton>
+    </div>
+  )
+}
+```
+
+---
+
+## Features
+
+- **Native `@base-ui/react/button` Accessibility**: Full keyboard, disabled, focus-visible, and `asChild` support.
+- **Gel-Like Pull Physics**: Holding and dragging stretches the glass along the pointer (`pull={true}`) before springing back into place.
+- **Clear & Tinted Materials**: `material="clear"` refracts the live page behind the button; `material="tinted"` takes any Tailwind background color class while keeping liquid specular highlights.
+- **Zero-WebGL2 Fallback**: Gracefully falls back to frosted CSS glass when WebGL2 is unavailable.
+
+---
+
+## API Reference
+
+### GlassButton
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `material` | `"clear" \| "tinted"` | `"clear"` | Liquid glass surface material. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Button height and padding preset. |
+| `icon` | `React.ReactNode` | `undefined` | Optional icon rendered alongside the label. |
+| `iconPosition` | `"start" \| "end"` | `"end"` | Position of the `icon` relative to `children`. |
+| `tint` | `number` | `undefined` | Backdrop tint opacity (`0-1`) for `clear` glass. |
+| `pull` | `boolean` | `true` | Enables elastic drag-pull physics on pointer hold. |
+| `asChild` | `boolean` | `false` | Attaches liquid glass onto a single child element (e.g. a router `Link`). |

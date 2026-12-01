@@ -35,8 +35,57 @@ export const ElasticSliderDemo = lazyWithRetry(() =>
 export const FlipClockDemo = lazyWithRetry(() =>
   import("./time-scrubber-demo").then((m) => ({ default: m.TimeScrubberDemo }))
 )
+export const GlassButtonDemo = lazyWithRetry(() =>
+  import("./glass-button-demo").then((m) => ({
+    default: m.GlassButtonDemo,
+  }))
+)
+export const GlassCheckboxDemo = lazyWithRetry(() =>
+  import("./glass-checkbox-demo").then((m) => ({
+    default: m.GlassCheckboxDemo,
+  }))
+)
+export const GlassComboboxDemo = lazyWithRetry(() =>
+  import("./glass-combobox-demo").then((m) => ({
+    default: m.GlassComboboxDemo,
+  }))
+)
+export const GlassDatePickerDemo = lazyWithRetry(() =>
+  import("./glass-date-picker-demo").then((m) => ({
+    default: m.GlassDatePickerDemo,
+  }))
+)
+export const GlassDropdownMenuDemo = lazyWithRetry(() =>
+  import("./glass-dropdown-menu-demo").then((m) => ({
+    default: m.GlassDropdownMenuDemo,
+  }))
+)
+export const GlassGroupDemo = lazyWithRetry(() =>
+  import("./glass-group-demo").then((m) => ({
+    default: m.GlassGroupDemo,
+  }))
+)
+export const GlassPopoverDemo = lazyWithRetry(() =>
+  import("./glass-popover-demo").then((m) => ({
+    default: m.GlassPopoverDemo,
+  }))
+)
+export const GlassRadioDemo = lazyWithRetry(() =>
+  import("./glass-radio-demo").then((m) => ({
+    default: m.GlassRadioDemo,
+  }))
+)
 export const GlassSelectDemo = lazyWithRetry(() =>
   import("./glass-select-demo").then((m) => ({ default: m.GlassSelectDemo }))
+)
+export const GlassSliderDemo = lazyWithRetry(() =>
+  import("./glass-slider-demo").then((m) => ({ default: m.GlassSliderDemo }))
+)
+export const GlassSwitchDemo = lazyWithRetry(() =>
+  import("./glass-switch-demo").then((m) => ({ default: m.GlassSwitchDemo }))
+)
+export const GlassTabsDemo = lazyWithRetry(() =>
+  import("./glass-tabs-demo").then((m) => ({ default: m.GlassTabsDemo }))
 )
 export const TimeScrubberDemo = lazyWithRetry(() =>
   import("./time-scrubber-demo").then((m) => ({ default: m.TimeScrubberDemo }))
@@ -123,8 +172,30 @@ export const UnderlineToBackgroundDemo = lazyWithRetry(() =>
 
 export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   select: SelectDemo,
+  "glass-button": GlassButtonDemo,
+  "glass-button-demo": GlassButtonDemo,
+  "glass-checkbox": GlassCheckboxDemo,
+  "glass-checkbox-demo": GlassCheckboxDemo,
+  "glass-combobox": GlassComboboxDemo,
+  "glass-combobox-demo": GlassComboboxDemo,
+  "glass-date-picker": GlassDatePickerDemo,
+  "glass-date-picker-demo": GlassDatePickerDemo,
+  "glass-dropdown-menu": GlassDropdownMenuDemo,
+  "glass-dropdown-menu-demo": GlassDropdownMenuDemo,
+  "glass-group": GlassGroupDemo,
+  "glass-group-demo": GlassGroupDemo,
+  "glass-popover": GlassPopoverDemo,
+  "glass-popover-demo": GlassPopoverDemo,
+  "glass-radio": GlassRadioDemo,
+  "glass-radio-demo": GlassRadioDemo,
   "glass-select": GlassSelectDemo,
   "glass-select-demo": GlassSelectDemo,
+  "glass-slider": GlassSliderDemo,
+  "glass-slider-demo": GlassSliderDemo,
+  "glass-switch": GlassSwitchDemo,
+  "glass-switch-demo": GlassSwitchDemo,
+  "glass-tabs": GlassTabsDemo,
+  "glass-tabs-demo": GlassTabsDemo,
   badge: BadgeDemo,
   "badge-demo": BadgeDemo,
   card: CardDemo,

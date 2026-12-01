@@ -1,0 +1,99 @@
+---
+title: Glass Popover
+description: WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover where a pill trigger morphs into a floating glass card and returns letter by letter on close.
+component: true
+badge: Base UI
+---
+
+<ComponentPreview name="glass-popover-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="glass-popover" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install required dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="glass-popover" title="components/glass-popover.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import {
+  GlassPopover,
+  GlassPopoverClose,
+  GlassPopoverContent,
+  GlassPopoverDescription,
+  GlassPopoverTitle,
+  GlassPopoverTrigger,
+} from "@/components/glass-popover"
+```
+
+```tsx
+export function DeployPopover() {
+  return (
+    <GlassPopover opening="morph" from="bottom">
+      <GlassPopoverTrigger>Deploy</GlassPopoverTrigger>
+      <GlassPopoverContent over="center">
+        <GlassPopoverTitle>Deploy Build</GlassPopoverTitle>
+        <GlassPopoverDescription>
+          Choose a target environment for release v2.4.
+        </GlassPopoverDescription>
+        <GlassPopoverClose variant="quiet">Stage to Preview</GlassPopoverClose>
+        <GlassPopoverClose variant="solid">Ship to Production</GlassPopoverClose>
+      </GlassPopoverContent>
+    </GlassPopover>
+  )
+}
+```
+
+---
+
+## Features
+
+- **Native `@base-ui/react/popover` Accessibility**: Full focus management, Escape dismissal, outside press handling, and ARIA attributes.
+- **Morphing Surface & Letter Reveal**: In `morph` mode, the trigger unfolds into a floating card (`over="center"` or `over="edge"`) and its label returns letter by letter on close via `spellLabel`.
+- **Interactive Surface Lighting**: `GlassPopoverClose` carries `data-glass-pick=""` so pressing an action lights up the WebGL2 glass surface where the press lands.
+- **Three Opening Modes**: Supports `morph` (default), `stretch`, and `grow`, with graceful CSS frosted-glass fallback when WebGL2 is unavailable.
+
+---
+
+## API Reference
+
+### GlassPopover
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `opening` | `"morph" \| "stretch" \| "grow"` | `"morph"` | Opening transition preset. |
+| `from` | `"top" \| "bottom"` | `"bottom"` | Direction the surface arrives from when `opening="morph"`. |
+| `matchWidth` | `boolean` | `false` | Match popup width to the trigger width. |
+| `open` | `boolean` | `undefined` | Controlled open state. |
+| `defaultOpen` | `boolean` | `false` | Initial uncontrolled open state. |
+| `onOpenChange` | `(open: boolean) => void` | `undefined` | Callback fired when the open state changes. |
+
+### GlassPopoverContent
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `over` | `"center" \| "edge"` | `"center"` | Placement over the trigger in `morph` mode. |
+| `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Preferred side when `over="edge"` or `opening="stretch" \| "grow"`. |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment relative to the trigger. |

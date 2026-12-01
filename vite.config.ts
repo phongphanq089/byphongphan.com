@@ -128,6 +128,9 @@ const config = defineConfig({
       "svg-path-commander",
       "maplibre-gl",
       "@tanstack/react-table",
+      "three",
+      "three/webgpu",
+      "three/tsl",
     ],
   },
   plugins: [

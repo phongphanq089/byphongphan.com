@@ -1,0 +1,84 @@
+---
+title: Glass Radio
+description: WebGL2 SDF liquid glass radio group built natively on @base-ui/react/radio-group and @base-ui/react/radio with refracting glass caps and CSS fallback.
+component: true
+badge: Base UI
+---
+
+<ComponentPreview name="glass-radio-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="glass-radio" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install required dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react three" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="glass-radio" title="components/glass-radio.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import { useState } from "react"
+
+import { GlassRadioGroup, GlassRadioItem } from "@/components/glass-radio"
+```
+
+```tsx
+export function PlanPicker() {
+  const [plan, setPlan] = useState("pro")
+
+  return (
+    <GlassRadioGroup
+      value={plan}
+      onValueChange={(next) => setPlan(String(next))}
+    >
+      <GlassRadioItem value="starter" label="Starter" />
+      <GlassRadioItem value="pro" label="Pro Studio" />
+    </GlassRadioGroup>
+  )
+}
+```
+
+---
+
+## Features
+
+- **Native `@base-ui/react/radio-group` & `radio`**: Full roving tabindex arrow-key navigation, form submission, and ARIA semantics.
+- **Shared `useGlassCap` Renderer**: Refracting glass cap over a recessed circular well with spring-scaled inner indicator dot.
+- **Vertical & Horizontal Layouts**: Switch effortlessly with `orientation="vertical" | "horizontal"`.
+
+---
+
+## API Reference
+
+### GlassRadioGroup
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `unknown` | `undefined` | Controlled selected value. |
+| `defaultValue` | `unknown` | `undefined` | Initial uncontrolled value. |
+| `onValueChange` | `(value: unknown) => void` | `undefined` | Callback fired when selection changes. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Group layout direction. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Radio cap size (`18px`, `22px`, `28px`). |
+| `color` | `string` | `undefined` | Selected accent color (hex, `rgb()`, or named color). |
+| `swell` | `number` | `1.18` | Glass cap press swell multiplier. |

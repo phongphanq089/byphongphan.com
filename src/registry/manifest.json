@@ -156,6 +156,50 @@
       "slug": "glass-select"
     },
     {
+      "category": "glass",
+      "slug": "glass-dropdown-menu"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-popover"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-button"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-slider"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-combobox"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-date-picker"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-checkbox"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-radio"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-switch"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-tabs"
+    },
+    {
+      "category": "glass",
+      "slug": "glass-group"
+    },
+    {
       "category": "button",
       "slug": "slide-to-unlock"
     }
