@@ -14,7 +14,6 @@ import {
 } from "../model/unified-registry.adapter"
 import { useStudioStore } from "../store/studio-store"
 import { StudioCanvasBackground } from "./studio-canvas-background"
-import { StudioPropsCustomizer } from "./studio-props-customizer"
 
 interface StudioCanvasProps {
   item: StudioItem
@@ -138,9 +137,6 @@ function HookCodeStage({
 export function StudioCanvas({ item }: StudioCanvasProps) {
   const storedVariantId = useStudioStore((state) => state.activeVariantId)
   const activeVariantId = storedVariantId ?? item.variants?.[0]?.id
-  const customizerValues = useStudioStore((state) => state.customizerValues)
-  const setCustomizerValue = useStudioStore((state) => state.setCustomizerValue)
-  const resetCustomizer = useStudioStore((state) => state.resetCustomizer)
 
   const isBlock = item.collection === "blocks"
   const isFullBleed = resolveCanvasLayout(item) === "full"
@@ -175,16 +171,6 @@ export function StudioCanvas({ item }: StudioCanvasProps) {
           <LiveStage item={item} variantId={activeVariantId} />
         </div>
       )}
-
-      {item.controls && item.controls.length > 0 ? (
-        <StudioPropsCustomizer
-          controls={item.controls}
-          values={customizerValues}
-          onChange={setCustomizerValue}
-          onReset={resetCustomizer}
-          className={hasVariants ? "bottom-16" : "bottom-3.5"}
-        />
-      ) : null}
     </StudioCanvasBackground>
   )
 }

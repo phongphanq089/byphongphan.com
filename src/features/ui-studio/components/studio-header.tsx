@@ -13,21 +13,9 @@ import {
 } from "@phosphor-icons/react"
 import { Link } from "@tanstack/react-router"
 import { play } from "cuelume"
+import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useState } from "react"
 
-import {
-  GlassDropdownMenu,
-  GlassDropdownMenuContent,
-  GlassDropdownMenuItem,
-  GlassDropdownMenuLinkItem,
-  GlassDropdownMenuSeparator,
-  GlassDropdownMenuTrigger,
-} from "@/registry/animated/glass-dropdown-menu"
-import {
-  GlassGroup,
-  GlassGroupItem,
-  GlassGroupSeparator,
-} from "@/registry/animated/glass-group"
 import { Button } from "@/registry/ui/button"
 import {
   Drawer,
@@ -39,6 +27,11 @@ import {
 } from "@/registry/ui/drawer"
 import { cn } from "@/shared/lib/utils"
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   Kbd,
   ModeToggle,
   Tooltip,
@@ -51,20 +44,30 @@ import { GitHubStarButton } from "@/widgets/profile-header"
 
 import type { StudioItem } from "../model/types"
 import { useStudioStore } from "../store/studio-store"
+import { StudioPropsCustomizer } from "./studio-props-customizer"
 
 interface StudioHeaderProps {
   activeItem: StudioItem | null
 }
 
-const GLASS_SURFACE =
-  "border border-black/10 bg-white/90 text-neutral-900 dark:border-white/12 dark:bg-neutral-900/95 dark:text-white"
-const GLASS_SURFACE_ACTIVE =
-  "border border-transparent bg-foreground text-background dark:bg-foreground dark:text-background"
-const GLASS_ICON_ITEM = "size-8 px-0"
-const GLASS_ICON_ITEM_ACTIVE =
-  "bg-foreground text-background hover:opacity-90 dark:bg-foreground dark:text-background"
-const GLASS_EMBEDDED_TRIGGER =
-  "size-8 rounded-full border-0 bg-transparent text-current shadow-none hover:bg-transparent hover:opacity-75 dark:bg-transparent dark:hover:bg-transparent"
+const HEADER_SPRING = {
+  type: "spring" as const,
+  stiffness: 420,
+  damping: 30,
+  mass: 0.7,
+}
+
+const PILL_TRACK =
+  "flex items-center gap-1.5 rounded-lg border border-black/[0.035] bg-background p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.98)] backdrop-blur-md dark:border-white/[0.055] dark:bg-background dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
+
+const PILL_ITEM_BASE =
+  "relative flex h-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md text-[#161618] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-[#F3F3F4]"
+
+const PILL_ITEM_IDLE =
+  "bg-muted border dark:border-white/[0.055] dark:bg-[#202023]  dark:shadow-[0_3px_9px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.035),inset_0_2px_0_rgba(255,255,255,0.15)]"
+
+const PILL_ITEM_ACTIVE =
+  "bg-muted border dark:border-white/[0.055]  shadow-[0_7px_18px_rgba(32,32,36,0.14),0_1px_2px_rgba(32,32,36,0.08),inset_0_2px_0_rgba(255,255,255,0.98)] dark:bg-[#29292C] dark:shadow-[0_7px_18px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_2px_0_rgba(255,255,255,0.18)]"
 
 /**
  * Fixed, borderless floating studio header:
@@ -79,6 +82,9 @@ export function StudioHeader({ activeItem }: StudioHeaderProps) {
   const toggleDocs = useStudioStore((state) => state.toggleDocs)
   const toggleCode = useStudioStore((state) => state.toggleCode)
   const storedVariantId = useStudioStore((state) => state.activeVariantId)
+  const customizerValues = useStudioStore((state) => state.customizerValues)
+  const setCustomizerValue = useStudioStore((state) => state.setCustomizerValue)
+  const resetCustomizer = useStudioStore((state) => state.resetCustomizer)
 
   const [installOpen, setInstallOpen] = useState(false)
 
@@ -96,274 +102,360 @@ export function StudioHeader({ activeItem }: StudioHeaderProps) {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex items-center justify-between gap-2 px-3 py-3 select-none sm:px-8 sm:py-3.5">
-        {/* Top-left: Liquid Glass Sidebar Toggle + All Items */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 py-3 select-none sm:top-3 sm:px-8 sm:py-3.5">
+        {/* Top-left: Sidebar Toggle + All Items */}
         <div className="pointer-events-auto flex items-center">
-          <GlassGroup size="md" aria-label="Studio navigation">
-            <GlassGroup material="tinted" className={GLASS_SURFACE}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <GlassGroupItem
-                    aria-label="Toggle sidebar (Ctrl+B)"
-                    aria-expanded={sidebarOpen}
-                    onClick={() => {
-                      play("tap", { emphasis: "subtle" })
-                      toggleSidebar()
-                    }}
-                    className={cn(
-                      GLASS_ICON_ITEM,
-                      sidebarOpen && "text-foreground"
-                    )}
-                  >
-                    <SidebarSimpleIcon
-                      size={20}
-                      weight="fill"
-                      aria-hidden="true"
-                    />
-                  </GlassGroupItem>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" className="text-[11px]">
-                  {sidebarOpen ? "Close sidebar" : "Open sidebar"}{" "}
-                  <Kbd className="ml-1 font-mono text-[10px]">Ctrl+B</Kbd>
-                </TooltipContent>
-              </Tooltip>
-            </GlassGroup>
-
-            <GlassGroup
-              material="tinted"
-              className={!activeItem ? GLASS_SURFACE_ACTIVE : GLASS_SURFACE}
-            >
-              <GlassGroupItem asChild>
-                <Link
-                  to="/ui"
-                  onClick={() => play("tap", { emphasis: "subtle" })}
-                  aria-current={!activeItem ? "page" : undefined}
+          <div aria-label="Studio navigation" className={PILL_TRACK}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <motion.button
+                  layout
+                  type="button"
+                  aria-label="Toggle sidebar (Ctrl+B)"
+                  aria-expanded={sidebarOpen}
+                  whileHover={sidebarOpen ? undefined : { scale: 1.045 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={HEADER_SPRING}
+                  onClick={() => {
+                    play("tap", { emphasis: "subtle" })
+                    toggleSidebar()
+                  }}
+                  className={cn(
+                    PILL_ITEM_BASE,
+                    "w-9",
+                    sidebarOpen ? PILL_ITEM_ACTIVE : PILL_ITEM_IDLE
+                  )}
                 >
-                  <SquaresFourIcon size={16} aria-hidden="true" />
-                  <span>All Items</span>
-                </Link>
-              </GlassGroupItem>
-            </GlassGroup>
-          </GlassGroup>
+                  <SidebarSimpleIcon
+                    size={18}
+                    weight="fill"
+                    aria-hidden="true"
+                  />
+                </motion.button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-[11px]">
+                {sidebarOpen ? "Close sidebar" : "Open sidebar"}{" "}
+                <Kbd className="ml-1 font-mono text-[10px]">Ctrl+B</Kbd>
+              </TooltipContent>
+            </Tooltip>
+
+            <Link
+              to="/ui"
+              onClick={() => play("tap", { emphasis: "subtle" })}
+              aria-current={!activeItem ? "page" : undefined}
+              className={cn(
+                PILL_ITEM_BASE,
+                "gap-1.5 px-3 text-xs font-semibold transition-transform hover:scale-[1.045] active:scale-[0.94]",
+                !activeItem ? PILL_ITEM_ACTIVE : PILL_ITEM_IDLE
+              )}
+            >
+              <SquaresFourIcon size={16} aria-hidden="true" />
+              <span>All Items</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Top-right: Liquid Glass floating action bar */}
+        {/* Top-right: Tactile pill-in-pill action bar */}
         <div className="pointer-events-auto relative flex items-center">
-          {/* Desktop / Tablet (`>= sm`): nested Liquid Glass clusters */}
-          <GlassGroup
-            size="md"
+          {/* Desktop / Tablet (`>= sm`): expanding pill track */}
+          <motion.div
+            layout
+            transition={HEADER_SPRING}
             aria-label="Studio actions"
-            className="hidden sm:inline-flex"
+            className={cn(PILL_TRACK, "hidden sm:flex")}
           >
+            {activeItem?.controls && activeItem.controls.length > 0 ? (
+              <StudioPropsCustomizer
+                controls={activeItem.controls}
+                settingsConfig={activeItem.settingsConfig}
+                values={customizerValues}
+                onChange={setCustomizerValue}
+                onReset={resetCustomizer}
+                side="bottom"
+                align="end"
+              />
+            ) : null}
+
             {activeItem ? (
               <>
-                <GlassGroup
-                  material="tinted"
-                  className={installOpen ? GLASS_SURFACE_ACTIVE : GLASS_SURFACE}
+                <motion.button
+                  layout
+                  type="button"
+                  aria-expanded={installOpen}
+                  whileHover={installOpen ? undefined : { scale: 1.045 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={HEADER_SPRING}
+                  onClick={() => {
+                    play("tap", { emphasis: "subtle" })
+                    setInstallOpen(true)
+                  }}
+                  className={cn(
+                    PILL_ITEM_BASE,
+                    "gap-1.5 px-3 text-xs font-semibold",
+                    installOpen ? PILL_ITEM_ACTIVE : PILL_ITEM_IDLE
+                  )}
                 >
-                  <GlassGroupItem
-                    aria-expanded={installOpen}
-                    onClick={() => {
-                      play("tap", { emphasis: "subtle" })
-                      setInstallOpen(true)
-                    }}
-                  >
-                    <TerminalIcon size={16} aria-hidden="true" />
-                    <span>Install</span>
-                  </GlassGroupItem>
-                </GlassGroup>
+                  <TerminalIcon size={15} aria-hidden="true" />
+                  <span>Install</span>
+                </motion.button>
 
-                <GlassGroup material="tinted" className={GLASS_SURFACE}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <motion.button
+                      layout
+                      type="button"
+                      whileHover={{ scale: 1.045 }}
+                      whileTap={{ scale: 0.94 }}
+                      transition={HEADER_SPRING}
+                      onClick={() => {
+                        play("tap", { emphasis: "subtle" })
+                        openCommandMenu()
+                      }}
+                      aria-label="Search studio items"
+                      className={cn(PILL_ITEM_BASE, "w-9", PILL_ITEM_IDLE)}
+                    >
+                      <MagnifyingGlassIcon size={16} aria-hidden="true" />
+                    </motion.button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-[11px]">
+                    Search{" "}
+                    <Kbd className="ml-1 font-mono text-[10px]">Ctrl+K</Kbd>
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link
+                      to="/blocks-preview/$slug"
+                      params={{ slug: activeItem.slug }}
+                      search={
+                        activeVariant
+                          ? { variant: activeVariant.id }
+                          : undefined
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => play("tap", { emphasis: "subtle" })}
+                      aria-label="Fullscreen preview"
+                      className={cn(
+                        PILL_ITEM_BASE,
+                        "w-9 transition-transform hover:scale-[1.045] active:scale-[0.94]",
+                        PILL_ITEM_IDLE
+                      )}
+                    >
+                      <CornersOutIcon size={16} aria-hidden="true" />
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-[11px]">
+                    Fullscreen Preview
+                  </TooltipContent>
+                </Tooltip>
+
+                {hasDocs ? (
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <GlassGroupItem
+                      <motion.button
+                        layout
+                        type="button"
                         onClick={() => {
                           play("tap", { emphasis: "subtle" })
-                          openCommandMenu()
+                          toggleDocs()
                         }}
-                        aria-label="Search studio items"
-                        className={GLASS_ICON_ITEM}
-                      >
-                        <MagnifyingGlassIcon size={17} aria-hidden="true" />
-                      </GlassGroupItem>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" className="text-[11px]">
-                      Search{" "}
-                      <Kbd className="ml-1 font-mono text-[10px]">Ctrl+K</Kbd>
-                    </TooltipContent>
-                  </Tooltip>
-
-                  <GlassGroupSeparator />
-
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <GlassGroupItem
-                        asChild
-                        aria-label="Fullscreen preview"
-                        className={GLASS_ICON_ITEM}
-                      >
-                        <Link
-                          to="/blocks-preview/$slug"
-                          params={{ slug: activeItem.slug }}
-                          search={
-                            activeVariant
-                              ? { variant: activeVariant.id }
-                              : undefined
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => play("tap", { emphasis: "subtle" })}
-                        >
-                          <CornersOutIcon size={17} aria-hidden="true" />
-                        </Link>
-                      </GlassGroupItem>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" className="text-[11px]">
-                      Fullscreen Preview
-                    </TooltipContent>
-                  </Tooltip>
-
-                  {hasDocs ? (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <GlassGroupItem
-                          onClick={() => {
-                            play("tap", { emphasis: "subtle" })
-                            toggleDocs()
-                          }}
-                          aria-label="Toggle documentation"
-                          aria-pressed={panel === "docs"}
-                          className={cn(
-                            GLASS_ICON_ITEM,
-                            panel === "docs" && GLASS_ICON_ITEM_ACTIVE
-                          )}
-                        >
-                          <BookOpenIcon size={17} aria-hidden="true" />
-                        </GlassGroupItem>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" className="text-[11px]">
-                        Documentation{" "}
-                        <Kbd className="ml-1 font-mono text-[10px]">F</Kbd>
-                      </TooltipContent>
-                    </Tooltip>
-                  ) : null}
-
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <GlassGroupItem
-                        onClick={() => {
-                          play("tap", { emphasis: "subtle" })
-                          toggleCode()
-                        }}
-                        aria-label="Toggle source code"
-                        aria-pressed={panel === "code"}
+                        aria-label="Toggle documentation"
+                        aria-pressed={panel === "docs"}
+                        whileHover={
+                          panel === "docs" ? undefined : { scale: 1.045 }
+                        }
+                        whileTap={{ scale: 0.94 }}
+                        transition={HEADER_SPRING}
                         className={cn(
-                          GLASS_ICON_ITEM,
-                          panel === "code" && GLASS_ICON_ITEM_ACTIVE
+                          PILL_ITEM_BASE,
+                          "justify-start pl-2.5",
+                          panel === "docs"
+                            ? cn("gap-1.5 pr-3.5", PILL_ITEM_ACTIVE)
+                            : cn("w-9", PILL_ITEM_IDLE)
                         )}
                       >
-                        <CodeIcon size={17} aria-hidden="true" />
-                      </GlassGroupItem>
+                        <BookOpenIcon size={16} aria-hidden="true" />
+                        <AnimatePresence initial={false}>
+                          {panel === "docs" && (
+                            <motion.span
+                              layout
+                              initial={{ opacity: 0, x: -6 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, x: -6 }}
+                              transition={HEADER_SPRING}
+                              className="text-xs font-semibold whitespace-nowrap"
+                            >
+                              Docs
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
+                      </motion.button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom" className="text-[11px]">
-                      Source Code{" "}
-                      <Kbd className="ml-1 font-mono text-[10px]">C</Kbd>
+                      Documentation{" "}
+                      <Kbd className="ml-1 font-mono text-[10px]">F</Kbd>
                     </TooltipContent>
                   </Tooltip>
-                </GlassGroup>
+                ) : null}
 
-                <GlassGroup material="tinted" className={GLASS_SURFACE}>
-                  <ModeToggle className={GLASS_EMBEDDED_TRIGGER} />
-                </GlassGroup>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <motion.button
+                      layout
+                      type="button"
+                      onClick={() => {
+                        play("tap", { emphasis: "subtle" })
+                        toggleCode()
+                      }}
+                      aria-label="Toggle source code"
+                      aria-pressed={panel === "code"}
+                      whileHover={
+                        panel === "code" ? undefined : { scale: 1.045 }
+                      }
+                      whileTap={{ scale: 0.94 }}
+                      transition={HEADER_SPRING}
+                      className={cn(
+                        PILL_ITEM_BASE,
+                        "justify-start pl-2.5",
+                        panel === "code"
+                          ? cn("gap-1.5 pr-3.5", PILL_ITEM_ACTIVE)
+                          : cn("w-9", PILL_ITEM_IDLE)
+                      )}
+                    >
+                      <CodeIcon size={16} aria-hidden="true" />
+                      <AnimatePresence initial={false}>
+                        {panel === "code" && (
+                          <motion.span
+                            layout
+                            initial={{ opacity: 0, x: -6 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -6 }}
+                            transition={HEADER_SPRING}
+                            className="text-xs font-semibold whitespace-nowrap"
+                          >
+                            Code
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </motion.button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-[11px]">
+                    Source Code{" "}
+                    <Kbd className="ml-1 font-mono text-[10px]">C</Kbd>
+                  </TooltipContent>
+                </Tooltip>
+
+                <ModeToggle
+                  className={cn(PILL_ITEM_BASE, "size-9", PILL_ITEM_IDLE)}
+                />
               </>
             ) : (
               <>
-                <GlassGroup material="tinted" className={GLASS_SURFACE}>
-                  <GlassGroupItem
-                    onClick={() => {
-                      play("tap", { emphasis: "subtle" })
-                      openCommandMenu()
-                    }}
-                    aria-label="Open command palette"
-                    className="gap-2 px-3 font-medium"
-                  >
-                    <MagnifyingGlassIcon size={15} aria-hidden="true" />
-                    <span className="flex items-center gap-1">
-                      <Kbd className="h-4.5 min-w-4.5 border-0 bg-current/10 px-1 font-mono text-[10px] text-current shadow-none">
-                        Ctrl
-                      </Kbd>
-                      <Kbd className="h-4.5 min-w-4.5 border-0 bg-current/10 px-1 font-mono text-[10px] text-current shadow-none">
-                        K
-                      </Kbd>
-                    </span>
-                  </GlassGroupItem>
-                </GlassGroup>
+                <motion.button
+                  layout
+                  type="button"
+                  whileHover={{ scale: 1.045 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={HEADER_SPRING}
+                  onClick={() => {
+                    play("tap", { emphasis: "subtle" })
+                    openCommandMenu()
+                  }}
+                  aria-label="Open command palette"
+                  className={cn(
+                    PILL_ITEM_BASE,
+                    "gap-2 px-3 text-xs font-medium",
+                    PILL_ITEM_IDLE
+                  )}
+                >
+                  <MagnifyingGlassIcon size={15} aria-hidden="true" />
+                  <span className="flex items-center gap-1">
+                    <Kbd className="h-4.5 min-w-4.5 border-0 bg-current/10 px-1 font-mono text-[10px] text-current shadow-none">
+                      Ctrl
+                    </Kbd>
+                    <Kbd className="h-4.5 min-w-4.5 border-0 bg-current/10 px-1 font-mono text-[10px] text-current shadow-none">
+                      K
+                    </Kbd>
+                  </span>
+                </motion.button>
 
-                <GlassGroup material="tinted" className={GLASS_SURFACE}>
-                  <GitHubStarButton className={GLASS_EMBEDDED_TRIGGER} />
-                  <GlassGroupSeparator />
-                  <ModeToggle className={GLASS_EMBEDDED_TRIGGER} />
-                </GlassGroup>
+                <GitHubStarButton
+                  className={cn(PILL_ITEM_BASE, "size-9", PILL_ITEM_IDLE)}
+                />
+                <ModeToggle
+                  className={cn(PILL_ITEM_BASE, "size-9", PILL_ITEM_IDLE)}
+                />
               </>
             )}
-          </GlassGroup>
+          </motion.div>
 
-          {/* Mobile (`< sm`): compact Liquid Glass clusters + GlassDropdownMenu */}
-          <GlassGroup
-            size="md"
+          {/* Mobile (`< sm`): compact tactile pills + standard DropdownMenu */}
+          <div
             aria-label="Studio actions"
-            className="inline-flex sm:hidden"
+            className={cn(PILL_TRACK, "flex sm:hidden")}
           >
-            <GlassGroup material="tinted" className={GLASS_SURFACE}>
-              <GlassGroupItem
-                onClick={() => {
-                  play("tap", { emphasis: "subtle" })
-                  openCommandMenu()
-                }}
-                aria-label="Search studio items"
-                className={GLASS_ICON_ITEM}
-              >
-                <MagnifyingGlassIcon size={17} aria-hidden="true" />
-              </GlassGroupItem>
+            {activeItem?.controls && activeItem.controls.length > 0 ? (
+              <StudioPropsCustomizer
+                controls={activeItem.controls}
+                settingsConfig={activeItem.settingsConfig}
+                values={customizerValues}
+                onChange={setCustomizerValue}
+                onReset={resetCustomizer}
+                side="bottom"
+                align="end"
+              />
+            ) : null}
 
-              <GlassGroupSeparator />
+            <button
+              type="button"
+              onClick={() => {
+                play("tap", { emphasis: "subtle" })
+                openCommandMenu()
+              }}
+              aria-label="Search studio items"
+              className={cn(PILL_ITEM_BASE, "w-9", PILL_ITEM_IDLE)}
+            >
+              <MagnifyingGlassIcon size={16} aria-hidden="true" />
+            </button>
 
-              {!activeItem ? (
-                <>
-                  <GitHubStarButton className={GLASS_EMBEDDED_TRIGGER} />
-                  <GlassGroupSeparator />
-                </>
-              ) : null}
+            {!activeItem ? (
+              <GitHubStarButton
+                className={cn(PILL_ITEM_BASE, "size-9", PILL_ITEM_IDLE)}
+              />
+            ) : null}
 
-              <ModeToggle className={GLASS_EMBEDDED_TRIGGER} />
-            </GlassGroup>
+            <ModeToggle
+              className={cn(PILL_ITEM_BASE, "size-9", PILL_ITEM_IDLE)}
+            />
 
             {activeItem ? (
-              <GlassDropdownMenu opening="grow">
-                <GlassGroup material="tinted" className={GLASS_SURFACE}>
-                  <GlassDropdownMenuTrigger asChild>
-                    <GlassGroupItem
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <button
+                      type="button"
                       aria-label="Item actions"
                       onClick={() => play("tap", { emphasis: "subtle" })}
-                      className={GLASS_ICON_ITEM}
-                    >
-                      <DotsThreeVerticalIcon
-                        size={17}
-                        weight="bold"
-                        aria-hidden="true"
-                      />
-                    </GlassGroupItem>
-                  </GlassDropdownMenuTrigger>
-                </GlassGroup>
+                      className={cn(PILL_ITEM_BASE, "w-9", PILL_ITEM_IDLE)}
+                    />
+                  }
+                >
+                  <DotsThreeVerticalIcon
+                    size={16}
+                    weight="bold"
+                    aria-hidden="true"
+                  />
+                </DropdownMenuTrigger>
 
-                <GlassDropdownMenuContent
+                <DropdownMenuContent
                   align="end"
                   side="bottom"
                   sideOffset={8}
                   className="w-56"
                 >
-                  <GlassDropdownMenuItem
-                    index={0}
+                  <DropdownMenuItem
                     onClick={() => {
                       play("tap", { emphasis: "subtle" })
                       setInstallOpen(true)
@@ -371,11 +463,10 @@ export function StudioHeader({ activeItem }: StudioHeaderProps) {
                   >
                     <TerminalIcon size={16} aria-hidden="true" />
                     <span>Install command</span>
-                  </GlassDropdownMenuItem>
+                  </DropdownMenuItem>
 
                   {hasDocs ? (
-                    <GlassDropdownMenuItem
-                      index={1}
+                    <DropdownMenuItem
                       onClick={() => {
                         play("tap", { emphasis: "subtle" })
                         toggleDocs()
@@ -390,11 +481,10 @@ export function StudioHeader({ activeItem }: StudioHeaderProps) {
                           aria-hidden="true"
                         />
                       ) : null}
-                    </GlassDropdownMenuItem>
+                    </DropdownMenuItem>
                   ) : null}
 
-                  <GlassDropdownMenuItem
-                    index={2}
+                  <DropdownMenuItem
                     onClick={() => {
                       play("tap", { emphasis: "subtle" })
                       toggleCode()
@@ -409,12 +499,11 @@ export function StudioHeader({ activeItem }: StudioHeaderProps) {
                         aria-hidden="true"
                       />
                     ) : null}
-                  </GlassDropdownMenuItem>
+                  </DropdownMenuItem>
 
-                  <GlassDropdownMenuSeparator />
+                  <DropdownMenuSeparator />
 
-                  <GlassDropdownMenuLinkItem
-                    index={3}
+                  <DropdownMenuItem
                     render={
                       <Link
                         to="/blocks-preview/$slug"
@@ -432,11 +521,11 @@ export function StudioHeader({ activeItem }: StudioHeaderProps) {
                   >
                     <CornersOutIcon size={16} aria-hidden="true" />
                     <span>Fullscreen Preview</span>
-                  </GlassDropdownMenuLinkItem>
-                </GlassDropdownMenuContent>
-              </GlassDropdownMenu>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : null}
-          </GlassGroup>
+          </div>
         </div>
       </header>
 

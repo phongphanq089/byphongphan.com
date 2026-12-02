@@ -8,6 +8,7 @@ import { CornerButtonSchematic } from "./corner-button-schematic"
 import { CradleTextSchematic } from "./cradle-text-schematic"
 import { Letter3DSwapSchematic } from "./letter-3d-swap-schematic"
 import { LineNavSchematic } from "./line-nav-schematic"
+import { MacOSToastSchematic } from "./macos-toast-schematic"
 import { MapSchematic } from "./map-schematic"
 import { MiddleTruncationSchematic } from "./middle-truncation-schematic"
 import { PluckedTextSchematic } from "./plucked-text-schematic"
@@ -49,6 +50,7 @@ export * from "./cradle-text-schematic"
 export * from "./time-scrubber-schematic"
 export { TimeScrubberSchematic as FlipClockSchematic } from "./time-scrubber-schematic"
 export * from "./line-nav-schematic"
+export * from "./macos-toast-schematic"
 export * from "./map-schematic"
 export * from "./middle-truncation-schematic"
 export * from "./plucked-text-schematic"
@@ -132,6 +134,7 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   "elastic-slider": ElasticSliderSchematic,
   "corner-button": CornerButtonSchematic,
   "slide-to-unlock": SlideToUnlockSchematic,
+  "macos-toast": MacOSToastSchematic,
 }
 
 export function RenderComponentSchematic({ type }: { type?: string }) {
