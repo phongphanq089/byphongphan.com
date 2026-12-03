@@ -7,10 +7,8 @@ import {
   HouseIcon,
   ListIcon,
   MagnifyingGlassIcon,
-  MoonIcon,
   MusicNotesIcon,
   SquaresFourIcon,
-  SunIcon,
 } from "@phosphor-icons/react"
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router"
 import {
@@ -44,6 +42,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/shared/ui/core"
+import { ThemeContrastIcon } from "@/shared/ui/system/mode-toggle"
 import { openCommandMenu } from "@/widgets/command-menu"
 
 const DEFAULT_SIZE_SPRING = { mass: 0.1, stiffness: 170, damping: 14 }
@@ -396,11 +395,8 @@ const BottomMenu = () => {
     {
       id: "theme",
       label: isDark ? "Light mode" : "Dark mode",
-      icon: isDark ? (
-        <SunIcon className="size-full" weight="duotone" />
-      ) : (
-        <MoonIcon className="size-full" weight="duotone" />
-      ),
+      shortcut: "D",
+      icon: <ThemeContrastIcon isDark={isDark} className="size-full" />,
       onClick: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
     },
     {
@@ -468,10 +464,8 @@ const BottomMenu = () => {
         </DropdownMenu>
       ),
     },
-    // Keep Search, Theme, Music on mobile; GitHub moves into the sections menu
-    utilityItems[0],
-    utilityItems[2],
-    utilityItems[3],
+    // Keep Search, GitHub, Theme, Music visible on mobile
+    ...utilityItems,
     {
       id: "mobile-sections",
       label: "Home Sections",
