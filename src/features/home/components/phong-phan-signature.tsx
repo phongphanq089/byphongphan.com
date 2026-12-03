@@ -468,7 +468,7 @@ export function PhongPhanSignature({
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
-        className="block h-full w-auto"
+        className="block h-auto w-full"
       >
         {/* Subtle luminous ink bleed underlay */}
         <g
