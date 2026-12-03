@@ -4,6 +4,7 @@ import {
   type Icon as PhosphorIcon,
   LayoutIcon,
   WebhooksLogoIcon,
+  XIcon,
 } from "@phosphor-icons/react"
 import { useNavigate, useRouter } from "@tanstack/react-router"
 import { motion } from "motion/react"
@@ -15,6 +16,14 @@ import {
   type LineNavItem,
 } from "@/registry/animated/line-nav"
 import { useMediaQuery } from "@/registry/hooks/use-media-query"
+import { Button } from "@/registry/ui/button"
+import {
+  Drawer,
+  DrawerClose,
+  DrawerHeader,
+  DrawerPopup,
+  DrawerTitle,
+} from "@/registry/ui/drawer"
 import { ScrollArea } from "@/registry/ui/scroll-area"
 import {
   BLOCK_CATEGORIES,
@@ -295,53 +304,90 @@ export function StudioSidebar({
     router.preloadRoute({ to: item.href }).catch(() => {})
   }
 
+  const navigationContent = (
+    <div className="relative min-h-0 flex-1 overflow-hidden">
+      <ScrollArea
+        className="h-full w-full"
+        classNameViewport="no-scrollbar"
+        scrollFade
+        overscrollContain
+        orientation="none"
+      >
+        <div className="relative space-y-2 px-3.5 pb-8">
+          {sections.map((section) => (
+            <CollapsibleSection
+              key={section.id}
+              sectionId={section.id}
+              icon={section.icon}
+              title={section.title}
+              count={section.count}
+              open={isSectionOpen(section.id)}
+              onToggle={() => toggleSection(section.id)}
+            >
+              <LineNav
+                variant="studio"
+                groups={section.groups}
+                activeHref={activeHref}
+                scrollActiveIntoView
+                onItemClick={(item, event) => handleNavigate(item, event)}
+                onItemHover={handleItemHover}
+                className="w-full"
+              />
+            </CollapsibleSection>
+          ))}
+        </div>
+      </ScrollArea>
+    </div>
+  )
+
+  if (isCompactViewport) {
+    return (
+      <Drawer open={sidebarOpen} onOpenChange={setSidebarOpen} position="left">
+        <DrawerPopup
+          showBar
+          variant="inset"
+          className="w-[82vw] max-w-[324px] overflow-hidden bg-background"
+        >
+          <DrawerHeader className="flex h-12 shrink-0 flex-row items-center justify-between border-b border-border/50 px-4">
+            <DrawerTitle className="text-xs font-semibold tracking-tight text-foreground">
+              UI Studio
+            </DrawerTitle>
+            <DrawerClose
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close navigation"
+                  className="size-8 rounded-lg"
+                />
+              }
+            >
+              <XIcon size={16} aria-hidden="true" />
+            </DrawerClose>
+          </DrawerHeader>
+          <div className="flex min-h-0 flex-1 flex-col pt-3">
+            {navigationContent}
+          </div>
+        </DrawerPopup>
+      </Drawer>
+    )
+  }
+
   return (
     <aside
       aria-label="UI Studio navigation"
       aria-hidden={!sidebarOpen}
       inert={!sidebarOpen}
       className={cn(
-        "relative flex h-full shrink-0 flex-col overflow-hidden bg-background transition-[width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none",
+        "relative hidden h-dvh shrink-0 flex-col overflow-hidden bg-background transition-[width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none md:sticky md:top-0 md:flex",
         sidebarOpen
-          ? "w-[82vw] max-w-[324px] opacity-100 md:w-[300px] md:max-w-[300px] lg:w-[320px] lg:max-w-[320px]"
+          ? "opacity-100 md:w-[300px] md:max-w-[300px] lg:w-[320px] lg:max-w-[320px]"
           : "pointer-events-none w-0 opacity-0"
       )}
     >
       {/* Inner fixed-width wrapper prevents text reflow while width animates */}
-      <div className="flex h-full w-[82vw] max-w-[324px] flex-col pt-18 md:w-[300px] md:max-w-[300px] lg:w-[320px] lg:max-w-[320px]">
-        {/* Navigation sections */}
-        <div className="relative min-h-0 flex-1 overflow-hidden">
-          <ScrollArea
-            className="h-full w-full"
-            scrollFade
-            overscrollContain
-            orientation="vertical"
-          >
-            <div className="relative space-y-2 px-3.5 pb-8">
-              {sections.map((section) => (
-                <CollapsibleSection
-                  key={section.id}
-                  sectionId={section.id}
-                  icon={section.icon}
-                  title={section.title}
-                  count={section.count}
-                  open={isSectionOpen(section.id)}
-                  onToggle={() => toggleSection(section.id)}
-                >
-                  <LineNav
-                    variant="studio"
-                    groups={section.groups}
-                    activeHref={activeHref}
-                    scrollActiveIntoView
-                    onItemClick={(item, event) => handleNavigate(item, event)}
-                    onItemHover={handleItemHover}
-                    className="w-full"
-                  />
-                </CollapsibleSection>
-              ))}
-            </div>
-          </ScrollArea>
-        </div>
+      <div className="flex h-full flex-col pt-18 md:w-[300px] md:max-w-[300px] lg:w-[320px] lg:max-w-[320px]">
+        {navigationContent}
       </div>
     </aside>
   )

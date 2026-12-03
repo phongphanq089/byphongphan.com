@@ -11,6 +11,15 @@ export interface DraftingTimeReadoutProps {
   variant?: "card" | "compact"
 }
 
+interface TimeSnapshot {
+  time: string
+  date: string
+  phaseInfo: {
+    label: string
+    isBlueHour: boolean
+  }
+}
+
 /**
  * Determine dynamic daylight phase according to Vietnam (ICT, UTC+7) time.
  */
@@ -38,14 +47,41 @@ function getDaylightPhase(hour: number): {
   return { label: "night shift", isBlueHour: false }
 }
 
+function formatVietnamSnapshot(now = new Date()): TimeSnapshot {
+  const time = now.toLocaleTimeString("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  })
+
+  const date = now.toLocaleDateString("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  })
+
+  const hourFormatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    hour: "numeric",
+    hour12: false,
+  })
+  const hour = parseInt(hourFormatter.format(now), 10)
+
+  return {
+    time,
+    date,
+    phaseInfo: getDaylightPhase(hour),
+  }
+}
+
 /**
  * Architectural Drafting Origin & Time Readout
  *
  * Encapsulates the live Asia/Ho_Chi_Minh clock, geographic coordinates,
  * date, and daylight phase within a precision CAD blueprint bordered container.
- *
- * Explicit borders (top, bottom, left, right) and interior hairlines
- * delineate and structure every metric like a technical drafting instrument.
+ * Renders immediately from the initial snapshot (no `--:--:--` placeholder flash).
  */
 export const DraftingTimeReadout = memo(function DraftingTimeReadout({
   className,
@@ -54,87 +90,57 @@ export const DraftingTimeReadout = memo(function DraftingTimeReadout({
   showCoordinates = true,
   variant = "compact",
 }: DraftingTimeReadoutProps) {
-  const [time, setTime] = useState<string>("")
-  const [date, setDate] = useState<string>("")
-  const [phaseInfo, setPhaseInfo] = useState<{
-    label: string
-    isBlueHour: boolean
-  }>({
-    label: "blue hour",
-    isBlueHour: true,
-  })
+  const [snapshot, setSnapshot] = useState<TimeSnapshot>(() =>
+    formatVietnamSnapshot()
+  )
 
   useEffect(() => {
     const updateTime = () => {
-      const now = new Date()
-
-      // Format time with seconds (hh:mm:ss) in ICT (Asia/Ho_Chi_Minh)
-      const timeStr = now.toLocaleTimeString("en-GB", {
-        timeZone: "Asia/Ho_Chi_Minh",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      })
-
-      // Format date in ICT
-      const dateStr = now.toLocaleDateString("en-GB", {
-        timeZone: "Asia/Ho_Chi_Minh",
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-
-      // Extract current hour in ICT to calculate phase
-      const hourFormatter = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Ho_Chi_Minh",
-        hour: "numeric",
-        hour12: false,
-      })
-      const hour = parseInt(hourFormatter.format(now), 10)
-
-      setTime(timeStr)
-      setDate(dateStr)
-      setPhaseInfo(getDaylightPhase(hour))
+      setSnapshot(formatVietnamSnapshot())
     }
 
-    updateTime()
     const timer = setInterval(updateTime, 1000)
     return () => clearInterval(timer)
   }, [])
+
+  const { time, date, phaseInfo } = snapshot
 
   if (variant === "compact") {
     return (
       <div
         className={cn(
-          "relative inline-flex items-stretch rounded-xs border border-border/70 bg-card/50 font-mono text-[10px] text-foreground shadow-2xs backdrop-blur-xs transition-colors select-none hover:border-border",
+          "relative inline-flex items-stretch overflow-hidden rounded-md border border-border/70 bg-card/70 font-mono text-[10px] text-foreground shadow-2xs backdrop-blur-xs transition-colors select-none hover:border-border",
           className
         )}
       >
         {/* Status dot + Origin */}
-        <div className="flex items-center gap-1.5 px-2.5 py-1 text-muted-foreground">
+        <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-muted-foreground">
           <span className="relative flex size-1.5 shrink-0">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-pp-secondary opacity-75" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pp-secondary opacity-75" />
             <span className="relative inline-flex size-1.5 rounded-full bg-pp-secondary" />
           </span>
-          <span className="text-[9px] font-semibold tracking-wider text-foreground/85 uppercase">
+          <span className="text-[10px] font-semibold tracking-wider text-foreground/90 uppercase">
             {location}
           </span>
         </div>
 
         {/* Date cell */}
-        <div className="flex items-center border-l border-border/50 px-2.5 py-1 text-muted-foreground">
-          <span>{date || "23 Nov 2026"}</span>
+        <div className="flex items-center border-l border-border/50 px-2.5 py-1.5 text-muted-foreground">
+          <span suppressHydrationWarning>{date}</span>
         </div>
 
-        {/* Time cell */}
-        <div className="flex items-center gap-1.5 border-l border-border/50 px-2.5 py-1 font-medium text-foreground">
-          <span className="tabular-nums">{time || "--:--:--"}</span>
+        {/* Time + Phase cell */}
+        <div className="flex items-center gap-2 border-l border-border/50 bg-muted/25 px-2.5 py-1.5 font-medium text-foreground">
+          <span suppressHydrationWarning className="tabular-nums">
+            {time}
+          </span>
           <span
+            suppressHydrationWarning
             className={cn(
-              "py-0.2 rounded-xs border px-1 text-[8px] font-normal tracking-wider uppercase",
+              "rounded-sm border px-1.5 py-0.5 text-[8px] leading-none font-medium tracking-wider uppercase",
               phaseInfo.isBlueHour
                 ? "border-pp-secondary/30 bg-pp-secondary/10 text-pp-secondary"
-                : "border-border/60 bg-muted/40 text-muted-foreground"
+                : "border-border/60 bg-background/70 text-muted-foreground"
             )}
           >
             {phaseInfo.label}
@@ -148,15 +154,15 @@ export const DraftingTimeReadout = memo(function DraftingTimeReadout({
   return (
     <div
       className={cn(
-        "relative inline-flex flex-col rounded-xs border border-border/70 bg-card/60 shadow-2xs backdrop-blur-xs transition-colors select-none hover:border-border max-sm:mr-10",
+        "relative inline-flex flex-col overflow-hidden rounded-md border border-border/70 bg-card/70 shadow-2xs backdrop-blur-xs transition-colors select-none hover:border-border max-sm:mr-10",
         className
       )}
     >
       {/* ─── TOP HEADER BAR (BORDER-B) ─── */}
-      <div className="flex items-center justify-between gap-4 border-b border-border/50 bg-muted/20 px-3 py-1 font-mono text-[9px]">
+      <div className="flex items-center justify-between gap-4 border-b border-border/50 bg-muted/25 px-3 py-1.5 font-mono text-[9px]">
         <div className="flex items-center gap-1.5">
           <span className="relative flex size-1.5 shrink-0">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-pp-secondary opacity-75" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pp-secondary opacity-75" />
             <span className="relative inline-flex size-1.5 rounded-full bg-pp-secondary" />
           </span>
           <span className="font-semibold tracking-wider text-foreground/85 uppercase">
@@ -191,8 +197,11 @@ export const DraftingTimeReadout = memo(function DraftingTimeReadout({
           <span className="text-[8px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
             DATE
           </span>
-          <div className="mt-0.5 text-[11px] font-medium text-foreground">
-            {date || "23 Nov 2026"}
+          <div
+            suppressHydrationWarning
+            className="mt-0.5 text-[11px] font-medium text-foreground"
+          >
+            {date}
           </div>
         </div>
 
@@ -203,8 +212,9 @@ export const DraftingTimeReadout = memo(function DraftingTimeReadout({
               TIME (ICT)
             </span>
             <span
+              suppressHydrationWarning
               className={cn(
-                "py-0.2 rounded-xs border px-1 text-[8px] font-normal tracking-wider uppercase",
+                "rounded-sm border px-1 py-0.5 text-[8px] leading-none font-medium tracking-wider uppercase",
                 phaseInfo.isBlueHour
                   ? "border-pp-secondary/30 bg-pp-secondary/10 text-pp-secondary"
                   : "border-border/60 bg-muted/40 text-muted-foreground"
@@ -213,8 +223,11 @@ export const DraftingTimeReadout = memo(function DraftingTimeReadout({
               {phaseInfo.label}
             </span>
           </div>
-          <div className="mt-0.5 font-mono text-[11px] font-semibold tracking-tight text-foreground tabular-nums">
-            {time || "--:--:--"}
+          <div
+            suppressHydrationWarning
+            className="mt-0.5 font-mono text-[11px] font-semibold tracking-tight text-foreground tabular-nums"
+          >
+            {time}
           </div>
         </div>
       </div>

@@ -102,11 +102,13 @@ export function SiteDraftingLayout({ children }: SiteDraftingLayoutProps) {
           {children ?? <Outlet />}
         </main>
 
-        {/* ─── BOTTOM FLOATING LIQUID GLASS DOCK ─── */}
+        {/* ─── BOTTOM FLOATING DOCK ─── */}
         <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 select-none sm:bottom-6">
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-end gap-2.5 sm:gap-3">
             <BottomMenu />
-            <ProgressWhileScroll />
+            <div className="mb-[3px] shrink-0 lg:mb-1">
+              <ProgressWhileScroll />
+            </div>
           </div>
         </div>
 

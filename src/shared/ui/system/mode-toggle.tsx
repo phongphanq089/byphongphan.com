@@ -6,6 +6,40 @@ import { cn } from "@/shared/lib/utils"
 import { useTheme } from "@/shared/providers/theme-provider"
 import { Kbd, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/core"
 
+export function ThemeContrastIcon({
+  isDark = false,
+  className,
+}: {
+  isDark?: boolean
+  className?: string
+}) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none size-4.5 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform",
+        isDark ? "rotate-180" : "rotate-0",
+        className
+      )}
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3v18" />
+      <path d="M12 9l4.65 -4.65" />
+      <path d="M12 14.3l7.37 -7.37" />
+      <path d="M12 19.6l8.85 -8.85" />
+    </svg>
+  )
+}
+
 export interface ModeToggleProps {
   className?: string
   enableShortcut?: boolean
@@ -59,64 +93,7 @@ export function ModeToggle({
             className
           )}
         >
-          <div className="relative size-4.5">
-            {/* SUN ICON (Light Mode) */}
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute inset-0 size-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform",
-                isDark
-                  ? "scale-50 -rotate-90 opacity-0"
-                  : "scale-100 rotate-0 opacity-100"
-              )}
-            >
-              <circle cx="12" cy="12" r="4" className="fill-current/15" />
-              <path d="M12 2v2" />
-              <path d="M12 20v2" />
-              <path d="m4.93 4.93 1.41 1.41" />
-              <path d="m17.66 17.66 1.41 1.41" />
-              <path d="M2 12h2" />
-              <path d="M20 12h2" />
-              <path d="m6.34 17.66-1.41 1.41" />
-              <path d="m19.07 4.93-1.41 1.41" />
-            </svg>
-
-            {/* MOON & STARS ICON (Dark Mode) */}
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute inset-0 size-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform",
-                isDark
-                  ? "scale-100 rotate-0 opacity-100"
-                  : "scale-50 rotate-90 opacity-0"
-              )}
-            >
-              <path
-                d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"
-                className="fill-current/15"
-              />
-              <path
-                d="M19 3v4M17 5h4"
-                strokeWidth="1.75"
-                className={cn(
-                  "origin-center transition-transform delay-100 duration-500",
-                  isDark ? "scale-100" : "scale-0"
-                )}
-              />
-            </svg>
-          </div>
+          <ThemeContrastIcon isDark={isDark} />
         </button>
       </TooltipTrigger>
       <TooltipContent

@@ -8,16 +8,44 @@ export type StudioRenderMode = "live" | "schematic" | "hook-code"
 
 export type StudioControlValue = string | number | boolean
 
+export type StudioControlType =
+  | "slider"
+  | "boolean"
+  | "select"
+  | "radio"
+  | "segmented"
+  | "number"
+  | "color"
+  | "color-palette"
+  | "text"
+
+export interface StudioControlOption {
+  value: string
+  label: string
+}
+
 export interface StudioControlSchema {
   key: string
   label: string
-  type: "slider" | "boolean" | "select" | "color" | "color-palette" | "text"
+  type: StudioControlType
   default: StudioControlValue
+  /** Optional collapsible section heading (e.g. "Placement", "Surface"). */
+  group?: string
   min?: number
   max?: number
   step?: number
   unit?: string
-  options?: string[]
+  options?: readonly (string | StudioControlOption)[]
+  placeholder?: string
+  description?: string
+}
+
+export interface StudioComponentSettingsConfig {
+  /** Component JSX tag used by the "Copy code" footer (e.g. "MacOSToaster"). */
+  componentName?: string
+  /** Optional custom formatter for "Your settings, as code". */
+  formatCode?: (values: Record<string, StudioControlValue>) => string
+  controls: StudioControlSchema[]
 }
 
 export interface StudioVariantSourceFile {
@@ -49,6 +77,7 @@ export interface StudioItem {
   isUpdated?: boolean
   variants?: StudioVariant[]
   controls?: StudioControlSchema[]
+  settingsConfig?: StudioComponentSettingsConfig
   dependencies?: string[]
   /** Force a specific canvas presentation for this item. */
   canvasLayout?: StudioCanvasLayout

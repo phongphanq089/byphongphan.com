@@ -387,6 +387,16 @@
     "registryDependencies": []
   },
   {
+    "name": "macos-toast",
+    "type": "registry:component",
+    "title": "macOS Toast",
+    "description": "macOS Sequoia-inspired stacked glass notification system with four-layer zero-bleed occlusion, 3D deck expansion, inline reply, live progress, and Web Audio chimes.",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "not-found-01",
     "type": "registry:block",
     "title": "Not Found 01",

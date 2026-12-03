@@ -202,6 +202,10 @@
     {
       "category": "button",
       "slug": "slide-to-unlock"
+    },
+    {
+      "category": "interactive",
+      "slug": "macos-toast"
     }
   ],
   "hookCategories": [
