@@ -34,8 +34,8 @@ export function PPPixelBadge({ className }: PPPixelBadgeProps) {
         />
       </Link>
 
-      <div className="flex flex-1 items-center justify-end lg:hidden">
-        <PhongPhanSignature className="w-48 max-w-full" />
+      <div className="flex min-w-0 flex-1 items-center justify-end lg:hidden">
+        <PhongPhanSignature className="w-full max-w-[180px]" />
       </div>
     </div>
   )
