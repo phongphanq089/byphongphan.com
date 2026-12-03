@@ -24,6 +24,7 @@ import {
 import { Switch } from "@/registry/ui/switch"
 import { useCopyToClipboard } from "@/shared/hooks/use-copy-to-clipboard"
 import { cn } from "@/shared/lib/utils"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui"
 import { Kbd } from "@/shared/ui/core/kbd"
 
 import { formatSettingsAsJsx } from "../model/component-settings"
@@ -33,6 +34,7 @@ import type {
   StudioControlSchema,
   StudioControlValue,
 } from "../model/types"
+import { DockActionPill } from "./studio-dock-pill"
 
 const SPRING = {
   type: "spring" as const,
@@ -49,6 +51,7 @@ interface StudioPropsCustomizerProps {
   onReset: () => void
   side?: "top" | "bottom" | "left" | "right"
   align?: "start" | "center" | "end"
+  variant?: "header" | "dock"
   className?: string
 }
 
@@ -91,6 +94,7 @@ export function StudioPropsCustomizer({
   onReset,
   side = "bottom",
   align = "end",
+  variant = "header",
   className,
 }: StudioPropsCustomizerProps) {
   const [open, setOpen] = useState(false)
@@ -131,48 +135,73 @@ export function StudioPropsCustomizer({
   return (
     <div className={cn("relative inline-flex items-center", className)}>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={
-            <motion.button
-              layout
-              type="button"
-              aria-label="Customize component settings"
-              whileHover={open ? undefined : { scale: 1.045 }}
-              whileTap={{ scale: 0.94 }}
-              transition={SPRING}
-              className={cn(
-                "relative flex h-9 shrink-0 cursor-pointer items-center justify-start overflow-hidden rounded-md border pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border-white/5",
-                open
-                  ? "gap-2 bg-muted pr-3.5 shadow-[0_7px_18px_rgba(32,32,36,0.14),0_1px_2px_rgba(32,32,36,0.08),inset_0_2px_0_rgba(255,255,255,0.98)] dark:bg-[#29292C] dark:shadow-[0_7px_18px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_2px_0_rgba(255,255,255,0.18)]"
-                  : "gap-1.5 bg-muted pr-3 shadow-[0_3px_9px_rgba(32,32,36,0.09),0_1px_1px_rgba(32,32,36,0.06),inset_0_2px_0_rgba(255,255,255,0.92)] dark:bg-[#202023] dark:shadow-[0_3px_9px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.035),inset_0_2px_0_rgba(255,255,255,0.15)]"
-              )}
-            >
-              <span className="flex shrink-0 items-center justify-center text-[#161618] dark:text-[#F3F3F4]">
-                <SlidersHorizontalIcon size={15} aria-hidden="true" />
-              </span>
-              <AnimatePresence initial={false}>
-                <motion.span
-                  layout
-                  className="hidden text-xs font-semibold whitespace-nowrap text-[#161618] sm:inline dark:text-[#F3F3F4]"
-                >
-                  Customize
-                </motion.span>
-              </AnimatePresence>
-              {hasModifiedValues && (
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 shrink-0 rounded-full bg-pp-secondary"
-                />
-              )}
-            </motion.button>
-          }
-        />
+        {variant === "dock" ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger
+                render={
+                  <DockActionPill
+                    icon={
+                      <SlidersHorizontalIcon size={16} aria-hidden="true" />
+                    }
+                    label="Customize"
+                    active={open}
+                    dot={hasModifiedValues}
+                    aria-label="Customize component settings"
+                  />
+                }
+              />
+            </TooltipTrigger>
+            {!open ? (
+              <TooltipContent side="top" className="text-[11px]">
+                Customize
+              </TooltipContent>
+            ) : null}
+          </Tooltip>
+        ) : (
+          <PopoverTrigger
+            render={
+              <motion.button
+                layout
+                type="button"
+                aria-label="Customize component settings"
+                whileHover={open ? undefined : { scale: 1.045 }}
+                whileTap={{ scale: 0.94 }}
+                transition={SPRING}
+                className={cn(
+                  "relative flex h-9 shrink-0 cursor-pointer items-center justify-start overflow-hidden rounded-md border pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border-white/5",
+                  open
+                    ? "gap-2 bg-muted pr-3.5 shadow-[0_7px_18px_rgba(32,32,36,0.14),0_1px_2px_rgba(32,32,36,0.08),inset_0_2px_0_rgba(255,255,255,0.98)] dark:bg-[#29292C] dark:shadow-[0_7px_18px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_2px_0_rgba(255,255,255,0.18)]"
+                    : "gap-1.5 bg-muted pr-3 shadow-[0_3px_9px_rgba(32,32,36,0.09),0_1px_1px_rgba(32,32,36,0.06),inset_0_2px_0_rgba(255,255,255,0.92)] dark:bg-[#202023] dark:shadow-[0_3px_9px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.035),inset_0_2px_0_rgba(255,255,255,0.15)]"
+                )}
+              >
+                <span className="flex shrink-0 items-center justify-center text-[#161618] dark:text-[#F3F3F4]">
+                  <SlidersHorizontalIcon size={15} aria-hidden="true" />
+                </span>
+                <AnimatePresence initial={false}>
+                  <motion.span
+                    layout
+                    className="hidden text-xs font-semibold whitespace-nowrap text-[#161618] sm:inline dark:text-[#F3F3F4]"
+                  >
+                    Customize
+                  </motion.span>
+                </AnimatePresence>
+                {hasModifiedValues && (
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 shrink-0 rounded-full bg-pp-secondary"
+                  />
+                )}
+              </motion.button>
+            }
+          />
+        )}
 
         <PopoverPopup
           side={side}
           align={align}
-          sideOffset={10}
-          className="w-[360px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border/80 bg-accent p-0 shadow-2xl [&_[data-slot=popover-viewport]]:p-0 [&_[data-slot=popover-viewport]]:[--viewport-inline-padding:0px]"
+          sideOffset={12}
+          className="w-[calc(100vw-1.5rem)] max-w-[400px] rounded-2xl border border-border/80 bg-accent p-0 shadow-2xl before:hidden sm:w-[380px] [&_[data-slot=popover-viewport]]:p-0 [&_[data-slot=popover-viewport]]:[--viewport-inline-padding:0px]"
         >
           <div className="flex w-full flex-col px-2">
             {/* Top Header Bar (matches CommandInput slot) */}

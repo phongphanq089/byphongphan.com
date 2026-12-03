@@ -1,5 +1,6 @@
 import { Check, Copy, TerminalIcon, TextAlignStartIcon } from "lucide-react"
-import { useMemo, useState } from "react"
+import { motion } from "motion/react"
+import { useEffect, useId, useMemo, useState } from "react"
 
 import { siteConfig } from "@/shared/config"
 import {
@@ -7,8 +8,14 @@ import {
   IconSwap,
   IconSwapItem,
 } from "@/registry/animated/button/copy-button"
-import { ScrollArea } from "@/registry/ui/scroll-area"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/ui/tabs"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/ui/select"
+import { Skeleton } from "@/registry/ui/skeleton"
 import { cn } from "@/shared/lib/utils"
 
 export type PackageManager = "prompt" | "pnpm" | "yarn" | "npm" | "bun"
@@ -144,11 +151,17 @@ export function CodeBlockCommand({
   onCopySuccess,
   onCopyError,
 }: CodeBlockCommandProps) {
+  const tabsId = useId()
+  const [mounted, setMounted] = useState(false)
   const [packageManager, setPackageManager] = usePackageManager()
   const [format, setFormat] = useState<"namespace" | "url">(
     defaultFormat ?? "namespace"
   )
   const [copiedConfig, setCopiedConfig] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const normalizedCommand = useMemo(() => {
     if (name) {
@@ -207,6 +220,12 @@ export function CodeBlockCommand({
     [tabs]
   )
 
+  const activePackageManager = tabsFiltered.some(
+    ([key]) => key === packageManager
+  )
+    ? packageManager
+    : ((tabsFiltered[0]?.[0] as PackageManager | undefined) ?? "pnpm")
+
   const handleCopyConfig = () => {
     const configSnippet = `"${siteConfig.registry.namespace}": "${siteConfig.registry.urlTemplate}"`
     if (navigator.clipboard) {
@@ -216,47 +235,115 @@ export function CodeBlockCommand({
     }
   }
 
+  if (!mounted) {
+    return (
+      <div
+        aria-busy="true"
+        aria-label="Loading installation command"
+        className={cn(
+          "relative overflow-hidden rounded-xl bg-accent p-3",
+          className
+        )}
+      >
+        <div className="mb-2 flex items-center justify-between gap-2 pr-8">
+          <div className="flex items-center gap-2 px-1">
+            <Skeleton className="size-4 rounded-sm bg-background/60" />
+            <Skeleton className="h-5 w-10 rounded-sm bg-background/60" />
+            <Skeleton className="h-5 w-10 rounded-sm bg-background/60" />
+            <Skeleton className="h-5 w-10 rounded-sm bg-background/60" />
+            <Skeleton className="h-5 w-10 rounded-sm bg-background/60" />
+          </div>
+          <Skeleton className="h-5 w-28 rounded-md bg-background/60" />
+        </div>
+        <div className="rounded-lg bg-background p-4">
+          <Skeleton className="h-4 w-3/4 max-w-sm bg-muted" />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-xl bg-accent p-3",
+        "relative overflow-hidden rounded-xl border border-border/60 bg-accent/80 p-2.5",
         className
       )}
     >
-      <Tabs
-        className="gap-0"
-        value={packageManager}
-        onValueChange={(value) => {
-          setPackageManager(value as PackageManager)
-        }}
-      >
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 pr-8">
-          <ScrollArea>
-            <TabsList
-              className={cn(
-                "bg-transparent px-4 inset-ring-0 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
-              )}
+      {/* Compact Header: PM underline tabs (desktop) / Select (mobile) on left, Format + Copy on right */}
+      <div className="mb-2 flex items-center justify-between gap-2 border-b border-border/50">
+        {/* Mobile (< sm): compact Select */}
+        <div className="flex items-center gap-1.5 pb-1.5 sm:hidden">
+          <span className="flex size-6 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-3.5">
+            {getIconForPackageManager(activePackageManager)}
+          </span>
+          <Select
+            value={activePackageManager}
+            onValueChange={(val) => {
+              if (val) setPackageManager(val as PackageManager)
+            }}
+          >
+            <SelectTrigger
+              size="sm"
+              aria-label="Package manager"
+              className="h-7 min-h-7 w-auto min-w-22 rounded-md border-border/60 bg-background/80 px-2 font-mono text-xs shadow-none before:hidden sm:min-h-7"
             >
-              <IconSwap>
-                <IconSwapItem className="mr-2" key={packageManager}>
-                  {getIconForPackageManager(packageManager)}
-                </IconSwapItem>
-              </IconSwap>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start" sideOffset={6} className="min-w-28">
+              {tabsFiltered.map(([key]) => (
+                <SelectItem key={key} value={key} className="font-mono text-xs">
+                  {key}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-              {tabsFiltered.map(([key]) => {
-                return (
-                  <TabsTrigger
-                    key={key}
-                    className="rounded-sm p-0 px-2"
-                    value={key}
-                  >
-                    <span className="-translate-y-[2px]">{key}</span>
-                  </TabsTrigger>
-                )
-              })}
-            </TabsList>
-          </ScrollArea>
+        {/* Desktop (>= sm): underline tabs */}
+        <div
+          role="tablist"
+          aria-label="Package manager"
+          className="no-scrollbar hidden min-w-0 items-center gap-1 overflow-x-auto sm:flex"
+        >
+          <IconSwap>
+            <IconSwapItem
+              className="mr-1 flex size-6 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-3.5"
+              key={activePackageManager}
+            >
+              {getIconForPackageManager(activePackageManager)}
+            </IconSwapItem>
+          </IconSwap>
 
+          {tabsFiltered.map(([key]) => {
+            const isActive = key === activePackageManager
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setPackageManager(key as PackageManager)}
+                className={cn(
+                  "relative flex h-8 shrink-0 cursor-pointer items-center px-2.5 font-mono text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  isActive
+                    ? "font-semibold text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <span>{key}</span>
+                {isActive ? (
+                  <motion.span
+                    layoutId={`${tabsId}-pm-underline`}
+                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                    className="pointer-events-none absolute inset-x-1 bottom-0 h-[2px] rounded-full bg-foreground"
+                  />
+                ) : null}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5 pb-1.5">
           <div className="flex items-center rounded-md border border-border/60 bg-muted/40 p-0.5 text-[10px]">
             <button
               type="button"
@@ -264,7 +351,7 @@ export function CodeBlockCommand({
               className={cn(
                 "cursor-pointer rounded px-1.5 py-0.5 font-medium transition-colors",
                 format === "namespace"
-                  ? "bg-background font-semibold text-foreground shadow-xs"
+                  ? "bg-background font-semibold text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -276,40 +363,53 @@ export function CodeBlockCommand({
               className={cn(
                 "cursor-pointer rounded px-1.5 py-0.5 font-medium transition-colors",
                 format === "url"
-                  ? "bg-background font-semibold text-foreground shadow-xs"
+                  ? "bg-background font-semibold text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
               URL
             </button>
           </div>
-        </div>
 
-        {tabsFiltered.map(([key, value]) => {
-          return (
-            <TabsContent key={key} value={key}>
-              <pre
-                data-pm={key}
-                className="group/tabs-content-pre overscroll-x-contain rounded-lg bg-background p-4 leading-6 not-data-[pm=prompt]:overflow-x-auto"
-              >
-                <code
-                  data-slot="code-block"
-                  data-language="bash"
-                  className="text-sm/none text-muted-foreground group-data-[pm=prompt]/tabs-content-pre:whitespace-normal"
-                >
-                  <span className="select-none group-data-[pm=prompt]/tabs-content-pre:hidden">
-                    {"$ "}
-                  </span>
-                  {value}
-                </code>
-              </pre>
-            </TabsContent>
-          )
-        })}
-      </Tabs>
+          <CopyButton
+            className="size-6 shrink-0 rounded-md border-none [&_svg:not([class*='size-'])]:size-3.5"
+            variant="ghost"
+            size="icon-sm"
+            text={tabs[activePackageManager] || ""}
+            onCopySuccess={(copiedCommand) => {
+              onCopySuccess?.({
+                packageManager: activePackageManager,
+                command: copiedCommand,
+              })
+            }}
+            onCopyError={onCopyError}
+          />
+        </div>
+      </div>
+
+      {/* Single-line truncated command surface (no horizontal scroll) */}
+      <div
+        data-pm={activePackageManager}
+        title={tabs[activePackageManager] ?? ""}
+        className="group/tabs-content-pre flex items-center rounded-lg border border-border/50 bg-background px-3 py-2.5"
+      >
+        <code
+          data-slot="code-block"
+          data-language="bash"
+          className={cn(
+            "block w-full font-mono text-xs leading-5 text-foreground/90",
+            activePackageManager === "prompt" ? "whitespace-normal" : "truncate"
+          )}
+        >
+          <span className="text-muted-foreground/70 select-none group-data-[pm=prompt]/tabs-content-pre:hidden">
+            {"$ "}
+          </span>
+          {tabs[activePackageManager]}
+        </code>
+      </div>
 
       {format === "namespace" && (
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-0.5 text-[11px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="-mt-[0.3px] size-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_var(--color-emerald-500)]" />
             <span>
@@ -342,20 +442,6 @@ export function CodeBlockCommand({
           </button>
         </div>
       )}
-
-      <CopyButton
-        className="absolute top-2 right-2 z-10 size-6 rounded-md border-none [&_svg:not([class*='size-'])]:size-3.5"
-        variant="ghost"
-        size="icon-sm"
-        text={tabs[packageManager] || ""}
-        onCopySuccess={(copiedCommand) => {
-          onCopySuccess?.({
-            packageManager,
-            command: copiedCommand,
-          })
-        }}
-        onCopyError={onCopyError}
-      />
     </div>
   )
 }

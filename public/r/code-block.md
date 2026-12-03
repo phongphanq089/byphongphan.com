@@ -229,7 +229,7 @@ const ROOT_TOKEN_CLASS = [
 ].join(" ")
 
 const ROOT_BASE_CLASS =
-  "group/code-block relative flex min-w-0 flex-col rounded-(--code-block-radius) text-left"
+  "group/code-block relative flex w-full max-w-full min-w-0 flex-col overflow-hidden rounded-(--code-block-radius) text-left"
 
 const ROOT_SURFACE_CLASS =
   "border border-border bg-card text-card-foreground bg-clip-padding"
@@ -2480,7 +2480,7 @@ const ROOT_TOKEN_CLASS = [
 ].join(" ")
 
 const ROOT_BASE_CLASS =
-  "group/code-block relative flex min-w-0 flex-col rounded-(--code-block-radius) text-left"
+  "group/code-block relative flex w-full max-w-full min-w-0 flex-col overflow-hidden rounded-(--code-block-radius) text-left"
 
 const ROOT_SURFACE_CLASS =
   "border border-border bg-card text-card-foreground bg-clip-padding"
@@ -4731,7 +4731,7 @@ const ROOT_TOKEN_CLASS = [
 ].join(" ")
 
 const ROOT_BASE_CLASS =
-  "group/code-block relative flex min-w-0 flex-col rounded-(--code-block-radius) text-left"
+  "group/code-block relative flex w-full max-w-full min-w-0 flex-col overflow-hidden rounded-(--code-block-radius) text-left"
 
 const ROOT_SURFACE_CLASS =
   "border border-border bg-card text-card-foreground bg-clip-padding"

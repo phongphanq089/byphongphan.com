@@ -1,10 +1,11 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react"
 
 import { cn } from "@/shared/lib/utils"
+import { NoiseTexture } from "@/shared/ui/system/noise-texture"
 
 export interface StudioCanvasBackgroundProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode
-  /** Toggle an optional subtle dot-grid layer (defaults to false for clean canvas focus) */
+  /** Toggle an optional subtle noise texture layer */
   showGrid?: boolean
   /** @deprecated Chromatic arc bands have been removed in favor of a clean flat `bg-muted` canvas */
   showArcBands?: boolean
@@ -12,7 +13,7 @@ export interface StudioCanvasBackgroundProps extends HTMLAttributes<HTMLDivEleme
 
 /**
  * Clean flat studio stage surface using the neutral semantic `bg-muted` token
- * so rendered components stand out cleanly against the outer `bg-background` frame.
+ * with an optional fine matte `NoiseTexture` layer.
  */
 const StudioCanvasBackground = forwardRef<
   HTMLDivElement,
@@ -28,13 +29,7 @@ const StudioCanvasBackground = forwardRef<
       )}
       {...props}
     >
-      {/* Optional ultra-subtle blueprint dot matrix */}
-      {showGrid ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 [background-image:radial-gradient(circle_at_1px_1px,var(--color-border)_1px,transparent_0)] [background-size:18px_18px] opacity-35 dark:opacity-20"
-        />
-      ) : null}
+      {showGrid ? <NoiseTexture /> : null}
 
       {children}
     </div>
