@@ -1111,6 +1111,66 @@
       ]
     },
     {
+      "name": "macos-toast",
+      "type": "registry:component",
+      "title": "macOS Toast",
+      "description": "macOS Sequoia-inspired stacked glass notification system with four-layer zero-bleed occlusion, 3D deck expansion, inline reply, live progress, and Web Audio chimes.",
+      "category": "interactive",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/animated/macos-toast/index.ts",
+          "type": "registry:component",
+          "target": "components/macos-toast/index.ts"
+        },
+        {
+          "path": "src/registry/animated/macos-toast/types.ts",
+          "type": "registry:component",
+          "target": "components/macos-toast/types.ts"
+        },
+        {
+          "path": "src/registry/animated/macos-toast/sound.ts",
+          "type": "registry:component",
+          "target": "components/macos-toast/sound.ts"
+        },
+        {
+          "path": "src/registry/animated/macos-toast/store.ts",
+          "type": "registry:component",
+          "target": "components/macos-toast/store.ts"
+        },
+        {
+          "path": "src/registry/animated/macos-toast/variants.tsx",
+          "type": "registry:component",
+          "target": "components/macos-toast/variants.tsx"
+        },
+        {
+          "path": "src/registry/animated/macos-toast/toast-card.tsx",
+          "type": "registry:component",
+          "target": "components/macos-toast/toast-card.tsx"
+        },
+        {
+          "path": "src/registry/animated/macos-toast/toast-slot.tsx",
+          "type": "registry:component",
+          "target": "components/macos-toast/toast-slot.tsx"
+        },
+        {
+          "path": "src/registry/animated/macos-toast/toaster.tsx",
+          "type": "registry:component",
+          "target": "components/macos-toast/toaster.tsx"
+        },
+        {
+          "path": "src/registry/animated/macos-toast/toast.tsx",
+          "type": "registry:component",
+          "target": "components/macos-toast/toast.tsx"
+        }
+      ]
+    },
+    {
       "name": "not-found-01",
       "type": "registry:block",
       "title": "Not Found 01",

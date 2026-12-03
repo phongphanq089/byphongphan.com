@@ -9,7 +9,11 @@ import { cn } from "@/shared/lib/utils"
 import type { LazyShowcaseCardProps } from "../types"
 import { ShowcaseLiveComponent } from "./showcase-live-component"
 
-export function LazyShowcaseCard({ item, className }: LazyShowcaseCardProps) {
+export function LazyShowcaseCard({
+  item,
+  className,
+  disableGridPlacement = false,
+}: LazyShowcaseCardProps & { disableGridPlacement?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   // Lazy loading: triggers 250px before reaching viewport for zero stutter
@@ -29,9 +33,9 @@ export function LazyShowcaseCard({ item, className }: LazyShowcaseCardProps) {
       onMouseEnter={() => playHoverSound()}
       onClick={handleCardClick}
       className={cn(
-        "group relative flex w-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl bg-muted p-3 select-none hover:border",
-        item.gridPlacementClass,
-        "2xl:h-full 2xl:min-h-0",
+        "group relative flex w-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-border/50 bg-muted p-3 select-none hover:border-border",
+        !disableGridPlacement && item.gridPlacementClass,
+        !disableGridPlacement && "2xl:h-full 2xl:min-h-0",
         className
       )}
     >
@@ -77,7 +81,11 @@ export function LazyShowcaseCard({ item, className }: LazyShowcaseCardProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.35, ease: "easeOut" }}
-              className="flex h-full min-h-[200px] w-full items-center justify-center p-3 sm:min-h-[240px] sm:p-4 2xl:min-h-0"
+              className={cn(
+                "flex h-full w-full items-center justify-center p-3 sm:p-4",
+                !disableGridPlacement &&
+                  "min-h-[200px] sm:min-h-[240px] 2xl:min-h-0"
+              )}
             >
               <ShowcaseLiveComponent slug={item.slug} />
             </motion.div>
@@ -86,7 +94,11 @@ export function LazyShowcaseCard({ item, className }: LazyShowcaseCardProps) {
               key="loading"
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="flex h-full min-h-[200px] w-full flex-col items-center justify-center gap-2 p-3 select-none sm:min-h-[240px] 2xl:min-h-0"
+              className={cn(
+                "flex h-full w-full flex-col items-center justify-center gap-2 p-3 select-none",
+                !disableGridPlacement &&
+                  "min-h-[200px] sm:min-h-[240px] 2xl:min-h-0"
+              )}
             >
               {/* Precision CAD Radar Dial */}
               <div className="relative flex size-7 items-center justify-center">

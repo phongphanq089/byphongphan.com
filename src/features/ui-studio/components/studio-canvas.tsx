@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/static-components */
 import { SpinnerGapIcon } from "@phosphor-icons/react"
-import { Suspense } from "react"
+import { Suspense, useCallback, useRef, useState } from "react"
 
 import { CodeBlock } from "@/registry/ui/code-block"
 import { cn } from "@/shared/lib/utils"
@@ -14,7 +14,6 @@ import {
 } from "../model/unified-registry.adapter"
 import { useStudioStore } from "../store/studio-store"
 import { StudioCanvasBackground } from "./studio-canvas-background"
-import { StudioPropsCustomizer } from "./studio-props-customizer"
 
 interface StudioCanvasProps {
   item: StudioItem
@@ -130,61 +129,225 @@ function HookCodeStage({
   )
 }
 
+const MIN_STAGE_WIDTH = 320
+
 /**
  * Stage frame: renders live demo, hook source, or block iframe over a calm
- * studio surface, with safe clearances for the top-right action pill and
- * optional bottom variant pill.
+ * studio surface with symmetric left/right resize handles on desktop.
  */
 export function StudioCanvas({ item }: StudioCanvasProps) {
   const storedVariantId = useStudioStore((state) => state.activeVariantId)
+  const showGrid = useStudioStore((state) => state.showGrid)
   const activeVariantId = storedVariantId ?? item.variants?.[0]?.id
-  const customizerValues = useStudioStore((state) => state.customizerValues)
-  const setCustomizerValue = useStudioStore((state) => state.setCustomizerValue)
-  const resetCustomizer = useStudioStore((state) => state.resetCustomizer)
 
   const isBlock = item.collection === "blocks"
   const isFullBleed = resolveCanvasLayout(item) === "full"
   const hasVariants = (item.variants?.length ?? 0) > 0
 
-  return (
-    <StudioCanvasBackground className="flex h-full min-h-0 w-full flex-1 flex-col">
-      {isBlock ? (
-        <div className="relative h-full min-h-0 w-full flex-1">
-          <iframe
-            key={item.slug}
-            src={`/blocks-preview/${item.slug}`}
-            title={`${item.title} preview`}
-            className="absolute inset-0 h-full w-full border-0 bg-background"
-          />
-        </div>
-      ) : item.renderMode === "hook-code" ? (
-        <div className="flex h-full min-h-0 flex-1 items-start justify-center overflow-y-auto">
-          <HookCodeStage item={item} hasVariants={hasVariants} />
-        </div>
-      ) : isFullBleed ? (
-        <div className="relative h-full min-h-0 w-full flex-1 overflow-hidden [&>*]:size-full [&>*]:rounded-none [&>*]:border-0 [&>*]:shadow-none">
-          <LiveStage item={item} variantId={activeVariantId} />
-        </div>
-      ) : (
-        <div
-          className={cn(
-            "flex h-full min-h-0 flex-1 items-center justify-center overflow-auto px-4 pt-14 sm:px-8",
-            hasVariants ? "pb-18" : "pb-8"
-          )}
-        >
-          <LiveStage item={item} variantId={activeVariantId} />
-        </div>
-      )}
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [resizeState, setResizeState] = useState<{
+    itemId: string
+    width: number | null
+  }>({ itemId: item.id, width: null })
+  const [isDragging, setIsDragging] = useState(false)
 
-      {item.controls && item.controls.length > 0 ? (
-        <StudioPropsCustomizer
-          controls={item.controls}
-          values={customizerValues}
-          onChange={setCustomizerValue}
-          onReset={resetCustomizer}
-          className={hasVariants ? "bottom-16" : "bottom-3.5"}
-        />
+  const stageWidth = resizeState.itemId === item.id ? resizeState.width : null
+  const setStageWidth = useCallback(
+    (width: number | null) => {
+      setResizeState({ itemId: item.id, width })
+    },
+    [item.id]
+  )
+
+  const startResize = useCallback(
+    (side: "left" | "right") => (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.button !== 0) return
+      e.preventDefault()
+
+      const container = containerRef.current
+      if (!container) return
+
+      const maxWidth = container.clientWidth
+      const startWidth = stageWidth ?? maxWidth
+      const startX = e.clientX
+      setIsDragging(true)
+
+      const onPointerMove = (moveEvent: PointerEvent) => {
+        const delta = moveEvent.clientX - startX
+        // Symmetric resize from center: dragging inward narrows both sides
+        const signedDelta = side === "right" ? delta * 2 : -delta * 2
+        const nextWidth = Math.round(
+          Math.min(
+            Math.max(startWidth + signedDelta, MIN_STAGE_WIDTH),
+            maxWidth
+          )
+        )
+        setStageWidth(nextWidth >= maxWidth - 4 ? null : nextWidth)
+      }
+
+      const onPointerUp = () => {
+        setIsDragging(false)
+        window.removeEventListener("pointermove", onPointerMove)
+        window.removeEventListener("pointerup", onPointerUp)
+      }
+
+      window.addEventListener("pointermove", onPointerMove)
+      window.addEventListener("pointerup", onPointerUp)
+    },
+    [setStageWidth, stageWidth]
+  )
+
+  const stageContent = isBlock ? (
+    <div className="relative h-full min-h-0 w-full flex-1">
+      <iframe
+        key={item.slug}
+        src={`/blocks-preview/${item.slug}`}
+        title={`${item.title} preview`}
+        className={cn(
+          "absolute inset-0 h-full w-full border-0 bg-background",
+          isDragging && "pointer-events-none"
+        )}
+      />
+    </div>
+  ) : item.renderMode === "hook-code" ? (
+    <div className="flex h-full min-h-0 flex-1 items-start justify-center overflow-y-auto">
+      <HookCodeStage item={item} hasVariants={hasVariants} />
+    </div>
+  ) : isFullBleed ? (
+    <div className="relative h-full min-h-0 w-full flex-1 overflow-hidden [&>*]:size-full [&>*]:rounded-none [&>*]:border-0 [&>*]:shadow-none">
+      <LiveStage item={item} variantId={activeVariantId} />
+    </div>
+  ) : (
+    <div
+      className={cn(
+        "flex h-full min-h-0 flex-1 items-center justify-center overflow-auto px-4 pt-14 sm:px-8",
+        hasVariants ? "pb-20" : "pb-16"
+      )}
+    >
+      <LiveStage item={item} variantId={activeVariantId} />
+    </div>
+  )
+
+  return (
+    <StudioCanvasBackground
+      ref={containerRef}
+      showGrid={stageWidth !== null || showGrid}
+      className="relative flex h-full min-h-0 w-full flex-1 items-center justify-center"
+    >
+      {/* Floating width readout badge when resized */}
+      {stageWidth !== null ? (
+        <button
+          type="button"
+          onClick={() => setStageWidth(null)}
+          title="Click to reset to 100% width"
+          className="absolute top-3.5 left-1/2 z-20 -translate-x-1/2 cursor-pointer rounded-md border border-border/60 bg-background/90 px-2.5 py-1 font-mono text-[11px] font-medium text-foreground shadow-xs backdrop-blur-md transition-colors hover:bg-muted"
+        >
+          {stageWidth}px · Reset
+        </button>
       ) : null}
+
+      {/* Centered Resizable Stage Frame */}
+      <div
+        style={stageWidth !== null ? { width: `${stageWidth}px` } : undefined}
+        className={cn(
+          "relative flex h-full min-h-0 min-w-0 flex-col",
+          stageWidth === null
+            ? "w-full flex-1"
+            : "max-w-full border-x border-border/60 bg-muted/80 shadow-sm dark:bg-muted/50"
+        )}
+      >
+        {/* Left Resize Handle (Desktop >= md) */}
+        <button
+          type="button"
+          aria-label="Resize stage width from left edge (double-click to reset)"
+          title="Drag to resize · Double-click to reset"
+          onPointerDown={startResize("left")}
+          onDoubleClick={() => setStageWidth(null)}
+          className="group absolute inset-y-0 -left-2.5 z-20 hidden w-5 cursor-ew-resize items-center justify-center outline-none md:flex"
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 transition-colors",
+              isDragging
+                ? "bg-foreground/30"
+                : "bg-transparent group-hover:bg-border"
+            )}
+          />
+          <span
+            className={cn(
+              "relative flex h-11 w-3 items-center justify-center gap-0.5 rounded-full border shadow-xs backdrop-blur-sm transition-all duration-150",
+              isDragging
+                ? "scale-y-105 border-foreground/35 bg-background shadow-sm"
+                : "border-border/70 bg-background/90 group-hover:scale-y-105 group-hover:border-foreground/30 group-hover:bg-background"
+            )}
+          >
+            <span
+              className={cn(
+                "h-4 w-px rounded-full transition-colors",
+                isDragging
+                  ? "bg-foreground/70"
+                  : "bg-muted-foreground/45 group-hover:bg-foreground/65"
+              )}
+            />
+            <span
+              className={cn(
+                "h-4 w-px rounded-full transition-colors",
+                isDragging
+                  ? "bg-foreground/70"
+                  : "bg-muted-foreground/45 group-hover:bg-foreground/65"
+              )}
+            />
+          </span>
+        </button>
+
+        {stageContent}
+
+        {/* Right Resize Handle (Desktop >= md) */}
+        <button
+          type="button"
+          aria-label="Resize stage width from right edge (double-click to reset)"
+          title="Drag to resize · Double-click to reset"
+          onPointerDown={startResize("right")}
+          onDoubleClick={() => setStageWidth(null)}
+          className="group absolute inset-y-0 -right-2.5 z-20 hidden w-5 cursor-ew-resize items-center justify-center outline-none md:flex"
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 transition-colors",
+              isDragging
+                ? "bg-foreground/30"
+                : "bg-transparent group-hover:bg-border"
+            )}
+          />
+          <span
+            className={cn(
+              "relative flex h-11 w-3 items-center justify-center gap-0.5 rounded-full border shadow-xs backdrop-blur-sm transition-all duration-150",
+              isDragging
+                ? "scale-y-105 border-foreground/35 bg-background shadow-sm"
+                : "border-border/70 bg-background/90 group-hover:scale-y-105 group-hover:border-foreground/30 group-hover:bg-background"
+            )}
+          >
+            <span
+              className={cn(
+                "h-4 w-px rounded-full transition-colors",
+                isDragging
+                  ? "bg-foreground/70"
+                  : "bg-muted-foreground/45 group-hover:bg-foreground/65"
+              )}
+            />
+            <span
+              className={cn(
+                "h-4 w-px rounded-full transition-colors",
+                isDragging
+                  ? "bg-foreground/70"
+                  : "bg-muted-foreground/45 group-hover:bg-foreground/65"
+              )}
+            />
+          </span>
+        </button>
+      </div>
     </StudioCanvasBackground>
   )
 }

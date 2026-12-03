@@ -131,24 +131,52 @@ export function TOCMinimap({ items, className }: TOCMinimapProps) {
   )
 }
 
+function getScrollContainer(element: HTMLElement | null): HTMLElement | null {
+  let parent = element?.parentElement ?? null
+  while (
+    parent &&
+    parent !== document.body &&
+    parent !== document.documentElement
+  ) {
+    const { overflowY } = window.getComputedStyle(parent)
+    if (
+      (overflowY === "auto" || overflowY === "scroll") &&
+      parent.scrollHeight > parent.clientHeight
+    ) {
+      return parent
+    }
+    parent = parent.parentElement
+  }
+  return null
+}
+
 export function useActiveHeading(itemIds: string[]) {
   const [activeId, setActiveId] = useState<string | null>(itemIds[0] ?? null)
 
   useEffect(() => {
     if (!itemIds || itemIds.length === 0) return
 
+    const firstEl = document.getElementById(itemIds[0])
+    const container = getScrollContainer(firstEl)
+    const scrollTarget: HTMLElement | Window = container ?? window
+
     const findActive = () => {
-      // If user is at or near the very top of the page
-      if (window.scrollY < 80) {
+      const scrollTop = container ? container.scrollTop : window.scrollY
+      const viewportHeight = container
+        ? container.clientHeight
+        : window.innerHeight
+      const totalHeight = container
+        ? container.scrollHeight
+        : document.documentElement.scrollHeight
+
+      // If user is at or near the very top
+      if (scrollTop < 80) {
         if (itemIds[0]) setActiveId(itemIds[0])
         return
       }
 
-      // If user is at the bottom of the page
-      if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 60
-      ) {
+      // If user is at the bottom
+      if (viewportHeight + scrollTop >= totalHeight - 60) {
         if (itemIds.length > 0) {
           setActiveId(itemIds[itemIds.length - 1])
         }
@@ -177,12 +205,12 @@ export function useActiveHeading(itemIds: string[]) {
 
     findActive()
     const rafId = requestAnimationFrame(findActive)
-    window.addEventListener("scroll", findActive, { passive: true })
+    scrollTarget.addEventListener("scroll", findActive, { passive: true })
     window.addEventListener("resize", findActive, { passive: true })
 
     return () => {
       cancelAnimationFrame(rafId)
-      window.removeEventListener("scroll", findActive)
+      scrollTarget.removeEventListener("scroll", findActive)
       window.removeEventListener("resize", findActive)
     }
   }, [itemIds])
@@ -195,6 +223,12 @@ function scrollToHeading(url: string) {
   const id = url.replace("#", "")
   const element = document.getElementById(id)
   if (!element) return
+
+  const container = getScrollContainer(element)
+  if (container) {
+    element.scrollIntoView({ behavior: "smooth", block: "start" })
+    return
+  }
 
   const style = window.getComputedStyle(element)
   const scrollMarginTop = parseFloat(style.scrollMarginTop)

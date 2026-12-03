@@ -98,6 +98,11 @@ export const Letter3DSwapDemo = lazyWithRetry(() =>
     default: m.Letter3DSwapDemo,
   }))
 )
+export const MacOSToastDemo = lazyWithRetry(() =>
+  import("./macos-toast-demo").then((m) => ({
+    default: m.MacOSToastDemo,
+  }))
+)
 export const MapDemo = lazyWithRetry(() =>
   import("./map-demo").then((m) => ({ default: m.MapDemo }))
 )
@@ -243,4 +248,6 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "border-glow-demo": BorderGlowDemo,
   "scroll-area": ScrollAreaDemo,
   "scroll-area-demo": ScrollAreaDemo,
+  "macos-toast": MacOSToastDemo,
+  "macos-toast-demo": MacOSToastDemo,
 }
