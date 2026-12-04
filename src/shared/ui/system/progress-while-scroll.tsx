@@ -74,7 +74,7 @@ const ProgressWhileScroll = () => {
   const { scrollYProgress } = useScroll()
   const [progressPercent, setProgressPercent] = useState(0)
   const [activePhase, setActivePhase] = useState<
-    "rest" | "held" | "fly" | "gone"
+    "rest" | "held" | "fly" | "return"
   >("rest")
   const [hasPulled, setHasPulled] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
@@ -111,8 +111,9 @@ const ProgressWhileScroll = () => {
     by: 0,
     bvx: 0,
     bvy: 0,
-    phase: "rest" as "rest" | "held" | "fly" | "gone",
+    phase: "rest" as "rest" | "held" | "fly" | "return",
     stillTime: 0,
+    returnTime: 0,
     raf: 0,
     last: 0,
     appear: 1,
@@ -181,14 +182,35 @@ const ProgressWhileScroll = () => {
     const b = ballRef.current
     if (b) {
       const sp = Math.hypot(s.vx, s.vy)
-      const st = s.phase === "fly" ? clamp(sp / 2400, 0, 0.22) : 0
-      const ang = Math.atan2(s.vy, s.vx)
-      const j = s.phase === "held" && !still.current ? s.strain * SHAKE : 0
+      const dxRest = s.restX - s.x
+      const dyRest = s.restY - s.y
+      const distRest = Math.hypot(dxRest, dyRest)
+
+      let st = 0
+      let ang = Math.atan2(s.vy, s.vx)
+
+      if (s.phase === "fly") {
+        st = clamp(sp / 2400, 0, 0.22)
+      } else if (s.phase === "return") {
+        // Aim stretch directly toward the socket while being sucked back
+        ang = Math.atan2(dyRest, dxRest)
+        const ramp = clamp(s.returnTime / 0.28, 0, 1)
+        const distFactor = clamp(distRest / 140, 0, 1)
+        st = clamp(ramp * (0.14 + 0.18 * distFactor) + sp / 3200, 0, 0.32)
+      }
+
+      // Subtle struggle tremor while held taut or just starting to be pulled in
+      const returnStruggle =
+        s.phase === "return" && !still.current
+          ? clamp(1 - s.returnTime / 0.45, 0, 1) * 0.65
+          : 0
+      const j =
+        s.phase === "held" && !still.current ? s.strain * SHAKE : returnStruggle
       const t = performance.now() / 1000
       s.jx = j * Math.sin(t * 60)
       s.jy = j * Math.cos(t * 49)
-      b.style.transform = `translate(${(s.x + s.jx - R).toFixed(2)}px, ${(s.y + s.jy - R).toFixed(2)}px) rotate(${ang}rad) scale(${(1 + st) * s.appear}, ${(1 - st * 0.7) * s.appear}) rotate(${-ang}rad)`
-      b.style.opacity = s.phase === "gone" ? "0" : "1"
+      b.style.transform = `translate(${(s.x + s.jx - R).toFixed(2)}px, ${(s.y + s.jy - R).toFixed(2)}px) rotate(${ang}rad) scale(${(1 + st) * s.appear}, ${(1 - st * 0.62) * s.appear}) rotate(${-ang}rad)`
+      b.style.opacity = "1"
     }
 
     const a = arrowRef.current
@@ -196,9 +218,11 @@ const ProgressWhileScroll = () => {
       const dir =
         s.phase === "fly"
           ? Math.atan2(s.vy, s.vx)
-          : s.phase === "held" && Math.hypot(s.restX - s.x, s.restY - s.y) > 4
+          : s.phase === "return"
             ? Math.atan2(s.restY - s.y, s.restX - s.x)
-            : -Math.PI / 2
+            : s.phase === "held" && Math.hypot(s.restX - s.x, s.restY - s.y) > 4
+              ? Math.atan2(s.restY - s.y, s.restX - s.x)
+              : -Math.PI / 2
       a.style.transform = `rotate(${dir + Math.PI / 2}rad)`
     }
 
@@ -254,6 +278,15 @@ const ProgressWhileScroll = () => {
         s.bx = s.x
         s.by = s.y
         s.bvx = s.bvy = 0
+      } else if (
+        s.phase === "return" &&
+        Math.hypot(s.restX - s.x, s.restY - s.y) < SOCKET * 3.4
+      ) {
+        // Elastic socket reaches out to catch and pull the deformed ball home
+        s.bx += (s.x - s.bx) * Math.min(1, dt * 14)
+        s.by += (s.y - s.by) * Math.min(1, dt * 14)
+        s.bvx = s.bvy = 0
+        banding = true
       } else {
         const k = 900
         const c = 2 * Math.sqrt(k) * 0.32
@@ -287,6 +320,37 @@ const ProgressWhileScroll = () => {
       }
 
       const dusty = s.specks.length > 0
+      if (s.phase === "return") {
+        s.returnTime += dt
+        const dx = s.restX - s.x
+        const dy = s.restY - s.y
+        const dist = Math.hypot(dx, dy)
+
+        // Ramp magnetic pull gradually over ~0.35s so the ball struggles & stretches first
+        const pullRamp = clamp(s.returnTime / 0.35, 0.12, 1)
+        const kReturn = 52 * pullRamp
+        const cReturn = 13.5
+        s.vx += (kReturn * dx - cReturn * s.vx) * dt
+        s.vy += (kReturn * dy - cReturn * s.vy) * dt
+        s.x += s.vx * dt
+        s.y += s.vy * dt
+
+        const speed = Math.hypot(s.vx, s.vy)
+        if (dist < 1.8 && speed < 18) {
+          s.phase = "rest"
+          s.returnTime = 0
+          s.x = s.restX
+          s.y = s.restY
+          s.bx = s.restX
+          s.by = s.restY
+          s.vx = s.vy = 0
+          s.bvx = s.bvy = 0
+          s.appear = 1
+          setActivePhase("rest")
+          return false
+        }
+        return true
+      }
       if (s.phase !== "fly") return s.appear < 1 || banding || dusty
 
       if (!s.fired && (s.x - s.restX) * s.vx + (s.y - s.restY) * s.vy >= 0) {
@@ -334,20 +398,13 @@ const ProgressWhileScroll = () => {
 
       if (s.y >= vh - R - 0.5 && Math.abs(s.vx) < 16 && Math.abs(s.vy) < 2) {
         s.stillTime += dt
-        if (s.stillTime > 0.35) {
+        if (s.stillTime > 0.25) {
           s.stillTime = 0
-          s.phase = "gone"
-          setActivePhase("gone")
-          window.setTimeout(() => {
-            updateRestAnchor()
-            s.phase = "rest"
-            s.x = s.restX
-            s.y = s.restY
-            s.vx = s.vy = 0
-            s.appear = 1
-            setActivePhase("rest")
-            paint()
-          }, 180)
+          s.returnTime = 0
+          s.vx = 0
+          s.vy = 0
+          s.phase = "return"
+          setActivePhase("return")
         }
       } else {
         s.stillTime = 0
