@@ -97,6 +97,7 @@ export function ShowcaseBentoGrid({
   className,
 }: ShowcaseBentoGridProps) {
   const columns = useMemo(() => buildColumns(items), [items])
+  const viewportRef = useRef<HTMLDivElement | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
   const [isDragging, setIsDragging] = useState(false)
 
@@ -105,6 +106,7 @@ export function ShowcaseBentoGrid({
     velocity: 0,
     isDragging: false,
     isHovered: false,
+    isInView: true,
     reducedMotion: false,
     pointerId: -1,
     startX: 0,
@@ -123,6 +125,11 @@ export function ShowcaseBentoGrid({
     let last = performance.now()
 
     const tick = (now: number) => {
+      if (!s.isInView) {
+        rafId = 0
+        return
+      }
+
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
 
@@ -153,8 +160,42 @@ export function ShowcaseBentoGrid({
       rafId = requestAnimationFrame(tick)
     }
 
-    rafId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafId)
+    const startLoop = () => {
+      if (rafId !== 0) return
+      last = performance.now()
+      rafId = requestAnimationFrame(tick)
+    }
+
+    const stopLoop = () => {
+      if (rafId === 0) return
+      cancelAnimationFrame(rafId)
+      rafId = 0
+    }
+
+    const viewport = viewportRef.current
+    let observer: IntersectionObserver | null = null
+
+    if (viewport && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          s.isInView = Boolean(entry?.isIntersecting)
+          if (s.isInView) {
+            startLoop()
+          } else {
+            stopLoop()
+          }
+        },
+        { rootMargin: "120px 0px" }
+      )
+      observer.observe(viewport)
+    } else {
+      startLoop()
+    }
+
+    return () => {
+      observer?.disconnect()
+      stopLoop()
+    }
   }, [])
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -228,6 +269,7 @@ export function ShowcaseBentoGrid({
     <div className={cn("relative w-full", className)}>
       {/* Carousel Viewport with edge & bottom fades */}
       <div
+        ref={viewportRef}
         onMouseEnter={() => {
           stateRef.current.isHovered = true
         }}
