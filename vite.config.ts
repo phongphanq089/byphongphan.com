@@ -127,6 +127,7 @@ const config = defineConfig({
       "poly-decomp",
       "svg-path-commander",
       "maplibre-gl",
+      "@tanstack/react-table",
       "three",
       "three/webgpu",
       "three/tsl",

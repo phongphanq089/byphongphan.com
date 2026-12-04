@@ -1,8 +1,41 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { createContext, useContext, useEffect, useState } from "react"
+import { flushSync } from "react-dom"
+
+import {
+  type SweepFrom,
+  sweepFrom,
+  sweepPage,
+} from "@/shared/lib/liquid-glass-sweep/glass-sweep"
 
 export type Theme = "dark" | "light" | "system"
 export type ResolvedTheme = "dark" | "light"
+
+export type SetThemeOptions = {
+  /** Element that triggered the theme change; plays the liquid-glass sweep from it when supported. */
+  trigger?: Element | null
+  /** Direction of the sweep wave (defaults to "center"). */
+  from?: SweepFrom
+}
+
+// Tuned for light <-> dark transitions: snappy lean, narrow color band, soft edge.
+const THEME_SWEEP_TUNE = {
+  gather: 180,
+  hold: 1,
+  strike: 1,
+  snap: 180,
+  release: 160,
+  run: 1400,
+  tight: 24,
+  curve: 0.12,
+  alpha: 1.1,
+  brightness: 1.15,
+  dim: 1.15,
+  swell: 0.15,
+  tones: 0,
+  soft: 1.2,
+  dusk: 0.06,
+} as const
 
 export type ThemeProviderProps = {
   children: React.ReactNode
@@ -14,7 +47,7 @@ export type ThemeProviderState = {
   theme: Theme
   resolvedTheme: ResolvedTheme
   isDark: boolean
-  setTheme: (theme: Theme) => void
+  setTheme: (theme: Theme, options?: SetThemeOptions) => void
 }
 
 const initialState: ThemeProviderState = {
@@ -125,7 +158,7 @@ export function ThemeProvider({
     }
   }, [theme])
 
-  const switchTheme = (newTheme: Theme) => {
+  const switchTheme = (newTheme: Theme, options?: SetThemeOptions) => {
     if (typeof window !== "undefined") {
       localStorage.setItem(storageKey, newTheme)
     }
@@ -136,17 +169,31 @@ export function ThemeProvider({
       setResolvedTheme(newTheme === "system" ? getSystemTheme() : newTheme)
     }
 
+    if (options?.trigger) {
+      const swept = sweepPage({
+        ...sweepFrom(options.trigger, options.from ?? "center"),
+        look: "band",
+        tune: THEME_SWEEP_TUNE,
+        work: Promise.resolve(),
+        change: () => {
+          flushSync(updateStateAndDOM)
+        },
+      })
+      if (swept) return
+    }
+
     const hasViewTransition =
       typeof document !== "undefined" &&
       "startViewTransition" in document &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      !options?.trigger
 
     if (hasViewTransition) {
       document.startViewTransition(updateStateAndDOM)
       return
     }
 
-    // Fallback for browsers without View Transitions API
+    // Fallback for browsers without View Transitions API or when sweep did not play
     const restoreTransitions = disableTransitionsTemporarily()
     updateStateAndDOM()
     restoreTransitions()

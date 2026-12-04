@@ -71,7 +71,7 @@ interface DockAction {
   shortcut?: string
   icon: React.ReactNode
   active?: boolean
-  onClick?: () => void
+  onClick?: (e?: React.MouseEvent<HTMLButtonElement>) => void
   /** Optional wrapper (e.g. DropdownMenuTrigger) for menu-opening dock tiles */
   wrapTrigger?: (trigger: React.ReactElement) => React.ReactNode
 }
@@ -397,7 +397,11 @@ const BottomMenu = () => {
       label: isDark ? "Light mode" : "Dark mode",
       shortcut: "D",
       icon: <ThemeContrastIcon isDark={isDark} className="size-full" />,
-      onClick: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
+      onClick: (e) =>
+        setTheme(resolvedTheme === "dark" ? "light" : "dark", {
+          trigger: e?.currentTarget,
+          from: "bottom",
+        }),
     },
     {
       id: "music",

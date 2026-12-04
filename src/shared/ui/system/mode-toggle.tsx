@@ -50,6 +50,7 @@ export function ModeToggle({
   enableShortcut = true,
 }: ModeToggleProps) {
   const { setTheme, isDark, resolvedTheme } = useTheme()
+  const buttonRef = React.useRef<HTMLButtonElement>(null)
 
   const handleToggle = React.useCallback(() => {
     try {
@@ -62,7 +63,7 @@ export function ModeToggle({
     }
 
     const nextTheme = resolvedTheme === "dark" ? "light" : "dark"
-    setTheme(nextTheme)
+    setTheme(nextTheme, { trigger: buttonRef.current, from: "top" })
   }, [isDark, resolvedTheme, setTheme])
 
   useKeyboardShortcuts("d", handleToggle, {
@@ -75,6 +76,7 @@ export function ModeToggle({
     <Tooltip>
       <TooltipTrigger asChild>
         <button
+          ref={buttonRef}
           type="button"
           onClick={handleToggle}
           aria-label={
