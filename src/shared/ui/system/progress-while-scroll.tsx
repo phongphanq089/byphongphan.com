@@ -15,12 +15,12 @@ import { InteractiveHint } from "@/shared/ui/system/interactive-hint"
 
 const R = 21 // Ball radius (42px diameter, matching BottomMenu tiles)
 const SOCKET = 24
-const PULL = 110
-const FREE = 0.6
-const SHAKE = 0.7
-const K = 13
-const G = 700
-const POOL = 28
+const PULL = 140
+const FREE = 0.75
+const SHAKE = 1.4
+const K = 16
+const G = 680
+const POOL = 48
 
 type Speck = {
   x: number
@@ -33,9 +33,10 @@ type Speck = {
 }
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
+// Progressive elastic curve: linear up to FREE*PULL, then grows continuously without a hard ceiling
 const give = (u: number) =>
-  u <= FREE ? u : FREE + (1 - FREE) * Math.tanh(((u - FREE) / (1 - FREE)) * 0.7)
-const strainOf = (m: number) => clamp((m - 0.9) / 0.08, 0, 1)
+  u <= FREE ? u : FREE + Math.pow(u - FREE, 0.78) * 0.92
+const strainOf = (m: number) => clamp((m - 0.85) / 1.4, 0, 1)
 
 /**
  * Capsule hull joining two circles by their outer tangents, or a single
@@ -112,6 +113,7 @@ const ProgressWhileScroll = () => {
     bvx: 0,
     bvy: 0,
     phase: "rest" as "rest" | "held" | "fly" | "return",
+    flyTime: 0,
     stillTime: 0,
     returnTime: 0,
     raf: 0,
@@ -190,7 +192,7 @@ const ProgressWhileScroll = () => {
       let ang = Math.atan2(s.vy, s.vx)
 
       if (s.phase === "fly") {
-        st = clamp(sp / 2400, 0, 0.22)
+        st = clamp(sp / 2200, 0, 0.36)
       } else if (s.phase === "return") {
         // Aim stretch directly toward the socket while being sucked back
         ang = Math.atan2(dyRest, dxRest)
@@ -288,8 +290,9 @@ const ProgressWhileScroll = () => {
         s.bvx = s.bvy = 0
         banding = true
       } else {
-        const k = 900
-        const c = 2 * Math.sqrt(k) * 0.32
+        // Underdamped elastic band so it boings back and forth after release
+        const k = 980
+        const c = 2 * Math.sqrt(k) * 0.16
         s.bvx += (-k * (s.bx - s.restX) - c * s.bvx) * dt
         s.bvy += (-k * (s.by - s.restY) - c * s.bvy) * dt
         s.bx += s.bvx * dt
@@ -326,17 +329,17 @@ const ProgressWhileScroll = () => {
         const dy = s.restY - s.y
         const dist = Math.hypot(dx, dy)
 
-        // Ramp magnetic pull gradually over ~0.35s so the ball struggles & stretches first
-        const pullRamp = clamp(s.returnTime / 0.35, 0.12, 1)
-        const kReturn = 52 * pullRamp
-        const cReturn = 13.5
+        // Springy magnetic pull with slight overshoot so the return feels elastic
+        const pullRamp = clamp(s.returnTime / 0.28, 0.18, 1)
+        const kReturn = 92 * pullRamp
+        const cReturn = 9.2
         s.vx += (kReturn * dx - cReturn * s.vx) * dt
         s.vy += (kReturn * dy - cReturn * s.vy) * dt
         s.x += s.vx * dt
         s.y += s.vy * dt
 
         const speed = Math.hypot(s.vx, s.vy)
-        if (dist < 1.8 && speed < 18) {
+        if (dist < 2 && speed < 22) {
           s.phase = "rest"
           s.returnTime = 0
           s.x = s.restX
@@ -363,43 +366,74 @@ const ProgressWhileScroll = () => {
           s.restY + uy * SOCKET,
           ux,
           uy,
-          Math.round(10 + s.pull * 10),
-          150 + s.pull * 170,
-          1.7
+          Math.round(clamp(10 + s.pull * 10, 10, 34)),
+          160 + s.pull * 160,
+          1.8
         )
       }
 
+      s.flyTime += dt
       const vw = window.innerWidth
       const vh = window.innerHeight
-      const e = 0.44
+      // Stronger pulls bounce harder off walls; taper restitution after 2.4s so it settles naturally
+      const baseBounce = clamp(0.66 + s.pull * 0.1, 0.66, 0.9)
+      const e =
+        s.flyTime > 2.4
+          ? Math.max(0.45, baseBounce - (s.flyTime - 2.4) * 0.25)
+          : baseBounce
       s.vy += G * dt
       s.x += s.vx * dt
       s.y += s.vy * dt
 
-      const m = R * (1 + clamp(Math.hypot(s.vx, s.vy) / 2400, 0, 0.22))
+      const m = R * (1 + clamp(Math.hypot(s.vx, s.vy) / 2200, 0, 0.36))
+      const emitImpactSparks = (
+        nx: number,
+        ny: number,
+        impactSpeed: number
+      ) => {
+        if (impactSpeed > 260) {
+          puff(
+            s.x - nx * R * 0.7,
+            s.y - ny * R * 0.7,
+            nx,
+            ny,
+            Math.round(clamp(impactSpeed / 360, 3, 10)),
+            clamp(impactSpeed * 0.25, 80, 320),
+            1.4
+          )
+        }
+      }
       if (s.x < m) {
         s.x = m
+        emitImpactSparks(1, 0, Math.abs(s.vx))
         s.vx = Math.abs(s.vx) * e
       }
       if (s.x > vw - m) {
         s.x = vw - m
+        emitImpactSparks(-1, 0, Math.abs(s.vx))
         s.vx = -Math.abs(s.vx) * e
       }
       if (s.y < m) {
         s.y = m
+        emitImpactSparks(0, 1, Math.abs(s.vy))
         s.vy = Math.abs(s.vy) * e
       }
       if (s.y > vh - R) {
         s.y = vh - R
+        emitImpactSparks(0, -1, Math.abs(s.vy))
         s.vy = -Math.abs(s.vy) * e
-        s.vx *= 0.8
-        if (Math.abs(s.vy) < 40) s.vy = 0
+        s.vx *= 0.92
+        if (Math.abs(s.vy) < 24) s.vy = 0
       }
 
-      if (s.y >= vh - R - 0.5 && Math.abs(s.vx) < 16 && Math.abs(s.vy) < 2) {
+      if (
+        s.flyTime > 3.6 ||
+        (s.y >= vh - R - 0.5 && Math.abs(s.vx) < 20 && Math.abs(s.vy) < 2)
+      ) {
         s.stillTime += dt
-        if (s.stillTime > 0.25) {
+        if (s.stillTime > 0.22 || s.flyTime > 3.6) {
           s.stillTime = 0
+          s.flyTime = 0
           s.returnTime = 0
           s.vx = 0
           s.vy = 0
@@ -498,11 +532,12 @@ const ProgressWhileScroll = () => {
         return
       }
 
-      const u = clamp(pulled / PULL, 0, 1)
-      const k = K * (0.7 + 1.1 * u * u)
+      const u = clamp(pulled / PULL, 0, 3.2)
+      const k = K * (0.75 + 0.9 * u)
       s.vx = (s.restX - s.x) * k
       s.vy = (s.restY - s.y) * k
       s.phase = "fly"
+      s.flyTime = 0
       s.pull = u
       s.fired = false
       setHasPulled(true)
