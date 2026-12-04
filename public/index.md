@@ -57,7 +57,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 
 ---
 
-## UI Components & Primitives (38)
+## UI Components & Primitives (39)
 
 | Component | Category | Description | Direct Install |
 | :--- | :--- | :--- | :--- |
@@ -99,6 +99,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 | [Glass Tabs](https://byphongphan.com/component-ui/glass/glass-tabs) | `glass` | WebGL2 SDF liquid glass tabs built natively on @base-ui/react/tabs (following COSS UI's Tabs anatomy) with a spring-animated active pill and underline variant. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-tabs.json` |
 | [Glass Group](https://byphongphan.com/component-ui/glass/glass-group) | `glass` | WebGL2 SDF liquid glass button group where related actions share one refracting or tinted glass lens, nest into separated clusters, and attach to GlassDropdownMenu. | `pnpm dlx shadcn add https://byphongphan.com/r/glass-group.json` |
 | [Slide to Unlock](https://byphongphan.com/component-ui/button/slide-to-unlock) | `button` | The iconic iOS tactile slider featuring authentic text shimmer, squircle thumb, spring recoil physics, and velocity flick commitment. | `pnpm dlx shadcn add https://byphongphan.com/r/slide-to-unlock.json` |
+| [macOS Toast](https://byphongphan.com/component-ui/interactive/macos-toast) | `interactive` | macOS Sequoia-inspired stacked glass notification system with four-layer zero-bleed occlusion, 3D deck expansion, inline reply, live progress, and Web Audio chimes. | `pnpm dlx shadcn add https://byphongphan.com/r/macos-toast.json` |
 
 ---
 

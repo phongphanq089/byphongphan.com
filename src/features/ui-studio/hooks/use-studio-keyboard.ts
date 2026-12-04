@@ -4,28 +4,29 @@ import { openCommandMenu } from "@/widgets/command-menu"
 import { useStudioStore } from "../store/studio-store"
 
 interface UseStudioKeyboardOptions {
-  /** Single Escape handler — shell decides: close drawer, close panel, else leave detail. */
+  /** Single Escape handler — shell decides: close drawer, else leave detail. */
   onEscape: () => void
+  /** Scroll to docs section when available. */
+  onScrollToDocs?: () => void
   enabled?: boolean
 }
 
 /**
- * Studio keyboard map (interactive with the studio store directly):
+ * Studio keyboard map:
  *   Ctrl/Cmd + B → toggle sidebar
- *   F            → toggle Docs tab (only when the staged item ships MDX)
- *   C            → toggle Code tab
- *   Escape       → close drawer/panel, else leave detail (shell-defined)
+ *   F            → jump to Docs section (when the staged item ships MDX)
+ *   C            → toggle Source Code inset drawer
+ *   Escape       → close active drawer, else leave detail (shell-defined)
  *   Ctrl/Cmd + K → open command palette (registry-aware)
- *
- * Plain F/C/Escape only fire outside form fields (enableOnFormTags is false).
  */
 export function useStudioKeyboard({
   onEscape,
+  onScrollToDocs,
   enabled = true,
 }: UseStudioKeyboardOptions) {
   const toggleSidebar = useStudioStore((state) => state.toggleSidebar)
-  const toggleDocs = useStudioStore((state) => state.toggleDocs)
   const toggleCode = useStudioStore((state) => state.toggleCode)
+  const docsAvailable = useStudioStore((state) => state.docsAvailable)
 
   useKeyboardShortcuts(
     "mod+b",
@@ -38,7 +39,7 @@ export function useStudioKeyboard({
   useKeyboardShortcuts(
     "f",
     () => {
-      toggleDocs()
+      if (docsAvailable) onScrollToDocs?.()
     },
     { enabled, preventDefault: true }
   )

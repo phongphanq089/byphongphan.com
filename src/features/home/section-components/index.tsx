@@ -1,3 +1,4 @@
+import { COMPONENTS_DATA } from "@/features/component-ui"
 import { cn } from "@/shared/lib/utils"
 
 import { ShowcaseBentoGrid } from "./components/showcase-bento-grid"
@@ -34,7 +35,7 @@ export function SectionComponents({
         title="UI COMPONENTS SHOWCASE"
         subtitle="INTERACTIVE PRIMITIVES • SHADERS • TACTILE PHYSICS"
         catalogHref="/ui/$collection"
-        catalogCount={37}
+        catalogCount={COMPONENTS_DATA.length}
       />
 
       {/* ─── 12-Column Unified Bento Grid ─── */}

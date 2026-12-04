@@ -247,17 +247,19 @@ function ApiItemRow({
   const hasDesc = Boolean(item.descText && item.descText.trim().length > 0)
 
   return (
-    <div className="border-b border-border/40 last:border-b-0 dark:border-white/[0.06]">
+    <div
+      className={cn(
+        "overflow-hidden rounded-xl border transition-colors",
+        isOpen
+          ? "border-border/70 bg-background shadow-2xs dark:border-white/[0.08]"
+          : "border-transparent bg-transparent hover:bg-background/50"
+      )}
+    >
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className={cn(
-          "group flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors select-none",
-          "hover:bg-muted/30 dark:hover:bg-white/[0.02]",
-          "focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none",
-          isOpen && "bg-muted/15 dark:bg-white/[0.015]"
-        )}
+        className="group flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors select-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
       >
         {/* Left: Prop / Param / Method Name */}
         <div className="flex max-w-[65%] min-w-0 shrink-0 items-center gap-2 sm:max-w-[70%]">
@@ -296,36 +298,36 @@ function ApiItemRow({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.18, ease: "easeInOut" }}
-            className="overflow-hidden border-t border-border/40 bg-muted/10 dark:border-white/[0.06] dark:bg-white/[0.01]"
+            className="overflow-hidden border-t border-border/50"
           >
-            <div className="flex flex-col gap-3 px-4 py-3.5 text-xs">
+            <div className="flex flex-col gap-3 px-3.5 py-3 text-xs">
               {hasDesc && (
                 <div className="text-[13px] leading-relaxed text-muted-foreground">
                   {item.descNode}
                 </div>
               )}
 
-              <div className="flex flex-col gap-2 border-t border-border/30 pt-1 dark:border-white/[0.05]">
+              <div className="grid grid-cols-[68px_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2">
                 {item.typeNode && (
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="min-w-[50px] font-mono text-[11px] text-muted-foreground/70 select-none">
+                  <>
+                    <span className="font-mono text-[11px] text-muted-foreground/70 select-none">
                       Type
                     </span>
-                    <div className="max-w-full overflow-x-auto rounded border border-border/60 bg-muted/50 px-2 py-0.5 font-mono text-[12px] font-medium text-foreground dark:border-white/10 dark:bg-white/[0.04] [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0">
+                    <div className="min-w-0 overflow-x-auto font-mono text-[12px] font-medium text-foreground [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0">
                       {item.typeNode}
                     </div>
-                  </div>
+                  </>
                 )}
 
                 {hasDefault && (
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="min-w-[50px] font-mono text-[11px] text-muted-foreground/70 select-none">
+                  <>
+                    <span className="font-mono text-[11px] text-muted-foreground/70 select-none">
                       Default
                     </span>
-                    <div className="max-w-full overflow-x-auto rounded border border-border/60 bg-muted/50 px-2 py-0.5 font-mono text-[12px] font-medium text-foreground dark:border-white/10 dark:bg-white/[0.04] [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0">
+                    <div className="min-w-0 overflow-x-auto font-mono text-[12px] font-medium text-foreground [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0">
                       {item.defaultNode ?? cleanDefault}
                     </div>
-                  </div>
+                  </>
                 )}
               </div>
             </div>
@@ -505,16 +507,16 @@ export function PropsTable({
         </h4>
       )}
 
-      <div className="w-full overflow-hidden rounded-xl border border-border/80 bg-card/40 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-[#0c0c0e]">
+      <div className="w-full overflow-hidden rounded-2xl border border-border/70 bg-muted/40 p-1.5 shadow-xs">
         {/* Top Header Bar */}
-        <div className="flex items-center justify-between border-b border-border/60 bg-muted/25 px-4 py-2.5 text-xs font-medium text-muted-foreground select-none dark:border-white/10 dark:bg-white/[0.02]">
-          <span className="font-medium text-foreground/85">{nameLabel}</span>
+        <div className="flex items-center justify-between px-3 py-2 text-xs font-medium text-muted-foreground select-none">
+          <span>{nameLabel}</span>
           <div className="flex items-center gap-4">
-            <span className="font-medium text-foreground/85">{typeLabel}</span>
+            <span>{typeLabel}</span>
             <button
               type="button"
               onClick={toggleAll}
-              className="cursor-pointer text-[11px] text-muted-foreground/70 transition-colors select-none hover:text-foreground"
+              className="cursor-pointer text-[11px] text-muted-foreground/75 transition-colors select-none hover:text-foreground"
             >
               {allOpen ? "Collapse all" : "Expand all"}
             </button>
@@ -522,7 +524,7 @@ export function PropsTable({
         </div>
 
         {/* Collapsible API Rows */}
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-1">
           {activeItems.map((item) => (
             <ApiItemRow
               key={item.id}

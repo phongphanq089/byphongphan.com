@@ -41,6 +41,7 @@ export type ComponentSchematicType =
   | "elastic-slider"
   | "corner-button"
   | "slide-to-unlock"
+  | "macos-toast"
 
 export type BlockSchematicType =
   | "not-found-01"

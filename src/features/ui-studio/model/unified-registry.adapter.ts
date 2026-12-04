@@ -13,6 +13,7 @@ import {
   siteConfig,
 } from "@/shared/config"
 
+import { COMPONENT_SETTINGS } from "./component-settings"
 import { STUDIO_TAXONOMY } from "./taxonomy.config"
 import type {
   StudioCanvasLayout,
@@ -90,6 +91,8 @@ function mapItem(
   collection: Exclude<StudioCollectionId, "all">
 ): StudioItemRecord {
   const id = `${collection === "base" ? "comp" : collection === "blocks" ? "block" : "hook"}-${item.name}`
+  const settingsConfig =
+    collection === "base" ? COMPONENT_SETTINGS[item.name] : undefined
   return {
     item: {
       id,
@@ -102,6 +105,8 @@ function mapItem(
       isNew: item.isNew,
       isUpdated: item.isUpdated,
       variants: buildVariants(item),
+      controls: settingsConfig?.controls,
+      settingsConfig,
       dependencies: item.dependencies,
     },
     schematic: item.schematic,

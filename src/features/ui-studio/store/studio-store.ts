@@ -2,38 +2,20 @@ import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import { useShallow } from "zustand/react/shallow"
 
-export type StudioPanel = "docs" | "code"
-export type StudioPanelState = "closed" | StudioPanel
-
-const PANEL_MIN_WIDTH = 360
-const PANEL_MAX_WIDTH = 960
-export const PANEL_DEFAULT_WIDTH = 580
-export { PANEL_MAX_WIDTH, PANEL_MIN_WIDTH }
-
-const clampPanelWidth = (width: number): number =>
-  Math.round(Math.min(Math.max(width, PANEL_MIN_WIDTH), PANEL_MAX_WIDTH))
-
 export interface StudioLayoutSlice {
   /** Modal drawer driving the floating sidebar. */
   sidebarOpen: boolean
   setSidebarOpen: (open: boolean) => void
   toggleSidebar: () => void
 
-  /** Right-hand docked panel (docs / code / closed). */
-  panel: StudioPanelState
+  /** Inset right drawer for source code inspection. */
+  codeOpen: boolean
+  setCodeOpen: (open: boolean) => void
+  toggleCode: () => void
+  closeCode: () => void
+
   /** Item's docs availability, mirrored from the route (synced via syncActiveItem). */
   docsAvailable: boolean
-  setPanel: (panel: StudioPanelState) => void
-  toggleDocs: () => void
-  toggleCode: () => void
-  closePanel: () => void
-
-  /** Resizable docked column width + drag state. */
-  panelWidth: number
-  isDragging: boolean
-  setPanelWidth: (width: number) => void
-  setIsDragging: (isDragging: boolean) => void
-  resetPanelWidth: () => void
 }
 
 export interface StudioPlaygroundSlice {
@@ -57,8 +39,6 @@ export type StudioStore = StudioLayoutSlice &
   StudioPlaygroundSlice &
   StudioCanvasSlice
 
-const DEFAULT_PANEL_WIDTH = PANEL_DEFAULT_WIDTH
-
 /**
  * Single Zustand store for the UI Studio's interactive client state.
  * Route-derived identity (active item / collection / slug) deliberately
@@ -76,26 +56,12 @@ export const useStudioStore = create<StudioStore>()(
       toggleSidebar: () =>
         set((state) => ({ sidebarOpen: !state.sidebarOpen })),
 
-      panel: "closed",
-      docsAvailable: false,
-      setPanel: (panel) => set({ panel }),
-      toggleDocs: () =>
-        set((state) =>
-          state.docsAvailable
-            ? { panel: state.panel === "docs" ? "closed" : "docs" }
-            : state
-        ),
-      toggleCode: () =>
-        set((state) => ({
-          panel: state.panel === "code" ? "closed" : "code",
-        })),
-      closePanel: () => set({ panel: "closed" }),
+      codeOpen: false,
+      setCodeOpen: (open) => set({ codeOpen: open }),
+      toggleCode: () => set((state) => ({ codeOpen: !state.codeOpen })),
+      closeCode: () => set({ codeOpen: false }),
 
-      panelWidth: DEFAULT_PANEL_WIDTH,
-      isDragging: false,
-      setPanelWidth: (width) => set({ panelWidth: clampPanelWidth(width) }),
-      setIsDragging: (isDragging) => set({ isDragging }),
-      resetPanelWidth: () => set({ panelWidth: DEFAULT_PANEL_WIDTH }),
+      docsAvailable: false,
 
       // ─── Playground slice ───────────────────────────────────────────────
       activeVariantId: undefined,
@@ -110,27 +76,12 @@ export const useStudioStore = create<StudioStore>()(
       resetCustomizer: () => set({ customizerValues: {} }),
 
       syncActiveItem: (itemId, docsAvailable) =>
-        set((state) => {
-          if (!itemId) {
-            return {
-              panel: "closed",
-              docsAvailable,
-              activeVariantId: undefined,
-              customizerValues: {},
-            }
-          }
-
-          // Blocks cannot host a docs panel — keep code instead
-          const panel: StudioPanelState =
-            !docsAvailable && state.panel === "docs" ? "code" : state.panel
-
-          return {
-            panel,
-            docsAvailable,
-            activeVariantId: undefined,
-            customizerValues: {},
-          }
-        }),
+        set((state) => ({
+          codeOpen: itemId ? state.codeOpen : false,
+          docsAvailable,
+          activeVariantId: undefined,
+          customizerValues: {},
+        })),
 
       // ─── Canvas slice ───────────────────────────────────────────────────
       showGrid: true,
@@ -153,30 +104,15 @@ export const useStudioStore = create<StudioStore>()(
         return window.localStorage
       }),
       partialize: (state) => ({
-        panelWidth: state.panelWidth,
         showGrid: state.showGrid,
         showArcBands: state.showArcBands,
       }),
       skipHydration: true,
-      // Merge persisted prefs + migrate legacy keys once
       merge: (persistedState, currentState) => {
         const prefs = (persistedState ?? {}) as Partial<
-          Pick<StudioStore, "panelWidth" | "showGrid" | "showArcBands">
+          Pick<StudioStore, "showGrid" | "showArcBands">
         >
         try {
-          if (prefs.panelWidth === undefined || prefs.panelWidth === 460) {
-            prefs.panelWidth = DEFAULT_PANEL_WIDTH
-          } else {
-            const legacy = window.localStorage.getItem(
-              "byphongphan:studio-panel-width"
-            )
-            const parsed = legacy ? Number(legacy) : NaN
-            if (Number.isFinite(parsed) && parsed !== 460) {
-              prefs.panelWidth = clampPanelWidth(parsed)
-            } else if (parsed === 460) {
-              prefs.panelWidth = DEFAULT_PANEL_WIDTH
-            }
-          }
           window.localStorage.removeItem("ui-studio-sidebar-open")
         } catch {
           // localStorage unavailable (private mode) — keep defaults
@@ -198,10 +134,8 @@ export const rehydrateStudioPrefs = () => useStudioStore.persist.rehydrate()
 export const resetStudioStore = () =>
   useStudioStore.setState({
     sidebarOpen: false,
-    panel: "closed",
+    codeOpen: false,
     docsAvailable: false,
-    panelWidth: DEFAULT_PANEL_WIDTH,
-    isDragging: false,
     activeVariantId: undefined,
     customizerValues: {},
     showGrid: true,
@@ -209,19 +143,6 @@ export const resetStudioStore = () =>
   })
 
 /** Fine-grained selector hooks — components subscribe to exactly what they need. */
-export const useStudioPanel = () =>
-  useStudioStore(
-    useShallow((state) => ({
-      panel: state.panel,
-      docsAvailable: state.docsAvailable,
-      panelWidth: state.panelWidth,
-      isDragging: state.isDragging,
-      toggleCode: state.toggleCode,
-      toggleDocs: state.toggleDocs,
-      setPanel: state.setPanel,
-      closePanel: state.closePanel,
-    }))
-  )
 export const useStudioCustomizer = () =>
   useStudioStore(
     useShallow((state) => ({

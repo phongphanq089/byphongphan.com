@@ -2,17 +2,17 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   ArrowSquareOutIcon,
+  ArrowUpIcon,
   BookOpenIcon,
   CaretRightIcon,
   CodeIcon,
-  XIcon,
+  HouseIcon,
 } from "@phosphor-icons/react"
 import { Link, useNavigate, useParams } from "@tanstack/react-router"
 import { play } from "cuelume"
-import { useMemo } from "react"
+import { useMemo, useRef } from "react"
 
-import { cn } from "@/shared/lib/utils"
-import { ScrollArea } from "@/shared/ui"
+import { useDomToc } from "@/shared/hooks/use-dom-toc"
 import {
   Badge,
   BadgeDot,
@@ -23,6 +23,8 @@ import {
   TooltipTrigger,
 } from "@/shared/ui/core"
 import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+import { ArchitecturalSpine } from "@/shared/ui/system/architectural-spine"
+import { type TOCItemType, TOCMinimap } from "@/shared/ui/system/toc-minimap"
 
 import {
   getStudioMdxData,
@@ -39,34 +41,37 @@ import { DocActionsDropdown } from "./doc-actions-dropdown"
 
 interface StudioDocsViewProps {
   item: StudioItem
-  /** Close the whole docked panel. */
-  onClose?: () => void
-  /** Renders the compact close header bar (used on mobile drawers). */
-  showHeaderBar?: boolean
-  activeVariantId?: string
-  onSelectVariant: (variantId: string | null) => void
+  onScrollToStage?: () => void
 }
 
 /**
- * Floating borderless documentation view for a studio detail item:
- * - On desktop: sits directly on the outer background with no heavy box/header border.
- * - Top breathing room leaves space under the top-right floating action capsule.
+ * Full-width editorial documentation section rendered below the Stage Island.
+ * Uses `ArchitecturalSpine` with MDX content on the center track and
+ * `TOCMinimap` on the right sticky rail.
  */
-export function StudioDocsView({
-  item,
-  onClose,
-  showHeaderBar = false,
-}: StudioDocsViewProps) {
+export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
   const rawParams = useParams({ strict: false }) as {
     collection?: string
   }
   const segment =
     typeof rawParams.collection === "string" ? rawParams.collection : null
-  const toggleCode = useStudioStore((state) => state.toggleCode)
+  const setCodeOpen = useStudioStore((state) => state.setCodeOpen)
   const navigate = useNavigate()
+  const contentRef = useRef<HTMLDivElement>(null)
 
   const mdxData = useMemo(() => getStudioMdxData(item.slug), [item.slug])
   const { prev, next } = useMemo(() => getStudioAdjacentItems(item), [item])
+
+  const headings = useDomToc(contentRef, item.slug)
+  const tocItems = useMemo<TOCItemType[]>(
+    () =>
+      headings.map((h) => ({
+        title: h.text,
+        url: `#${h.id}`,
+        depth: h.level,
+      })),
+    [headings]
+  )
 
   const frontmatter = mdxData?.frontmatter
   const title = frontmatter?.title ?? item.title
@@ -91,68 +96,75 @@ export function StudioDocsView({
   }
 
   return (
-    <div className="flex h-full w-full flex-col">
-      {showHeaderBar ? (
-        <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border/60 px-4">
-          <span className="truncate font-mono text-xs font-medium text-muted-foreground uppercase">
-            {title}
-          </span>
-          {onClose ? (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close panel"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-            >
-              <XIcon size={16} aria-hidden="true" />
-            </button>
-          ) : null}
+    <section
+      id="studio-docs"
+      aria-label={`${title} documentation`}
+      className="relative mx-auto w-full max-w-[1360px] border-t border-border/60 px-4 sm:px-6"
+    >
+      {/* Floating TOCMinimap pinned to outer right edge (matches DocDetailLayout) */}
+      {tocItems.length > 0 ? (
+        <div className="fixed top-1/2 right-0 z-30 hidden -translate-y-1/2 lg:block">
+          <TOCMinimap items={tocItems} />
         </div>
       ) : null}
 
-      <ScrollArea className="min-h-0 flex-1" scrollFade>
-        <article
-          className={cn(
-            "flex flex-col gap-5 px-5 pb-12",
-            showHeaderBar ? "pt-5" : "pt-16 sm:px-6"
-          )}
-        >
-          {/* Quiet inline breadcrumb + micro nav */}
+      {/* Continuous 6-hairline architectural spine + striped gutter channels */}
+      <ArchitecturalSpine
+        maxWidthClassName="max-w-[1360px]"
+        leftRailWidth={180}
+        gutterWidth={40}
+        rightRailWidth={48}
+      />
+
+      <div className="relative z-10 flex w-full flex-col lg:flex-row lg:items-start">
+        {/* Track 1: Left Architectural Rail */}
+        <div
+          className="hidden w-[180px] shrink-0 lg:block"
+          aria-hidden="true"
+        />
+
+        {/* Track 2: Left Gutter Spacer */}
+        <div className="hidden w-[40px] shrink-0 lg:block" aria-hidden="true" />
+
+        {/* Track 3: Main Editorial Column */}
+        <article className="flex w-full min-w-0 flex-1 flex-col gap-6 overflow-x-hidden px-3 py-8 sm:px-6 sm:py-12 lg:px-8">
+          {/* Breadcrumb + Prev/Next */}
           <div className="flex items-center justify-between gap-2">
             <nav
               aria-label="Breadcrumb"
-              className="flex min-w-0 items-center gap-1 font-mono text-[10px] tracking-wider text-muted-foreground/70 uppercase"
+              className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
             >
               <Link
                 to="/ui"
-                className="shrink-0 transition-colors hover:text-foreground"
+                aria-label="All UI items"
+                className="inline-flex shrink-0 items-center transition-colors hover:text-foreground"
               >
-                UI
+                <HouseIcon size={13} aria-hidden="true" />
               </Link>
               {segment ? (
                 <>
                   <CaretRightIcon
-                    size={10}
+                    size={11}
                     className="shrink-0 opacity-50"
                     aria-hidden="true"
                   />
                   <Link
                     to="/ui/$collection"
                     params={{ collection: segment }}
-                    className="max-w-28 shrink-0 truncate transition-colors hover:text-foreground"
+                    className="max-w-32 shrink-0 truncate transition-colors hover:text-foreground"
                   >
                     {getStudioSegmentLabel(segment, segment)}
                   </Link>
                 </>
               ) : null}
               <CaretRightIcon
-                size={10}
+                size={11}
                 className="shrink-0 opacity-50"
                 aria-hidden="true"
               />
               <span
                 aria-current="page"
-                className="min-w-0 truncate text-foreground/85"
+                className="min-w-0 truncate font-medium text-foreground"
               >
                 {title}
               </span>
@@ -197,9 +209,13 @@ export function StudioDocsView({
             </div>
           </div>
 
-          {/* Editorial Title + Badges + Description */}
-          <div className="flex flex-col gap-2.5">
+          {/* Title, Badges, Description, External Links */}
+          <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                {title}
+              </h2>
+
               {item.isNew ? (
                 <Badge
                   variant="outline"
@@ -234,9 +250,11 @@ export function StudioDocsView({
               ) : null}
             </div>
 
-            <h3 className="text-xl leading-snug font-semibold tracking-tight text-foreground sm:text-2xl">
-              {description}
-            </h3>
+            {description ? (
+              <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {description}
+              </p>
+            ) : null}
 
             {links && (links.doc || links.api) ? (
               <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -288,7 +306,7 @@ export function StudioDocsView({
             ) : null}
           </div>
 
-          {/* Quiet hairline actions bar */}
+          {/* Actions bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border/50 py-2.5">
             <DocActionsDropdown
               item={item}
@@ -300,7 +318,10 @@ export function StudioDocsView({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={toggleCode}
+              onClick={() => {
+                play("tap", { emphasis: "subtle" })
+                setCodeOpen(true)
+              }}
               className="h-8 gap-1.5 rounded-lg px-3 text-xs text-muted-foreground hover:bg-muted/70 hover:text-foreground"
             >
               <CodeIcon
@@ -312,39 +333,62 @@ export function StudioDocsView({
             </Button>
           </div>
 
-          {/* MDX doc (or fallback for blocks without .mdx) */}
-          {mdxData ? (
-            <mdxData.Component components={studioMdxComponents} />
-          ) : (
-            <>
-              <div className="flex flex-col gap-1.5">
-                <p className="text-[11px] font-medium text-muted-foreground">
-                  Install
-                </p>
-                <CodeBlockCommand name={item.slug} className="mt-1" />
-              </div>
-
-              {item.dependencies && item.dependencies.length > 0 ? (
+          {/* MDX Content */}
+          <div ref={contentRef} className="flex min-w-0 flex-col gap-5">
+            {mdxData ? (
+              <mdxData.Component components={studioMdxComponents} />
+            ) : (
+              <>
                 <div className="flex flex-col gap-1.5">
                   <p className="text-[11px] font-medium text-muted-foreground">
-                    Dependencies
+                    Install
                   </p>
-                  <ul className="flex flex-wrap gap-1.5">
-                    {item.dependencies.map((dependency) => (
-                      <li
-                        key={dependency}
-                        className="rounded-md border border-border/60 bg-muted/40 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
-                      >
-                        {dependency}
-                      </li>
-                    ))}
-                  </ul>
+                  <CodeBlockCommand name={item.slug} className="mt-1" />
                 </div>
-              ) : null}
-            </>
-          )}
+
+                {item.dependencies && item.dependencies.length > 0 ? (
+                  <div className="flex flex-col gap-1.5">
+                    <p className="text-[11px] font-medium text-muted-foreground">
+                      Dependencies
+                    </p>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {item.dependencies.map((dependency) => (
+                        <li
+                          key={dependency}
+                          className="rounded-md border border-border/60 bg-muted/40 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+                        >
+                          {dependency}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </>
+            )}
+          </div>
+          {onScrollToStage ? (
+            <div className="flex justify-start pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  play("tap", { emphasis: "subtle" })
+                  onScrollToStage()
+                }}
+                className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <ArrowUpIcon size={13} aria-hidden="true" />
+                <span>Back to preview</span>
+              </button>
+            </div>
+          ) : null}
         </article>
-      </ScrollArea>
-    </div>
+
+        {/* Track 4: Right Gutter Spacer */}
+        <div className="hidden w-[40px] shrink-0 lg:block" aria-hidden="true" />
+
+        {/* Track 5: Right Architectural Rail */}
+        <div className="hidden w-[48px] shrink-0 lg:block" aria-hidden="true" />
+      </div>
+    </section>
   )
 }

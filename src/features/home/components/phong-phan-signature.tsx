@@ -326,12 +326,12 @@ export function PhongPhanSignature({
   const shouldReduceMotion = useReducedMotion()
   const playScratch = usePenScratchAudio()
 
-  const phongProgress = useMotionValue(0)
-  const hopOneProgress = useMotionValue(0)
-  const phanProgress = useMotionValue(0)
-  const hopTwoProgress = useMotionValue(0)
-  const flourishProgress = useMotionValue(0)
-  const inkOpacity = useMotionValue(0)
+  const phongProgress = useMotionValue(1)
+  const hopOneProgress = useMotionValue(1)
+  const phanProgress = useMotionValue(1)
+  const hopTwoProgress = useMotionValue(1)
+  const flourishProgress = useMotionValue(1)
+  const inkOpacity = useMotionValue(1)
   const penLift = useMotionValue(1)
 
   const nibPosition = useTransform(() => {
@@ -468,7 +468,7 @@ export function PhongPhanSignature({
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
-        className="block h-full w-auto"
+        className="block h-auto w-full"
       >
         {/* Subtle luminous ink bleed underlay */}
         <g

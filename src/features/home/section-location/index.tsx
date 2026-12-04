@@ -85,7 +85,7 @@ export function SectionLocation({ className }: SectionLocationProps) {
 
         {/* 3. SIGNED Flourish (SIGNED + Interactive Technical-Pen Signature) */}
         <div className="flex items-center justify-end gap-5 pt-10 pb-2 select-none sm:pt-14 sm:pb-4">
-          <span className="font-mono text-[9px] tracking-widest text-muted-foreground/60 uppercase">
+          <span className="text-[9px] tracking-widest whitespace-nowrap text-muted-foreground/60 uppercase">
             SIGNED
           </span>
           <div className="w-16 border-b border-border sm:w-20" />
