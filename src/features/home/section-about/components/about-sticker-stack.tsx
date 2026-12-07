@@ -1,6 +1,8 @@
 import { motion } from "motion/react"
-import React, { useState } from "react"
+import React, { useState, useSyncExternalStore } from "react"
 import { Sticker } from "stick-it-up"
+
+const emptySubscribe = () => () => {}
 
 import { playClickSound, playHoverSound } from "@/shared/lib/sound"
 import { cn } from "@/shared/lib/utils"
@@ -39,6 +41,11 @@ export function AboutStickerStack({
   size = 130,
 }: AboutStickerStackProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
 
   return (
     <div
@@ -49,39 +56,44 @@ export function AboutStickerStack({
     >
       {/* Horizontal overlapping stack row */}
       <div className="relative flex w-full max-w-full items-center justify-center -space-x-8 overflow-x-auto overflow-y-visible py-4 sm:-space-x-12 sm:overflow-visible md:-space-x-14">
-        {stickers.map((item, idx) => {
-          const isHovered = hoveredIndex === idx
-          return (
-            <motion.div
-              key={item.name}
-              onMouseEnter={() => {
-                playHoverSound()
-                setHoveredIndex(idx)
-              }}
-              onMouseLeave={() => setHoveredIndex(null)}
-              onClick={() => playClickSound()}
-              style={{
-                zIndex: isHovered ? 40 : idx + 1,
-              }}
-              animate={{
-                scale: isHovered ? 1.15 : 1,
-                y: isHovered ? -14 : 0,
-                rotate: isHovered ? 0 : item.rotate,
-              }}
-              transition={{
-                type: "spring",
-                stiffness: 450,
-                damping: 24,
-                bounce: 0.2,
-              }}
-              className="relative cursor-pointer transition-shadow"
-            >
-              <div className="drop-shadow-[0_8px_16px_rgba(0,0,0,0.5)] transition-all duration-200 dark:drop-shadow-[0_12px_24px_rgba(0,0,0,0.7)]">
-                <Sticker name={item.name} size={size} peel />
-              </div>
-            </motion.div>
-          )
-        })}
+        {!mounted ? (
+          // Defer stick-it-up inline base64 SVGs (~5MB) until client mount so SSR HTML stays lightweight for crawlers
+          <div style={{ height: Math.ceil(size * 1.12) }} aria-hidden="true" />
+        ) : (
+          stickers.map((item, idx) => {
+            const isHovered = hoveredIndex === idx
+            return (
+              <motion.div
+                key={item.name}
+                onMouseEnter={() => {
+                  playHoverSound()
+                  setHoveredIndex(idx)
+                }}
+                onMouseLeave={() => setHoveredIndex(null)}
+                onClick={() => playClickSound()}
+                style={{
+                  zIndex: isHovered ? 40 : idx + 1,
+                }}
+                animate={{
+                  scale: isHovered ? 1.15 : 1,
+                  y: isHovered ? -14 : 0,
+                  rotate: isHovered ? 0 : item.rotate,
+                }}
+                transition={{
+                  type: "spring",
+                  stiffness: 450,
+                  damping: 24,
+                  bounce: 0.2,
+                }}
+                className="relative cursor-pointer transition-shadow"
+              >
+                <div className="drop-shadow-[0_8px_16px_rgba(0,0,0,0.5)] transition-all duration-200 dark:drop-shadow-[0_12px_24px_rgba(0,0,0,0.7)]">
+                  <Sticker name={item.name} size={size} peel />
+                </div>
+              </motion.div>
+            )
+          })
+        )}
       </div>
     </div>
   )
