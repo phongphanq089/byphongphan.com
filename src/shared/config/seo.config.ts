@@ -245,12 +245,13 @@ export function createSeoMeta(
   const image = resolveImageUrl(resolved.ogImage, siteSettings?.ogImage)
   if (isRoot || resolved.ogImage || siteSettings?.ogImage) {
     const mimeType = getImageMimeType(image)
+    const imageHeight = image.endsWith("/og-image.png") ? "600" : "630"
     metaList.push(
       { property: "og:image", content: image },
       { property: "og:image:secure_url", content: image },
       { property: "og:image:type", content: mimeType },
       { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
+      { property: "og:image:height", content: imageHeight },
       { property: "og:image:alt", content: title },
       { name: "twitter:image", content: image }
     )
