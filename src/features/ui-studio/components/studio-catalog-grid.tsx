@@ -5,29 +5,28 @@ import { type ReactNode, useId, useMemo } from "react"
 
 import { BLOCKS_DATA } from "@/features/blocks"
 import { BlockCard } from "@/features/blocks/components/block-card"
-import { COMPONENTS_DATA } from "@/features/component-ui"
+import { CRAFT_DATA, PRIMITIVES_DATA } from "@/features/component-ui"
 import { ComponentCard } from "@/features/component-ui/components/component-card"
 import { HOOKS_DATA } from "@/features/hooks"
 import { HookTile } from "@/features/hooks/components/hook-tile"
 import {
   BLOCK_CATEGORIES,
-  COMPONENT_CATEGORIES,
+  CRAFT_CATEGORIES,
   HOOK_CATEGORIES,
   VALID_BLOCK_CATEGORY_IDS,
   VALID_COMPONENT_CATEGORY_IDS,
+  VALID_CRAFT_CATEGORY_IDS,
   VALID_HOOK_CATEGORY_IDS,
 } from "@/shared/config"
 import { playClickSound, playHoverSound } from "@/shared/lib/sound"
 import { cn } from "@/shared/lib/utils"
-import TextBurnNeon from "@/shared/ui/animation/text-burn-neon"
-import { ArchitecturalSpine } from "@/shared/ui/system/architectural-spine"
 
 import { getStudioSegmentLabel } from "../model/unified-registry.adapter"
 
 const ALL_CATEGORIES = "all"
 
 interface StudioCatalogGridProps {
-  /** Route segment: null → all items; "base"/"blocks"/"hooks" → collection; otherwise category id. */
+  /** Route segment: null → all items; "primitives"/"craft"/"blocks"/"hooks" → collection; otherwise category id. */
   segment: string | null
 }
 
@@ -55,9 +54,9 @@ type CategoryOption = { id: string; label: string }
 export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
   const navigate = useNavigate()
 
-  const isComponentCategory =
+  const isCraftCategory =
     segment !== null &&
-    (VALID_COMPONENT_CATEGORY_IDS as readonly string[]).includes(segment)
+    (VALID_CRAFT_CATEGORY_IDS as readonly string[]).includes(segment)
   const isBlockCategory =
     segment !== null &&
     (VALID_BLOCK_CATEGORY_IDS as readonly string[]).includes(segment)
@@ -65,13 +64,23 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
     segment !== null &&
     (VALID_HOOK_CATEGORY_IDS as readonly string[]).includes(segment)
 
-  const showComponents = !segment || segment === "base" || isComponentCategory
+  const showPrimitives =
+    !segment || segment === "primitives" || segment === "base"
+  const showCraft =
+    !segment || segment === "craft" || segment === "base" || isCraftCategory
   const showBlocks = !segment || segment === "blocks" || isBlockCategory
   const showHooks = !segment || segment === "hooks" || isHookCategory
 
-  const componentItems = useMemo(
-    () => (showComponents ? filterBySegment(COMPONENTS_DATA, segment) : []),
-    [segment, showComponents]
+  const primitiveItems = useMemo(
+    () =>
+      showPrimitives
+        ? [...PRIMITIVES_DATA].sort((a, b) => a.name.localeCompare(b.name))
+        : [],
+    [showPrimitives]
+  )
+  const craftItems = useMemo(
+    () => (showCraft ? filterBySegment(CRAFT_DATA, segment) : []),
+    [segment, showCraft]
   )
   const blockItems = useMemo(
     () => (showBlocks ? filterBySegment(BLOCKS_DATA, segment) : []),
@@ -83,27 +92,19 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
   )
 
   // Filter value follows the URL: a category id, or "all" for the family root
-  const componentFilter = isComponentCategory ? segment : ALL_CATEGORIES
+  const craftFilter = isCraftCategory ? segment : ALL_CATEGORIES
   const blockFilter = isBlockCategory ? segment : ALL_CATEGORIES
   const hookFilter = isHookCategory ? segment : ALL_CATEGORIES
 
-  const isCategorySegment =
-    isComponentCategory || isBlockCategory || isHookCategory
+  const isCategorySegment = isCraftCategory || isBlockCategory || isHookCategory
   const sectionTitle = (fallback: string) =>
     isCategorySegment ? getStudioSegmentLabel(segment, fallback) : fallback
 
-  const total = componentItems.length + blockItems.length + hookItems.length
-
-  const romanSections = useMemo(() => {
-    const numerals = ["I", "II", "III"] as const
-    const active: string[] = []
-    if (showComponents) active.push("components")
-    if (showBlocks) active.push("blocks")
-    if (showHooks) active.push("hooks")
-    return Object.fromEntries(
-      active.map((key, idx) => [key, numerals[idx] ?? String(idx + 1)])
-    ) as Record<string, string>
-  }, [showComponents, showBlocks, showHooks])
+  const total =
+    primitiveItems.length +
+    craftItems.length +
+    blockItems.length +
+    hookItems.length
 
   if (total === 0) {
     return (
@@ -120,7 +121,7 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
 
   /** Route to the family root (`all`) or the picked category page. */
   const handleCategorySelect = (
-    family: "base" | "blocks" | "hooks",
+    family: "primitives" | "craft" | "blocks" | "hooks",
     value: string
   ) => {
     void navigate({
@@ -131,217 +132,203 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
 
   return (
     <div className="relative h-full w-full overflow-y-auto overscroll-contain">
-      <div className="relative mx-auto min-h-full w-full max-w-[1360px]">
-        {/* Continuous 6-hairline architectural spine matching Home, scaled wider for /ui */}
-        <ArchitecturalSpine
-          maxWidthClassName="max-w-[1360px]"
-          leftRailWidth={224}
-          gutterWidth={40}
-          rightRailWidth={48}
-          className="z-10"
-        />
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pt-18 pb-12 sm:gap-12 sm:px-6 sm:pt-20 sm:pb-14">
+        {segment ? (
+          <div className="flex w-full items-center justify-between gap-4 border-b border-border/60 pb-3">
+            <Link
+              to="/ui"
+              onClick={() => playClickSound()}
+              onMouseEnter={() => playHoverSound()}
+              className="group inline-flex items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+            >
+              <ArrowLeftIcon
+                size={14}
+                className="transition-transform duration-200 group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
+              <span>All items</span>
+            </Link>
+            <span className="font-mono text-[11px] tracking-wider text-muted-foreground/75 uppercase tabular-nums">
+              {getStudioSegmentLabel(segment, segment)} ·{" "}
+              {String(total).padStart(2, "0")}
+            </span>
+          </div>
+        ) : null}
 
-        <div className="relative z-20 flex flex-col gap-8 px-4 pt-18 pb-10 sm:gap-11 sm:px-6 sm:pt-20 sm:pb-12">
-          {segment ? (
-            <div className="relative flex w-full items-center">
-              <div
-                className="hidden w-[224px] shrink-0 lg:block"
-                aria-hidden="true"
+        {showPrimitives ? (
+          <CatalogSection
+            title="Primitives"
+            count={primitiveItems.length}
+            itemCount={primitiveItems.length}
+          >
+            {primitiveItems.length === 0 ? (
+              <CatalogEmptyState label="No primitives yet." />
+            ) : (
+              primitiveItems.map((component) => (
+                <ComponentCard key={component.id} component={component} />
+              ))
+            )}
+          </CatalogSection>
+        ) : null}
+
+        {showCraft ? (
+          <CatalogSection
+            title={sectionTitle("Craft")}
+            count={craftItems.length}
+            itemCount={craftItems.length}
+            filter={
+              <CatalogFilterPills
+                value={craftFilter}
+                onChange={(value) => handleCategorySelect("craft", value)}
+                options={CRAFT_CATEGORIES}
               />
-              <div
-                className="hidden w-[40px] shrink-0 lg:block"
-                aria-hidden="true"
+            }
+          >
+            {craftItems.length === 0 ? (
+              <CatalogEmptyState label="No craft components in this category yet." />
+            ) : (
+              craftItems.map((component) => (
+                <ComponentCard key={component.id} component={component} />
+              ))
+            )}
+          </CatalogSection>
+        ) : null}
+
+        {showBlocks ? (
+          <CatalogSection
+            title={sectionTitle("Blocks")}
+            count={blockItems.length}
+            itemCount={blockItems.length}
+            filter={
+              <CatalogFilterPills
+                value={blockFilter}
+                onChange={(value) => handleCategorySelect("blocks", value)}
+                options={BLOCK_CATEGORIES}
               />
-              <div className="flex min-w-0 flex-1 items-center lg:px-5">
-                <div className="flex w-full items-center justify-between gap-4 border-b border-border/60 pb-3">
-                  <Link
-                    to="/ui"
-                    onClick={() => playClickSound()}
-                    onMouseEnter={() => playHoverSound()}
-                    className="group inline-flex items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                  >
-                    <ArrowLeftIcon
-                      size={14}
-                      className="transition-transform duration-200 group-hover:-translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                    <span>All items</span>
-                  </Link>
-                  <span className="font-mono text-[11px] tracking-wider text-muted-foreground/75 uppercase tabular-nums">
-                    {getStudioSegmentLabel(segment, segment)} ·{" "}
-                    {String(total).padStart(2, "0")}
-                  </span>
-                </div>
+            }
+          >
+            {blockItems.length === 0 ? (
+              <CatalogEmptyState label="No blocks in this category yet." />
+            ) : (
+              blockItems.map((block) => (
+                <BlockCard key={block.id} block={block} />
+              ))
+            )}
+          </CatalogSection>
+        ) : null}
+
+        {showHooks ? (
+          <CatalogSection
+            title={sectionTitle("React Hooks")}
+            count={hookItems.length}
+            variant="block"
+            filter={
+              <CatalogFilterPills
+                value={hookFilter}
+                onChange={(value) => handleCategorySelect("hooks", value)}
+                options={HOOK_CATEGORIES}
+              />
+            }
+          >
+            {hookItems.length === 0 ? (
+              <CatalogEmptyState label="No hooks in this category yet." />
+            ) : (
+              <div className="flex flex-col divide-y divide-border/50 border-y border-border/70 bg-transparent">
+                {hookItems.map((hook, index) => (
+                  <HookTile key={hook.id} hook={hook} index={index} />
+                ))}
               </div>
-              <div
-                className="hidden w-[88px] shrink-0 lg:block"
-                aria-hidden="true"
-              />
-            </div>
-          ) : null}
-
-          {showComponents ? (
-            <CatalogSection
-              romanIndex={romanSections.components ?? "I"}
-              title={sectionTitle("Components")}
-              count={componentItems.length}
-              filter={
-                <CatalogFilterPills
-                  value={componentFilter}
-                  onChange={(value) => handleCategorySelect("base", value)}
-                  options={COMPONENT_CATEGORIES}
-                />
-              }
-            >
-              {componentItems.length === 0 ? (
-                <CatalogEmptyState label="No components in this category yet." />
-              ) : (
-                componentItems.map((component) => (
-                  <ComponentCard key={component.id} component={component} />
-                ))
-              )}
-            </CatalogSection>
-          ) : null}
-
-          {showBlocks ? (
-            <CatalogSection
-              romanIndex={romanSections.blocks ?? "II"}
-              title={sectionTitle("Blocks")}
-              count={blockItems.length}
-              filter={
-                <CatalogFilterPills
-                  value={blockFilter}
-                  onChange={(value) => handleCategorySelect("blocks", value)}
-                  options={BLOCK_CATEGORIES}
-                />
-              }
-            >
-              {blockItems.length === 0 ? (
-                <CatalogEmptyState label="No blocks in this category yet." />
-              ) : (
-                blockItems.map((block) => (
-                  <BlockCard key={block.id} block={block} />
-                ))
-              )}
-            </CatalogSection>
-          ) : null}
-
-          {showHooks ? (
-            <CatalogSection
-              romanIndex={romanSections.hooks ?? "III"}
-              title={sectionTitle("React Hooks")}
-              count={hookItems.length}
-              variant="block"
-              filter={
-                <CatalogFilterPills
-                  value={hookFilter}
-                  onChange={(value) => handleCategorySelect("hooks", value)}
-                  options={HOOK_CATEGORIES}
-                />
-              }
-            >
-              {hookItems.length === 0 ? (
-                <CatalogEmptyState label="No hooks in this category yet." />
-              ) : (
-                <div className="flex flex-col divide-y divide-border/50 border-y border-border/70 bg-transparent">
-                  {hookItems.map((hook, index) => (
-                    <HookTile key={hook.id} hook={hook} index={index} />
-                  ))}
-                </div>
-              )}
-            </CatalogSection>
-          ) : null}
-        </div>
+            )}
+          </CatalogSection>
+        ) : null}
       </div>
     </div>
   )
 }
 
 function CatalogSection({
-  romanIndex,
   title,
   count,
-  wide = false,
+  itemCount = 0,
   variant = "grid",
   filter,
   children,
 }: {
-  romanIndex: string
   title: string
   count: number
-  wide?: boolean
+  itemCount?: number
   variant?: "grid" | "block"
   filter?: ReactNode
   children: ReactNode
 }) {
   return (
-    <section
-      aria-label={title}
-      className="relative flex w-full flex-col lg:flex-row lg:items-start"
-    >
-      {/* Track 1: Left rail column (224px) matching Home DraftingSectionRow */}
-      <div className="mb-4 flex w-full flex-col items-start pr-0 lg:mb-0 lg:w-[224px] lg:shrink-0 lg:items-end lg:pr-6">
-        <div className="hidden w-full items-center gap-2 pl-6 font-mono text-xs select-none lg:mt-2 lg:flex">
-          <span className="font-serif text-lg font-medium text-pp-secondary italic">
-            {romanIndex}
-          </span>
-          <span className="text-sm font-medium tracking-widest text-muted-foreground uppercase">
-            <TextBurnNeon>{title}</TextBurnNeon>
-          </span>
-          <div className="ml-2 flex-1 border-b border-border" />
-        </div>
-      </div>
-
-      {/* Track 2: Left 40px gutter channel spacer */}
-      <div className="hidden w-[40px] shrink-0 lg:block" aria-hidden="true" />
-
-      {/* Track 3: Expanded center content column */}
-      <div className="flex min-w-0 flex-1 flex-col gap-5 sm:gap-6 lg:px-5">
-        {/* Mobile Section Header (visible below lg) */}
-        <div className="flex items-center gap-2 font-mono text-xs select-none lg:hidden">
-          <span className="font-serif text-lg font-medium text-pp-secondary italic">
-            {romanIndex}
-          </span>
-          <span className="text-sm font-medium tracking-widest text-muted-foreground uppercase">
-            <TextBurnNeon>{title}</TextBurnNeon>
-          </span>
-          <div className="ml-2 flex-1 border-b border-border" />
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">
-            ({String(count).padStart(2, "0")})
+    <section aria-label={title} className="flex w-full flex-col gap-5">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-base font-medium tracking-tight text-foreground">
+            {title}
+          </h2>
+          <span className="font-mono text-sm text-muted-foreground/75 tabular-nums">
+            {String(count).padStart(2, "0")}
           </span>
         </div>
 
-        {/* Architectural underline filter tabs + count */}
-        <div className="flex items-end justify-between gap-4 border-b border-border/60">
-          {filter ? (
-            <div className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
-              {filter}
-            </div>
-          ) : null}
-          <span className="hidden shrink-0 pb-2.5 font-mono text-[11px] tracking-wider text-muted-foreground/70 uppercase tabular-nums lg:inline">
-            {String(count).padStart(2, "0")} items
-          </span>
-        </div>
-
-        {variant === "block" ? (
-          children
-        ) : (
-          <div
-            className={
-              wide
-                ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
-                : "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6"
-            }
-          >
-            {children}
+        {filter ? (
+          <div className="no-scrollbar w-full overflow-x-auto border-b border-border/60">
+            {filter}
           </div>
-        )}
+        ) : null}
       </div>
 
-      {/* Track 4 & 5: Right gutter (40px) + right rail (48px) spacer */}
-      <div className="hidden w-[88px] shrink-0 lg:block" aria-hidden="true" />
+      {variant === "block" ? (
+        children
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {children}
+          {itemCount > 0 ? <CatalogFillerCards count={itemCount} /> : null}
+        </div>
+      )}
     </section>
   )
+}
+
+/**
+ * Fills trailing empty grid slots on sm (2-col) and lg (3-col) breakpoints
+ * so incomplete rows stay visually balanced.
+ */
+function CatalogFillerCards({ count }: { count: number }) {
+  const smRemainder = count % 2
+  const lgRemainder = count % 3 === 0 ? 0 : 3 - (count % 3)
+  const maxFillers = Math.max(smRemainder, lgRemainder)
+
+  if (maxFillers === 0) return null
+
+  return Array.from({ length: maxFillers }, (_, slotIndex) => {
+    const showOnSm = slotIndex < smRemainder
+    const showOnLg = slotIndex < lgRemainder
+    const visibilityClass =
+      showOnSm && showOnLg
+        ? "hidden sm:flex"
+        : showOnSm
+          ? "hidden sm:flex lg:hidden"
+          : "hidden lg:flex"
+
+    return (
+      <div
+        key={`filler-${slotIndex}`}
+        aria-hidden="true"
+        className={cn(
+          visibilityClass,
+          "h-full min-h-[210px] w-full flex-col items-center justify-center rounded-lg",
+          "border border-dashed border-black/10 bg-muted/20 select-none dark:border-white/10 dark:bg-muted/15"
+        )}
+      >
+        <span className="text-[11px] tracking-[0.2em] text-muted-foreground/45 uppercase">
+          More coming soon
+        </span>
+      </div>
+    )
+  })
 }
 
 /**

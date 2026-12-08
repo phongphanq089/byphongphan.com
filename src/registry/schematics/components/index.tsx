@@ -2,19 +2,27 @@ import type React from "react"
 import { BackgroundGradientCursorSchematic } from "./background-gradient-cursor-schematic"
 import { BadgeSchematic } from "./badge-schematic"
 import { BorderGlowSchematic } from "./border-glow-schematic"
+import { BreadcrumbSchematic } from "./breadcrumb-schematic"
+import { ButtonSchematic } from "./button-schematic"
 import { CardSchematic } from "./card-schematic"
 import { CodeBlockSchematic } from "./code-block-schematic"
 import { CornerButtonSchematic } from "./corner-button-schematic"
 import { CradleTextSchematic } from "./cradle-text-schematic"
+import { DialogSchematic } from "./dialog-schematic"
+import { DropdownMenuSchematic } from "./dropdown-menu-schematic"
 import { Letter3DSwapSchematic } from "./letter-3d-swap-schematic"
 import { LineNavSchematic } from "./line-nav-schematic"
 import { MacOSToastSchematic } from "./macos-toast-schematic"
 import { MapSchematic } from "./map-schematic"
 import { MiddleTruncationSchematic } from "./middle-truncation-schematic"
 import { PluckedTextSchematic } from "./plucked-text-schematic"
+import { PopoverSchematic } from "./popover-schematic"
 import { ScrollAreaSchematic } from "./scroll-area-schematic"
 import { DrawerSchematic } from "./drawer-schematic"
 import { ElasticSliderSchematic } from "./elastic-slider-schematic"
+import { SheetSchematic } from "./sheet-schematic"
+import { TabsSchematic } from "./tabs-schematic"
+import { TooltipSchematic } from "./tooltip-schematic"
 import { GlassButtonSchematic } from "./glass-button-schematic"
 import { GlassCheckboxSchematic } from "./glass-checkbox-schematic"
 import { GlassComboboxSchematic } from "./glass-combobox-schematic"
@@ -43,10 +51,14 @@ import { UnboxingBucketSchematic } from "./unboxing-bucket-schematic"
 export * from "./background-gradient-cursor-schematic"
 export * from "./badge-schematic"
 export * from "./border-glow-schematic"
+export * from "./breadcrumb-schematic"
+export * from "./button-schematic"
 export * from "./card-schematic"
 export * from "./code-block-schematic"
 export * from "./corner-button-schematic"
 export * from "./cradle-text-schematic"
+export * from "./dialog-schematic"
+export * from "./dropdown-menu-schematic"
 export * from "./time-scrubber-schematic"
 export { TimeScrubberSchematic as FlipClockSchematic } from "./time-scrubber-schematic"
 export * from "./line-nav-schematic"
@@ -54,7 +66,11 @@ export * from "./macos-toast-schematic"
 export * from "./map-schematic"
 export * from "./middle-truncation-schematic"
 export * from "./plucked-text-schematic"
+export * from "./popover-schematic"
 export * from "./scroll-area-schematic"
+export * from "./sheet-schematic"
+export * from "./tabs-schematic"
+export * from "./tooltip-schematic"
 export * from "./drawer-schematic"
 export * from "./elastic-slider-schematic"
 export * from "./glass-button-schematic"
@@ -95,6 +111,10 @@ export function DefaultComponentSchematic() {
 
 export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   select: SelectSchematic,
+  sheet: SheetSchematic,
+  tabs: TabsSchematic,
+  tooltip: TooltipSchematic,
+  popover: PopoverSchematic,
   "glass-select": GlassSelectSchematic,
   "glass-dropdown-menu": GlassDropdownMenuSchematic,
   "glass-popover": GlassPopoverSchematic,
@@ -108,7 +128,11 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   "glass-tabs": GlassTabsSchematic,
   "glass-group": GlassGroupSchematic,
   badge: BadgeSchematic,
+  breadcrumb: BreadcrumbSchematic,
+  button: ButtonSchematic,
   card: CardSchematic,
+  dialog: DialogSchematic,
+  "dropdown-menu": DropdownMenuSchematic,
   "unboxing-bucket": UnboxingBucketSchematic,
   "code-block": CodeBlockSchematic,
   "flip-clock": TimeScrubberSchematic,

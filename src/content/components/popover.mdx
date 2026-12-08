@@ -1,0 +1,87 @@
+---
+title: Popover
+description: Displays rich content in a portal, triggered by a button.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="popover-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="popover" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="popover" title="components/ui/popover.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+Popover (Base UI Popover.Root)
+├── PopoverTrigger
+└── PopoverContent / PopoverPopup (Portal + Positioner + Popup + Viewport)
+    ├── PopoverTitle
+    ├── PopoverDescription
+    └── PopoverClose
+```
+
+---
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+```
+
+```tsx
+export function PopoverExample() {
+  return (
+    <Popover>
+      <PopoverTrigger render={<Button variant="outline">Open</Button>} />
+      <PopoverContent className="w-72 p-4">
+        <PopoverTitle>Dimensions</PopoverTitle>
+        <PopoverDescription>Set the dimensions for the layer.</PopoverDescription>
+      </PopoverContent>
+    </Popover>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### PopoverContent
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Preferred side of the trigger to open on. |
+| `sideOffset` | `number` | `4` | Distance in pixels from the trigger. |
+| `tooltipStyle` | `boolean` | `false` | Applies compact tooltip-like padding inside the viewport. |

@@ -39,6 +39,109 @@
     "registryDependencies": []
   },
   {
+    "name": "breadcrumb",
+    "type": "registry:ui",
+    "title": "Breadcrumb",
+    "description": "Displays the path to the current resource using an accessible hierarchy of links and separators.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
+    "name": "button",
+    "type": "registry:ui",
+    "title": "Button",
+    "description": "Displays a button or a component that looks like a button with calibrated variants and sizes.",
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "slot"
+    ]
+  },
+  {
+    "name": "dialog",
+    "type": "registry:ui",
+    "title": "Dialog",
+    "description": "A modal window overlaid on either the primary window or another dialog window, rendering content inert underneath.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "https://byphongphan.com/r/button.json"
+    ]
+  },
+  {
+    "name": "dropdown-menu",
+    "type": "registry:ui",
+    "title": "Dropdown Menu",
+    "description": "Displays a menu to the user — such as a set of actions or functions — triggered by a button.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
+    "name": "popover",
+    "type": "registry:ui",
+    "title": "Popover",
+    "description": "Displays rich content in a portal, triggered by a button.",
+    "dependencies": [
+      "@base-ui/react"
+    ],
+    "registryDependencies": []
+  },
+  {
+    "name": "select",
+    "type": "registry:ui",
+    "title": "Select",
+    "description": "Displays a list of options for the user to pick from — triggered by a button.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
+    "name": "sheet",
+    "type": "registry:ui",
+    "title": "Sheet",
+    "description": "Extends the Dialog component to display content that complements the main content of the screen.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "https://byphongphan.com/r/button.json"
+    ]
+  },
+  {
+    "name": "tabs",
+    "type": "registry:ui",
+    "title": "Tabs",
+    "description": "A set of layered sections of content — known as tab panels — that are displayed one at a time.",
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": []
+  },
+  {
+    "name": "tooltip",
+    "type": "registry:ui",
+    "title": "Tooltip",
+    "description": "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.",
+    "dependencies": [
+      "@base-ui/react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "card",
     "type": "registry:ui",
     "title": "Card",
@@ -67,7 +170,7 @@
       "lucide-react"
     ],
     "registryDependencies": [
-      "button",
+      "https://byphongphan.com/r/button.json",
       "https://byphongphan.com/r/scroll-area.json"
     ]
   },
@@ -102,7 +205,7 @@
       "lucide-react"
     ],
     "registryDependencies": [
-      "button"
+      "https://byphongphan.com/r/button.json"
     ]
   },
   {
@@ -405,7 +508,7 @@
       "lucide-react"
     ],
     "registryDependencies": [
-      "button"
+      "https://byphongphan.com/r/button.json"
     ]
   },
   {
@@ -420,7 +523,7 @@
       "lucide-react"
     ],
     "registryDependencies": [
-      "button"
+      "https://byphongphan.com/r/button.json"
     ]
   },
   {
@@ -433,7 +536,7 @@
       "lucide-react"
     ],
     "registryDependencies": [
-      "button"
+      "https://byphongphan.com/r/button.json"
     ]
   },
   {
@@ -445,7 +548,7 @@
       "lucide-react"
     ],
     "registryDependencies": [
-      "button"
+      "https://byphongphan.com/r/button.json"
     ]
   },
   {
@@ -457,7 +560,7 @@
       "lucide-react"
     ],
     "registryDependencies": [
-      "button",
+      "https://byphongphan.com/r/button.json",
       "input",
       "label"
     ]
@@ -490,7 +593,7 @@
       "lucide-react"
     ],
     "registryDependencies": [
-      "button",
+      "https://byphongphan.com/r/button.json",
       "skeleton"
     ]
   },

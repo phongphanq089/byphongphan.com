@@ -71,7 +71,7 @@ export function IconSelect() {
             return (
               <SelectItem value={item.value as string} key={item.value}>
                 {item?.icon && item.icon}
-                <span className="truncate">React</span>
+                <span className="truncate">{item.label}</span>
               </SelectItem>
             )
           })}

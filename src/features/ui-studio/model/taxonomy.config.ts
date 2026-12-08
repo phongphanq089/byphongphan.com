@@ -8,7 +8,8 @@ export const STUDIO_TAXONOMY: {
   id: Exclude<StudioCollectionId, "all">
   label: string
 }[] = [
-  { id: "base", label: "Base" },
+  { id: "primitives", label: "Primitives" },
+  { id: "craft", label: "Craft" },
   { id: "blocks", label: "Blocks" },
   { id: "hooks", label: "Hooks" },
   { id: "charts", label: "Charts" },

@@ -3,6 +3,7 @@ import {
   CubeIcon,
   type Icon as PhosphorIcon,
   LayoutIcon,
+  PenNibIcon,
   WebhooksLogoIcon,
   XIcon,
 } from "@phosphor-icons/react"
@@ -27,7 +28,7 @@ import {
 import { ScrollArea } from "@/registry/ui/scroll-area"
 import {
   BLOCK_CATEGORIES,
-  COMPONENT_CATEGORIES,
+  CRAFT_CATEGORIES,
   HOOK_CATEGORIES,
 } from "@/shared/config"
 import { cn } from "@/shared/lib/utils"
@@ -47,7 +48,8 @@ interface StudioSidebarProps {
   activeSlug?: string | null
 }
 
-type StudioSectionId = "components" | "blocks" | "hooks"
+type StudioSectionId = "primitives" | "craft" | "blocks" | "hooks"
+type StudioGroupedSectionId = Exclude<StudioSectionId, "primitives">
 type CategoryEntry = { id: string; label: string }
 
 interface StudioSection {
@@ -55,7 +57,8 @@ interface StudioSection {
   title: string
   icon: PhosphorIcon
   count: number
-  groups: LineNavGroup[]
+  items?: LineNavItem[]
+  groups?: LineNavGroup[]
 }
 
 const toNavItem = (item: StudioItem, index: number): LineNavItem => ({
@@ -79,15 +82,18 @@ const toCategoryTitle = (label: string, count: number): React.ReactNode => (
   </span>
 )
 
-const CATEGORY_CONFIG: Record<StudioSectionId, readonly CategoryEntry[]> = {
-  components: COMPONENT_CATEGORIES,
+const CATEGORY_CONFIG: Record<
+  StudioGroupedSectionId,
+  readonly CategoryEntry[]
+> = {
+  craft: CRAFT_CATEGORIES,
   blocks: BLOCK_CATEGORIES,
   hooks: HOOK_CATEGORIES,
 }
 
 function buildCategoryGroups(
   items: StudioItem[],
-  sectionId: StudioSectionId
+  sectionId: StudioGroupedSectionId
 ): LineNavGroup[] {
   const categories = CATEGORY_CONFIG[sectionId]
   const orderOf = new Map(categories.map((entry, index) => [entry.id, index]))
@@ -204,7 +210,8 @@ export function StudioSidebar({
   const [expandedSections, setExpandedSections] = useState<
     Record<StudioSectionId, boolean>
   >({
-    components: true,
+    primitives: true,
+    craft: true,
     blocks: true,
     hooks: false,
   })
@@ -226,18 +233,24 @@ export function StudioSidebar({
   )
   const forcedOpen = useMemo(() => {
     const set = new Set<StudioSectionId>()
-    if (activeItem?.collection === "base") set.add("components")
+    if (activeItem?.collection === "primitives") set.add("primitives")
+    else if (activeItem?.collection === "craft") set.add("craft")
     else if (activeItem?.collection === "blocks") set.add("blocks")
     else if (activeItem?.collection === "hooks") set.add("hooks")
     return set
   }, [activeItem])
 
   const sections = useMemo<StudioSection[]>(() => {
+    const primitives = STUDIO_RECORDS.filter(
+      (r) => r.item.collection === "primitives"
+    )
+      .map((r) => r.item)
+      .sort((a, b) => a.title.localeCompare(b.title))
+    const craft = STUDIO_RECORDS.filter(
+      (r) => r.item.collection === "craft"
+    ).map((r) => r.item)
     const blocks = STUDIO_RECORDS.filter(
       (r) => r.item.collection === "blocks"
-    ).map((r) => r.item)
-    const components = STUDIO_RECORDS.filter(
-      (r) => r.item.collection === "base"
     ).map((r) => r.item)
     const hooks = STUDIO_RECORDS.filter(
       (r) => r.item.collection === "hooks"
@@ -245,11 +258,18 @@ export function StudioSidebar({
 
     return [
       {
-        id: "components",
-        title: "Components",
+        id: "primitives",
+        title: "Primitives",
         icon: CubeIcon,
-        count: components.length,
-        groups: buildCategoryGroups(components, "components"),
+        count: primitives.length,
+        items: primitives.map((item, idx) => toNavItem(item, idx + 1)),
+      },
+      {
+        id: "craft",
+        title: "Craft",
+        icon: PenNibIcon,
+        count: craft.length,
+        groups: buildCategoryGroups(craft, "craft"),
       },
       {
         id: "blocks",
@@ -326,6 +346,7 @@ export function StudioSidebar({
             >
               <LineNav
                 variant="studio"
+                items={section.items}
                 groups={section.groups}
                 activeHref={activeHref}
                 scrollActiveIntoView
