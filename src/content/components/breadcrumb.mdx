@@ -1,0 +1,105 @@
+---
+title: Breadcrumb
+description: Displays the path to the current resource using an accessible hierarchy of links and separators.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="breadcrumb-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="breadcrumb" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="breadcrumb" title="components/ui/breadcrumb.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+Breadcrumb (<nav aria-label="breadcrumb">)
+└── BreadcrumbList (<ol>)
+    ├── BreadcrumbItem (<li>)
+    │   └── BreadcrumbLink (<a> or custom render)
+    ├── BreadcrumbSeparator (<li> with ChevronRight)
+    ├── BreadcrumbItem (<li>)
+    │   └── BreadcrumbEllipsis (Collapsed indicator)
+    ├── BreadcrumbSeparator
+    └── BreadcrumbItem (<li>)
+        └── BreadcrumbPage (Current page label)
+```
+
+---
+
+## Usage
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+```
+
+```tsx
+export function BreadcrumbExample() {
+  return (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">Home</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/ui/primitives">Primitives</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### BreadcrumbLink
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `render` | `React.ReactElement` | `undefined` | Polymorphic element to render (e.g. a router `<Link />`). |
+| `className` | `string` | `undefined` | Additional CSS classes for styling. |
+
+### BreadcrumbSeparator
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `<ChevronRight />` | Custom separator icon or character. |
+| `className` | `string` | `undefined` | Additional CSS classes for styling. |

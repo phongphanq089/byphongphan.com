@@ -1,0 +1,101 @@
+---
+title: Dropdown Menu
+description: Displays a menu to the user — such as a set of actions or functions — triggered by a button.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="dropdown-menu-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="dropdown-menu" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="dropdown-menu" title="components/ui/dropdown-menu.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+DropdownMenu (Base UI Menu.Root)
+├── DropdownMenuTrigger
+└── DropdownMenuContent (Portal + Positioner + Popup)
+    ├── DropdownMenuGroup
+    │   ├── DropdownMenuLabel
+    │   └── DropdownMenuItem (+ DropdownMenuShortcut)
+    ├── DropdownMenuSeparator
+    ├── DropdownMenuCheckboxItem / DropdownMenuRadioGroup
+    └── DropdownMenuSub (SubTrigger + SubContent)
+```
+
+---
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+```
+
+```tsx
+export function DropdownMenuExample() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="outline">Options</Button>} />
+      <DropdownMenuContent>
+        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+        <DropdownMenuItem>Share</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### DropdownMenuContent
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `align` | `"start" \| "center" \| "end"` | `"start"` | Alignment relative to the trigger. |
+| `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Preferred side of the trigger to open on. |
+| `sideOffset` | `number` | `4` | Distance in pixels from the trigger. |
+
+### DropdownMenuItem
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"default" \| "destructive"` | `"default"` | Visual intent for standard or destructive actions. |
+| `inset` | `boolean` | `false` | Adds left padding to align with checkbox/radio items. |

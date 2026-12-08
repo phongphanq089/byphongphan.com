@@ -24,6 +24,34 @@ export const COMPONENTS_DATA: ComponentItem[] = REGISTRY_COMPONENTS.filter(
   aliases: item.aliases,
 }))
 
+export const PRIMITIVES_DATA: ComponentItem[] = REGISTRY_COMPONENTS.filter(
+  (item) => item.type === "registry:ui"
+).map((item) => ({
+  id: `comp-${item.name}`,
+  name: item.title,
+  slug: item.name,
+  category: item.category as ComponentCategoryId,
+  description: item.description,
+  schematicType: item.schematicType as SchematicType,
+  isNew: item.isNew,
+  isUpdated: item.isUpdated,
+  aliases: item.aliases,
+}))
+
+export const CRAFT_DATA: ComponentItem[] = REGISTRY_COMPONENTS.filter(
+  (item) => item.type === "registry:component"
+).map((item) => ({
+  id: `comp-${item.name}`,
+  name: item.title,
+  slug: item.name,
+  category: item.category as ComponentCategoryId,
+  description: item.description,
+  schematicType: item.schematicType as SchematicType,
+  isNew: item.isNew,
+  isUpdated: item.isUpdated,
+  aliases: item.aliases,
+}))
+
 const FEATURED_COMPONENT_CATEGORY_SPECS = [
   {
     id: "button",

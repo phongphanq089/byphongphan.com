@@ -1,0 +1,95 @@
+---
+title: Sheet
+description: Extends the Dialog component to display content that complements the main content of the screen.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="sheet-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="sheet" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="sheet" title="components/ui/sheet.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+Sheet (Base UI Dialog.Root)
+├── SheetTrigger
+└── SheetContent (SheetPortal + SheetOverlay + Popup)
+    ├── SheetHeader
+    │   ├── SheetTitle
+    │   └── SheetDescription
+    ├── {children} (Panel body)
+    └── SheetFooter
+        └── SheetClose
+```
+
+---
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+```
+
+```tsx
+export function SheetExample() {
+  return (
+    <Sheet>
+      <SheetTrigger render={<Button variant="outline">Open</Button>} />
+      <SheetContent side="right">
+        <SheetHeader>
+          <SheetTitle>Edit profile</SheetTitle>
+          <SheetDescription>
+            Make changes to your profile here.
+          </SheetDescription>
+        </SheetHeader>
+      </SheetContent>
+    </Sheet>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### SheetContent
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"right"` | Screen edge from which the sheet slides in. |
+| `showCloseButton` | `boolean` | `true` | Renders the top-right close icon button. |
+| `className` | `string` | `undefined` | Additional CSS classes for the sheet panel. |

@@ -68,6 +68,42 @@
       "slug": "badge"
     },
     {
+      "category": "navigation",
+      "slug": "breadcrumb"
+    },
+    {
+      "category": "button",
+      "slug": "button"
+    },
+    {
+      "category": "interactive",
+      "slug": "dialog"
+    },
+    {
+      "category": "interactive",
+      "slug": "dropdown-menu"
+    },
+    {
+      "category": "interactive",
+      "slug": "popover"
+    },
+    {
+      "category": "interactive",
+      "slug": "select"
+    },
+    {
+      "category": "interactive",
+      "slug": "sheet"
+    },
+    {
+      "category": "navigation",
+      "slug": "tabs"
+    },
+    {
+      "category": "interactive",
+      "slug": "tooltip"
+    },
+    {
       "category": "card",
       "slug": "card"
     },

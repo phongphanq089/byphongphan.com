@@ -138,6 +138,41 @@ export const VALID_HOOK_CATEGORY_IDS = HOOK_CATEGORIES.map(
   (c) => c.id
 ) as readonly HookCategoryId[]
 
+const PRIMITIVE_CATEGORY_IDS = new Set<ComponentCategoryId>([
+  "data-display",
+  "card",
+  "interactive",
+  "text",
+])
+
+const CRAFT_CATEGORY_IDS = new Set<ComponentCategoryId>([
+  "button",
+  "card",
+  "background",
+  "navigation",
+  "text",
+  "interactive",
+  "glass",
+])
+
+/** Categories applicable to standard core UI primitives (`registry:ui`). */
+export const PRIMITIVE_CATEGORIES = COMPONENT_CATEGORIES.filter((c) =>
+  PRIMITIVE_CATEGORY_IDS.has(c.id)
+)
+
+/** Categories applicable to creative/motion craft components (`registry:component`). */
+export const CRAFT_CATEGORIES = COMPONENT_CATEGORIES.filter((c) =>
+  CRAFT_CATEGORY_IDS.has(c.id)
+)
+
+export const VALID_PRIMITIVE_CATEGORY_IDS = PRIMITIVE_CATEGORIES.map(
+  (c) => c.id
+) as readonly ComponentCategoryId[]
+
+export const VALID_CRAFT_CATEGORY_IDS = CRAFT_CATEGORIES.map(
+  (c) => c.id
+) as readonly ComponentCategoryId[]
+
 // 4. Type guards for runtime checking & route loaders
 export function isComponentCategoryId(
   value: string

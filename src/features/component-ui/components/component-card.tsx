@@ -81,8 +81,10 @@ export function ComponentCard({ component }: ComponentCardProps) {
             </Tooltip>
             {component.isNew ? (
               <Badge
-                variant="outline"
-                className="h-4.5 gap-1 rounded border-primary bg-primary px-1.5 text-[9px] font-semibold tracking-wider text-white uppercase shadow-[0_0_8px_var(--pp-primary-glow)] dark:text-background"
+                variant="default"
+                size="xs"
+                shape="rounded"
+                className="h-4.5 border-transparent bg-primary px-1.5 text-[9px] font-semibold tracking-wider text-primary-foreground uppercase shadow-[0_0_8px_var(--pp-primary-glow)]"
               >
                 New
               </Badge>

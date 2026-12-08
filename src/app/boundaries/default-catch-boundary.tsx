@@ -9,12 +9,13 @@ import {
   Home,
   Layers,
   RefreshCw,
-  Terminal,
   WifiOff,
 } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
+import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/core/button"
+import { Kbd } from "@/shared/ui/core/kbd"
 
 interface StackFrame {
   method: string
@@ -101,9 +102,9 @@ function extractSourceFromError(error: unknown): string | null {
 }
 
 /**
- * Modern Next.js 14/15-Inspired Debug Overlay for TanStack Start.
- * Features dark obsidian aesthetic, Mac window controls, structured Call Stack,
- * "Copy Error" clipboard action, and offline recovery handling.
+ * Clean, dual-theme runtime error boundary overlay for TanStack Start.
+ * Displays concise diagnostics, optional stack/raw trace inspection,
+ * clipboard copy, and one-click recovery actions.
  */
 export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
   const router = useRouter()
@@ -131,8 +132,8 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
     if (!hideInternal) return stackFrames
     return stackFrames.filter((f) => !f.isInternal)
   }, [stackFrames, hideInternal])
+  const hasDiagnostics = stackFrames.length > 0 || Boolean(errorStack)
 
-  // Lock body & html overflow to prevent background scrolling behind the error overlay
   useEffect(() => {
     if (typeof document === "undefined") return
     const originalBodyOverflow = document.body.style.overflow
@@ -147,7 +148,6 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
     }
   }, [])
 
-  // Log error to console for observability
   useEffect(() => {
     console.error("Caught error in DefaultCatchBoundary: ", error)
   }, [error])
@@ -174,7 +174,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
       ? `${errorMessage}\n\n${errorStack}`
       : errorMessage
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(textToCopy).then(() => {
+      void navigator.clipboard.writeText(textToCopy).then(() => {
         setCopied(true)
         setTimeout(() => setCopied(false), 2500)
       })
@@ -194,232 +194,217 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md select-none sm:p-6">
-      <div className="relative flex h-full max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-zinc-800/80 bg-[#0c0c0c] text-zinc-100 shadow-[0_0_50px_rgba(0,0,0,0.85),0_20px_25px_-5px_rgba(0,0,0,0.6)]">
-        {/* ── Top Window Bar (Next.js Mac Window Aesthetic) ── */}
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-zinc-800/80 bg-zinc-950 px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            {/* Mac Window Controls */}
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <div className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
-              <div className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
-              <div className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
-            </div>
-
-            <div className="h-3.5 w-px bg-zinc-800" />
-
-            {/* Error Pill Badge */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-md sm:p-6">
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="error-boundary-title"
+        className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl"
+      >
+        {/* Header */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/70 px-5 py-3.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium",
                 isNetworkError
-                  ? "border-amber-500/20 bg-amber-500/10 text-amber-400"
-                  : "border-red-500/20 bg-red-500/10 text-red-400"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isNetworkError ? "bg-amber-400" : "animate-pulse bg-red-500"
-                }`}
-              />
-              {isNetworkError
-                ? "Offline · Network Connection Error"
-                : isDev
-                  ? "Unhandled Runtime Error (Dev)"
-                  : "Runtime Application Error"}
-            </span>
-
-            <span className="hidden font-mono text-xs text-zinc-500 sm:inline">
-              TanStack Start
-            </span>
-          </div>
-
-          {/* Top Actions: Copy Error */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-xs text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-800 hover:text-white"
-            >
-              {copied ? (
-                <>
-                  <Check className="text-primry h-3.5 w-3.5" />
-                  <span className="text-primary">Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5 text-zinc-400" />
-                  <span>Copy Error</span>
-                </>
+                  ? "border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                  : "border-destructive/25 bg-destructive/10 text-destructive"
               )}
-            </button>
+            >
+              {isNetworkError ? (
+                <WifiOff className="size-3" aria-hidden="true" />
+              ) : (
+                <AlertCircle className="size-3" aria-hidden="true" />
+              )}
+              <span>{isNetworkError ? "Network Error" : errorName}</span>
+            </span>
+
+            <span className="hidden truncate font-mono text-[11px] text-muted-foreground sm:inline">
+              {isDev ? "Development" : "Runtime"}
+            </span>
           </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            onClick={handleCopy}
+            className="gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground"
+          >
+            {copied ? (
+              <>
+                <Check className="size-3.5 text-emerald-500" />
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  Copied
+                </span>
+              </>
+            ) : (
+              <>
+                <Copy className="size-3.5" />
+                <span>Copy</span>
+              </>
+            )}
+          </Button>
         </div>
 
-        {/* ── Error Headline Callout (Next.js Redbox Banner) ── */}
-        <div className="shrink-0 border-b border-zinc-800/80 bg-gradient-to-b from-red-950/20 via-red-950/5 to-transparent p-5 text-left sm:p-6">
-          <div className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-red-400/90 uppercase">
-            {isNetworkError ? (
-              <WifiOff className="h-3.5 w-3.5 text-amber-400" />
-            ) : (
-              <AlertCircle className="h-3.5 w-3.5 text-red-400" />
-            )}
-            <span>{isNetworkError ? "NetworkError" : errorName}</span>
-          </div>
-
-          <h1 className="mt-2 font-mono text-base leading-relaxed font-bold break-words text-zinc-100 sm:text-lg">
+        {/* Error Summary */}
+        <div className="shrink-0 space-y-3 border-b border-border/70 bg-muted/20 px-5 py-5">
+          <h1
+            id="error-boundary-title"
+            className="text-base leading-snug font-semibold tracking-tight break-words text-foreground select-text sm:text-lg"
+          >
             {errorMessage}
           </h1>
 
-          {extractedSource && (
-            <div className="mt-3 flex max-w-full items-center gap-2 font-mono text-xs text-zinc-400">
-              <span className="text-zinc-500">Source:</span>
-              <span className="max-w-full truncate rounded border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 text-zinc-300">
+          {extractedSource ? (
+            <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <span className="shrink-0 text-muted-foreground/70">Source</span>
+              <code className="min-w-0 truncate rounded-md border border-border/70 bg-background px-2 py-0.5 text-[11px] text-foreground/85 select-text">
                 {extractedSource}
-              </span>
+              </code>
             </div>
-          )}
+          ) : null}
+
+          {!hasDiagnostics ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {isNetworkError
+                ? "Unable to reach the dev server or fetch this module. Check your connection and try reloading."
+                : "An unexpected error interrupted rendering. You can retry or return to the previous page."}
+            </p>
+          ) : null}
         </div>
 
-        {/* ── Navigation Tabs (Call Stack / Raw Trace) ── */}
-        <div className="flex shrink-0 items-center justify-between border-b border-zinc-800/80 bg-zinc-950/60 px-5 py-2 font-mono text-xs sm:px-6">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveTab("stack")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
-                activeTab === "stack"
-                  ? "bg-zinc-800 text-white"
-                  : "text-zinc-400 hover:text-zinc-200"
-              }`}
-            >
-              <Layers className="h-3.5 w-3.5" />
-              Call Stack
-              {stackFrames.length > 0 && (
-                <span className="py-0.2 rounded-full bg-zinc-700/60 px-1.5 text-[10px] text-zinc-300">
-                  {stackFrames.length}
-                </span>
-              )}
-            </button>
+        {/* Diagnostics (only rendered when stack/trace exists) */}
+        {hasDiagnostics ? (
+          <>
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-muted/10 px-5 py-2 font-mono text-xs">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("stack")}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors",
+                    activeTab === "stack"
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Layers className="size-3.5" />
+                  <span>Call Stack</span>
+                  {stackFrames.length > 0 ? (
+                    <span className="py-0.2 rounded-full bg-background px-1.5 text-[10px] text-muted-foreground">
+                      {stackFrames.length}
+                    </span>
+                  ) : null}
+                </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("raw")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
-                activeTab === "raw"
-                  ? "bg-zinc-800 text-white"
-                  : "text-zinc-400 hover:text-zinc-200"
-              }`}
-            >
-              <Code2 className="h-3.5 w-3.5" />
-              Raw Trace
-            </button>
-          </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("raw")}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors",
+                    activeTab === "raw"
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Code2 className="size-3.5" />
+                  <span>Raw Trace</span>
+                </button>
+              </div>
 
-          {activeTab === "stack" && stackFrames.length > 0 && (
-            <label className="flex cursor-pointer items-center gap-1.5 text-zinc-400 hover:text-zinc-200">
-              <input
-                type="checkbox"
-                checked={hideInternal}
-                onChange={(e) => setHideInternal(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-zinc-700 bg-zinc-900 text-red-500 focus:ring-0"
-              />
-              <span className="hidden sm:inline">Hide internal frames</span>
-            </label>
-          )}
-        </div>
+              {activeTab === "stack" && stackFrames.length > 0 ? (
+                <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={hideInternal}
+                    onChange={(e) => setHideInternal(e.target.checked)}
+                    className="size-3.5 rounded border-border accent-primary"
+                  />
+                  <span className="hidden sm:inline">Hide internal</span>
+                </label>
+              ) : null}
+            </div>
 
-        {/* ── Scrollable Trace Content ── */}
-        <div className="custom-scrollbar relative flex-1 overflow-auto bg-[#09090b] p-4 text-left sm:p-6">
-          {activeTab === "stack" ? (
-            <div className="flex flex-col divide-y divide-zinc-900 font-mono text-xs">
-              {visibleFrames.length > 0 ? (
-                visibleFrames.map((frame, idx) => (
-                  <div
-                    key={idx}
-                    className="group flex flex-col gap-1 rounded-lg px-3 py-2.5 transition-colors hover:bg-zinc-900/60"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-zinc-200 transition-colors group-hover:text-red-400">
-                        {frame.method}
-                      </span>
-                      {frame.isInternal && (
-                        <span className="py-0.2 rounded bg-zinc-800/80 px-1.5 text-[10px] text-zinc-400">
-                          internal
+            <div className="max-h-72 min-h-0 flex-1 overflow-y-auto bg-background/50 p-4 select-text sm:p-5">
+              {activeTab === "stack" ? (
+                visibleFrames.length > 0 ? (
+                  <div className="flex flex-col divide-y divide-border/50 font-mono text-xs">
+                    {visibleFrames.map((frame, idx) => (
+                      <div
+                        key={idx}
+                        className="flex flex-col gap-0.5 py-2 first:pt-0 last:pb-0"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-foreground">
+                            {frame.method}
+                          </span>
+                          {frame.isInternal ? (
+                            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                              internal
+                            </span>
+                          ) : null}
+                        </div>
+                        <span className="text-[11px] break-all text-muted-foreground">
+                          {frame.location}
                         </span>
-                      )}
-                    </div>
-                    <div className="text-[11px] break-all text-zinc-500">
-                      {frame.location}
-                    </div>
+                      </div>
+                    ))}
                   </div>
-                ))
-              ) : (
-                <div className="flex flex-col items-center justify-center py-12 text-center text-zinc-500">
-                  <Terminal className="mb-2 h-6 w-6 opacity-40" />
-                  <p className="text-xs">
+                ) : (
+                  <p className="py-4 text-center font-mono text-xs text-muted-foreground">
                     {stackFrames.length === 0
                       ? "No structured call stack frames available."
-                      : "All frames are internal framework calls (uncheck 'Hide internal frames' to view)."}
+                      : "All frames are internal framework calls."}
                   </p>
-                </div>
+                )
+              ) : (
+                <pre className="overflow-x-auto rounded-lg border border-border/70 bg-muted/30 p-3.5 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/85">
+                  {errorStack || errorMessage}
+                </pre>
               )}
             </div>
-          ) : (
-            <pre className="overflow-x-auto rounded-lg border border-zinc-800/80 bg-zinc-950/90 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-300 selection:bg-red-500/30">
-              {errorStack || errorMessage}
-            </pre>
-          )}
-        </div>
+          </>
+        ) : null}
 
-        {/* ── Next.js Style Action Footer Bar ── */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-zinc-800/80 bg-zinc-950 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2 font-mono text-xs text-zinc-500">
-            <Terminal className="h-3.5 w-3.5 text-zinc-600" />
-            <span className="hidden sm:inline">
-              Check the browser console for full network details
-            </span>
-            <span className="sm:hidden">Inspect console for details</span>
-          </div>
+        {/* Footer Actions */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border/70 bg-muted/20 px-5 py-3">
+          <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">
+            Press <Kbd>⌘R</Kbd> or retry below
+          </span>
 
-          <div className="flex w-full items-center justify-end gap-2.5 sm:w-auto">
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
             {!isRoot ? (
               <Button
+                type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => window.history.back()}
-                className="h-8 border-zinc-800 bg-zinc-900 font-mono text-xs text-zinc-300 hover:bg-zinc-800 hover:text-white"
               >
-                <ChevronLeft className="mr-1.5 h-3.5 w-3.5" />
+                <ChevronLeft className="size-3.5" />
                 Go Back
               </Button>
             ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                asChild
-                className="h-8 border-zinc-800 bg-zinc-900 font-mono text-xs text-zinc-300 hover:bg-zinc-800 hover:text-white"
-              >
+              <Button type="button" variant="outline" size="sm" asChild>
                 <Link to="/">
-                  <Home className="mr-1.5 h-3.5 w-3.5" />
+                  <Home className="size-3.5" />
                   Home
                 </Link>
               </Button>
             )}
 
             <Button
+              type="button"
               variant="default"
               size="sm"
               onClick={handleRetry}
               disabled={isRetrying}
-              className="h-8 bg-red-600 font-mono text-xs font-semibold text-white shadow-sm hover:bg-red-500"
             >
               <RefreshCw
-                className={`mr-1.5 h-3.5 w-3.5 ${isRetrying ? "animate-spin" : ""}`}
+                className={cn("size-3.5", isRetrying && "animate-spin")}
               />
-              Try Again
-              <kbd className="ml-1.5 hidden rounded bg-red-700/80 px-1.5 py-0.5 font-mono text-[10px] sm:inline">
-                ⌘R
-              </kbd>
+              <span>Try Again</span>
             </Button>
           </div>
         </div>

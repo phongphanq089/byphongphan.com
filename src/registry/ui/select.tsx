@@ -94,7 +94,7 @@ export function SelectValue({
   return (
     <SelectPrimitive.Value
       className={cn(
-        "flex-1 truncate data-placeholder:text-muted-foreground",
+        "flex flex-1 items-center gap-2 truncate data-placeholder:text-muted-foreground",
         className
       )}
       data-slot="select-value"
@@ -199,7 +199,7 @@ export function SelectItem({
           <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
         </svg>
       </SelectPrimitive.ItemIndicator>
-      <SelectPrimitive.ItemText className="col-start-2 min-w-0 wrap-anywhere">
+      <SelectPrimitive.ItemText className="col-start-2 flex min-w-0 items-center gap-2 truncate">
         {children}
       </SelectPrimitive.ItemText>
     </SelectPrimitive.Item>

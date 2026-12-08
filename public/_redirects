@@ -16,5 +16,7 @@
 /ui/components/:slug.md        /r/:slug.md          301!
 /ui/blocks/:slug.md            /r/:slug.md          301!
 /ui/hooks/:slug.md             /r/:slug.md          301!
+/ui/interactive/modal  /ui/interactive/dialog  301!
+/r/modal.json  /r/dialog.json  301!
 /ui/button/slide-to-confirm  /ui/button/slide-to-unlock  301!
 /r/slide-to-confirm.json  /r/slide-to-unlock.json  301!

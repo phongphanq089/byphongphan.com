@@ -1,0 +1,79 @@
+---
+title: Button
+description: Displays a button or a component that looks like a button with calibrated variants and sizes.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="button-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="button" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react class-variance-authority" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="button" title="components/ui/button.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+Button (Base UI ButtonPrimitive or Slot)
+├── [data-icon="inline-start"] (Optional leading icon)
+├── {children} (Label or icon content)
+└── [data-icon="inline-end"] (Optional trailing icon)
+```
+
+---
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+```
+
+```tsx
+export function ButtonExample() {
+  return (
+    <div className="flex items-center gap-2">
+      <Button>Continue</Button>
+      <Button variant="outline">Cancel</Button>
+      <Button variant="destructive" size="sm">
+        Delete
+      </Button>
+    </div>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### Button
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"default" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "link"` | `"default"` | Visual style variant. |
+| `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` | Button height, padding, and icon sizing. |
+| `asChild` | `boolean` | `false` | Renders the child element via `Slot` instead of `<button>`. |
+| `className` | `string` | `undefined` | Additional CSS classes for styling. |

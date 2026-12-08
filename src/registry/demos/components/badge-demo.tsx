@@ -24,7 +24,30 @@ export function BadgeDemo() {
 
       {/* Live Showcase Grid */}
       <div className="flex w-full flex-col gap-6 rounded-2xl border border-border/80 bg-background/60 p-6 shadow-xs backdrop-blur-sm sm:p-8">
-        {/* Section 1: Semantic Variants */}
+        {/* Section 1: Surface Variants (Soft, Surface, Solid, Outline) */}
+        <div className="flex flex-col gap-3">
+          <span className="text-left font-mono text-[11px] font-medium text-muted-foreground uppercase">
+            Surface Variants
+          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Badge variant="soft" size={size} shape={shape}>
+              Soft
+            </Badge>
+            <Badge variant="surface" size={size} shape={shape}>
+              Surface
+            </Badge>
+            <Badge variant="solid" size={size} shape={shape}>
+              Solid
+            </Badge>
+            <Badge variant="outline" size={size} shape={shape}>
+              Outline
+            </Badge>
+          </div>
+        </div>
+
+        <div className="h-px w-full bg-border/40" />
+
+        {/* Section 2: Semantic Variants */}
         <div className="flex flex-col gap-3">
           <span className="text-left font-mono text-[11px] font-medium text-muted-foreground uppercase">
             Semantic Variants

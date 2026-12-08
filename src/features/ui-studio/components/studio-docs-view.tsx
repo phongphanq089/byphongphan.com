@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react"
 import { Link, useNavigate, useParams } from "@tanstack/react-router"
 import { play } from "cuelume"
-import { useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import { useDomToc } from "@/shared/hooks/use-dom-toc"
 import {
@@ -23,8 +23,12 @@ import {
   TooltipTrigger,
 } from "@/shared/ui/core"
 import { CodeBlockCommand } from "@/shared/ui/core/code-block"
-import { ArchitecturalSpine } from "@/shared/ui/system/architectural-spine"
-import { type TOCItemType, TOCMinimap } from "@/shared/ui/system/toc-minimap"
+import {
+  scrollToHeading,
+  type TOCItemType,
+  TOCMinimap,
+  useActiveHeading,
+} from "@/shared/ui/system/toc-minimap"
 
 import {
   getStudioMdxData,
@@ -58,6 +62,23 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
   const setCodeOpen = useStudioStore((state) => state.setCodeOpen)
   const navigate = useNavigate()
   const contentRef = useRef<HTMLDivElement>(null)
+  const docsSectionRef = useRef<HTMLElement>(null)
+  const [docsInView, setDocsInView] = useState(false)
+
+  useEffect(() => {
+    const el = docsSectionRef.current
+    if (!el) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setDocsInView(entry?.isIntersecting ?? false)
+      },
+      { rootMargin: "-35% 0px -15% 0px", threshold: 0 }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [item.slug])
 
   const mdxData = useMemo(() => getStudioMdxData(item.slug), [item.slug])
   const { prev, next } = useMemo(() => getStudioAdjacentItems(item), [item])
@@ -72,6 +93,8 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
       })),
     [headings]
   )
+  const headingIds = useMemo(() => headings.map((h) => h.id), [headings])
+  const activeHeading = useActiveHeading(headingIds)
 
   const frontmatter = mdxData?.frontmatter
   const title = frontmatter?.title ?? item.title
@@ -97,37 +120,27 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
 
   return (
     <section
+      ref={docsSectionRef}
       id="studio-docs"
       aria-label={`${title} documentation`}
-      className="relative mx-auto w-full max-w-[1360px] border-t border-border/60 px-4 sm:px-6"
+      className="relative w-full border-t border-border/60"
     >
-      {/* Floating TOCMinimap pinned to outer right edge (matches DocDetailLayout) */}
+      {/* Compact floating TOC minimap on small/medium screens, visible only while reading docs */}
       {tocItems.length > 0 ? (
-        <div className="fixed top-1/2 right-0 z-30 hidden -translate-y-1/2 lg:block">
+        <div
+          aria-hidden={!docsInView}
+          className={`fixed top-1/2 right-0 z-30 -translate-y-1/2 transition-all duration-200 lg:hidden ${
+            docsInView
+              ? "pointer-events-auto translate-x-0 opacity-100"
+              : "pointer-events-none translate-x-2 opacity-0"
+          }`}
+        >
           <TOCMinimap items={tocItems} />
         </div>
       ) : null}
 
-      {/* Continuous 6-hairline architectural spine + striped gutter channels */}
-      <ArchitecturalSpine
-        maxWidthClassName="max-w-[1360px]"
-        leftRailWidth={180}
-        gutterWidth={40}
-        rightRailWidth={48}
-      />
-
-      <div className="relative z-10 flex w-full flex-col lg:flex-row lg:items-start">
-        {/* Track 1: Left Architectural Rail */}
-        <div
-          className="hidden w-[180px] shrink-0 lg:block"
-          aria-hidden="true"
-        />
-
-        {/* Track 2: Left Gutter Spacer */}
-        <div className="hidden w-[40px] shrink-0 lg:block" aria-hidden="true" />
-
-        {/* Track 3: Main Editorial Column */}
-        <article className="flex w-full min-w-0 flex-1 flex-col gap-6 overflow-x-hidden px-3 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="mx-auto flex w-full max-w-6xl items-start gap-10 px-4 py-10 sm:px-6 sm:py-12">
+        <article className="flex w-full min-w-0 flex-1 flex-col gap-6 overflow-x-hidden">
           {/* Breadcrumb + Prev/Next */}
           <div className="flex items-center justify-between gap-2">
             <nav
@@ -383,11 +396,60 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
           ) : null}
         </article>
 
-        {/* Track 4: Right Gutter Spacer */}
-        <div className="hidden w-[40px] shrink-0 lg:block" aria-hidden="true" />
+        {headings.length > 0 ? (
+          <aside
+            aria-label="On this page"
+            className="sticky top-20 hidden w-56 shrink-0 flex-col gap-3 lg:flex"
+          >
+            <p className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground/75 uppercase">
+              On this page
+            </p>
+            <nav className="flex flex-col border-l border-border/60">
+              {headings.map((heading) => {
+                const isActive = activeHeading === heading.id
+                const indentClass =
+                  heading.level >= 4
+                    ? "pl-7"
+                    : heading.level === 3
+                      ? "pl-5"
+                      : "pl-3.5"
 
-        {/* Track 5: Right Architectural Rail */}
-        <div className="hidden w-[48px] shrink-0 lg:block" aria-hidden="true" />
+                return (
+                  <a
+                    key={heading.id}
+                    href={`#${heading.id}`}
+                    aria-current={isActive ? "location" : undefined}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      play("tap", { emphasis: "subtle" })
+                      scrollToHeading(`#${heading.id}`)
+                    }}
+                    className={`-ml-px truncate border-l-2 py-1.5 text-[13px] leading-snug transition-colors ${indentClass} ${
+                      isActive
+                        ? "border-primary font-medium text-foreground"
+                        : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
+                    }`}
+                  >
+                    {heading.text}
+                  </a>
+                )
+              })}
+            </nav>
+            {onScrollToStage ? (
+              <button
+                type="button"
+                onClick={() => {
+                  play("tap", { emphasis: "subtle" })
+                  onScrollToStage()
+                }}
+                className="mt-1 inline-flex w-fit cursor-pointer items-center gap-1.5 text-xs text-muted-foreground/80 transition-colors hover:text-foreground"
+              >
+                <ArrowUpIcon size={12} aria-hidden="true" />
+                <span>Back to preview</span>
+              </button>
+            ) : null}
+          </aside>
+        ) : null}
       </div>
     </section>
   )

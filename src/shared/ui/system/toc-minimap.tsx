@@ -218,7 +218,7 @@ export function useActiveHeading(itemIds: string[]) {
   return activeId
 }
 
-function scrollToHeading(url: string) {
+export function scrollToHeading(url: string) {
   history.pushState(null, "", url)
   const id = url.replace("#", "")
   const element = document.getElementById(id)

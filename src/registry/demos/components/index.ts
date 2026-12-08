@@ -15,8 +15,22 @@ export const BorderGlowDemo = lazyWithRetry(() =>
     default: m.BorderGlowDemo,
   }))
 )
+export const BreadcrumbDemo = lazyWithRetry(() =>
+  import("./breadcrumb-demo").then((m) => ({ default: m.BreadcrumbDemo }))
+)
+export const ButtonDemo = lazyWithRetry(() =>
+  import("./button-demo").then((m) => ({ default: m.ButtonDemo }))
+)
 export const CardDemo = lazyWithRetry(() =>
   import("./card-demo").then((m) => ({ default: m.CardDemo }))
+)
+export const DialogDemo = lazyWithRetry(() =>
+  import("./dialog-demo").then((m) => ({ default: m.DialogDemo }))
+)
+export const DropdownMenuDemo = lazyWithRetry(() =>
+  import("./dropdown-menu-demo").then((m) => ({
+    default: m.DropdownMenuDemo,
+  }))
 )
 export const CodeBlockDemo = lazyWithRetry(() =>
   import("./code-block-demo").then((m) => ({ default: m.CodeBlockDemo }))
@@ -119,6 +133,18 @@ export const PluckedTextDemo = lazyWithRetry(() =>
 export const SelectDemo = lazyWithRetry(() =>
   import("./select-demo").then((m) => ({ default: m.SelectDemo }))
 )
+export const PopoverDemo = lazyWithRetry(() =>
+  import("./popover-demo").then((m) => ({ default: m.PopoverDemo }))
+)
+export const SheetDemo = lazyWithRetry(() =>
+  import("./sheet-demo").then((m) => ({ default: m.SheetDemo }))
+)
+export const TabsDemo = lazyWithRetry(() =>
+  import("./tabs-demo").then((m) => ({ default: m.TabsDemo }))
+)
+export const TooltipDemo = lazyWithRetry(() =>
+  import("./tooltip-demo").then((m) => ({ default: m.TooltipDemo }))
+)
 export const SlideToUnlockDemo = lazyWithRetry(() =>
   import("./slide-to-unlock-demo").then((m) => ({
     default: m.SlideToUnlockDemo,
@@ -177,6 +203,15 @@ export const UnderlineToBackgroundDemo = lazyWithRetry(() =>
 
 export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   select: SelectDemo,
+  "select-demo": SelectDemo,
+  popover: PopoverDemo,
+  "popover-demo": PopoverDemo,
+  sheet: SheetDemo,
+  "sheet-demo": SheetDemo,
+  tabs: TabsDemo,
+  "tabs-demo": TabsDemo,
+  tooltip: TooltipDemo,
+  "tooltip-demo": TooltipDemo,
   "glass-button": GlassButtonDemo,
   "glass-button-demo": GlassButtonDemo,
   "glass-checkbox": GlassCheckboxDemo,
@@ -203,7 +238,15 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "glass-tabs-demo": GlassTabsDemo,
   badge: BadgeDemo,
   "badge-demo": BadgeDemo,
+  breadcrumb: BreadcrumbDemo,
+  "breadcrumb-demo": BreadcrumbDemo,
+  button: ButtonDemo,
+  "button-demo": ButtonDemo,
   card: CardDemo,
+  dialog: DialogDemo,
+  "dialog-demo": DialogDemo,
+  "dropdown-menu": DropdownMenuDemo,
+  "dropdown-menu-demo": DropdownMenuDemo,
   "code-block": CodeBlockDemo,
   "unboxing-bucket": UnboxingBucketDemo,
   "underline-animation": UnderlineAnimationDemo,

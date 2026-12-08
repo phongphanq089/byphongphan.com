@@ -1,0 +1,94 @@
+---
+title: Select
+description: Displays a list of options for the user to pick from — triggered by a button.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="select-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="select" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="select" title="components/ui/select.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+Select (Base UI Select.Root)
+├── SelectTrigger
+│   └── SelectValue
+└── SelectContent (Portal + Positioner + Popup)
+    └── SelectGroup
+        ├── SelectGroupLabel
+        └── SelectItem
+```
+
+---
+
+## Usage
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+```
+
+```tsx
+export function SelectExample() {
+  return (
+    <Select defaultValue="react">
+      <SelectTrigger className="w-56">
+        <SelectValue placeholder="Select a framework" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          <SelectGroupLabel>Frameworks</SelectGroupLabel>
+          <SelectItem value="react">React 19</SelectItem>
+          <SelectItem value="tanstack">TanStack Start</SelectItem>
+          <SelectItem value="nextjs">Next.js 15</SelectItem>
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### SelectTrigger
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Height and padding of the trigger button. |
+| `className` | `string` | `undefined` | Additional CSS classes for styling. |

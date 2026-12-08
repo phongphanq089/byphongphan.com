@@ -1,0 +1,85 @@
+---
+title: Tabs
+description: A set of layered sections of content — known as tab panels — that are displayed one at a time.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="tabs-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="tabs" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react class-variance-authority" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="tabs" title="components/ui/tabs.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+Tabs (Base UI Tabs.Root with Motion layoutId context)
+├── TabsList (variant: "default" | "line")
+│   └── TabsTrigger (Animated pill or underline indicator)
+└── TabsContent (Fade/slide panel transition)
+```
+
+---
+
+## Usage
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+```
+
+```tsx
+export function TabsExample() {
+  return (
+    <Tabs defaultValue="account">
+      <TabsList>
+        <TabsTrigger value="account">Account</TabsTrigger>
+        <TabsTrigger value="password">Password</TabsTrigger>
+      </TabsList>
+      <TabsContent value="account">Account settings content.</TabsContent>
+      <TabsContent value="password">Password settings content.</TabsContent>
+    </Tabs>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### Tabs
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Layout orientation of the tab list and panels. |
+| `defaultValue` | `string` | `undefined` | Initial active tab value for uncontrolled usage. |
+| `value` | `string` | `undefined` | Controlled active tab value. |
+
+### TabsList
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"default" \| "line"` | `"default"` | Pill background or animated underline indicator. |
