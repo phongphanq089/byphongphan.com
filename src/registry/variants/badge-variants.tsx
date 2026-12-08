@@ -3,8 +3,16 @@ import type { ComponentVariant } from "@/features/component-ui/types"
 import BadgeShapes from "./badge/badge-shapes"
 import BadgeSizes from "./badge/badge-sizes"
 import BadgeStatus from "./badge/badge-status"
+import BadgeSurfaces from "./badge/badge-surfaces"
 
 export const BADGE_VARIANTS: ComponentVariant[] = [
+  {
+    id: "badge-surfaces",
+    title: "Surface & Semantic",
+    description:
+      "Soft, surface, solid, and outline badge styles alongside semantic color tokens.",
+    component: BadgeSurfaces,
+  },
   {
     id: "badge-status",
     title: "Status Indicators",
@@ -28,4 +36,4 @@ export const BADGE_VARIANTS: ComponentVariant[] = [
   },
 ]
 
-export { BadgeShapes, BadgeSizes, BadgeStatus }
+export { BadgeShapes, BadgeSizes, BadgeStatus, BadgeSurfaces }

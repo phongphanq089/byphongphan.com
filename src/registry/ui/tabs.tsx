@@ -1,66 +1,25 @@
 import { cva, type VariantProps } from "class-variance-authority"
-import { motion } from "motion/react"
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import * as React from "react"
 
 import { cn } from "cn"
 
-type TabsContextType = {
-  value?: string
-  tabsId: string
-}
-
-type TabsListContextType = {
-  variant?: "default" | "line"
-}
-
-const TabsContext = React.createContext<TabsContextType | null>(null)
-const TabsListContext = React.createContext<TabsListContextType>({
-  variant: "default",
-})
-
 function Tabs({
   className,
   orientation = "horizontal",
-  value: controlledValue,
-  defaultValue,
-  onValueChange,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Root>) {
-  const tabsId = React.useId()
-  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
-
-  const isControlled = controlledValue !== undefined
-  const currentValue = isControlled ? controlledValue : uncontrolledValue
-
-  const handleValueChange = React.useCallback(
-    (val: any, eventDetails: any) => {
-      const strVal = String(val)
-      if (!isControlled) {
-        setUncontrolledValue(strVal)
-      }
-      onValueChange?.(val, eventDetails)
-    },
-    [isControlled, onValueChange]
-  )
-
   return (
-    <TabsContext.Provider
-      value={{ value: currentValue as string | undefined, tabsId }}
-    >
-      <TabsPrimitive.Root
-        data-slot="tabs"
-        data-orientation={orientation}
-        orientation={orientation}
-        value={currentValue}
-        onValueChange={handleValueChange}
-        className={cn(
-          "group/tabs flex gap-2 data-horizontal:flex-col",
-          className
-        )}
-        {...props}
-      />
-    </TabsContext.Provider>
+    <TabsPrimitive.Root
+      data-slot="tabs"
+      data-orientation={orientation}
+      orientation={orientation}
+      className={cn(
+        "group/tabs flex gap-2 data-horizontal:flex-col",
+        className
+      )}
+      {...props}
+    />
   )
 }
 
@@ -87,17 +46,26 @@ function TabsList({
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
   VariantProps<typeof tabsListVariants>) {
+  const resolvedVariant = variant ?? "default"
+
   return (
-    <TabsListContext.Provider value={{ variant: variant ?? "default" }}>
-      <TabsPrimitive.List
-        data-slot="tabs-list"
-        data-variant={variant}
-        className={cn(tabsListVariants({ variant }), className)}
-        {...props}
-      >
-        {children}
-      </TabsPrimitive.List>
-    </TabsListContext.Provider>
+    <TabsPrimitive.List
+      data-slot="tabs-list"
+      data-variant={resolvedVariant}
+      className={cn(tabsListVariants({ variant: resolvedVariant }), className)}
+      {...props}
+    >
+      {children}
+      <TabsPrimitive.Indicator
+        data-slot="tabs-indicator"
+        className={cn(
+          "pointer-events-none absolute z-0 transition-[top,left,width,height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          resolvedVariant === "default"
+            ? "top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-sm border border-black/5 bg-background shadow-xs dark:border-white/10 dark:bg-input/60"
+            : "rounded-sm bg-primary group-data-horizontal/tabs:bottom-0 group-data-horizontal/tabs:left-(--active-tab-left) group-data-horizontal/tabs:h-[2px] group-data-horizontal/tabs:w-(--active-tab-width) group-data-vertical/tabs:top-(--active-tab-top) group-data-vertical/tabs:right-0 group-data-vertical/tabs:h-(--active-tab-height) group-data-vertical/tabs:w-[2px]"
+        )}
+      />
+    </TabsPrimitive.List>
   )
 }
 
@@ -107,19 +75,13 @@ function TabsTrigger({
   value,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Tab>) {
-  const tabsContext = React.useContext(TabsContext)
-  const { variant } = React.useContext(TabsListContext)
-
-  const isActive = tabsContext?.value === value
-  const tabsId = tabsContext?.tabsId ?? "tabs"
-
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       value={value}
       className={cn(
         // Base Layout & Typography
-        "relative isolate inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium whitespace-nowrap select-none",
+        "relative z-10 inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium whitespace-nowrap select-none",
         "group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start",
 
         // Text Colors & State
@@ -137,36 +99,6 @@ function TabsTrigger({
       )}
       {...props}
     >
-      {/* Sliding Pill Indicator (variant="default") */}
-      {isActive && variant === "default" && (
-        <motion.span
-          layoutId={`${tabsId}-default-indicator`}
-          className="absolute inset-0 -z-10 rounded-sm border border-black/5 bg-background shadow-xs dark:border-white/10 dark:bg-input/60"
-          transition={{
-            type: "spring",
-            stiffness: 400,
-            damping: 32,
-          }}
-        />
-      )}
-
-      {/* Sliding Line Indicator (variant="line") */}
-      {isActive && variant === "line" && (
-        <motion.span
-          layoutId={`${tabsId}-line-indicator`}
-          className={cn(
-            "absolute -z-10 rounded-sm bg-primary",
-            "group-data-horizontal/tabs:inset-x-0 group-data-horizontal/tabs:-bottom-[1px] group-data-horizontal/tabs:h-[2px]",
-            "group-data-vertical/tabs:inset-y-0 group-data-vertical/tabs:-right-[1px] group-data-vertical/tabs:w-[2px]"
-          )}
-          transition={{
-            type: "spring",
-            stiffness: 450,
-            damping: 35,
-          }}
-        />
-      )}
-
       <span className="relative z-10 flex items-center gap-1.5">
         {children}
       </span>
@@ -182,16 +114,13 @@ function TabsContent({
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
+      className={cn(
+        "flex-1 animate-in text-sm duration-200 ease-out fade-in-0 outline-none slide-in-from-bottom-1",
+        className
+      )}
       {...props}
     >
-      <motion.div
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-      >
-        {children}
-      </motion.div>
+      {children}
     </TabsPrimitive.Panel>
   )
 }

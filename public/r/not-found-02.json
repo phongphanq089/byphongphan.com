@@ -17,7 +17,7 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "button"
+    "https://byphongphan.com/r/button.json"
   ],
   "files": [
     {
