@@ -2,7 +2,14 @@ import type { ComponentType } from "react"
 
 /** Top-level collections exposed by the studio (existing registries only). */
 export type StudioCollectionId =
-  "all" | "base" | "blocks" | "charts" | "og-images" | "emails" | "hooks"
+  | "all"
+  | "primitives"
+  | "craft"
+  | "blocks"
+  | "charts"
+  | "og-images"
+  | "emails"
+  | "hooks"
 
 export type StudioRenderMode = "live" | "schematic" | "hook-code"
 

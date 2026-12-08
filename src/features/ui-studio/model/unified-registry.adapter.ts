@@ -90,9 +90,17 @@ function mapItem(
   item: RegistryItem,
   collection: Exclude<StudioCollectionId, "all">
 ): StudioItemRecord {
-  const id = `${collection === "base" ? "comp" : collection === "blocks" ? "block" : "hook"}-${item.name}`
+  const idPrefix =
+    collection === "primitives" || collection === "craft"
+      ? "comp"
+      : collection === "blocks"
+        ? "block"
+        : "hook"
+  const id = `${idPrefix}-${item.name}`
   const settingsConfig =
-    collection === "base" ? COMPONENT_SETTINGS[item.name] : undefined
+    collection === "primitives" || collection === "craft"
+      ? COMPONENT_SETTINGS[item.name]
+      : undefined
   return {
     item: {
       id,
@@ -115,9 +123,12 @@ function mapItem(
 }
 
 const RECORDS: StudioItemRecord[] = [
-  ...REGISTRY_COMPONENTS.filter((item) => item.type !== "registry:hook").map(
-    (item) => mapItem(item, "base")
+  ...REGISTRY_COMPONENTS.filter((item) => item.type === "registry:ui").map(
+    (item) => mapItem(item, "primitives")
   ),
+  ...REGISTRY_COMPONENTS.filter(
+    (item) => item.type === "registry:component"
+  ).map((item) => mapItem(item, "craft")),
   ...REGISTRY_BLOCKS.map((item) => mapItem(item, "blocks")),
   ...REGISTRY_HOOKS.filter((item) => item.type === "registry:hook").map(
     (item) => mapItem(item, "hooks")
@@ -178,6 +189,9 @@ export function getStudioCliCommand(item: StudioItem): string {
 
 /** Canonical href for a studio item's detail page. */
 export function getStudioItemHref(item: StudioItem): string {
+  if (item.collection === "primitives") {
+    return `/ui/primitives/${item.slug}`
+  }
   return `/ui/${item.categoryName ?? item.collection}/${item.slug}`
 }
 
@@ -233,6 +247,9 @@ for (const record of RECORDS) {
 export function resolveStudioSegment(
   segment: string
 ): StudioResolvedSegment | null {
+  if (segment === "base") {
+    return { kind: "collection", id: "primitives", label: "Primitives" }
+  }
   const collection = STUDIO_TAXONOMY.find((entry) => entry.id === segment)
   if (collection) {
     return { kind: "collection", id: collection.id, label: collection.label }
@@ -252,6 +269,15 @@ export function resolveStudioItem(
   segment: string,
   slug: string
 ): StudioItemRecord | undefined {
+  if (segment === "base") {
+    const byLegacyBase = RECORDS.find(
+      (record) =>
+        (record.item.collection === "primitives" ||
+          record.item.collection === "craft") &&
+        record.item.slug === slug
+    )
+    if (byLegacyBase) return byLegacyBase
+  }
   if (COLLECTION_IDS.has(segment)) {
     const byCollection = RECORDS.find(
       (record) =>
