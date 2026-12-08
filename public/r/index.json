@@ -87,6 +87,43 @@
     "registryDependencies": []
   },
   {
+    "name": "field",
+    "type": "registry:ui",
+    "title": "Field",
+    "description": "Composable layout primitives for building accessible form fields with labels, descriptions, errors, and fieldsets.",
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "label",
+      "separator"
+    ]
+  },
+  {
+    "name": "input",
+    "type": "registry:ui",
+    "title": "Input",
+    "description": "Displays a form input field powered by Base UI with calibrated sizes, focus rings, and validation states.",
+    "dependencies": [
+      "@base-ui/react"
+    ],
+    "registryDependencies": []
+  },
+  {
+    "name": "input-group",
+    "type": "registry:ui",
+    "title": "Input Group",
+    "description": "Composes inputs and textareas with inline or block addons such as icons, prefixes, badges, keyboard shortcuts, and action buttons.",
+    "dependencies": [
+      "@base-ui/react",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "https://byphongphan.com/r/input.json",
+      "textarea"
+    ]
+  },
+  {
     "name": "popover",
     "type": "registry:ui",
     "title": "Popover",
@@ -561,7 +598,7 @@
     ],
     "registryDependencies": [
       "https://byphongphan.com/r/button.json",
-      "input",
+      "https://byphongphan.com/r/input.json",
       "label"
     ]
   },

@@ -1,0 +1,120 @@
+---
+title: Form
+description: Type-safe form building blocks wired to React Hook Form and Zod with accessible labels, descriptions, and error messages.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="form-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="form" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install react-hook-form @hookform/resolvers zod" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="form" title="components/ui/form.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+Form (React Hook Form FormProvider)
+└── <form onSubmit={form.handleSubmit(...)}>
+    └── FormField (Controller + field context)
+        └── FormItem
+            ├── FormLabel (auto htmlFor + error state)
+            ├── FormControl (Slot: id, aria-invalid, aria-describedby)
+            │   └── {control}
+            ├── FormDescription
+            └── FormMessage (validation error)
+```
+
+---
+
+## Usage
+
+```tsx
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+import { Button } from "@/components/ui/button"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+
+const schema = z.object({
+  email: z.email("Enter a valid email address."),
+})
+```
+
+```tsx
+export function FormExample() {
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: "" },
+  })
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(console.log)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email</FormLabel>
+              <FormControl>
+                <Input type="email" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit">Submit</Button>
+      </form>
+    </Form>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### FormField
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `control` | `Control<TFieldValues>` | — | React Hook Form control object from `useForm`. |
+| `name` | `FieldPath<TFieldValues>` | — | Field path registered in the form values. |
+| `render` | `({ field, fieldState }) => ReactElement` | — | Renders the field UI with bound value and handlers. |
+
+### useFormField
+
+Returns `{ id, name, formItemId, formDescriptionId, formMessageId, invalid, error, isDirty, isTouched }` for building custom form controls.

@@ -57,7 +57,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 
 ---
 
-## UI Components & Primitives (48)
+## UI Components & Primitives (51)
 
 | Component | Category | Description | Direct Install |
 | :--- | :--- | :--- | :--- |
@@ -69,6 +69,9 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 | [Button](https://byphongphan.com/component-ui/button/button) | `button` | Displays a button or a component that looks like a button with calibrated variants and sizes. | `pnpm dlx shadcn add https://byphongphan.com/r/button.json` |
 | [Dialog](https://byphongphan.com/component-ui/interactive/dialog) | `interactive` | A modal window overlaid on either the primary window or another dialog window, rendering content inert underneath. | `pnpm dlx shadcn add https://byphongphan.com/r/dialog.json` |
 | [Dropdown Menu](https://byphongphan.com/component-ui/interactive/dropdown-menu) | `interactive` | Displays a menu to the user — such as a set of actions or functions — triggered by a button. | `pnpm dlx shadcn add https://byphongphan.com/r/dropdown-menu.json` |
+| [Field](https://byphongphan.com/component-ui/interactive/field) | `interactive` | Composable layout primitives for building accessible form fields with labels, descriptions, errors, and fieldsets. | `pnpm dlx shadcn add https://byphongphan.com/r/field.json` |
+| [Input](https://byphongphan.com/component-ui/interactive/input) | `interactive` | Displays a form input field powered by Base UI with calibrated sizes, focus rings, and validation states. | `pnpm dlx shadcn add https://byphongphan.com/r/input.json` |
+| [Input Group](https://byphongphan.com/component-ui/interactive/input-group) | `interactive` | Composes inputs and textareas with inline or block addons such as icons, prefixes, badges, keyboard shortcuts, and action buttons. | `pnpm dlx shadcn add https://byphongphan.com/r/input-group.json` |
 | [Popover](https://byphongphan.com/component-ui/interactive/popover) | `interactive` | Displays rich content in a portal, triggered by a button. | `pnpm dlx shadcn add https://byphongphan.com/r/popover.json` |
 | [Select](https://byphongphan.com/component-ui/interactive/select) | `interactive` | Displays a list of options for the user to pick from — triggered by a button. | `pnpm dlx shadcn add https://byphongphan.com/r/select.json` |
 | [Sheet](https://byphongphan.com/component-ui/interactive/sheet) | `interactive` | Extends the Dialog component to display content that complements the main content of the screen. | `pnpm dlx shadcn add https://byphongphan.com/r/sheet.json` |

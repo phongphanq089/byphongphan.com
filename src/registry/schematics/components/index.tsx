@@ -23,6 +23,9 @@ import { ElasticSliderSchematic } from "./elastic-slider-schematic"
 import { SheetSchematic } from "./sheet-schematic"
 import { TabsSchematic } from "./tabs-schematic"
 import { TooltipSchematic } from "./tooltip-schematic"
+import { InputGroupSchematic } from "./input-group-schematic"
+import { InputSchematic } from "./input-schematic"
+import { FieldSchematic } from "./field-schematic"
 import { GlassButtonSchematic } from "./glass-button-schematic"
 import { GlassCheckboxSchematic } from "./glass-checkbox-schematic"
 import { GlassComboboxSchematic } from "./glass-combobox-schematic"
@@ -71,6 +74,9 @@ export * from "./scroll-area-schematic"
 export * from "./sheet-schematic"
 export * from "./tabs-schematic"
 export * from "./tooltip-schematic"
+export * from "./input-group-schematic"
+export * from "./input-schematic"
+export * from "./field-schematic"
 export * from "./drawer-schematic"
 export * from "./elastic-slider-schematic"
 export * from "./glass-button-schematic"
@@ -133,6 +139,9 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   card: CardSchematic,
   dialog: DialogSchematic,
   "dropdown-menu": DropdownMenuSchematic,
+  field: FieldSchematic,
+  input: InputSchematic,
+  "input-group": InputGroupSchematic,
   "unboxing-bucket": UnboxingBucketSchematic,
   "code-block": CodeBlockSchematic,
   "flip-clock": TimeScrubberSchematic,

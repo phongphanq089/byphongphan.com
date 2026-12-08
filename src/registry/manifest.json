@@ -85,6 +85,18 @@
     },
     {
       "category": "interactive",
+      "slug": "field"
+    },
+    {
+      "category": "interactive",
+      "slug": "input"
+    },
+    {
+      "category": "interactive",
+      "slug": "input-group"
+    },
+    {
+      "category": "interactive",
       "slug": "popover"
     },
     {

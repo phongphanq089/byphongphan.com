@@ -41,8 +41,7 @@ const badgeVariants = cva(
       variant: {
         default:
           "border-transparent bg-foreground text-background shadow-2xs dark:shadow-none [a&]:hover:bg-foreground/90 [button&]:hover:bg-foreground/90",
-        soft:
-          "border-transparent bg-primary/12 text-primary dark:bg-primary/15 [a&]:hover:bg-primary/20 [button&]:hover:bg-primary/20",
+        soft: "border-transparent bg-primary/12 text-primary dark:bg-primary/15 [a&]:hover:bg-primary/20 [button&]:hover:bg-primary/20",
         surface:
           "border-primary/25 bg-primary/10 text-primary shadow-2xs dark:border-primary/30 dark:bg-primary/15 dark:shadow-none [a&]:hover:bg-primary/15 [button&]:hover:bg-primary/15",
         solid:

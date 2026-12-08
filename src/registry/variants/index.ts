@@ -33,6 +33,7 @@ import { TEXT_HOVER_EFFECT_VARIANTS } from "./text-hover-effect-variants"
 import { TYPING_TEXT_VARIANTS } from "./typing-text-variants"
 import { UNDERLINE_ANIMATION_VARIANTS } from "./underline-animation-variants"
 import { UNDERLINE_TO_BACKGROUND_VARIANTS } from "./underline-to-background-variants"
+import { FIELD_VARIANTS } from "./field-variants"
 
 export * from "./background-gradient-cursor-variants"
 export * from "./badge-variants"
@@ -67,6 +68,7 @@ export * from "./text-hover-effect-variants"
 export * from "./typing-text-variants"
 export * from "./underline-animation-variants"
 export * from "./underline-to-background-variants"
+export * from "./field-variants"
 
 export const ALL_VARIANTS: ComponentVariant[] = [
   ...SELECT_VARIANTS,
@@ -102,6 +104,8 @@ export const ALL_VARIANTS: ComponentVariant[] = [
   ...GLASS_SLIDER_VARIANTS,
   ...GLASS_SWITCH_VARIANTS,
   ...GLASS_TABS_VARIANTS,
+  // ===== form field variants =====
+  ...FIELD_VARIANTS,
 ]
 
 export const VARIANTS_MAP = new Map<string, ComponentVariant>(
@@ -145,4 +149,6 @@ export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   "glass-slider": GLASS_SLIDER_VARIANTS,
   "glass-switch": GLASS_SWITCH_VARIANTS,
   "glass-tabs": GLASS_TABS_VARIANTS,
+  // ===== form field variants =====
+  field: FIELD_VARIANTS,
 }
