@@ -1,0 +1,90 @@
+---
+title: Input Group
+description: Composes inputs and textareas with inline or block addons such as icons, prefixes, badges, keyboard shortcuts, and action buttons.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="input-group-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="input-group" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react class-variance-authority" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="input-group" title="components/ui/input-group.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+InputGroup (role="group")
+├── InputGroupAddon (align: "inline-start" | "block-start")
+│   └── InputGroupText / Button / Kbd / Badge
+├── InputGroupInput | InputGroupTextarea
+└── InputGroupAddon (align: "inline-end" | "block-end")
+```
+
+---
+
+## Usage
+
+```tsx
+import { Search } from "lucide-react"
+
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group"
+import { Kbd } from "@/components/ui/kbd"
+```
+
+```tsx
+export function InputGroupExample() {
+  return (
+    <InputGroup>
+      <InputGroupAddon align="inline-start">
+        <InputGroupText>
+          <Search />
+        </InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput placeholder="Search..." />
+      <InputGroupAddon align="inline-end">
+        <Kbd>⌘K</Kbd>
+      </InputGroupAddon>
+    </InputGroup>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### InputGroupAddon
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Placement of the addon relative to the input or textarea. |
+| `className` | `string` | `undefined` | Additional CSS classes for styling. |

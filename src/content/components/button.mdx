@@ -73,7 +73,8 @@ export function ButtonExample() {
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `variant` | `"default" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "link"` | `"default"` | Visual style variant. |
-| `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` | Button height, padding, and icon sizing. |
-| `asChild` | `boolean` | `false` | Renders the child element via `Slot` instead of `<button>`. |
+| `variant` | `"default" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "destructive-outline" \| "link"` | `"default"` | Visual style variant. |
+| `size` | `"default" \| "xs" \| "sm" \| "lg" \| "xl" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg" \| "icon-xl"` | `"default"` | Button height, padding, and icon sizing. |
+| `loading` | `boolean` | `false` | Disables the button, hides text, and centers a `Spinner`. |
+| `render` | `React.ReactElement` | `undefined` | Polymorphic element to render via Base UI `useRender`. |
 | `className` | `string` | `undefined` | Additional CSS classes for styling. |

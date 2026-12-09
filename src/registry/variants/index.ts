@@ -4,6 +4,7 @@ import { BACKGROUND_GRADIENT_CURSOR_VARIANTS } from "./background-gradient-curso
 import { BADGE_VARIANTS } from "./badge-variants"
 import { CARD_VARIANTS } from "./card-variants"
 import { CODE_BLOCK_VARIANTS } from "./code-block-variants"
+import { COMBOBOX_VARIANTS } from "./combobox-variants"
 import { CORNER_BUTTON_VARIANTS } from "./corner-button-variants"
 import { CRADLE_TEXT_VARIANTS } from "./cradle-text-variants"
 import { DRAWER_VARIANTS } from "./drawer-variants"
@@ -27,17 +28,20 @@ import { MIDDLE_TRUNCATION_VARIANTS } from "./middle-truncation-variants"
 import { PLUCKED_TEXT_VARIANTS } from "./plucked-text-variants"
 import { SCROLL_AREA_VARIANTS } from "./scroll-area-variants"
 import { SELECT_VARIANTS } from "./select-variants"
+import { SHEET_VARIANTS } from "./sheet-variants"
 import { SLIDE_TO_UNLOCK_VARIANTS } from "./slide-to-unlock-variants"
 import { SWOOSH_TEXT_VARIANTS } from "./swoosh-text-variants"
 import { TEXT_HOVER_EFFECT_VARIANTS } from "./text-hover-effect-variants"
 import { TYPING_TEXT_VARIANTS } from "./typing-text-variants"
 import { UNDERLINE_ANIMATION_VARIANTS } from "./underline-animation-variants"
 import { UNDERLINE_TO_BACKGROUND_VARIANTS } from "./underline-to-background-variants"
+import { FIELD_VARIANTS } from "./field-variants"
 
 export * from "./background-gradient-cursor-variants"
 export * from "./badge-variants"
 export * from "./card-variants"
 export * from "./code-block-variants"
+export * from "./combobox-variants"
 export * from "./corner-button-variants"
 export * from "./cradle-text-variants"
 export * from "./drawer-variants"
@@ -61,15 +65,18 @@ export * from "./middle-truncation-variants"
 export * from "./plucked-text-variants"
 export * from "./scroll-area-variants"
 export * from "./select-variants"
+export * from "./sheet-variants"
 export * from "./slide-to-unlock-variants"
 export * from "./swoosh-text-variants"
 export * from "./text-hover-effect-variants"
 export * from "./typing-text-variants"
 export * from "./underline-animation-variants"
 export * from "./underline-to-background-variants"
+export * from "./field-variants"
 
 export const ALL_VARIANTS: ComponentVariant[] = [
   ...SELECT_VARIANTS,
+  ...SHEET_VARIANTS,
   ...CORNER_BUTTON_VARIANTS,
   ...SLIDE_TO_UNLOCK_VARIANTS,
   ...SWOOSH_TEXT_VARIANTS,
@@ -79,6 +86,7 @@ export const ALL_VARIANTS: ComponentVariant[] = [
   ...BADGE_VARIANTS,
   ...CARD_VARIANTS,
   ...CODE_BLOCK_VARIANTS,
+  ...COMBOBOX_VARIANTS,
   ...MAP_VARIANTS,
   ...TEXT_HOVER_EFFECT_VARIANTS,
   ...LETTER_3D_SWAP_VARIANTS,
@@ -102,6 +110,8 @@ export const ALL_VARIANTS: ComponentVariant[] = [
   ...GLASS_SLIDER_VARIANTS,
   ...GLASS_SWITCH_VARIANTS,
   ...GLASS_TABS_VARIANTS,
+  // ===== form field variants =====
+  ...FIELD_VARIANTS,
 ]
 
 export const VARIANTS_MAP = new Map<string, ComponentVariant>(
@@ -113,6 +123,7 @@ export const VARIANTS_MAP = new Map<string, ComponentVariant>(
  */
 export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   select: SELECT_VARIANTS,
+  sheet: SHEET_VARIANTS,
   "corner-button": CORNER_BUTTON_VARIANTS,
   "slide-to-unlock": SLIDE_TO_UNLOCK_VARIANTS,
   badge: BADGE_VARIANTS,
@@ -122,6 +133,7 @@ export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   "cradle-text": CRADLE_TEXT_VARIANTS,
   card: CARD_VARIANTS,
   "code-block": CODE_BLOCK_VARIANTS,
+  combobox: COMBOBOX_VARIANTS,
   map: MAP_VARIANTS,
   "text-hover-effect": TEXT_HOVER_EFFECT_VARIANTS,
   "letter-3d-swap": LETTER_3D_SWAP_VARIANTS,
@@ -145,4 +157,6 @@ export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   "glass-slider": GLASS_SLIDER_VARIANTS,
   "glass-switch": GLASS_SWITCH_VARIANTS,
   "glass-tabs": GLASS_TABS_VARIANTS,
+  // ===== form field variants =====
+  field: FIELD_VARIANTS,
 }

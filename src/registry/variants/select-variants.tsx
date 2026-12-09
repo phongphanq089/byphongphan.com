@@ -9,6 +9,8 @@ import { OptionsWithFlag } from "./select/options-with-flag"
 import { PlaceholderSelect } from "./select/placeholder-select"
 import { SearchAndButton } from "./select/search-and-button"
 import { SelectGroupVariant } from "./select/select-group"
+import { SizeSelect } from "./select/size-select"
+import { StatusSelect } from "./select/status-select"
 
 export const SELECT_VARIANTS: ComponentVariant[] = [
   {
@@ -42,13 +44,23 @@ export const SELECT_VARIANTS: ComponentVariant[] = [
     component: ColoredBorderSelect,
   },
   {
+    id: "status-select",
+    title: "Status Select",
+    component: StatusSelect,
+  },
+  {
+    id: "size-select",
+    title: "Sizes (sm, default, lg)",
+    component: SizeSelect,
+  },
+  {
     id: "error-select",
     title: "Error State",
     component: ErrorSelect,
   },
   {
     id: "search-and-button",
-    title: "Error State",
+    title: "Search & Action",
     component: SearchAndButton,
   },
   {
@@ -67,4 +79,6 @@ export {
   IconSelect,
   LiquidGlassSelect,
   PlaceholderSelect,
+  SizeSelect,
+  StatusSelect,
 }

@@ -34,6 +34,7 @@ function CommandDialog({
   children,
   className,
   showCloseButton = false,
+  initialFocus,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   children?: React.ReactNode
@@ -41,6 +42,7 @@ function CommandDialog({
   description?: string
   className?: string
   showCloseButton?: boolean
+  initialFocus?: React.ComponentProps<typeof DialogContent>["initialFocus"]
 }) {
   return (
     <Dialog {...props}>
@@ -50,10 +52,11 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          "top-[20%] max-w-[94vw] translate-y-0 overflow-hidden rounded-2xl border border-border/80 bg-popover/95 p-0 shadow-2xl backdrop-blur-xl duration-200 sm:max-w-xl md:max-w-2xl",
+          "top-[12%] max-w-[94vw] translate-y-0 overflow-hidden rounded-2xl border border-border/80 bg-popover/95 p-0 shadow-2xl backdrop-blur-xl duration-200 sm:top-[20%] sm:max-w-xl md:max-w-2xl",
           className
         )}
         showCloseButton={showCloseButton}
+        initialFocus={initialFocus}
       >
         <Command className="flex size-full flex-col overflow-hidden bg-transparent">
           {children}
@@ -65,18 +68,23 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  showIcon = true,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+  showIcon?: boolean
+}) {
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex h-12 items-center gap-2.5 px-4"
+      className="relative flex h-12 items-center gap-2.5 px-4"
     >
-      <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+      {showIcon && (
+        <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+      )}
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
-          "flex h-full w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-full w-full bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/80 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm",
           className
         )}
         {...props}

@@ -1,21 +1,30 @@
 import { ArrowRight, Plus, Trash2 } from "lucide-react"
+import { useState } from "react"
 
 import { Button } from "@/registry/ui/button"
 
 export function ButtonDemo() {
+  const [loading, setLoading] = useState(false)
+
+  const handleLoadingClick = () => {
+    setLoading(true)
+    setTimeout(() => setLoading(false), 1600)
+  }
+
   return (
-    <div className="flex flex-col items-center justify-center gap-5 p-6">
+    <div className="flex flex-col items-center justify-center gap-6 p-6">
       <div className="flex flex-wrap items-center justify-center gap-2.5">
         <Button>Default</Button>
         <Button variant="secondary">Secondary</Button>
         <Button variant="outline">Outline</Button>
         <Button variant="ghost">Ghost</Button>
         <Button variant="destructive">
-          <Trash2 className="size-3.5" />
+          <Trash2 />
           Destructive
         </Button>
+        <Button variant="destructive-outline">Destructive Outline</Button>
         <Button variant="link">
-          Link <ArrowRight className="size-3.5" />
+          Link <ArrowRight />
         </Button>
       </div>
 
@@ -32,8 +41,14 @@ export function ButtonDemo() {
         <Button size="lg" variant="outline">
           Large
         </Button>
+        <Button size="xl" variant="outline">
+          XL
+        </Button>
         <Button size="icon" variant="outline" aria-label="Add item">
-          <Plus className="size-4" />
+          <Plus />
+        </Button>
+        <Button loading={loading} onClick={handleLoadingClick}>
+          {loading ? "Saving..." : "Click to Load"}
         </Button>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { BreadcrumbSchematic } from "./breadcrumb-schematic"
 import { ButtonSchematic } from "./button-schematic"
 import { CardSchematic } from "./card-schematic"
 import { CodeBlockSchematic } from "./code-block-schematic"
+import { ComboboxSchematic } from "./combobox-schematic"
 import { CornerButtonSchematic } from "./corner-button-schematic"
 import { CradleTextSchematic } from "./cradle-text-schematic"
 import { DialogSchematic } from "./dialog-schematic"
@@ -23,6 +24,9 @@ import { ElasticSliderSchematic } from "./elastic-slider-schematic"
 import { SheetSchematic } from "./sheet-schematic"
 import { TabsSchematic } from "./tabs-schematic"
 import { TooltipSchematic } from "./tooltip-schematic"
+import { InputGroupSchematic } from "./input-group-schematic"
+import { InputSchematic } from "./input-schematic"
+import { FieldSchematic } from "./field-schematic"
 import { GlassButtonSchematic } from "./glass-button-schematic"
 import { GlassCheckboxSchematic } from "./glass-checkbox-schematic"
 import { GlassComboboxSchematic } from "./glass-combobox-schematic"
@@ -55,6 +59,7 @@ export * from "./breadcrumb-schematic"
 export * from "./button-schematic"
 export * from "./card-schematic"
 export * from "./code-block-schematic"
+export * from "./combobox-schematic"
 export * from "./corner-button-schematic"
 export * from "./cradle-text-schematic"
 export * from "./dialog-schematic"
@@ -71,6 +76,9 @@ export * from "./scroll-area-schematic"
 export * from "./sheet-schematic"
 export * from "./tabs-schematic"
 export * from "./tooltip-schematic"
+export * from "./input-group-schematic"
+export * from "./input-schematic"
+export * from "./field-schematic"
 export * from "./drawer-schematic"
 export * from "./elastic-slider-schematic"
 export * from "./glass-button-schematic"
@@ -131,8 +139,12 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   breadcrumb: BreadcrumbSchematic,
   button: ButtonSchematic,
   card: CardSchematic,
+  combobox: ComboboxSchematic,
   dialog: DialogSchematic,
   "dropdown-menu": DropdownMenuSchematic,
+  field: FieldSchematic,
+  input: InputSchematic,
+  "input-group": InputGroupSchematic,
   "unboxing-bucket": UnboxingBucketSchematic,
   "code-block": CodeBlockSchematic,
   "flip-clock": TimeScrubberSchematic,

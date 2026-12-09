@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/registry/ui/card"
 //Full card with image and shadow fade effect
 const FullCardFadeEffect = () => {
   return (
-    <Card className="w-xs p-0">
+    <Card className="w-xs overflow-hidden p-0">
       <CardContent className="flex items-center gap-5 p-0">
         <div className="group/card relative flex h-96 w-full flex-col justify-end overflow-hidden">
           <img

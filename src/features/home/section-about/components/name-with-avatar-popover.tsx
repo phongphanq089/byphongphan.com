@@ -23,14 +23,8 @@ export function NameWithAvatarPopover() {
           aria-hidden="true"
           className="pointer-events-none absolute -top-10 left-[60%] z-30 flex -translate-x-1/2 items-end transition-opacity duration-200 select-none group-data-popup-open/trigger:opacity-0 sm:-top-12"
         >
-          <style>{`
-            @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap');
-            .font-handwriting {
-              font-family: 'Caveat', cursive, sans-serif;
-            }
-          `}</style>
           <HandDrawnCurlyArrow className="h-6 w-11 text-muted-foreground/75 sm:h-7 sm:w-12" />
-          <span className="font-handwriting -mb-1 ml-1 -rotate-6 text-2xl font-medium tracking-wide whitespace-nowrap text-muted-foreground">
+          <span className="-mb-1 ml-1 -rotate-6 font-handwriting text-2xl font-medium tracking-wide whitespace-nowrap text-muted-foreground">
             hover here
           </span>
         </span>
