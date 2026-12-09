@@ -57,12 +57,12 @@ export const CARD_VARIANTS: ComponentVariant[] = [
   },
   {
     id: "full-card-fade-effect",
-    title: " Full card with image and shadow fade effect",
+    title: "Full card with image and shadow fade effect",
     component: FullCardFadeEffect,
   },
   {
     id: "card-stacked-depth-effect",
-    title: " Full card with image and shadow fade effect",
+    title: "Stacked Depth Card",
     component: CardStackedDeptEffect,
   },
   {

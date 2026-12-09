@@ -59,7 +59,7 @@
       "class-variance-authority"
     ],
     "registryDependencies": [
-      "slot"
+      "spinner"
     ]
   },
   {
@@ -187,6 +187,20 @@
       "@base-ui/react"
     ],
     "registryDependencies": []
+  },
+  {
+    "name": "combobox",
+    "type": "registry:ui",
+    "title": "Combobox",
+    "description": "Searchable autocomplete input and multi-select chips powered by Base UI with grouped options and clear actions.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "https://byphongphan.com/r/input.json",
+      "https://byphongphan.com/r/scroll-area.json"
+    ]
   },
   {
     "name": "scroll-area",

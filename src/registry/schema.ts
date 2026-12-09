@@ -18,6 +18,7 @@ export type ComponentSchematicType =
   | "breadcrumb"
   | "button"
   | "card"
+  | "combobox"
   | "dialog"
   | "dropdown-menu"
   | "field"

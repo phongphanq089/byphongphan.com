@@ -1,0 +1,108 @@
+---
+title: Combobox
+description: Searchable autocomplete input and multi-select chips powered by Base UI with grouped options, scroll fade, and clear actions.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="combobox-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="combobox" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install @base-ui/react lucide-react" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="combobox" title="components/ui/combobox.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+Combobox (Base UI Combobox.Root)
+├── ComboboxInput (Input + Trigger + Clear + startAddon)
+│   └── OR ComboboxChips (ComboboxValue + ComboboxChip + ComboboxChipsInput)
+└── ComboboxPopup (Portal + Positioner + Popup)
+    ├── ComboboxEmpty
+    └── ComboboxList (ScrollArea)
+        └── ComboboxGroup / ComboboxItem / ComboboxSeparator
+```
+
+---
+
+## Usage
+
+```tsx
+import {
+  Combobox,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxPopup,
+} from "@/components/ui/combobox"
+
+const frameworks = [
+  { label: "React 19", value: "react" },
+  { label: "TanStack Start", value: "tanstack" },
+  { label: "Next.js 15", value: "nextjs" },
+]
+```
+
+```tsx
+export function ComboboxExample() {
+  return (
+    <Combobox items={frameworks}>
+      <ComboboxInput placeholder="Search frameworks..." showClear />
+      <ComboboxPopup>
+        <ComboboxEmpty>No framework found.</ComboboxEmpty>
+        <ComboboxList>
+          {(item) => (
+            <ComboboxItem key={item.value} value={item}>
+              {item.label}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxPopup>
+    </Combobox>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### Combobox
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `mobileDrawer` | `boolean` | `false` | Renders the popup as a bottom `Drawer` on mobile (`< 640px`) viewports via `useMediaQuery`. |
+| `drawerTitle` | `React.ReactNode` | `undefined` | Optional heading rendered inside the mobile `DrawerHeader`. |
+
+### ComboboxInput
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `size` | `"sm" \| "default" \| "lg" \| number` | `"default"` | Visual height preset matching `Input`. |
+| `showTrigger` | `boolean` | `true` | Displays the dropdown chevron trigger button. |
+| `showClear` | `boolean` | `false` | Displays a clear button when a value is selected. |
+| `startAddon` | `React.ReactNode` | `undefined` | Optional leading icon or addon element inside the input. |

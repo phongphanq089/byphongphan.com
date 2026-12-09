@@ -45,6 +45,9 @@ export const InputGroupDemo = lazyWithRetry(() =>
 export const CodeBlockDemo = lazyWithRetry(() =>
   import("./code-block-demo").then((m) => ({ default: m.CodeBlockDemo }))
 )
+export const ComboboxDemo = lazyWithRetry(() =>
+  import("./combobox-demo").then((m) => ({ default: m.ComboboxDemo }))
+)
 export const CornerButtonDemo = lazyWithRetry(() =>
   import("./corner-button-demo").then((m) => ({ default: m.CornerButtonDemo }))
 )
@@ -265,6 +268,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "input-group": InputGroupDemo,
   "input-group-demo": InputGroupDemo,
   "code-block": CodeBlockDemo,
+  combobox: ComboboxDemo,
+  "combobox-demo": ComboboxDemo,
   "unboxing-bucket": UnboxingBucketDemo,
   "underline-animation": UnderlineAnimationDemo,
   "underline-animation-demo": UnderlineAnimationDemo,

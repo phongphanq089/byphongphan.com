@@ -6,6 +6,7 @@ import { BreadcrumbSchematic } from "./breadcrumb-schematic"
 import { ButtonSchematic } from "./button-schematic"
 import { CardSchematic } from "./card-schematic"
 import { CodeBlockSchematic } from "./code-block-schematic"
+import { ComboboxSchematic } from "./combobox-schematic"
 import { CornerButtonSchematic } from "./corner-button-schematic"
 import { CradleTextSchematic } from "./cradle-text-schematic"
 import { DialogSchematic } from "./dialog-schematic"
@@ -58,6 +59,7 @@ export * from "./breadcrumb-schematic"
 export * from "./button-schematic"
 export * from "./card-schematic"
 export * from "./code-block-schematic"
+export * from "./combobox-schematic"
 export * from "./corner-button-schematic"
 export * from "./cradle-text-schematic"
 export * from "./dialog-schematic"
@@ -137,6 +139,7 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   breadcrumb: BreadcrumbSchematic,
   button: ButtonSchematic,
   card: CardSchematic,
+  combobox: ComboboxSchematic,
   dialog: DialogSchematic,
   "dropdown-menu": DropdownMenuSchematic,
   field: FieldSchematic,

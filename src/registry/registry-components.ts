@@ -7,6 +7,7 @@ import {
   ButtonSchematic,
   CardSchematic,
   CodeBlockSchematic,
+  ComboboxSchematic,
   CornerButtonSchematic,
   CradleTextSchematic,
   DialogSchematic,
@@ -169,9 +170,9 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "button",
     schematic: ButtonSchematic,
     schematicType: "button",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["slot"],
+    registryDependencies: ["spinner"],
     files: [
       {
         path: "ui/button.tsx",
@@ -309,7 +310,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: SelectSchematic,
     schematicType: "select",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -397,6 +398,26 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
         path: "ui/card.tsx",
         type: "registry:ui",
         target: "components/ui/card.tsx",
+      },
+    ],
+  },
+  {
+    name: "combobox",
+    title: "Combobox",
+    description:
+      "Searchable autocomplete input and multi-select chips powered by Base UI with grouped options and clear actions.",
+    type: "registry:ui",
+    category: "interactive",
+    schematic: ComboboxSchematic,
+    schematicType: "combobox",
+    isNew: true,
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["input", "scroll-area"],
+    files: [
+      {
+        path: "ui/combobox.tsx",
+        type: "registry:ui",
+        target: "components/ui/combobox.tsx",
       },
     ],
   },

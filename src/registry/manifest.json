@@ -120,6 +120,10 @@
       "slug": "card"
     },
     {
+      "category": "interactive",
+      "slug": "combobox"
+    },
+    {
       "category": "data-display",
       "slug": "scroll-area"
     },

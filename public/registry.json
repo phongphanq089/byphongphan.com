@@ -121,7 +121,7 @@
       ],
       "devDependencies": [],
       "registryDependencies": [
-        "slot"
+        "spinner"
       ],
       "files": [
         {
@@ -364,6 +364,30 @@
           "path": "src/registry/ui/card.tsx",
           "type": "registry:ui",
           "target": "components/ui/card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Searchable autocomplete input and multi-select chips powered by Base UI with grouped options and clear actions.",
+      "category": "interactive",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "https://byphongphan.com/r/input.json",
+        "https://byphongphan.com/r/scroll-area.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/combobox.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/combobox.tsx"
         }
       ]
     },

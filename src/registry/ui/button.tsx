@@ -1,136 +1,158 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
-import * as React from "react"
+import type * as React from "react"
+import * as ReactNamespace from "react"
 
 import { cn } from "cn"
-import { Slot } from "./slot"
+import { Spinner } from "./spinner"
 
-const solidDisabled = [
-  "disabled:bg-none disabled:bg-muted disabled:border-border",
-  "disabled:text-[color-mix(in_oklch,var(--foreground)_42%,var(--background))]",
-  "disabled:shadow-none disabled:[text-shadow:none]",
-]
-
-const buttonVariants = cva(
+export const buttonVariants = cva(
   [
-    "group/button relative inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent",
-    "text-sm font-medium tracking-[-0.01em] whitespace-nowrap outline-none select-none",
-    "transition-[background-color,border-color,box-shadow,color,transform] duration-150 ease-out",
-    "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color-mix(in_oklch,var(--ring),var(--background)_28%)]",
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,color,transform] duration-150 ease-out outline-none select-none",
+    "text-base tracking-[-0.01em] sm:text-sm",
+    "pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
     "active:not-aria-[haspopup]:translate-y-px",
-    "disabled:pointer-events-none disabled:shadow-none",
-    "aria-invalid:border-destructive aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive",
-    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    "disabled:pointer-events-none disabled:opacity-64",
+    "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20",
+    "data-loading:text-transparent data-loading:select-none",
+    "[&_svg]:pointer-events-none [&_svg]:-mx-0.5 [&_svg]:shrink-0 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4",
   ],
   {
+    defaultVariants: {
+      size: "default",
+      variant: "default",
+    },
     variants: {
+      size: {
+        default: "h-9 px-[calc(--spacing(3)-1px)] sm:h-8",
+        icon: "size-9 sm:size-8",
+        "icon-lg": "size-10 sm:size-9",
+        "icon-sm": "size-8 sm:size-7",
+        "icon-xl":
+          "size-11 sm:size-10 [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
+        "icon-xs":
+          "size-7 rounded-md sm:size-6 not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-4 sm:not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-10 px-[calc(--spacing(3.5)-1px)] sm:h-9",
+        sm: "h-8 gap-1.5 px-[calc(--spacing(2.5)-1px)] sm:h-7",
+        xl: "h-11 px-[calc(--spacing(4)-1px)] text-lg sm:h-10 sm:text-base [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
+        xs: "h-7 gap-1 rounded-md px-[calc(--spacing(2)-1px)] text-sm sm:h-6 sm:text-xs [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5",
+      },
       variant: {
         default: [
           "border-primary bg-primary text-primary-foreground",
           "shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),0_1px_2px_0_rgba(0,0,0,0.12)]",
-          "hover:bg-primary/90",
-          "active:not-aria-[haspopup]:bg-primary/85",
+          "hover:bg-primary/90 data-pressed:bg-primary/90",
           "dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18),0_1px_2px_0_rgba(0,0,0,0.35)]",
-          ...solidDisabled,
+          "*:data-[slot=button-loading-indicator]:text-primary-foreground",
+          "[:disabled,:active,[data-pressed]]:shadow-none",
         ],
-
+        destructive: [
+          "border-destructive bg-destructive text-white",
+          "shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_1px_2px_0_rgba(0,0,0,0.14)]",
+          "hover:bg-destructive/90 data-pressed:bg-destructive/90",
+          "*:data-[slot=button-loading-indicator]:text-white",
+          "[:disabled,:active,[data-pressed]]:shadow-none",
+        ],
+        "destructive-outline": [
+          "border-destructive/30 bg-background text-destructive",
+          "shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]",
+          "hover:border-destructive/45 hover:bg-destructive/6 data-pressed:border-destructive/45 data-pressed:bg-destructive/8",
+          "dark:border-destructive/35 dark:bg-card dark:shadow-[0_1px_2px_0_rgba(0,0,0,0.28)]",
+          "dark:hover:border-destructive/50 dark:hover:bg-destructive/12",
+          "*:data-[slot=button-loading-indicator]:text-destructive",
+          "[:disabled,:active,[data-pressed]]:shadow-none",
+        ],
+        ghost: [
+          "border-transparent bg-transparent text-foreground",
+          "hover:bg-accent data-pressed:bg-accent",
+          "active:not-aria-[haspopup]:translate-y-0",
+          "*:data-[slot=button-loading-indicator]:text-foreground",
+        ],
+        link: [
+          "border-transparent bg-transparent text-foreground underline-offset-4",
+          "hover:underline data-pressed:underline",
+          "active:not-aria-[haspopup]:translate-y-0",
+          "*:data-[slot=button-loading-indicator]:text-foreground",
+        ],
         outline: [
           "border-foreground/15 bg-background text-foreground",
           "shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]",
-          "hover:border-foreground/25 hover:bg-muted/60",
-          "active:not-aria-[haspopup]:bg-muted",
+          "hover:border-foreground/25 hover:bg-muted/60 data-pressed:bg-muted",
           "aria-expanded:border-foreground/25 aria-expanded:bg-muted",
           "dark:border-white/15 dark:bg-card dark:shadow-[0_1px_2px_0_rgba(0,0,0,0.28)]",
-          "dark:hover:border-white/25 dark:hover:bg-muted/60",
-          "dark:active:not-aria-[haspopup]:bg-muted dark:aria-expanded:bg-muted",
-          ...solidDisabled,
+          "dark:hover:border-white/25 dark:hover:bg-muted/60 dark:aria-expanded:bg-muted dark:data-pressed:bg-muted",
+          "*:data-[slot=button-loading-indicator]:text-foreground",
+          "[:disabled,:active,[data-pressed]]:shadow-none",
         ],
-
         secondary: [
-          "bg-secondary text-secondary-foreground",
-          "border-[color-mix(in_oklch,var(--secondary),var(--foreground)_13%)]",
-          "bg-[linear-gradient(180deg,color-mix(in_oklch,var(--secondary),white_4%)_0%,color-mix(in_oklch,var(--secondary),black_2.5%)_100%)]",
-          "shadow-[inset_0_1px_0_0_color-mix(in_oklch,var(--secondary),white_65%),inset_0_-1px_0_0_color-mix(in_oklch,var(--secondary),black_8%),0_1px_0_0_color-mix(in_oklch,var(--secondary),black_14%)]",
-          "hover:border-[color-mix(in_oklch,var(--secondary),var(--foreground)_20%)]",
-          "hover:bg-[linear-gradient(180deg,var(--secondary)_0%,color-mix(in_oklch,var(--secondary),var(--foreground)_6%)_100%)]",
-          "active:not-aria-[haspopup]:bg-[linear-gradient(180deg,color-mix(in_oklch,var(--secondary),var(--foreground)_8%)_0%,color-mix(in_oklch,var(--secondary),var(--foreground)_5%)_100%)]",
-          "active:not-aria-[haspopup]:shadow-[inset_0_1.5px_0_0_color-mix(in_oklch,var(--secondary),black_14%)]",
-          "aria-expanded:bg-[linear-gradient(180deg,color-mix(in_oklch,var(--secondary),var(--foreground)_8%)_0%,color-mix(in_oklch,var(--secondary),var(--foreground)_5%)_100%)]",
-          "dark:shadow-[inset_0_1px_0_0_color-mix(in_oklch,var(--secondary),white_12%),inset_0_-1px_0_0_color-mix(in_oklch,var(--secondary),black_28%),0_1px_0_0_black]",
-          "dark:active:not-aria-[haspopup]:shadow-[inset_0_1.5px_0_0_black]",
-          ...solidDisabled,
-        ],
-
-        destructive: [
-          "bg-destructive text-white [text-shadow:0_1px_0_color-mix(in_oklch,var(--destructive),black_24%)]",
-          "border-[color-mix(in_oklch,var(--destructive),black_18%)]",
-          "bg-[linear-gradient(180deg,color-mix(in_oklch,var(--destructive),white_5%)_0%,color-mix(in_oklch,var(--destructive),black_5%)_100%)]",
-          "shadow-[inset_0_1px_0_0_color-mix(in_oklch,var(--destructive),white_20%),inset_0_-1px_0_0_color-mix(in_oklch,var(--destructive),black_16%),0_1px_0_0_color-mix(in_oklch,var(--destructive),black_24%)]",
-          "hover:bg-[linear-gradient(180deg,color-mix(in_oklch,var(--destructive),white_10%)_0%,var(--destructive)_100%)]",
-          "hover:shadow-[inset_0_1px_0_0_color-mix(in_oklch,var(--destructive),white_26%),inset_0_-1px_0_0_color-mix(in_oklch,var(--destructive),black_14%),0_1px_0_0_color-mix(in_oklch,var(--destructive),black_26%)]",
-          "active:not-aria-[haspopup]:bg-[linear-gradient(180deg,color-mix(in_oklch,var(--destructive),black_9%)_0%,color-mix(in_oklch,var(--destructive),black_5%)_100%)]",
-          "active:not-aria-[haspopup]:shadow-[inset_0_1.5px_0_0_color-mix(in_oklch,var(--destructive),black_24%)]",
-          "focus-visible:outline-[color-mix(in_oklch,var(--destructive),var(--background)_20%)]",
-          ...solidDisabled,
-        ],
-
-        ghost: [
-          "text-foreground transition-[background-color,transform,box-shadow,border-color,color]",
-          "hover:border-[color-mix(in_oklch,var(--border),var(--foreground)_8%)] hover:bg-muted",
-          "hover:shadow-[inset_0_1px_0_0_color-mix(in_oklch,var(--muted),white_45%),inset_0_-1px_0_0_color-mix(in_oklch,var(--muted),black_7%)]",
-          "dark:hover:shadow-[inset_0_1px_0_0_color-mix(in_oklch,var(--muted),white_10%),inset_0_-1px_0_0_black]",
-          "active:not-aria-[haspopup]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]",
-          "active:not-aria-[haspopup]:shadow-[inset_0_1px_0_0_color-mix(in_oklch,var(--muted),black_12%)]",
-          "aria-expanded:border-border aria-expanded:bg-muted",
-          "disabled:text-[color-mix(in_oklch,var(--foreground)_38%,var(--background))]",
-        ],
-
-        link: [
-          "text-primary underline-offset-4 hover:underline",
-          "active:not-aria-[haspopup]:translate-y-0",
-          "disabled:text-[color-mix(in_oklch,var(--foreground)_38%,var(--background))]",
+          "border-transparent bg-secondary text-secondary-foreground",
+          "hover:bg-secondary/90 data-pressed:bg-secondary/90",
+          "[:active,[data-pressed]]:bg-secondary/80",
+          "*:data-[slot=button-loading-indicator]:text-secondary-foreground",
         ],
       },
-      size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-3 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
     },
   }
 )
 
-function Button({
-  className,
-  variant = "default",
-  size = "default",
-  asChild = false,
-  ...props
-}: ButtonPrimitive.Props &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-  }) {
-  const Comp = asChild ? Slot : ButtonPrimitive
-
-  return (
-    <Comp
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...(props as any)}
-    />
-  )
+export interface ButtonProps extends useRender.ComponentProps<"button"> {
+  variant?: VariantProps<typeof buttonVariants>["variant"]
+  size?: VariantProps<typeof buttonVariants>["size"]
+  loading?: boolean
+  asChild?: boolean
 }
 
-export { Button, buttonVariants }
+export function Button({
+  className,
+  variant,
+  size,
+  render,
+  children,
+  loading = false,
+  asChild = false,
+  disabled: disabledProp,
+  ...props
+}: ButtonProps): React.ReactElement {
+  const isDisabled = Boolean(loading || disabledProp)
+  const resolvedRender =
+    render ??
+    (asChild && ReactNamespace.isValidElement(children)
+      ? (children as React.ReactElement)
+      : undefined)
+  const resolvedChildren =
+    asChild && ReactNamespace.isValidElement(children)
+      ? (children as React.ReactElement<{ children?: React.ReactNode }>).props
+          .children
+      : children
+
+  const typeValue: React.ButtonHTMLAttributes<HTMLButtonElement>["type"] =
+    resolvedRender ? undefined : "button"
+
+  const defaultProps = {
+    children: (
+      <>
+        {resolvedChildren}
+        {loading ? (
+          <Spinner
+            className="pointer-events-none absolute"
+            data-slot="button-loading-indicator"
+          />
+        ) : null}
+      </>
+    ),
+    className: cn(buttonVariants({ className, size, variant })),
+    "aria-disabled": loading || undefined,
+    "data-loading": loading ? "" : undefined,
+    "data-slot": "button",
+    disabled: isDisabled,
+    type: typeValue,
+  }
+
+  return useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(defaultProps, props),
+    render: resolvedRender,
+  })
+}

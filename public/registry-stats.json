@@ -1,10 +1,10 @@
 {
-  "total": 80,
+  "total": 81,
   "countByType": {
     "registry:component": 32,
-    "registry:ui": 19,
+    "registry:ui": 20,
     "registry:block": 8,
     "registry:hook": 21
   },
-  "updatedAt": "2026-12-09T02:49:13.463Z"
+  "updatedAt": "2026-12-09T03:55:38.730Z"
 }
