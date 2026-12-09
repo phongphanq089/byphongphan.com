@@ -54,6 +54,7 @@ export type ComponentSchematicType =
   | "elastic-slider"
   | "corner-button"
   | "sidebar-toggle"
+  | "file-upload"
   | "slide-to-unlock"
   | "macos-toast"
 

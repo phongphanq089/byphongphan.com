@@ -25,6 +25,7 @@ const LazyCommandMenu = lazyWithRetry(() =>
 )
 
 import { PostHogRootProvider } from "@/shared/providers/posthog-provider"
+import { MacOSToaster } from "@/shared/ui"
 
 import appCss from "../styles/app.css?url"
 
@@ -206,6 +207,7 @@ function RootDocument({
               blogGroups={blogGroups}
             >
               {children}
+              <MacOSToaster />
             </RootLayoutBody>
           </ThemeProvider>
         </PostHogRootProvider>

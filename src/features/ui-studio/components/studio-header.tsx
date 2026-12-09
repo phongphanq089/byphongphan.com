@@ -7,11 +7,11 @@ import { Link } from "@tanstack/react-router"
 import { play } from "cuelume"
 import { motion } from "motion/react"
 
-import { SidebarToggle } from "@/registry/animated/sidebar-toggle"
 import { cn } from "@/shared/lib/utils"
 import {
   Kbd,
   ModeToggle,
+  SidebarToggle,
   Tooltip,
   TooltipContent,
   TooltipTrigger,

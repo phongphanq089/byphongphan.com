@@ -1477,6 +1477,57 @@
       ]
     },
     {
+      "name": "file-upload",
+      "type": "registry:component",
+      "title": "File Upload",
+      "description": "Multi-file concurrent upload queue with a real-time LED dot-matrix progress bar, MIME & size validation, AbortController cancellation, server-side revert, and session restore.",
+      "category": "interactive",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/animated/file-upload/index.ts",
+          "type": "registry:component",
+          "target": "components/file-upload/index.ts"
+        },
+        {
+          "path": "src/registry/animated/file-upload/types.ts",
+          "type": "registry:component",
+          "target": "components/file-upload/types.ts"
+        },
+        {
+          "path": "src/registry/animated/file-upload/utils.ts",
+          "type": "registry:component",
+          "target": "components/file-upload/utils.ts"
+        },
+        {
+          "path": "src/registry/animated/file-upload/dot-matrix-progress.tsx",
+          "type": "registry:component",
+          "target": "components/file-upload/dot-matrix-progress.tsx"
+        },
+        {
+          "path": "src/registry/animated/file-upload/file-icon.tsx",
+          "type": "registry:component",
+          "target": "components/file-upload/file-icon.tsx"
+        },
+        {
+          "path": "src/registry/animated/file-upload/use-file-upload.ts",
+          "type": "registry:component",
+          "target": "components/file-upload/use-file-upload.ts"
+        },
+        {
+          "path": "src/registry/animated/file-upload/file-upload.tsx",
+          "type": "registry:component",
+          "target": "components/file-upload/file-upload.tsx"
+        }
+      ]
+    },
+    {
       "name": "not-found-01",
       "type": "registry:block",
       "title": "Not Found 01",

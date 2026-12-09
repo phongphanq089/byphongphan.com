@@ -35,6 +35,9 @@ export const DropdownMenuDemo = lazyWithRetry(() =>
 export const FieldDemo = lazyWithRetry(() =>
   import("./field-demo").then((m) => ({ default: m.FieldDemo }))
 )
+export const FileUploadDemo = lazyWithRetry(() =>
+  import("./file-upload-demo").then((m) => ({ default: m.FileUploadDemo }))
+)
 
 export const InputDemo = lazyWithRetry(() =>
   import("./input-demo").then((m) => ({ default: m.InputDemo }))
@@ -268,6 +271,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "dropdown-menu-demo": DropdownMenuDemo,
   field: FieldDemo,
   "field-demo": FieldDemo,
+  "file-upload": FileUploadDemo,
+  "file-upload-demo": FileUploadDemo,
   input: InputDemo,
   "input-demo": InputDemo,
   "input-group": InputGroupDemo,
