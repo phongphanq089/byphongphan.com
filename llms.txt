@@ -80,6 +80,7 @@ Personal portfolio and engineering showcase of Phong Phan. Frontend Engineer spe
 - [Glass Group](https://byphongphan.com/component-ui/glass/glass-group): WebGL2 SDF liquid glass button group where related actions share one refracting or tinted glass lens, nest into separated clusters, and attach to GlassDropdownMenu. (CLI: `pnpm dlx shadcn add https://byphongphan.com/r/glass-group.json`)
 - [Slide to Unlock](https://byphongphan.com/component-ui/button/slide-to-unlock): The iconic iOS tactile slider featuring authentic text shimmer, squircle thumb, spring recoil physics, and velocity flick commitment. (CLI: `pnpm dlx shadcn add https://byphongphan.com/r/slide-to-unlock.json`)
 - [macOS Toast](https://byphongphan.com/component-ui/interactive/macos-toast): macOS Sequoia-inspired stacked glass notification system with four-layer zero-bleed occlusion, 3D deck expansion, inline reply, live progress, and Web Audio chimes. (CLI: `pnpm dlx shadcn add https://byphongphan.com/r/macos-toast.json`)
+- [Sidebar Toggle](https://byphongphan.com/component-ui/interactive/sidebar-toggle): Animated sidebar toggle button with five spring-physics concepts: skeleton menu lines, floating island detach, content area reflow, elastic resizable sash, and directional arrow. (CLI: `pnpm dlx shadcn add https://byphongphan.com/r/sidebar-toggle.json`)
 
 ## Interactive Blocks
 

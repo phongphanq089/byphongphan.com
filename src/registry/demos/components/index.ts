@@ -173,6 +173,11 @@ export const ScrollIndicatorDemo = lazyWithRetry(() =>
     default: m.ScrollIndicatorDemo,
   }))
 )
+export const SidebarToggleDemo = lazyWithRetry(() =>
+  import("./sidebar-toggle-demo").then((m) => ({
+    default: m.SidebarToggleDemo,
+  }))
+)
 export const SpotlightCardDemo = lazyWithRetry(() =>
   import("./spotlight-card-demo").then((m) => ({
     default: m.SpotlightCardDemo,
@@ -301,6 +306,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "elastic-slider-demo": ElasticSliderDemo,
   "corner-button": CornerButtonDemo,
   "corner-button-demo": CornerButtonDemo,
+  "sidebar-toggle": SidebarToggleDemo,
+  "sidebar-toggle-demo": SidebarToggleDemo,
   "slide-to-unlock": SlideToUnlockDemo,
   "slide-to-unlock-demo": SlideToUnlockDemo,
   "slide-to-confirm": SlideToUnlockDemo,

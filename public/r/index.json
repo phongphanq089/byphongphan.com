@@ -553,6 +553,16 @@
     "registryDependencies": []
   },
   {
+    "name": "sidebar-toggle",
+    "type": "registry:component",
+    "title": "Sidebar Toggle",
+    "description": "Animated sidebar toggle button with five spring-physics concepts: skeleton menu lines, floating island detach, content area reflow, elastic resizable sash, and directional arrow.",
+    "dependencies": [
+      "motion"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "not-found-01",
     "type": "registry:block",
     "title": "Not Found 01",

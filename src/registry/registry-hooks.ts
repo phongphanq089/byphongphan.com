@@ -34,7 +34,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "click-outside",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-click-outside.ts",
@@ -53,7 +53,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "media-query",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-media-query.ts",
@@ -72,7 +72,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "copy-to-clipboard",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-copy-to-clipboard.ts",
@@ -91,7 +91,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "intersection-observer",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-intersection-observer.ts",
@@ -110,7 +110,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "debounce",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-debounce.ts",
@@ -130,7 +130,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "debounced-callback",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-debounced-callback.ts",
@@ -149,7 +149,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "local-storage",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-local-storage.ts",
@@ -168,7 +168,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "toggle",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-toggle.ts",
@@ -187,7 +187,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "previous",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-previous.ts",
@@ -206,7 +206,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "hover",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-hover.ts",
@@ -226,7 +226,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "prevent-body-scroll",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-prevent-body-scroll.ts",
@@ -246,7 +246,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "scroll-position",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-scroll-position.ts",
@@ -266,7 +266,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "network",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-network.ts",
@@ -286,7 +286,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "page-leave",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-page-leave.ts",
@@ -306,7 +306,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "is-first-render",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-is-first-render.ts",
@@ -326,7 +326,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "state-history",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-state-history.ts",
@@ -346,7 +346,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "selection",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-selection.ts",
@@ -366,7 +366,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "pagination",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-pagination.ts",
@@ -386,7 +386,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "map",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-map.ts",
@@ -406,7 +406,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "list-state",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-list-state.ts",
@@ -426,7 +426,7 @@ export const REGISTRY_HOOKS: RegistryItem[] = [
     schematicType: "disclosure",
     dependencies: [],
     registryDependencies: [],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "hooks/use-disclosure.ts",

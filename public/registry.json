@@ -1457,6 +1457,26 @@
       ]
     },
     {
+      "name": "sidebar-toggle",
+      "type": "registry:component",
+      "title": "Sidebar Toggle",
+      "description": "Animated sidebar toggle button with five spring-physics concepts: skeleton menu lines, floating island detach, content area reflow, elastic resizable sash, and directional arrow.",
+      "category": "interactive",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "motion"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/animated/sidebar-toggle.tsx",
+          "type": "registry:component",
+          "target": "components/sidebar-toggle.tsx"
+        }
+      ]
+    },
+    {
       "name": "not-found-01",
       "type": "registry:block",
       "title": "Not Found 01",

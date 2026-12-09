@@ -1,13 +1,13 @@
 import {
   HouseIcon,
   MagnifyingGlassIcon,
-  SidebarSimpleIcon,
   SquaresFourIcon,
 } from "@phosphor-icons/react"
 import { Link } from "@tanstack/react-router"
 import { play } from "cuelume"
 import { motion } from "motion/react"
 
+import { SidebarToggle } from "@/registry/animated/sidebar-toggle"
 import { cn } from "@/shared/lib/utils"
 import {
   Kbd,
@@ -57,38 +57,29 @@ export function StudioHeader({ activeItem }: StudioHeaderProps) {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 py-3 select-none sm:top-3 sm:px-8 sm:py-3.5">
-      {/* Top-left: Sidebar Toggle + Home + All Items */}
-      <div className="pointer-events-auto flex items-center">
-        <div aria-label="Studio navigation" className={PILL_TRACK}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <motion.button
-                layout
-                type="button"
-                aria-label="Toggle sidebar (Ctrl+B)"
-                aria-expanded={sidebarOpen}
-                whileHover={sidebarOpen ? undefined : { scale: 1.045 }}
-                whileTap={{ scale: 0.94 }}
-                transition={HEADER_SPRING}
-                onClick={() => {
-                  play("tap", { emphasis: "subtle" })
-                  toggleSidebar()
-                }}
-                className={cn(
-                  PILL_ITEM_BASE,
-                  "w-9",
-                  sidebarOpen ? PILL_ITEM_ACTIVE : PILL_ITEM_IDLE
-                )}
-              >
-                <SidebarSimpleIcon size={18} weight="fill" aria-hidden="true" />
-              </motion.button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="text-[11px]">
-              {sidebarOpen ? "Close sidebar" : "Open sidebar"}{" "}
-              <Kbd className="ml-1 font-mono text-[10px]">Ctrl+B</Kbd>
-            </TooltipContent>
-          </Tooltip>
+      {/* Top-left: Standalone Sidebar Toggle + Home + All Items */}
+      <div className="pointer-events-auto flex items-center gap-2">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <SidebarToggle
+              variant="directional-arrow"
+              size="lg"
+              open={sidebarOpen}
+              onOpenChange={() => {
+                play("tap", { emphasis: "subtle" })
+                toggleSidebar()
+              }}
+              aria-label="Toggle sidebar (Ctrl+B)"
+              className="rounded-xl border border-black/[0.06] bg-background/90 text-[#161618] shadow-sm backdrop-blur-md hover:bg-muted dark:border-white/[0.08] dark:bg-background/90 dark:text-[#F3F3F4] dark:hover:bg-[#262629]"
+            />
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="text-[11px]">
+            {sidebarOpen ? "Close sidebar" : "Open sidebar"}{" "}
+            <Kbd className="ml-1 font-mono text-[10px]">Ctrl+B</Kbd>
+          </TooltipContent>
+        </Tooltip>
 
+        <div aria-label="Studio navigation" className={PILL_TRACK}>
           <Tooltip>
             <TooltipTrigger asChild>
               <Link
