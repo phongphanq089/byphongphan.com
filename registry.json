@@ -121,7 +121,7 @@
       ],
       "devDependencies": [],
       "registryDependencies": [
-        "slot"
+        "spinner"
       ],
       "files": [
         {
@@ -172,6 +172,73 @@
           "path": "src/registry/ui/dropdown-menu.tsx",
           "type": "registry:ui",
           "target": "components/ui/dropdown-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Composable layout primitives for building accessible form fields with labels, descriptions, errors, and fieldsets.",
+      "category": "interactive",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "label",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Displays a form input field powered by Base UI with calibrated sizes, focus rings, and validation states.",
+      "category": "interactive",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/ui/input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "Composes inputs and textareas with inline or block addons such as icons, prefixes, badges, keyboard shortcuts, and action buttons.",
+      "category": "interactive",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "https://byphongphan.com/r/input.json",
+        "textarea"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/input-group.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/input-group.tsx"
         }
       ]
     },
@@ -284,10 +351,12 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "Displays a card with header, content, and footer.",
+      "description": "Displays a card with header, panel, footer, and optional framed shell.",
       "category": "card",
       "author": "Phong Phan <phongphanq089@gmail.com>",
-      "dependencies": [],
+      "dependencies": [
+        "@base-ui/react"
+      ],
       "devDependencies": [],
       "registryDependencies": [],
       "files": [
@@ -295,6 +364,30 @@
           "path": "src/registry/ui/card.tsx",
           "type": "registry:ui",
           "target": "components/ui/card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Searchable autocomplete input and multi-select chips powered by Base UI with grouped options and clear actions.",
+      "category": "interactive",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "https://byphongphan.com/r/input.json",
+        "https://byphongphan.com/r/scroll-area.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/combobox.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/combobox.tsx"
         }
       ]
     },
@@ -1523,7 +1616,7 @@
       "devDependencies": [],
       "registryDependencies": [
         "https://byphongphan.com/r/button.json",
-        "input",
+        "https://byphongphan.com/r/input.json",
         "label"
       ],
       "files": [

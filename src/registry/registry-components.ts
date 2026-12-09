@@ -7,11 +7,15 @@ import {
   ButtonSchematic,
   CardSchematic,
   CodeBlockSchematic,
+  ComboboxSchematic,
   CornerButtonSchematic,
   CradleTextSchematic,
   DialogSchematic,
   DrawerSchematic,
   DropdownMenuSchematic,
+  FieldSchematic,
+  InputGroupSchematic,
+  InputSchematic,
   ElasticSliderSchematic,
   FlipClockSchematic,
   GlassButtonSchematic,
@@ -166,9 +170,9 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "button",
     schematic: ButtonSchematic,
     schematicType: "button",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "class-variance-authority"],
-    registryDependencies: ["slot"],
+    registryDependencies: ["spinner"],
     files: [
       {
         path: "ui/button.tsx",
@@ -219,6 +223,66 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     ],
   },
   {
+    name: "field",
+    title: "Field",
+    description:
+      "Composable layout primitives for building accessible form fields with labels, descriptions, errors, and fieldsets.",
+    type: "registry:ui",
+    category: "interactive",
+    schematic: FieldSchematic,
+    schematicType: "field",
+    isNew: true,
+    dependencies: ["class-variance-authority"],
+    registryDependencies: ["label", "separator"],
+    files: [
+      {
+        path: "ui/field.tsx",
+        type: "registry:ui",
+        target: "components/ui/field.tsx",
+      },
+    ],
+  },
+  {
+    name: "input",
+    title: "Input",
+    description:
+      "Displays a form input field powered by Base UI with calibrated sizes, focus rings, and validation states.",
+    type: "registry:ui",
+    category: "interactive",
+    schematic: InputSchematic,
+    schematicType: "input",
+    isNew: true,
+    dependencies: ["@base-ui/react"],
+    registryDependencies: [],
+    files: [
+      {
+        path: "ui/input.tsx",
+        type: "registry:ui",
+        target: "components/ui/input.tsx",
+      },
+    ],
+  },
+  {
+    name: "input-group",
+    title: "Input Group",
+    description:
+      "Composes inputs and textareas with inline or block addons such as icons, prefixes, badges, keyboard shortcuts, and action buttons.",
+    type: "registry:ui",
+    category: "interactive",
+    schematic: InputGroupSchematic,
+    schematicType: "input-group",
+    isNew: true,
+    dependencies: ["@base-ui/react", "class-variance-authority"],
+    registryDependencies: ["input", "textarea"],
+    files: [
+      {
+        path: "ui/input-group.tsx",
+        type: "registry:ui",
+        target: "components/ui/input-group.tsx",
+      },
+    ],
+  },
+  {
     name: "popover",
     title: "Popover",
     description: "Displays rich content in a portal, triggered by a button.",
@@ -246,7 +310,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: SelectSchematic,
     schematicType: "select",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -320,19 +384,40 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
   {
     name: "card",
     title: "Card",
-    description: "Displays a card with header, content, and footer.",
+    description:
+      "Displays a card with header, panel, footer, and optional framed shell.",
     type: "registry:ui",
     category: "card",
     schematic: CardSchematic,
     schematicType: "card",
-    dependencies: [],
-    isNew: true,
+    dependencies: ["@base-ui/react"],
+    isUpdated: true,
     registryDependencies: [],
     files: [
       {
         path: "ui/card.tsx",
         type: "registry:ui",
         target: "components/ui/card.tsx",
+      },
+    ],
+  },
+  {
+    name: "combobox",
+    title: "Combobox",
+    description:
+      "Searchable autocomplete input and multi-select chips powered by Base UI with grouped options and clear actions.",
+    type: "registry:ui",
+    category: "interactive",
+    schematic: ComboboxSchematic,
+    schematicType: "combobox",
+    isNew: true,
+    dependencies: ["@base-ui/react", "lucide-react"],
+    registryDependencies: ["input", "scroll-area"],
+    files: [
+      {
+        path: "ui/combobox.tsx",
+        type: "registry:ui",
+        target: "components/ui/combobox.tsx",
       },
     ],
   },

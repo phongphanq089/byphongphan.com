@@ -12,7 +12,7 @@
   ],
   "registryDependencies": [
     "https://byphongphan.com/r/button.json",
-    "input",
+    "https://byphongphan.com/r/input.json",
     "label"
   ],
   "files": [

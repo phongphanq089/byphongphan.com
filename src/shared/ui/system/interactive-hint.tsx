@@ -164,13 +164,6 @@ export function InteractiveHint({
             className
           )}
         >
-          <style>{`
-            @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap');
-            .font-handwriting {
-              font-family: 'Caveat', cursive, sans-serif;
-            }
-          `}</style>
-
           {/* 1. Arrow (if positioned first) */}
           {isArrowFirst && (
             <CordHintArrow

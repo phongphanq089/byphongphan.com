@@ -2,62 +2,146 @@ import { Input as InputPrimitive } from "@base-ui/react/input"
 import type * as React from "react"
 import { cn } from "cn"
 
+type InputSize = "sm" | "default" | "lg"
+
 export type InputProps = Omit<
   InputPrimitive.Props & React.RefAttributes<HTMLInputElement>,
   "size"
 > & {
-  size?: "sm" | "default" | "lg" | number
+  size?: InputSize | number
   unstyled?: boolean
   nativeInput?: boolean
+  startContent?: React.ReactNode
+  endContent?: React.ReactNode
 }
+
+const SIZE_STYLES: Record<InputSize, { wrapper: string; input: string }> = {
+  sm: {
+    wrapper: "h-8 rounded-md text-sm",
+    input: "px-2.5",
+  },
+  default: {
+    wrapper: "h-9 rounded-lg text-base sm:text-sm",
+    input: "px-3",
+  },
+  lg: {
+    wrapper: "h-11 rounded-lg text-base",
+    input: "px-3.5",
+  },
+}
+
+const BASE_WRAPPER_STYLES = [
+  // Surface & Border (Solid) — overflow-hidden chặn lớp autofill đè lên góc bo tròn
+  "relative inline-flex w-full items-center overflow-hidden border border-input bg-background text-foreground",
+  "transition-[border-color,box-shadow,background-color] duration-150 ease-out",
+
+  // Hover (Solid)
+  "not-has-disabled:not-has-focus-visible:not-has-aria-invalid:hover:border-input-hover",
+
+  // Focus (Solid crisp 2px border: 1px border + 1px ring)
+  "has-focus-visible:border-ring has-focus-visible:ring-1 has-focus-visible:ring-ring",
+
+  // Invalid (Solid)
+  "has-aria-invalid:border-destructive",
+  "has-focus-visible:has-aria-invalid:border-destructive has-focus-visible:has-aria-invalid:ring-destructive",
+
+  // Disabled (Solid)
+  "has-disabled:cursor-not-allowed has-disabled:border-input has-disabled:bg-muted",
+]
+
+const BASE_INPUT_STYLES = [
+  "h-full w-full min-w-0 flex-1 rounded-[inherit] bg-transparent leading-normal text-foreground caret-foreground outline-none",
+  "placeholder:text-placeholder",
+  "disabled:cursor-not-allowed disabled:text-muted-foreground disabled:placeholder:text-placeholder",
+  "autofill:[-webkit-text-fill-color:var(--foreground)] autofill:shadow-[inset_0_0_0_1000px_var(--background)]",
+  "disabled:autofill:[-webkit-text-fill-color:var(--muted-foreground)] disabled:autofill:shadow-[inset_0_0_0_1000px_var(--muted)]",
+]
 
 export function Input({
   className,
   size = "default",
   unstyled = false,
   nativeInput = false,
+  startContent,
+  endContent,
   style,
+  type,
   ...props
 }: InputProps): React.ReactElement {
+  const visualSize: InputSize = typeof size === "number" ? "default" : size
+  const htmlSize = typeof size === "number" ? size : undefined
+  const sizeConfig = SIZE_STYLES[visualSize]
+
   const inputClassName = cn(
-    "h-8.5 w-full min-w-0 rounded-[inherit] px-[calc(--spacing(3)-1px)] leading-8.5 text-foreground outline-none [transition:background-color_5000000s_ease-in-out_0s] placeholder:text-muted-foreground/72 autofill:[-webkit-text-fill-color:var(--foreground)] sm:h-7.5 sm:leading-7.5",
-    size === "sm" &&
-      "h-7.5 px-[calc(--spacing(2.5)-1px)] leading-7.5 sm:h-6.5 sm:leading-6.5",
-    size === "lg" && "h-9.5 leading-9.5 sm:h-8.5 sm:leading-8.5",
-    props.type === "search" &&
-      "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none",
-    props.type === "file" &&
-      "text-muted-foreground file:me-3 file:bg-transparent file:text-sm file:font-medium file:text-foreground"
+    BASE_INPUT_STYLES,
+    sizeConfig.input,
+    startContent && "ps-2",
+    endContent && "pe-2",
+    type === "search" &&
+      "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
+    type === "file" &&
+      "py-1.5 text-muted-foreground file:me-3 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground"
   )
+
+  const renderInput = () => {
+    if (nativeInput) {
+      const {
+        onValueChange: _onValueChange,
+        render: _render,
+        ...nativeProps
+      } = props as InputPrimitive.Props
+
+      return (
+        <input
+          className={inputClassName}
+          data-slot="input"
+          size={htmlSize}
+          style={typeof style === "function" ? undefined : style}
+          type={type}
+          {...(nativeProps as React.InputHTMLAttributes<HTMLInputElement>)}
+        />
+      )
+    }
+
+    return (
+      <InputPrimitive
+        className={inputClassName}
+        data-slot="input"
+        size={htmlSize}
+        style={style}
+        type={type}
+        {...props}
+      />
+    )
+  }
 
   return (
     <span
       className={
-        cn(
-          !unstyled &&
-            "relative inline-flex w-full rounded-lg border border-input bg-background text-base shadow-xs/5 ring-ring/24 transition-shadow not-dark:bg-clip-padding before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] has-autofill:bg-foreground/4 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-disabled:opacity-64 has-aria-invalid:border-destructive/36 has-focus-visible:has-aria-invalid:border-destructive/64 has-focus-visible:has-aria-invalid:ring-destructive/16 has-[:disabled,:focus-visible,[aria-invalid]]:shadow-none sm:text-sm dark:bg-input/32 dark:not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] dark:has-autofill:bg-foreground/8 dark:has-aria-invalid:ring-destructive/24",
-          className
-        ) || undefined
+        cn(!unstyled && [BASE_WRAPPER_STYLES, sizeConfig.wrapper], className) ||
+        undefined
       }
-      data-size={size}
+      data-size={visualSize}
       data-slot="input-control"
     >
-      {nativeInput ? (
-        <input
-          className={inputClassName}
-          data-slot="input"
-          size={typeof size === "number" ? size : undefined}
-          style={typeof style === "function" ? undefined : style}
-          {...props}
-        />
-      ) : (
-        <InputPrimitive
-          className={inputClassName}
-          data-slot="input"
-          size={typeof size === "number" ? size : undefined}
-          style={style}
-          {...props}
-        />
+      {startContent && (
+        <span
+          className="inline-flex shrink-0 items-center ps-3 text-muted-foreground [&_svg]:size-4"
+          data-slot="input-start"
+        >
+          {startContent}
+        </span>
+      )}
+
+      {renderInput()}
+
+      {endContent && (
+        <span
+          className="inline-flex shrink-0 items-center pe-3 text-muted-foreground [&_svg]:size-4"
+          data-slot="input-end"
+        >
+          {endContent}
+        </span>
       )}
     </span>
   )

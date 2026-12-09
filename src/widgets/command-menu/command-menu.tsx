@@ -1,10 +1,11 @@
 import { useNavigate } from "@tanstack/react-router"
-import { CornerDownLeft } from "lucide-react"
 import { usePostHog } from "posthog-js/react"
 import React, { useCallback, useEffect } from "react"
 
+import { useIsMobile } from "@/shared/hooks/use-media-query"
 import { posthogInteractionLogger } from "@/shared/lib/posthog-logger"
 import { useTheme } from "@/shared/providers/theme-provider"
+import { Card, CardFrame, CardFrameFooter } from "@/shared/ui/core/card"
 import {
   CommandDialog,
   CommandEmpty,
@@ -16,7 +17,6 @@ import {
   CommandShortcut,
 } from "@/shared/ui/core/command"
 import { Kbd } from "@/shared/ui/core/kbd"
-import { PPPixelMark } from "@/shared/ui/icons"
 
 import {
   COMMAND_GROUPS,
@@ -27,6 +27,7 @@ import { useCommandMenu } from "./use-command-menu"
 
 export function CommandMenu() {
   const { open, setOpen } = useCommandMenu()
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { setTheme } = useTheme()
   const posthog = usePostHog()
@@ -197,84 +198,98 @@ export function CommandMenu() {
       onOpenChange={setOpen}
       title="Command Palette"
       description="Quick search and commands navigation"
-      className="bg-accent px-2"
+      initialFocus={isMobile ? false : undefined}
+      className="border-0 bg-transparent p-0 shadow-2xl backdrop-blur-none"
     >
-      <CommandInput placeholder="Type a command or search..." />
-      <CommandList className="rounded-xl bg-background">
-        <CommandEmpty>No results found.</CommandEmpty>
+      <CardFrame className="w-full shadow-2xl">
+        <CommandInput placeholder="Type a command or search..." />
 
-        {COMMAND_GROUPS.map((group, groupIdx) => {
-          const groupItems = COMMAND_MENU_ITEMS.filter(
-            (item) => item.group === group.id
-          )
-          if (groupItems.length === 0) return null
+        <Card className="overflow-hidden">
+          <CommandList>
+            <CommandEmpty>No results found.</CommandEmpty>
 
-          return (
-            <React.Fragment key={group.id}>
-              {groupIdx > 0 && <CommandSeparator />}
-              <CommandGroup heading={group.heading}>
-                {groupItems.map((item) => (
-                  <CommandItem
-                    key={item.id}
-                    value={`${item.title} ${item.description || ""} ${item.keywords?.join(" ") || ""}`}
-                    onSelect={() => handleSelect(item)}
-                    className="group flex items-center gap-3 px-3 py-2.5"
-                  >
-                    {item.icon && (
-                      <div className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border/40 bg-muted/40 text-muted-foreground group-data-[selected=true]/command-item:border-pp-primary/40 group-data-[selected=true]/command-item:bg-pp-primary/10 group-data-[selected=true]/command-item:text-pp-primary">
-                        {item.icon}
-                      </div>
-                    )}
+            {COMMAND_GROUPS.map((group, groupIdx) => {
+              const groupItems = COMMAND_MENU_ITEMS.filter(
+                (item) => item.group === group.id
+              )
+              if (groupItems.length === 0) return null
 
-                    <div className="flex min-w-0 flex-1 flex-col justify-center">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate font-medium text-foreground">
-                          {item.title}
-                        </span>
-                        {item.badge && (
-                          <span className="py-0.2 rounded border border-pp-primary/30 bg-pp-primary/15 px-1.5 text-[9px] font-semibold text-pp-primary">
-                            {item.badge}
-                          </span>
+              return (
+                <React.Fragment key={group.id}>
+                  {groupIdx > 0 && <CommandSeparator />}
+                  <CommandGroup heading={group.heading}>
+                    {groupItems.map((item) => (
+                      <CommandItem
+                        key={item.id}
+                        value={`${item.title} ${item.description || ""} ${item.keywords?.join(" ") || ""}`}
+                        onSelect={() => handleSelect(item)}
+                        className="group flex items-center gap-3 px-3 py-2.5"
+                      >
+                        <div className="flex min-w-0 flex-1 flex-col justify-center">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate font-medium text-foreground">
+                              {item.title}
+                            </span>
+                            {item.badge && (
+                              <span className="py-0.2 rounded border border-pp-primary/30 bg-pp-primary/15 px-1.5 text-[9px] font-semibold text-pp-primary">
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          {item.description && (
+                            <span className="truncate text-xs text-muted-foreground">
+                              {item.description}
+                            </span>
+                          )}
+                        </div>
+
+                        {item.shortcut && item.shortcut.length > 0 && (
+                          <CommandShortcut>
+                            {item.shortcut.map((key, i) => (
+                              <Kbd
+                                key={i}
+                                className="h-5 min-w-5 px-1 text-[10px] font-semibold tracking-normal text-muted-foreground group-data-[selected=true]/command-item:text-foreground"
+                              >
+                                {key}
+                              </Kbd>
+                            ))}
+                          </CommandShortcut>
                         )}
-                      </div>
-                      {item.description && (
-                        <span className="truncate text-xs text-muted-foreground">
-                          {item.description}
-                        </span>
-                      )}
-                    </div>
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </React.Fragment>
+              )
+            })}
+          </CommandList>
+        </Card>
 
-                    {item.shortcut && item.shortcut.length > 0 && (
-                      <CommandShortcut>
-                        {item.shortcut.map((key, i) => (
-                          <Kbd
-                            key={i}
-                            className="h-5 min-w-5 px-1 text-[10px] font-semibold tracking-normal text-muted-foreground group-data-[selected=true]/command-item:text-foreground"
-                          >
-                            {key}
-                          </Kbd>
-                        ))}
-                      </CommandShortcut>
-                    )}
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </React.Fragment>
-          )
-        })}
-      </CommandList>
-
-      <div className="flex items-center justify-between px-3.5 py-2.5 text-xs text-muted-foreground">
-        <div className="flex items-center gap-2">
-          <PPPixelMark size={22} className="text-pp-primary" />
-        </div>
-        <div className="flex items-center gap-1.5 text-[11px]">
-          <span>Go to page</span>
-          <Kbd className="flex h-5 w-5 items-center justify-center p-0 text-[10px]">
-            <CornerDownLeft className="size-3" />
-          </Kbd>
-        </div>
-      </div>
+        <CardFrameFooter className="flex items-center justify-between px-2.5 py-2.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              <Kbd className="border border-border/50 bg-background/80 text-[11px] font-medium">
+                ↑
+              </Kbd>
+              <Kbd className="border border-border/50 bg-background/80 text-[11px] font-medium">
+                ↓
+              </Kbd>
+              <span>Navigate</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Kbd className="border border-border/50 bg-background/80 text-[11px] font-medium">
+                ↵
+              </Kbd>
+              <span>Open</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Kbd className="border border-border/50 bg-background/80 px-1.5 text-[11px] font-medium">
+              Esc
+            </Kbd>
+            <span>Close</span>
+          </div>
+        </CardFrameFooter>
+      </CardFrame>
     </CommandDialog>
   )
 }

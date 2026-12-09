@@ -11,7 +11,7 @@ export function ColoredBorderSelect() {
   return (
     <Field className="w-xs">
       <Select defaultValue="react">
-        <SelectTrigger className="w-full border-pp-primary/60 hover:border-pp-primary focus:ring-pp-primary/30">
+        <SelectTrigger className="w-full border-pp-primary/70 hover:border-pp-primary focus-visible:outline-pp-primary/60 dark:border-pp-primary/70 dark:hover:border-pp-primary">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

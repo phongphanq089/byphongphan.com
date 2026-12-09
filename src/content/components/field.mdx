@@ -1,0 +1,103 @@
+---
+title: Field
+description: Composable layout primitives for building accessible form fields with labels, descriptions, errors, and fieldsets.
+component: true
+badge: UI
+---
+
+<ComponentPreview name="field-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="cli">
+    <CodeBlockCommand name="field" />
+  </TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install the following dependencies:</Step>
+      <CodeBlockCommand command="npm install class-variance-authority" />
+
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="field" title="components/ui/field.tsx" />
+
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Anatomy
+
+```text
+FieldSet (<fieldset>)
+├── FieldLegend
+├── FieldDescription
+└── FieldGroup
+    ├── Field (orientation: "vertical" | "horizontal" | "responsive")
+    │   ├── FieldLabel
+    │   ├── {control} (Input, Select, Switch, Checkbox...)
+    │   ├── FieldDescription
+    │   └── FieldError
+    ├── FieldSeparator
+    └── Field
+        ├── FieldContent (FieldLabel + FieldDescription)
+        └── {control}
+```
+
+---
+
+## Usage
+
+```tsx
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+```
+
+```tsx
+export function FieldExample() {
+  return (
+    <Field data-invalid="true">
+      <FieldLabel htmlFor="handle">Handle</FieldLabel>
+      <Input id="handle" aria-invalid />
+      <FieldDescription>Lowercase letters and dashes only.</FieldDescription>
+      <FieldError>Handle cannot contain spaces.</FieldError>
+    </Field>
+  )
+}
+```
+
+---
+
+## API Reference
+
+### Field
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `"vertical" \| "horizontal" \| "responsive"` | `"vertical"` | Layout direction of label, control, and helper text. |
+| `data-invalid` | `boolean` | `undefined` | Applies destructive color to the field group. |
+
+### FieldLegend
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"legend" \| "label"` | `"legend"` | Typography scale of the fieldset legend. |
+
+### FieldError
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `errors` | `Array<{ message?: string } \| undefined>` | `undefined` | List of validation errors; deduplicated and rendered as a list when multiple. |

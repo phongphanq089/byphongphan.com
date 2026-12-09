@@ -32,8 +32,21 @@ export const DropdownMenuDemo = lazyWithRetry(() =>
     default: m.DropdownMenuDemo,
   }))
 )
+export const FieldDemo = lazyWithRetry(() =>
+  import("./field-demo").then((m) => ({ default: m.FieldDemo }))
+)
+
+export const InputDemo = lazyWithRetry(() =>
+  import("./input-demo").then((m) => ({ default: m.InputDemo }))
+)
+export const InputGroupDemo = lazyWithRetry(() =>
+  import("./input-group-demo").then((m) => ({ default: m.InputGroupDemo }))
+)
 export const CodeBlockDemo = lazyWithRetry(() =>
   import("./code-block-demo").then((m) => ({ default: m.CodeBlockDemo }))
+)
+export const ComboboxDemo = lazyWithRetry(() =>
+  import("./combobox-demo").then((m) => ({ default: m.ComboboxDemo }))
 )
 export const CornerButtonDemo = lazyWithRetry(() =>
   import("./corner-button-demo").then((m) => ({ default: m.CornerButtonDemo }))
@@ -243,11 +256,20 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   "button-demo": ButtonDemo,
   card: CardDemo,
+  "card-demo": CardDemo,
   dialog: DialogDemo,
   "dialog-demo": DialogDemo,
   "dropdown-menu": DropdownMenuDemo,
   "dropdown-menu-demo": DropdownMenuDemo,
+  field: FieldDemo,
+  "field-demo": FieldDemo,
+  input: InputDemo,
+  "input-demo": InputDemo,
+  "input-group": InputGroupDemo,
+  "input-group-demo": InputGroupDemo,
   "code-block": CodeBlockDemo,
+  combobox: ComboboxDemo,
+  "combobox-demo": ComboboxDemo,
   "unboxing-bucket": UnboxingBucketDemo,
   "underline-animation": UnderlineAnimationDemo,
   "underline-animation-demo": UnderlineAnimationDemo,
