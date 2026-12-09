@@ -383,13 +383,14 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
   {
     name: "card",
     title: "Card",
-    description: "Displays a card with header, content, and footer.",
+    description:
+      "Displays a card with header, panel, footer, and optional framed shell.",
     type: "registry:ui",
     category: "card",
     schematic: CardSchematic,
     schematicType: "card",
-    dependencies: [],
-    isNew: true,
+    dependencies: ["@base-ui/react"],
+    isUpdated: true,
     registryDependencies: [],
     files: [
       {

@@ -50,7 +50,7 @@ export const selectTriggerVariants = cva(
     // Focus & Invalid & Disabled matching Button
     "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color-mix(in_oklch,var(--ring),var(--background)_28%)]",
     "aria-invalid:border-destructive aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive",
-    "data-disabled:pointer-events-none data-disabled:bg-none data-disabled:bg-muted data-disabled:border-border data-disabled:text-[color-mix(in_oklch,var(--foreground)_42%,var(--background))] data-disabled:shadow-none",
+    "data-disabled:pointer-events-none data-disabled:border-border data-disabled:bg-muted data-disabled:bg-none data-disabled:text-[color-mix(in_oklch,var(--foreground)_42%,var(--background))] data-disabled:shadow-none",
     "pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4",
   ],

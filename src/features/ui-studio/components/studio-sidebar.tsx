@@ -66,10 +66,13 @@ const toNavItem = (item: StudioItem, index: number): LineNavItem => ({
   href: getStudioItemHref(item),
   index,
   badge: item.isNew ? (
-    <span
-      aria-label="New"
-      className="size-1.5 shrink-0 rounded-full bg-blue-600 shadow-[0_0_6px_rgba(37,99,235,0.45)] dark:bg-sky-400"
-    />
+    <span className="inline-block shrink-0 -rotate-6 font-handwriting text-sm leading-none font-semibold tracking-wide text-primary select-none">
+      new!
+    </span>
+  ) : item.isUpdated ? (
+    <span className="inline-block shrink-0 -rotate-6 font-handwriting text-sm leading-none font-semibold tracking-wide text-emerald-600 select-none dark:text-emerald-400">
+      updated
+    </span>
   ) : undefined,
 })
 

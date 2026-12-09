@@ -351,10 +351,12 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "Displays a card with header, content, and footer.",
+      "description": "Displays a card with header, panel, footer, and optional framed shell.",
       "category": "card",
       "author": "Phong Phan <phongphanq089@gmail.com>",
-      "dependencies": [],
+      "dependencies": [
+        "@base-ui/react"
+      ],
       "devDependencies": [],
       "registryDependencies": [],
       "files": [

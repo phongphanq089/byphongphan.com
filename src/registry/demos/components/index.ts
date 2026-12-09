@@ -253,6 +253,7 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   "button-demo": ButtonDemo,
   card: CardDemo,
+  "card-demo": CardDemo,
   dialog: DialogDemo,
   "dialog-demo": DialogDemo,
   "dropdown-menu": DropdownMenuDemo,

@@ -1,6 +1,8 @@
 import type { ComponentVariant } from "@/features/component-ui/types"
+import { CardDemo } from "@/registry/demos/components/card-demo"
 
 import CardExpandableBillingUsageCard from "./card/card-expandable-billing-usage-card"
+import CardFrameDemo from "./card/card-frame-demo"
 import CardGradientGlassFeature from "./card/card-gradient-glass-feature"
 import CardGradientGlassPost from "./card/card-gradient-glass-post"
 import { CardStackedDeptEffect } from "./card/card-stacked-depth-effect"
@@ -10,6 +12,20 @@ import { CardWithImageScale } from "./card/card-with-image-scale"
 import FullCardFadeEffect from "./card/full-card-fade-effect"
 
 export const CARD_VARIANTS: ComponentVariant[] = [
+  {
+    id: "card-demo",
+    title: "Basic Card",
+    description:
+      "Standard Card with CardHeader, CardContent (CardPanel), and CardFooter.",
+    component: CardDemo,
+  },
+  {
+    id: "card-frame-demo",
+    title: "Card Frame & Panel",
+    description:
+      "Framed outer shell with muted header/footer chrome wrapping an inset Card and CardPanel.",
+    component: CardFrameDemo,
+  },
   {
     id: "card-gradient-glass-post",
     title: "Gradient Glass Social Post Card",
@@ -57,7 +73,9 @@ export const CARD_VARIANTS: ComponentVariant[] = [
 ]
 
 export {
+  CardDemo,
   CardExpandableBillingUsageCard,
+  CardFrameDemo,
   CardGradientGlassFeature,
   CardGradientGlassPost,
   CardStackedDeptEffect,

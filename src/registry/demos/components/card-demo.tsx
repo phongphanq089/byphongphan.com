@@ -14,13 +14,13 @@ export function CardDemo() {
       <CardHeader>
         <CardTitle>Default Card</CardTitle>
         <CardDescription>
-          This card uses the default size variant.
+          Built on Base UI useRender with polymorphic rendering.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <p>
-          The card component supports a size prop that defaults to
-          &quot;default&quot; for standard spacing and sizing.
+        <p className="text-sm text-muted-foreground">
+          Use CardHeader, CardPanel (or CardContent), and CardFooter for
+          consistent spacing and borders.
         </p>
       </CardContent>
       <CardFooter>

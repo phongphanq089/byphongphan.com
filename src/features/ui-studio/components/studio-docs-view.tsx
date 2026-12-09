@@ -14,8 +14,6 @@ import { useEffect, useMemo, useRef, useState } from "react"
 
 import { useDomToc } from "@/shared/hooks/use-dom-toc"
 import {
-  Badge,
-  BadgeDot,
   Button,
   Kbd,
   Tooltip,
@@ -100,7 +98,6 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
   const title = frontmatter?.title ?? item.title
   const description = frontmatter?.description ?? item.description
   const links = frontmatter?.links
-  const customBadge = frontmatter?.badge
 
   const goTo = (target: StudioItem) => {
     void navigate({ href: getStudioItemHref(target) })
@@ -222,44 +219,23 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
             </div>
           </div>
 
-          {/* Title, Badges, Description, External Links */}
+          {/* Title, Status Annotation, Description, External Links */}
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-baseline gap-3">
               <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 {title}
               </h2>
 
-              {item.isNew ? (
-                <Badge
-                  variant="outline"
-                  size="sm"
-                  shape="rounded"
-                  className="gap-1.5 border-primary/30 bg-primary/10 text-[10px] font-medium text-primary"
+              {item.isNew || item.isUpdated ? (
+                <span
+                  className={`inline-block -rotate-6 font-handwriting text-xl leading-none font-semibold tracking-wide select-none sm:text-2xl ${
+                    item.isNew
+                      ? "text-primary"
+                      : "text-emerald-600 dark:text-emerald-400"
+                  }`}
                 >
-                  <BadgeDot pulse />
-                  <span>New</span>
-                </Badge>
-              ) : item.isUpdated ? (
-                <Badge
-                  variant="success"
-                  size="sm"
-                  shape="rounded"
-                  className="gap-1.5 text-[10px] font-medium"
-                >
-                  <BadgeDot pulse />
-                  <span>Updated</span>
-                </Badge>
-              ) : null}
-
-              {customBadge ? (
-                <Badge
-                  variant="secondary"
-                  size="sm"
-                  shape="rounded"
-                  className="border-border/50 bg-secondary/70 text-[10px] font-medium text-secondary-foreground"
-                >
-                  <span>{customBadge}</span>
-                </Badge>
+                  {item.isNew ? "new!" : "updated"}
+                </span>
               ) : null}
             </div>
 

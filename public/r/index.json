@@ -182,8 +182,10 @@
     "name": "card",
     "type": "registry:ui",
     "title": "Card",
-    "description": "Displays a card with header, content, and footer.",
-    "dependencies": [],
+    "description": "Displays a card with header, panel, footer, and optional framed shell.",
+    "dependencies": [
+      "@base-ui/react"
+    ],
     "registryDependencies": []
   },
   {
