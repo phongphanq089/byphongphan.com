@@ -27,12 +27,7 @@ import { ChevronsUpDownIcon, XIcon } from "lucide-react"
 import * as React from "react"
 import { cn } from "cn"
 import { useMediaQuery } from "@/hooks/use-media-query"
-import {
-  Drawer,
-  DrawerHeader,
-  DrawerPopup,
-  DrawerTitle,
-} from "./drawer"
+import { Drawer, DrawerHeader, DrawerPopup, DrawerTitle } from "./drawer"
 import { Input } from "./input"
 import { ScrollArea } from "./scroll-area"
 
@@ -87,7 +82,9 @@ export function Combobox<
     (
       nextOpen: boolean,
       eventDetails?: Parameters<
-        NonNullable<ComboboxPrimitive.Root.Props<Value, Multiple, Item>["onOpenChange"]>
+        NonNullable<
+          ComboboxPrimitive.Root.Props<Value, Multiple, Item>["onOpenChange"]
+        >
       >[1]
     ) => {
       if (!isControlled) {
@@ -282,7 +279,7 @@ export function ComboboxPopup({
               <DrawerTitle>{drawerTitle}</DrawerTitle>
             </DrawerHeader>
           ) : null}
-          <div className="flex min-h-0 flex-1 flex-col px-2 pb-4 pt-1">
+          <div className="flex min-h-0 flex-1 flex-col px-2 pt-1 pb-4">
             {children}
           </div>
         </DrawerPopup>
@@ -308,7 +305,7 @@ export function ComboboxPopup({
           )}
         >
           <ComboboxPrimitive.Popup
-            className="flex max-h-[min(var(--available-height),23rem)] origin-(--transform-origin) flex-1 flex-col text-foreground transition-[scale,opacity] duration-150 ease-out data-starting-style:scale-97 data-starting-style:opacity-0 data-ending-style:scale-97 data-ending-style:opacity-0"
+            className="flex max-h-[min(var(--available-height),23rem)] flex-1 origin-(--transform-origin) flex-col text-foreground transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0"
             data-slot="combobox-popup"
             {...props}
           >

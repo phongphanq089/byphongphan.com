@@ -53,6 +53,7 @@ export type ComponentSchematicType =
   | "cradle-text"
   | "elastic-slider"
   | "corner-button"
+  | "sidebar-toggle"
   | "slide-to-unlock"
   | "macos-toast"
 
