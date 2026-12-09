@@ -33,8 +33,10 @@ export type SidebarToggleVariant =
 
 export type SidebarToggleSize = "sm" | "md" | "lg" | "xl"
 
-export interface SidebarToggleProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onChange"> {
+export interface SidebarToggleProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  "onChange"
+> {
   /** Visual animation style of the sidebar toggle. @default "skeleton-lines" */
   variant?: SidebarToggleVariant
   /** Controlled open state of the sidebar. */

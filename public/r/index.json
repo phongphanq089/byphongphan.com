@@ -563,6 +563,17 @@
     "registryDependencies": []
   },
   {
+    "name": "file-upload",
+    "type": "registry:component",
+    "title": "File Upload",
+    "description": "Multi-file concurrent upload queue with a real-time LED dot-matrix progress bar, MIME & size validation, AbortController cancellation, server-side revert, and session restore.",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "not-found-01",
     "type": "registry:block",
     "title": "Not Found 01",

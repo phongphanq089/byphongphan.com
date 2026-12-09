@@ -28,6 +28,7 @@ import { TooltipSchematic } from "./tooltip-schematic"
 import { InputGroupSchematic } from "./input-group-schematic"
 import { InputSchematic } from "./input-schematic"
 import { FieldSchematic } from "./field-schematic"
+import { FileUploadSchematic } from "./file-upload-schematic"
 import { GlassButtonSchematic } from "./glass-button-schematic"
 import { GlassCheckboxSchematic } from "./glass-checkbox-schematic"
 import { GlassComboboxSchematic } from "./glass-combobox-schematic"
@@ -81,6 +82,7 @@ export * from "./tooltip-schematic"
 export * from "./input-group-schematic"
 export * from "./input-schematic"
 export * from "./field-schematic"
+export * from "./file-upload-schematic"
 export * from "./drawer-schematic"
 export * from "./elastic-slider-schematic"
 export * from "./glass-button-schematic"
@@ -145,6 +147,7 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   dialog: DialogSchematic,
   "dropdown-menu": DropdownMenuSchematic,
   field: FieldSchematic,
+  "file-upload": FileUploadSchematic,
   input: InputSchematic,
   "input-group": InputGroupSchematic,
   "unboxing-bucket": UnboxingBucketSchematic,

@@ -103,6 +103,79 @@ export const MACOS_TOAST_SETTINGS: StudioComponentSettingsConfig = {
   ],
 }
 
+export const FILE_UPLOAD_SETTINGS: StudioComponentSettingsConfig = {
+  componentName: "FileUpload",
+  controls: [
+    {
+      key: "maxConcurrent",
+      label: "Concurrent slots",
+      group: "Queue",
+      type: "slider",
+      default: 2,
+      min: 1,
+      max: 4,
+      step: 1,
+    },
+    {
+      key: "maxFiles",
+      label: "Max files",
+      group: "Queue",
+      type: "slider",
+      default: 5,
+      min: 1,
+      max: 10,
+      step: 1,
+    },
+    {
+      key: "maxSizeMB",
+      label: "Max size",
+      group: "Queue",
+      type: "slider",
+      default: 5,
+      min: 1,
+      max: 20,
+      step: 1,
+      unit: " MB",
+    },
+    {
+      key: "mimePreset",
+      label: "Allowed formats",
+      group: "Behavior",
+      type: "select",
+      default: "standard",
+      options: [
+        { value: "standard", label: "Images, PDF & Audio" },
+        { value: "images", label: "Images only" },
+        { value: "docs", label: "PDF only" },
+        { value: "all", label: "All formats" },
+      ],
+    },
+    {
+      key: "mode",
+      label: "Upload mode",
+      group: "Behavior",
+      type: "radio",
+      default: "simulated",
+      options: [
+        { value: "simulated", label: "Simulated" },
+        { value: "error", label: "Error (65%)" },
+        { value: "xhr", label: "Real XHR" },
+      ],
+    },
+    {
+      key: "serverDelayMs",
+      label: "Server delay",
+      group: "Behavior",
+      type: "slider",
+      default: 900,
+      min: 200,
+      max: 3000,
+      step: 100,
+      unit: " ms",
+    },
+  ],
+}
+
 /**
  * Shared registry of per-component Customize schemas, keyed by registry slug.
  * Any component registered here automatically renders the Glass Customize
@@ -111,4 +184,5 @@ export const MACOS_TOAST_SETTINGS: StudioComponentSettingsConfig = {
 export const COMPONENT_SETTINGS: Record<string, StudioComponentSettingsConfig> =
   {
     "macos-toast": MACOS_TOAST_SETTINGS,
+    "file-upload": FILE_UPLOAD_SETTINGS,
   }
