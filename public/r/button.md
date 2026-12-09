@@ -34,13 +34,13 @@ import { Spinner } from "./spinner"
 export const buttonVariants = cva(
   [
     "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,color,transform] duration-150 ease-out outline-none select-none",
-    "text-base sm:text-sm tracking-[-0.01em]",
+    "text-base tracking-[-0.01em] sm:text-sm",
     "pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11",
     "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
     "active:not-aria-[haspopup]:translate-y-px",
     "disabled:pointer-events-none disabled:opacity-64",
     "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20",
-    "data-loading:select-none data-loading:text-transparent",
+    "data-loading:text-transparent data-loading:select-none",
     "[&_svg]:pointer-events-none [&_svg]:-mx-0.5 [&_svg]:shrink-0 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4",
   ],
   {
@@ -106,7 +106,7 @@ export const buttonVariants = cva(
           "hover:border-foreground/25 hover:bg-muted/60 data-pressed:bg-muted",
           "aria-expanded:border-foreground/25 aria-expanded:bg-muted",
           "dark:border-white/15 dark:bg-card dark:shadow-[0_1px_2px_0_rgba(0,0,0,0.28)]",
-          "dark:hover:border-white/25 dark:hover:bg-muted/60 dark:data-pressed:bg-muted dark:aria-expanded:bg-muted",
+          "dark:hover:border-white/25 dark:hover:bg-muted/60 dark:aria-expanded:bg-muted dark:data-pressed:bg-muted",
           "*:data-[slot=button-loading-indicator]:text-foreground",
           "[:disabled,:active,[data-pressed]]:shadow-none",
         ],

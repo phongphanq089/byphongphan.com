@@ -41,6 +41,7 @@ import {
   ScrollIndicatorSchematic,
   SelectSchematic,
   SheetSchematic,
+  SidebarToggleSchematic,
   SlideToUnlockSchematic,
   SpotlightCardSchematic,
   SpotlightTextSchematic,
@@ -65,7 +66,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "navigation",
     schematic: LineNavSchematic,
     schematicType: "line-nav",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion"],
     registryDependencies: [],
     files: [
@@ -85,7 +86,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "navigation",
     schematic: ScrollIndicatorSchematic,
     schematicType: "scroll-indicator",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion"],
     registryDependencies: [],
     files: [
@@ -110,7 +111,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "text",
     schematic: MiddleTruncationSchematic,
     schematicType: "middle-truncation",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -130,7 +131,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "data-display",
     schematic: BadgeSchematic,
     schematicType: "badge",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react", "class-variance-authority"],
     registryDependencies: [],
     files: [
@@ -150,7 +151,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "navigation",
     schematic: BreadcrumbSchematic,
     schematicType: "breadcrumb",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -191,7 +192,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     schematic: DialogSchematic,
     schematicType: "dialog",
     aliases: ["modal"],
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: ["button"],
     files: [
@@ -211,7 +212,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: DropdownMenuSchematic,
     schematicType: "dropdown-menu",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -231,7 +232,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: FieldSchematic,
     schematicType: "field",
-    isNew: true,
+    isNew: false,
     dependencies: ["class-variance-authority"],
     registryDependencies: ["label", "separator"],
     files: [
@@ -251,7 +252,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: InputSchematic,
     schematicType: "input",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react"],
     registryDependencies: [],
     files: [
@@ -271,7 +272,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: InputGroupSchematic,
     schematicType: "input-group",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react", "class-variance-authority"],
     registryDependencies: ["input", "textarea"],
     files: [
@@ -290,7 +291,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: PopoverSchematic,
     schematicType: "popover",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react"],
     registryDependencies: [],
     files: [
@@ -330,7 +331,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: SheetSchematic,
     schematicType: "sheet",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: ["button"],
     files: [
@@ -350,7 +351,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "navigation",
     schematic: TabsSchematic,
     schematicType: "tabs",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react", "class-variance-authority"],
     registryDependencies: [],
     files: [
@@ -370,7 +371,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: TooltipSchematic,
     schematicType: "tooltip",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react"],
     registryDependencies: [],
     files: [
@@ -410,7 +411,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: ComboboxSchematic,
     schematicType: "combobox",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: ["input", "scroll-area"],
     files: [
@@ -430,7 +431,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "data-display",
     schematic: ScrollAreaSchematic,
     schematicType: "scroll-area",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react", "class-variance-authority"],
     registryDependencies: [],
     files: [
@@ -450,7 +451,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: DrawerSchematic,
     schematicType: "drawer",
-    isNew: true,
+    isNew: false,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: ["button", "scroll-area"],
     files: [
@@ -472,7 +473,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     schematicType: "unboxing-bucket",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: ["use-media-query"],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "animated/unboxing-bucket.tsx",
@@ -490,7 +491,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: TimeScrubberSchematic,
     schematicType: "time-scrubber",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -512,7 +513,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     schematicType: "code-block",
     dependencies: ["shiki", "lucide-react"],
     registryDependencies: ["button"],
-    isNew: true,
+    isNew: false,
     files: [
       {
         path: "ui/code-block/code-block.tsx",
@@ -540,7 +541,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "data-display",
     schematic: MapSchematic,
     schematicType: "map",
-    isNew: true,
+    isNew: false,
     dependencies: ["maplibre-gl", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -560,7 +561,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "text",
     schematic: TextHoverEffectSchematic,
     schematicType: "text-hover-effect",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion"],
     registryDependencies: [],
     files: [
@@ -580,7 +581,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "background",
     schematic: BackgroundGradientCursorSchematic,
     schematicType: "background-gradient-cursor",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -600,7 +601,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "card",
     schematic: SpotlightCardSchematic,
     schematicType: "spotlight-card",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -620,7 +621,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "card",
     schematic: BorderGlowSchematic,
     schematicType: "border-glow",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -640,7 +641,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "text",
     schematic: UnderlineToBackgroundSchematic,
     schematicType: "underline-to-background",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion"],
     registryDependencies: [],
     files: [
@@ -660,7 +661,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "text",
     schematic: UnderlineAnimationSchematic,
     schematicType: "underline-animation",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion"],
     registryDependencies: [],
     files: [
@@ -680,7 +681,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "text",
     schematic: Letter3DSwapSchematic,
     schematicType: "letter-3d-swap",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion"],
     registryDependencies: [],
     files: [
@@ -700,7 +701,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "text",
     schematic: TypingTextSchematic,
     schematicType: "typing-text",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion"],
     registryDependencies: [],
     files: [
@@ -720,7 +721,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "text",
     schematic: SwooshTextSchematic,
     schematicType: "swoosh-text",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -740,7 +741,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "text",
     schematic: PluckedTextSchematic,
     schematicType: "plucked-text",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -760,7 +761,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "text",
     schematic: CradleTextSchematic,
     schematicType: "cradle-text",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -780,7 +781,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: ElasticSliderSchematic,
     schematicType: "elastic-slider",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion"],
     registryDependencies: [],
     files: [
@@ -805,7 +806,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "button",
     schematic: CornerButtonSchematic,
     schematicType: "corner-button",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -825,7 +826,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "text",
     schematic: SpotlightTextSchematic,
     schematicType: "spotlight-text",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -1406,7 +1407,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     schematic: SlideToUnlockSchematic,
     schematicType: "slide-to-unlock",
     aliases: ["slide-to-confirm"],
-    isNew: true,
+    isNew: false,
     dependencies: ["motion"],
     registryDependencies: [],
     files: [
@@ -1474,6 +1475,26 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
         path: "animated/macos-toast/toast.tsx",
         type: "registry:component",
         target: "components/macos-toast/toast.tsx",
+      },
+    ],
+  },
+  {
+    name: "sidebar-toggle",
+    title: "Sidebar Toggle",
+    description:
+      "Animated sidebar toggle button with five spring-physics concepts: skeleton menu lines, floating island detach, content area reflow, elastic resizable sash, and directional arrow.",
+    type: "registry:component",
+    category: "interactive",
+    schematic: SidebarToggleSchematic,
+    schematicType: "sidebar-toggle",
+    isNew: true,
+    dependencies: ["motion"],
+    registryDependencies: [],
+    files: [
+      {
+        path: "animated/sidebar-toggle.tsx",
+        type: "registry:component",
+        target: "components/sidebar-toggle.tsx",
       },
     ],
   },

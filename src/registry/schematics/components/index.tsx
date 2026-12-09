@@ -22,6 +22,7 @@ import { ScrollAreaSchematic } from "./scroll-area-schematic"
 import { DrawerSchematic } from "./drawer-schematic"
 import { ElasticSliderSchematic } from "./elastic-slider-schematic"
 import { SheetSchematic } from "./sheet-schematic"
+import { SidebarToggleSchematic } from "./sidebar-toggle-schematic"
 import { TabsSchematic } from "./tabs-schematic"
 import { TooltipSchematic } from "./tooltip-schematic"
 import { InputGroupSchematic } from "./input-group-schematic"
@@ -74,6 +75,7 @@ export * from "./plucked-text-schematic"
 export * from "./popover-schematic"
 export * from "./scroll-area-schematic"
 export * from "./sheet-schematic"
+export * from "./sidebar-toggle-schematic"
 export * from "./tabs-schematic"
 export * from "./tooltip-schematic"
 export * from "./input-group-schematic"
@@ -169,6 +171,7 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   "cradle-text": CradleTextSchematic,
   "elastic-slider": ElasticSliderSchematic,
   "corner-button": CornerButtonSchematic,
+  "sidebar-toggle": SidebarToggleSchematic,
   "slide-to-unlock": SlideToUnlockSchematic,
   "macos-toast": MacOSToastSchematic,
 }

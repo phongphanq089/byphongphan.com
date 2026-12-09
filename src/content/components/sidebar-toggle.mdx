@@ -1,0 +1,89 @@
+---
+title: Sidebar Toggle
+description: Animated sidebar toggle button with five spring-physics SVG concepts including skeleton lines, floating island, content reflow, elastic sash, and directional arrow.
+component: true
+badge: motion
+---
+
+<ComponentPreview name="sidebar-toggle-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="sidebar-toggle" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Install dependencies:</Step>
+      <CodeBlockCommand command="npm install motion clsx tailwind-merge" />
+      <Step>Copy and paste the component into your project:</Step>
+      <ComponentSource name="sidebar-toggle" title="components/sidebar-toggle.tsx" />
+      <Step>Update the import paths to match your project directory structure.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Variants
+
+- **`skeleton-lines`** — Staggered menu lines inside the sidebar slide out when open and collapse smoothly on close.
+- **`floating-island`** — Bento/Arc-inspired floating panel that detaches inward when open and snaps flush to the left frame edge when closed.
+- **`content-reflow`** — Animates both the sidebar and adjacent content lines expanding to fill the reclaimed space when collapsed.
+- **`elastic-sash`** — IDE splitter aesthetic with a hover-revealed grabber pill and squash-and-stretch spring tap physics.
+- **`directional-arrow`** — Clean directional arrow that rotates 180° and nudges toward the collapse/expand direction on hover.
+
+---
+
+## Usage
+
+### Uncontrolled
+
+```tsx
+import { SidebarToggle } from "@/components/sidebar-toggle"
+
+export function Example() {
+  return <SidebarToggle variant="skeleton-lines" defaultOpen />
+}
+```
+
+### Controlled
+
+```tsx
+import { useState } from "react"
+
+import { SidebarToggle } from "@/components/sidebar-toggle"
+
+export function ControlledExample() {
+  const [open, setOpen] = useState(true)
+
+  return (
+    <SidebarToggle
+      variant="directional-arrow"
+      size="md"
+      open={open}
+      onOpenChange={setOpen}
+    />
+  )
+}
+```
+
+---
+
+## Props
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"skeleton-lines" \| "floating-island" \| "content-reflow" \| "elastic-sash" \| "directional-arrow"` | `"skeleton-lines"` | Visual animation style of the sidebar toggle icon. |
+| `open` | `boolean` | `undefined` | Controlled open state of the sidebar. |
+| `defaultOpen` | `boolean` | `true` | Initial open state when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | `undefined` | Callback fired when the toggle state changes. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Button size preset (`size-9`, `size-10`, `size-11`, `size-20`). |
+| `className` | `string` | `undefined` | Additional CSS classes applied to the button element. |

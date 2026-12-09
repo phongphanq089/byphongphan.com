@@ -19,7 +19,7 @@ export const REGISTRY_BLOCKS: RegistryItem[] = [
     category: "404-page",
     schematic: NotFound01Schematic,
     schematicType: "not-found-01",
-    isNew: true,
+    isNew: false,
     dependencies: ["lucide-react"],
     registryDependencies: ["button"],
     files: [
@@ -79,7 +79,7 @@ export const REGISTRY_BLOCKS: RegistryItem[] = [
     category: "404-page",
     schematic: NotFound02Schematic,
     schematicType: "not-found-02",
-    isNew: true,
+    isNew: false,
     dependencies: [
       "matter-js",
       "poly-decomp",
@@ -109,7 +109,7 @@ export const REGISTRY_BLOCKS: RegistryItem[] = [
     category: "404-page",
     schematic: NotFound03Schematic,
     schematicType: "not-found-03",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion", "lucide-react"],
     registryDependencies: ["button"],
     files: [
@@ -134,7 +134,7 @@ export const REGISTRY_BLOCKS: RegistryItem[] = [
     category: "404-page",
     schematic: NotFound04Schematic,
     schematicType: "not-found-04",
-    isNew: true,
+    isNew: false,
     dependencies: ["lucide-react"],
     registryDependencies: ["button"],
     files: [
@@ -159,7 +159,7 @@ export const REGISTRY_BLOCKS: RegistryItem[] = [
     category: "auth",
     schematic: Login01Schematic,
     schematicType: "login-01",
-    isNew: true,
+    isNew: false,
     dependencies: ["lucide-react"],
     registryDependencies: ["button", "input", "label"],
     files: [
@@ -184,7 +184,7 @@ export const REGISTRY_BLOCKS: RegistryItem[] = [
     category: "marketing",
     schematic: StatsCards01Schematic,
     schematicType: "stats-cards-01",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion"],
     registryDependencies: [],
     files: [
@@ -209,7 +209,7 @@ export const REGISTRY_BLOCKS: RegistryItem[] = [
     category: "marketing",
     schematic: KoiBackgroundSchematic,
     schematicType: "koi-background",
-    isNew: true,
+    isNew: false,
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -249,7 +249,7 @@ export const REGISTRY_BLOCKS: RegistryItem[] = [
     category: "marketing",
     schematic: ArtcraftScroll01Schematic,
     schematicType: "artcraft-scroll-01",
-    isNew: true,
+    isNew: false,
     dependencies: ["motion", "lucide-react"],
     registryDependencies: ["button", "skeleton"],
     files: [
