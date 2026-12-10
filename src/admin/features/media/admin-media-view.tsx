@@ -4,7 +4,14 @@ import {
   type SortingState,
   useTable,
 } from "@tanstack/react-table"
-import { ExternalLink, Images, Trash2, Upload } from "lucide-react"
+import {
+  ExternalLink,
+  Folder,
+  FolderInput,
+  Images,
+  Trash2,
+  Upload,
+} from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 
 import {
@@ -15,19 +22,27 @@ import {
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
-import { Button } from "@/shared/ui"
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/ui"
 
+import { useMediaLibraryStore } from "../../store/media-library-store"
 import { createMediaColumns } from "./columns"
+import { MediaFoldersDialog } from "./components/media-folders-dialog"
 import { MediaGrid } from "./components/media-grid"
 import { MediaPreviewDialog } from "./components/media-preview-dialog"
 import { MediaStatsStrip } from "./components/media-stats-strip"
 import { MediaToolbar } from "./components/media-toolbar"
 import { MediaUploadDialog } from "./components/media-upload-dialog"
-import { MOCK_MEDIA_ASSETS } from "./mock-data"
 import { mediaTableFeatures } from "./table-config"
 import type {
   AdminMediaAsset,
   MediaFilterState,
+  MediaFolder,
   MediaTab,
   MediaViewMode,
 } from "./types"
@@ -39,7 +54,20 @@ const INITIAL_FILTERS: MediaFilterState = {
 }
 
 export function AdminMediaView() {
-  const [assets, setAssets] = useState<AdminMediaAsset[]>(MOCK_MEDIA_ASSETS)
+  const assets = useMediaLibraryStore((state) => state.assets)
+  const folders = useMediaLibraryStore((state) => state.folders)
+  const addAssets = useMediaLibraryStore((state) => state.addAssets)
+  const updateAssetMetadata = useMediaLibraryStore(
+    (state) => state.updateAssetMetadata
+  )
+  const removeAsset = useMediaLibraryStore((state) => state.removeAsset)
+  const removeAssets = useMediaLibraryStore((state) => state.removeAssets)
+  const moveAssetsToFolder = useMediaLibraryStore(
+    (state) => state.moveAssetsToFolder
+  )
+  const createFolder = useMediaLibraryStore((state) => state.createFolder)
+  const renameFolder = useMediaLibraryStore((state) => state.renameFolder)
+  const deleteFolder = useMediaLibraryStore((state) => state.deleteFolder)
   const [filters, setFilters] = useState<MediaFilterState>(INITIAL_FILTERS)
   const [viewMode, setViewMode] = useState<MediaViewMode>("grid")
   const [sorting, setSorting] = useState<SortingState>([])
@@ -50,6 +78,7 @@ export function AdminMediaView() {
   })
 
   const [uploadOpen, setUploadOpen] = useState(false)
+  const [manageFoldersOpen, setManageFoldersOpen] = useState(false)
   const [inspectingAsset, setInspectingAsset] =
     useState<AdminMediaAsset | null>(null)
 
@@ -64,6 +93,14 @@ export function AdminMediaView() {
     }),
     [assets]
   )
+
+  const folderCounts = useMemo<Record<string, number>>(() => {
+    const counts: Record<string, number> = {}
+    for (const item of assets) {
+      counts[item.folder] = (counts[item.folder] ?? 0) + 1
+    }
+    return counts
+  }, [assets])
 
   const filteredAssets = useMemo(() => {
     const q = filters.search.trim().toLowerCase()
@@ -109,14 +146,14 @@ export function AdminMediaView() {
       })
       if (!ok) return
 
-      setAssets((prev) => prev.filter((item) => item.id !== asset.id))
+      removeAsset(asset.id)
       setRowSelection((prev) => {
         const next = { ...prev }
         delete next[asset.id]
         return next
       })
     },
-    [confirm]
+    [confirm, removeAsset]
   )
 
   const handleSaveMetadata = useCallback(
@@ -124,25 +161,51 @@ export function AdminMediaView() {
       id: string,
       updates: Pick<AdminMediaAsset, "name" | "altText" | "folder">
     ) => {
-      setAssets((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
-      )
+      updateAssetMetadata(id, updates)
     },
-    []
+    [updateAssetMetadata]
   )
 
-  const handleUploadAssets = useCallback((uploaded: AdminMediaAsset[]) => {
-    setAssets((prev) => [...uploaded, ...prev])
-    setPagination((prev) => ({ ...prev, pageIndex: 0 }))
-  }, [])
+  const handleUploadAssets = useCallback(
+    (uploaded: AdminMediaAsset[]) => {
+      addAssets(uploaded)
+      setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    },
+    [addAssets]
+  )
+
+  const handleCreateFolder = useCallback(
+    (name: string): MediaFolder | null => {
+      return createFolder(name)
+    },
+    [createFolder]
+  )
+
+  const handleRenameFolder = useCallback(
+    (id: MediaFolder, name: string) => {
+      renameFolder(id, name)
+    },
+    [renameFolder]
+  )
+
+  const handleDeleteFolder = useCallback(
+    (id: MediaFolder, reassignToId?: MediaFolder) => {
+      deleteFolder(id, reassignToId)
+      setFilters((prev) =>
+        prev.folder === id ? { ...prev, folder: "all" } : prev
+      )
+    },
+    [deleteFolder]
+  )
 
   const columns = useMemo(
     () =>
       createMediaColumns({
+        folders,
         onInspect: setInspectingAsset,
         onDelete: (asset) => void handleDeleteAsset(asset),
       }),
-    [handleDeleteAsset]
+    [folders, handleDeleteAsset]
   )
 
   const table = useTable({
@@ -178,8 +241,13 @@ export function AdminMediaView() {
     })
     if (!ok) return
 
-    const idSet = new Set(selectedIds)
-    setAssets((prev) => prev.filter((item) => !idSet.has(item.id)))
+    removeAssets(selectedIds)
+    setRowSelection({})
+  }
+
+  const handleBulkMoveToFolder = (targetFolderId: MediaFolder) => {
+    if (selectedIds.length === 0) return
+    moveAssetsToFolder(selectedIds, targetFolderId)
     setRowSelection({})
   }
 
@@ -226,6 +294,9 @@ export function AdminMediaView() {
           filters={filters}
           viewMode={viewMode}
           counts={tabCounts}
+          folders={folders}
+          folderCounts={folderCounts}
+          totalAssetsCount={assets.length}
           isAllPageSelected={table.getIsAllPageRowsSelected()}
           isSomePageSelected={table.getIsSomePageRowsSelected()}
           onToggleSelectAllPage={() =>
@@ -233,6 +304,8 @@ export function AdminMediaView() {
           }
           onFiltersChange={handleFiltersChange}
           onViewModeChange={setViewMode}
+          onCreateFolder={handleCreateFolder}
+          onOpenManageFolders={() => setManageFoldersOpen(true)}
           onReset={handleResetFilters}
         />
 
@@ -265,6 +338,7 @@ export function AdminMediaView() {
           ) : viewMode === "grid" ? (
             <MediaGrid
               assets={paginatedAssets}
+              folders={folders}
               isRowSelected={(id) => Boolean(rowSelection[id])}
               onToggleSelect={(id) =>
                 setRowSelection((prev) => {
@@ -293,16 +367,46 @@ export function AdminMediaView() {
             singularLabel="asset"
             pluralLabel="assets"
             bulkActions={
-              <Button
-                type="button"
-                variant="destructive"
-                size="sm"
-                className="h-7 gap-1.5 px-2.5 text-xs"
-                onClick={() => void handleBulkDelete()}
-              >
-                <Trash2 className="size-3.5" />
-                <span>Delete Selected</span>
-              </Button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 gap-1.5 px-2.5 text-xs"
+                      />
+                    }
+                  >
+                    <FolderInput className="size-3.5" />
+                    <span>Move to folder</span>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-44 text-xs">
+                    {folders.map((folder) => (
+                      <DropdownMenuItem
+                        key={folder.id}
+                        className="cursor-pointer"
+                        onClick={() => handleBulkMoveToFolder(folder.id)}
+                      >
+                        <Folder className="size-3.5 text-muted-foreground" />
+                        <span>{folder.name}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="h-7 gap-1.5 px-2.5 text-xs"
+                  onClick={() => void handleBulkDelete()}
+                >
+                  <Trash2 className="size-3.5" />
+                  <span>Delete Selected</span>
+                </Button>
+              </div>
             }
           />
         )}
@@ -310,17 +414,32 @@ export function AdminMediaView() {
 
       <MediaUploadDialog
         open={uploadOpen}
+        folders={folders}
+        defaultFolder={filters.folder !== "all" ? filters.folder : undefined}
         onOpenChange={setUploadOpen}
         onUpload={handleUploadAssets}
       />
 
       <MediaPreviewDialog
         asset={inspectingAsset}
+        folders={folders}
         onOpenChange={(open) => {
           if (!open) setInspectingAsset(null)
         }}
         onSaveMetadata={handleSaveMetadata}
         onDelete={(asset) => void handleDeleteAsset(asset)}
+      />
+
+      <MediaFoldersDialog
+        open={manageFoldersOpen}
+        onOpenChange={setManageFoldersOpen}
+        folders={folders}
+        folderCounts={folderCounts}
+        onCreateFolder={(name) => {
+          handleCreateFolder(name)
+        }}
+        onRenameFolder={handleRenameFolder}
+        onDeleteFolder={handleDeleteFolder}
       />
 
       <ConfirmDialog />

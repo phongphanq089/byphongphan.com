@@ -1,35 +1,40 @@
-import { FolderOpen, RotateCcw, Search, X } from "lucide-react"
+import {
+  Check,
+  Folder,
+  FolderCog,
+  FolderOpen,
+  FolderPlus,
+  RotateCcw,
+  Search,
+  X,
+} from "lucide-react"
+import { useState } from "react"
 
 import { AdminViewModeToggle } from "@/admin"
-import {
-  Badge,
-  Button,
-  Checkbox,
-  Input,
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui"
+import { Badge, Button, Checkbox, Input } from "@/shared/ui"
 
 import type {
+  AdminMediaFolder,
   MediaFilterState,
   MediaFolder,
   MediaTab,
   MediaViewMode,
 } from "../types"
-import { MEDIA_FOLDER_LABELS } from "../utils"
 
 interface MediaToolbarProps {
   filters: MediaFilterState
   viewMode: MediaViewMode
   counts: Record<MediaTab, number>
+  folders: AdminMediaFolder[]
+  folderCounts: Record<string, number>
+  totalAssetsCount: number
   isAllPageSelected: boolean
   isSomePageSelected: boolean
   onToggleSelectAllPage: () => void
   onFiltersChange: (next: MediaFilterState) => void
   onViewModeChange: (mode: MediaViewMode) => void
+  onCreateFolder: (name: string) => MediaFolder | null
+  onOpenManageFolders: () => void
   onReset: () => void
 }
 
@@ -44,15 +49,34 @@ export function MediaToolbar({
   filters,
   viewMode,
   counts,
+  folders,
+  folderCounts,
+  totalAssetsCount,
   isAllPageSelected,
   isSomePageSelected,
   onToggleSelectAllPage,
   onFiltersChange,
   onViewModeChange,
+  onCreateFolder,
+  onOpenManageFolders,
   onReset,
 }: MediaToolbarProps) {
+  const [isAddingFolder, setIsAddingFolder] = useState(false)
+  const [newFolderName, setNewFolderName] = useState("")
+
   const hasActiveFilters =
     filters.search.trim().length > 0 || filters.folder !== "all"
+
+  const handleQuickCreateFolder = () => {
+    const trimmed = newFolderName.trim()
+    if (!trimmed) return
+    const createdId = onCreateFolder(trimmed)
+    setNewFolderName("")
+    setIsAddingFolder(false)
+    if (createdId) {
+      onFiltersChange({ ...filters, folder: createdId })
+    }
+  }
 
   return (
     <div className="flex flex-col gap-3 border-b border-border/70 px-4 py-3.5 sm:px-6">
@@ -122,43 +146,8 @@ export function MediaToolbar({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            value={filters.folder}
-            onValueChange={(val) => {
-              if (val) {
-                onFiltersChange({
-                  ...filters,
-                  folder: val as "all" | MediaFolder,
-                })
-              }
-            }}
-          >
-            <SelectTrigger className="h-9 w-auto min-w-40 text-xs">
-              <SelectValue>
-                <span className="inline-flex items-center gap-1.5">
-                  <FolderOpen className="size-3.5 text-muted-foreground" />
-                  <span>
-                    {filters.folder === "all"
-                      ? "All Folders"
-                      : MEDIA_FOLDER_LABELS[filters.folder]}
-                  </span>
-                </span>
-              </SelectValue>
-            </SelectTrigger>
-            <SelectPopup>
-              <SelectItem value="all">All Folders</SelectItem>
-              {(
-                Object.entries(MEDIA_FOLDER_LABELS) as [MediaFolder, string][]
-              ).map(([folder, label]) => (
-                <SelectItem key={folder} value={folder}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
-
-          {hasActiveFilters && (
+        {hasActiveFilters && (
+          <div className="flex items-center">
             <Button
               type="button"
               variant="ghost"
@@ -169,8 +158,118 @@ export function MediaToolbar({
               <RotateCcw className="size-3.5" />
               <span>Reset</span>
             </Button>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
+
+      {/* Quick Folder Strip */}
+      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+        <Button
+          type="button"
+          variant={filters.folder === "all" ? "secondary" : "outline"}
+          size="sm"
+          onClick={() => onFiltersChange({ ...filters, folder: "all" })}
+          className="h-7 gap-1.5 rounded-full px-2.5 text-[11px]"
+        >
+          <FolderOpen className="size-3 text-muted-foreground" />
+          <span>All Folders</span>
+          <Badge
+            variant={filters.folder === "all" ? "outline" : "secondary"}
+            className="h-4 min-w-4 px-1 text-[10px] tabular-nums"
+          >
+            {totalAssetsCount}
+          </Badge>
+        </Button>
+
+        {folders.map((folder) => {
+          const isActive = filters.folder === folder.id
+          return (
+            <Button
+              key={folder.id}
+              type="button"
+              variant={isActive ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => onFiltersChange({ ...filters, folder: folder.id })}
+              className="h-7 gap-1.5 rounded-full px-2.5 text-[11px]"
+            >
+              <Folder className="size-3 text-muted-foreground" />
+              <span>{folder.name}</span>
+              <Badge
+                variant={isActive ? "outline" : "secondary"}
+                className="h-4 min-w-4 px-1 text-[10px] tabular-nums"
+              >
+                {folderCounts[folder.id] ?? 0}
+              </Badge>
+            </Button>
+          )
+        })}
+
+        {isAddingFolder ? (
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background py-0.5 pr-1 pl-2.5">
+            <Input
+              value={newFolderName}
+              onChange={(e) => setNewFolderName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  handleQuickCreateFolder()
+                } else if (e.key === "Escape") {
+                  setIsAddingFolder(false)
+                  setNewFolderName("")
+                }
+              }}
+              placeholder="Folder name..."
+              autoFocus
+              className="h-6 w-28 border-0 bg-transparent p-0 text-[11px] shadow-none focus-visible:ring-0"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              disabled={!newFolderName.trim()}
+              onClick={handleQuickCreateFolder}
+              aria-label="Create folder"
+              className="size-5 rounded-full text-emerald-600 hover:text-emerald-700"
+            >
+              <Check className="size-3" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => {
+                setIsAddingFolder(false)
+                setNewFolderName("")
+              }}
+              aria-label="Cancel new folder"
+              className="size-5 rounded-full text-muted-foreground"
+            >
+              <X className="size-3" />
+            </Button>
+          </div>
+        ) : (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsAddingFolder(true)}
+            className="h-7 gap-1 rounded-full border border-dashed border-border/80 px-2.5 text-[11px] text-muted-foreground hover:text-foreground"
+          >
+            <FolderPlus className="size-3" />
+            <span>New Folder</span>
+          </Button>
+        )}
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onOpenManageFolders}
+          className="ml-auto h-7 gap-1.5 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+        >
+          <FolderCog className="size-3.5" />
+          <span>Manage</span>
+        </Button>
       </div>
     </div>
   )

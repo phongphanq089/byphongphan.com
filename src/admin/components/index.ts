@@ -18,6 +18,10 @@ export {
   AdminImageUploadField,
   type AdminImageUploadFieldProps,
 } from "./admin-image-upload-field"
+export {
+  AdminMediaPickerDialog,
+  type AdminMediaPickerDialogProps,
+} from "./admin-media-picker-dialog"
 export { AdminMediaThumbnail } from "./admin-media-thumbnail"
 export {
   AdminPageHeader,

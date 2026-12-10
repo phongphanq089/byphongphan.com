@@ -2,7 +2,12 @@ import type { AdminViewMode } from "@/admin"
 
 export type MediaKind = "image" | "video" | "audio"
 
-export type MediaFolder = "blog" | "og-icons" | "projects" | "videos" | "audio"
+export type MediaFolder = string
+
+export interface AdminMediaFolder {
+  id: MediaFolder
+  name: string
+}
 
 export type MediaTab = "all" | MediaKind
 

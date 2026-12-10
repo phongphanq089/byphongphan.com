@@ -17,12 +17,19 @@ import {
   SelectValue,
 } from "@/shared/ui"
 
-import type { AdminMediaAsset, MediaFolder, MediaKind } from "../types"
-import { formatFileSize, MEDIA_FOLDER_LABELS } from "../utils"
+import type {
+  AdminMediaAsset,
+  AdminMediaFolder,
+  MediaFolder,
+  MediaKind,
+} from "../types"
+import { formatFileSize, getMediaFolderLabel } from "../utils"
 import { MediaKindBadge } from "./media-kind-badge"
 
 interface MediaUploadDialogProps {
   open: boolean
+  folders: AdminMediaFolder[]
+  defaultFolder?: MediaFolder
   onOpenChange: (open: boolean) => void
   onUpload: (assets: AdminMediaAsset[]) => void
 }
@@ -49,11 +56,18 @@ function formatAssetTitle(fileName: string): string {
 
 export function MediaUploadDialog({
   open,
+  folders,
+  defaultFolder,
   onOpenChange,
   onUpload,
 }: MediaUploadDialogProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [folder, setFolder] = useState<MediaFolder>("blog")
+  const fallbackFolder = defaultFolder ?? folders[0]?.id ?? "blog"
+  const [selectedFolder, setSelectedFolder] =
+    useState<MediaFolder>(fallbackFolder)
+  const folder = folders.some((item) => item.id === selectedFolder)
+    ? selectedFolder
+    : fallbackFolder
   const [stagedFiles, setStagedFiles] = useState<StagedFile[]>([])
   const [isDragging, setIsDragging] = useState(false)
 
@@ -113,6 +127,9 @@ export function MediaUploadDialog({
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
+        if (nextOpen && defaultFolder) {
+          setSelectedFolder(defaultFolder)
+        }
         if (!nextOpen) setStagedFiles([])
         onOpenChange(nextOpen)
       }}
@@ -131,18 +148,18 @@ export function MediaUploadDialog({
             <Select
               value={folder}
               onValueChange={(val) => {
-                if (val) setFolder(val as MediaFolder)
+                if (val) setSelectedFolder(val as MediaFolder)
               }}
             >
               <SelectTrigger className="h-9 w-full text-xs">
-                <SelectValue>{MEDIA_FOLDER_LABELS[folder]}</SelectValue>
+                <SelectValue>
+                  {getMediaFolderLabel(folders, folder)}
+                </SelectValue>
               </SelectTrigger>
               <SelectPopup>
-                {(
-                  Object.entries(MEDIA_FOLDER_LABELS) as [MediaFolder, string][]
-                ).map(([key, label]) => (
-                  <SelectItem key={key} value={key}>
-                    {label}
+                {folders.map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {item.name}
                   </SelectItem>
                 ))}
               </SelectPopup>

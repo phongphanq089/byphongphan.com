@@ -1,6 +1,7 @@
-import { X } from "lucide-react"
+import { Images, X } from "lucide-react"
+import { useState } from "react"
 
-import { AdminMediaThumbnail } from "@/admin"
+import { AdminMediaPickerDialog, AdminMediaThumbnail } from "@/admin"
 import { Button, Input, Label } from "@/shared/ui"
 
 interface PostEditorCoverSectionProps {
@@ -18,13 +19,22 @@ export function PostEditorCoverSection({
   onCoverImageChange,
   onCoverImageAltChange,
 }: PostEditorCoverSectionProps) {
+  const [pickerOpen, setPickerOpen] = useState(false)
+
   return (
     <div className="space-y-3.5 rounded-xl border border-border/70 bg-muted/20 p-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-foreground">Cover Image</span>
-        <span className="font-mono text-[10px] text-muted-foreground">
-          16:9 · posts.coverImage
-        </span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setPickerOpen(true)}
+          className="h-7 gap-1.5 px-2.5 text-[11px]"
+        >
+          <Images className="size-3" />
+          <span>Choose from Media</span>
+        </Button>
       </div>
 
       <AdminMediaThumbnail
@@ -74,6 +84,20 @@ export function PostEditorCoverSection({
           className="text-xs"
         />
       </div>
+
+      <AdminMediaPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        value={coverImage}
+        allowedKinds={["image"]}
+        defaultFolder="blog"
+        onSelect={(asset) => {
+          onCoverImageChange(asset.url)
+          if (!coverImageAlt.trim() && asset.altText) {
+            onCoverImageAltChange(asset.altText)
+          }
+        }}
+      />
     </div>
   )
 }

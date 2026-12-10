@@ -3,13 +3,14 @@ import { Music, Play } from "lucide-react"
 import { AdminMediaThumbnail } from "@/admin"
 import { Badge, Checkbox } from "@/shared/ui"
 
-import type { AdminMediaAsset } from "../types"
-import { formatDuration, formatFileSize, MEDIA_FOLDER_LABELS } from "../utils"
+import type { AdminMediaAsset, AdminMediaFolder } from "../types"
+import { formatDuration, formatFileSize, getMediaFolderLabel } from "../utils"
 import { MediaActionsMenu } from "./media-actions-menu"
 import { MediaKindBadge } from "./media-kind-badge"
 
 interface MediaGridProps {
   assets: AdminMediaAsset[]
+  folders: AdminMediaFolder[]
   isRowSelected: (id: string) => boolean
   onToggleSelect: (id: string) => void
   onInspect: (asset: AdminMediaAsset) => void
@@ -22,6 +23,7 @@ const AUDIO_WAVEFORM_HEIGHTS = [
 
 export function MediaGrid({
   assets,
+  folders,
   isRowSelected,
   onToggleSelect,
   onInspect,
@@ -139,7 +141,7 @@ export function MediaGrid({
 
               <div className="flex items-center justify-between gap-2 pt-1 text-[11px] text-muted-foreground">
                 <Badge variant="outline" className="text-[10px] font-normal">
-                  {MEDIA_FOLDER_LABELS[asset.folder]}
+                  {getMediaFolderLabel(folders, asset.folder)}
                 </Badge>
 
                 <span className="font-mono tabular-nums">

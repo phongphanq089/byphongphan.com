@@ -20,12 +20,13 @@ import {
   Textarea,
 } from "@/shared/ui"
 
-import type { AdminMediaAsset, MediaFolder } from "../types"
-import { formatDuration, formatFileSize, MEDIA_FOLDER_LABELS } from "../utils"
+import type { AdminMediaAsset, AdminMediaFolder, MediaFolder } from "../types"
+import { formatDuration, formatFileSize, getMediaFolderLabel } from "../utils"
 import { MediaKindBadge } from "./media-kind-badge"
 
 interface MediaPreviewDialogProps {
   asset: AdminMediaAsset | null
+  folders: AdminMediaFolder[]
   onOpenChange: (open: boolean) => void
   onSaveMetadata: (
     id: string,
@@ -36,6 +37,7 @@ interface MediaPreviewDialogProps {
 
 export function MediaPreviewDialog({
   asset,
+  folders,
   onOpenChange,
   onSaveMetadata,
   onDelete,
@@ -46,6 +48,7 @@ export function MediaPreviewDialog({
         <MediaPreviewDialogContent
           key={asset.id}
           asset={asset}
+          folders={folders}
           onOpenChange={onOpenChange}
           onSaveMetadata={onSaveMetadata}
           onDelete={onDelete}
@@ -57,6 +60,7 @@ export function MediaPreviewDialog({
 
 function MediaPreviewDialogContent({
   asset,
+  folders,
   onOpenChange,
   onSaveMetadata,
   onDelete,
@@ -191,17 +195,14 @@ function MediaPreviewDialogContent({
                 }}
               >
                 <SelectTrigger className="h-9 w-full text-xs">
-                  <SelectValue>{MEDIA_FOLDER_LABELS[folder]}</SelectValue>
+                  <SelectValue>
+                    {getMediaFolderLabel(folders, folder)}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectPopup>
-                  {(
-                    Object.entries(MEDIA_FOLDER_LABELS) as [
-                      MediaFolder,
-                      string,
-                    ][]
-                  ).map(([key, label]) => (
-                    <SelectItem key={key} value={key}>
-                      {label}
+                  {folders.map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.name}
                     </SelectItem>
                   ))}
                 </SelectPopup>
