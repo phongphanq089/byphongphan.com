@@ -582,34 +582,57 @@ export function useFileUpload(options: UseFileUploadOptions = {}) {
   )
 
   const getDropzoneProps = useCallback(
-    (props?: React.HTMLAttributes<HTMLElement>) => ({
-      ...props,
-      onClick: (event: React.MouseEvent<HTMLElement>) => {
-        openFileDialog()
-        props?.onClick?.(event)
-      },
-      onDragOver: (event: React.DragEvent<HTMLElement>) => {
-        event.preventDefault()
-        event.stopPropagation()
-        if (!isDragging) setIsDragging(true)
-        props?.onDragOver?.(event)
-      },
-      onDragLeave: (event: React.DragEvent<HTMLElement>) => {
-        event.preventDefault()
-        event.stopPropagation()
-        setIsDragging(false)
-        props?.onDragLeave?.(event)
-      },
-      onDrop: (event: React.DragEvent<HTMLElement>) => {
-        event.preventDefault()
-        event.stopPropagation()
-        setIsDragging(false)
-        if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
-          addFiles(event.dataTransfer.files)
-        }
-        props?.onDrop?.(event)
-      },
-    }),
+    (
+      props?: React.HTMLAttributes<HTMLElement> & {
+        /** Whether clicking the dropzone opens the file picker. @default true */
+        clickable?: boolean
+      }
+    ) => {
+      const { clickable = true, onClick, ...restProps } = props ?? {}
+      return {
+        ...restProps,
+        ...(clickable
+          ? {
+              onClick: (event: React.MouseEvent<HTMLElement>) => {
+                const target = event.target as HTMLElement | null
+                const nestedInteractive = target?.closest(
+                  "button, a, input, select, textarea, [role='button']"
+                )
+                if (
+                  !nestedInteractive ||
+                  nestedInteractive === event.currentTarget
+                ) {
+                  openFileDialog()
+                }
+                onClick?.(event)
+              },
+            }
+          : onClick
+            ? { onClick }
+            : {}),
+        onDragOver: (event: React.DragEvent<HTMLElement>) => {
+          event.preventDefault()
+          event.stopPropagation()
+          if (!isDragging) setIsDragging(true)
+          restProps.onDragOver?.(event)
+        },
+        onDragLeave: (event: React.DragEvent<HTMLElement>) => {
+          event.preventDefault()
+          event.stopPropagation()
+          setIsDragging(false)
+          restProps.onDragLeave?.(event)
+        },
+        onDrop: (event: React.DragEvent<HTMLElement>) => {
+          event.preventDefault()
+          event.stopPropagation()
+          setIsDragging(false)
+          if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
+            addFiles(event.dataTransfer.files)
+          }
+          restProps.onDrop?.(event)
+        },
+      }
+    },
     [addFiles, isDragging, openFileDialog]
   )
 

@@ -1506,6 +1506,11 @@
           "target": "components/file-upload/utils.ts"
         },
         {
+          "path": "src/registry/animated/file-upload/card-matrix-sweep.tsx",
+          "type": "registry:component",
+          "target": "components/file-upload/card-matrix-sweep.tsx"
+        },
+        {
           "path": "src/registry/animated/file-upload/dot-matrix-progress.tsx",
           "type": "registry:component",
           "target": "components/file-upload/dot-matrix-progress.tsx"

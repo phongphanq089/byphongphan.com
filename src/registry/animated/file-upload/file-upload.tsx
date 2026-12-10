@@ -8,15 +8,17 @@ import {
   X,
 } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
 
+import { CardMatrixSweep } from "./card-matrix-sweep"
 import { DotMatrixProgress } from "./dot-matrix-progress"
 import { FileStatusBadge, FileTypeIcon } from "./file-icon"
 import type {
   SampleFileInput,
   UploadFileItem,
+  UploadFileStatus,
   UseFileUploadOptions,
 } from "./types"
 import { useFileUpload, type UseFileUploadReturn } from "./use-file-upload"
@@ -53,9 +55,13 @@ export function FileUpload({
   const [isDragging, setIsDragging] = useState(false)
   const [isShaking, setIsShaking] = useState(false)
   const [gulp, setGulp] = useState(false)
+  const [sweepingIds, setSweepingIds] = useState<Record<string, boolean>>({})
+  const [scrollMask, setScrollMask] = useState({ top: false, bottom: false })
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const listRef = useRef<HTMLDivElement | null>(null)
   const shakeTimerRef = useRef<number | null>(null)
+  const prevStatusRef = useRef<Record<string, UploadFileStatus>>({})
   const reducedMotion = useReducedMotion() ?? false
 
   const internalController = useFileUpload({
@@ -99,6 +105,52 @@ export function FileUpload({
     if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current)
     shakeTimerRef.current = window.setTimeout(() => setIsShaking(false), 400)
   }, [errors])
+
+  useEffect(() => {
+    const nextSweeps: string[] = []
+    const nextMap: Record<string, UploadFileStatus> = {}
+
+    for (const item of queue) {
+      nextMap[item.id] = item.status
+      const prev = prevStatusRef.current[item.id]
+      if (
+        item.status === "done" &&
+        !item.restored &&
+        (prev === "uploading" || prev === "processing")
+      ) {
+        nextSweeps.push(item.id)
+      }
+    }
+
+    prevStatusRef.current = nextMap
+
+    if (nextSweeps.length > 0 && !reducedMotion) {
+      setSweepingIds((prev) => {
+        const updated = { ...prev }
+        for (const id of nextSweeps) updated[id] = true
+        return updated
+      })
+    }
+  }, [queue, reducedMotion])
+
+  const updateScrollMask = useCallback(() => {
+    const el = listRef.current
+    if (!el) return
+    const top = el.scrollTop > 4
+    const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 4
+    setScrollMask((prev) =>
+      prev.top === top && prev.bottom === bottom ? prev : { top, bottom }
+    )
+  }, [])
+
+  useEffect(() => {
+    updateScrollMask()
+    const el = listRef.current
+    if (!el) return
+    const observer = new ResizeObserver(updateScrollMask)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [queue.length, sweepingIds, updateScrollMask])
 
   useEffect(() => {
     return () => {
@@ -255,24 +307,26 @@ export function FileUpload({
       </AnimatePresence>
 
       {/* Queue Header */}
-      <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-          <span>
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex min-w-0 items-center gap-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground sm:gap-2">
+          <span className="shrink-0">
             Queue ({stats.total}/{effectiveMaxFiles})
           </span>
           {stats.active > 0 && (
-            <span className="rounded-sm bg-violet-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-violet-500">
-              {stats.active} active · {stats.avgProgress}%
+            <span className="shrink-0 rounded-sm bg-violet-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap text-violet-500 sm:px-2">
+              {stats.active}
+              <span className="hidden sm:inline"> active</span> ·{" "}
+              {stats.avgProgress}%
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {restoreFallback && restoreFallback.length > 0 && (
             <button
               type="button"
               onClick={() => restoreSession(restoreFallback)}
-              className="cursor-pointer rounded-sm border border-border/70 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="shrink-0 cursor-pointer rounded-sm border border-border/70 bg-muted/50 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:px-2.5 sm:py-1 sm:text-[11px]"
             >
               Restore
             </button>
@@ -281,17 +335,31 @@ export function FileUpload({
             <button
               type="button"
               onClick={clearAll}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-sm border border-border/70 bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-500"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-border/70 bg-muted/50 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-500 sm:px-2.5 sm:py-1 sm:text-[11px]"
             >
-              <Trash2 className="size-3" />
-              Clear
+              <Trash2 className="size-2.5 shrink-0 sm:size-3" />
+              <span>Clear</span>
             </button>
           )}
         </div>
       </div>
 
       {/* Queue Items */}
-      <div className="flex max-h-80 flex-col gap-2.5 overflow-y-auto pr-0.5">
+      <div
+        ref={listRef}
+        onScroll={updateScrollMask}
+        style={{
+          maskImage:
+            scrollMask.top && scrollMask.bottom
+              ? "linear-gradient(to bottom, transparent, black 20px, black calc(100% - 24px), transparent)"
+              : scrollMask.bottom
+                ? "linear-gradient(to bottom, black calc(100% - 24px), transparent)"
+                : scrollMask.top
+                  ? "linear-gradient(to bottom, transparent, black 20px, black)"
+                  : undefined,
+        }}
+        className="no-scrollbar flex max-h-80 flex-col gap-2 overflow-y-auto"
+      >
         <AnimatePresence initial={false}>
           {queue.length === 0 ? (
             <motion.div
@@ -307,84 +375,121 @@ export function FileUpload({
               </p>
             </motion.div>
           ) : (
-            queue.map((item) => (
-              <motion.div
-                key={item.id}
-                layout={!reducedMotion}
-                initial={
-                  reducedMotion ? false : { opacity: 0, y: -10, scale: 0.97 }
-                }
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={
-                  reducedMotion ? undefined : { opacity: 0, scale: 0.94, x: 16 }
-                }
-                transition={{ duration: 0.2 }}
-                className="flex flex-col gap-2.5 rounded-xl border border-border/70 bg-card p-3.5 shadow-2xs"
-              >
-                <div className="flex items-start gap-2.5 sm:items-center sm:gap-3">
-                  <FileTypeIcon file={item} size={36} />
+            queue.map((item) => {
+              const isCompact = item.status === "done" && !sweepingIds[item.id]
 
-                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="truncate text-xs font-semibold text-foreground">
-                        {item.name}
-                      </span>
-                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                        {formatBytes(item.size)}
-                      </span>
+              return (
+                <motion.div
+                  key={item.id}
+                  layout={!reducedMotion}
+                  initial={
+                    reducedMotion ? false : { opacity: 0, y: -10, scale: 0.97 }
+                  }
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={
+                    reducedMotion
+                      ? undefined
+                      : { opacity: 0, scale: 0.94, x: 16 }
+                  }
+                  transition={{ duration: 0.2 }}
+                  className={cn(
+                    "relative flex shrink-0 flex-col overflow-hidden rounded-xl border border-border/70 bg-card shadow-2xs transition-[padding] duration-200",
+                    isCompact ? "px-3 py-2.5" : "gap-2.5 p-3.5"
+                  )}
+                >
+                  {sweepingIds[item.id] && (
+                    <CardMatrixSweep
+                      onComplete={() => {
+                        setSweepingIds((prev) => {
+                          if (!prev[item.id]) return prev
+                          const next = { ...prev }
+                          delete next[item.id]
+                          return next
+                        })
+                      }}
+                    />
+                  )}
+                  <div className="flex items-start gap-2.5 sm:items-center sm:gap-3">
+                    <FileTypeIcon file={item} size={isCompact ? 28 : 36} />
+
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="truncate text-xs font-semibold text-foreground">
+                          {item.name}
+                        </span>
+                        <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                          {formatBytes(item.size)}
+                        </span>
+                      </div>
+
+                      <div className="flex shrink-0 items-center">
+                        <FileStatusBadge item={item} />
+                      </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center">
-                      <FileStatusBadge item={item} />
+                    <div className="flex shrink-0 items-center gap-1">
+                      {item.status === "done" && item.serverId && (
+                        <button
+                          type="button"
+                          onClick={() => revertFile(item)}
+                          aria-label={`Revert ${item.name}`}
+                          title="Revert from server"
+                          className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-sm border border-amber-500/30 bg-amber-500/10 px-1.5 text-[10px] font-medium whitespace-nowrap text-amber-600 transition-colors hover:bg-amber-500/20 sm:h-7 sm:px-2 sm:text-[11px] dark:text-amber-400"
+                        >
+                          <Undo2 className="size-2.5 shrink-0 sm:size-3" />
+                          <span>Revert</span>
+                        </button>
+                      )}
+
+                      {item.status === "error" && (
+                        <button
+                          type="button"
+                          onClick={() => retryFile(item.id)}
+                          aria-label={`Retry ${item.name}`}
+                          title="Retry upload"
+                          className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-sm border border-violet-500/30 bg-violet-500/10 px-1.5 text-[10px] font-medium whitespace-nowrap text-violet-600 transition-colors hover:bg-violet-500/20 sm:h-7 sm:px-2 sm:text-[11px] dark:text-violet-400"
+                        >
+                          <RotateCcw className="size-2.5 shrink-0 sm:size-3" />
+                          <span>Retry</span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => removeFile(item.id)}
+                        disabled={item.status === "reverting"}
+                        aria-label={`Remove ${item.name}`}
+                        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-muted/60 text-muted-foreground transition-colors hover:bg-rose-500/15 hover:text-rose-500 disabled:opacity-40 sm:size-7"
+                      >
+                        <X className="size-3 sm:size-3.5" />
+                      </button>
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1">
-                    {item.status === "done" && item.serverId && (
-                      <button
-                        type="button"
-                        onClick={() => revertFile(item)}
-                        aria-label={`Revert ${item.name}`}
-                        title="Revert from server"
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-sm border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-amber-600 transition-colors hover:bg-amber-500/20 dark:text-amber-400"
+                  {/* Dot-Matrix LED Progress Bar (auto-collapses once completed & swept) */}
+                  <AnimatePresence initial={false}>
+                    {!isCompact && (
+                      <motion.div
+                        initial={
+                          reducedMotion ? false : { height: 0, opacity: 0 }
+                        }
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={
+                          reducedMotion ? undefined : { height: 0, opacity: 0 }
+                        }
+                        transition={{ duration: 0.25, ease: "easeOut" }}
+                        className="overflow-hidden"
                       >
-                        <Undo2 className="size-3 shrink-0" />
-                        <span>Revert</span>
-                      </button>
+                        <DotMatrixProgress
+                          progress={item.progress}
+                          status={item.status}
+                        />
+                      </motion.div>
                     )}
-
-                    {item.status === "error" && (
-                      <button
-                        type="button"
-                        onClick={() => retryFile(item.id)}
-                        aria-label={`Retry ${item.name}`}
-                        title="Retry upload"
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-sm border border-violet-500/30 bg-violet-500/10 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-violet-600 transition-colors hover:bg-violet-500/20 dark:text-violet-400"
-                      >
-                        <RotateCcw className="size-3 shrink-0" />
-                        <span>Retry</span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => removeFile(item.id)}
-                      disabled={item.status === "reverting"}
-                      aria-label={`Remove ${item.name}`}
-                      className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-muted/60 text-muted-foreground transition-colors hover:bg-rose-500/15 hover:text-rose-500 disabled:opacity-40"
-                    >
-                      <X className="size-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Dot-Matrix LED Progress Bar */}
-                <DotMatrixProgress
-                  progress={item.progress}
-                  status={item.status}
-                />
-              </motion.div>
-            ))
+                  </AnimatePresence>
+                </motion.div>
+              )
+            })
           )}
         </AnimatePresence>
       </div>
@@ -403,7 +508,7 @@ export function FileUpload({
                 triggerGulp()
                 addSamples([sample])
               }}
-              className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-sm border border-border/70 bg-muted/40 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-foreground transition-colors hover:bg-accent"
+              className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-sm border border-border/70 bg-muted/40 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap text-foreground transition-colors hover:bg-accent sm:px-2.5 sm:py-1 sm:text-[11px]"
             >
               <span
                 className="size-1.5 shrink-0 rounded-xs"
