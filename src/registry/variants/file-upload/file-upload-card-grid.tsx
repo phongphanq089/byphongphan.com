@@ -29,7 +29,7 @@ const INITIAL_CARDS: UploadFileItem[] = [
   },
   {
     id: "card-img",
-    name: "og-image.png",
+    name: "brand-image.png",
     ext: "PNG",
     mime: "image/png",
     size: 1460000,
@@ -37,7 +37,7 @@ const INITIAL_CARDS: UploadFileItem[] = [
     status: "done",
     progress: 100,
     speedMBs: 0,
-    previewUrl: "/og-image.png",
+    previewUrl: "/brand-image.png",
     serverId: "srv_224_png",
   },
   {

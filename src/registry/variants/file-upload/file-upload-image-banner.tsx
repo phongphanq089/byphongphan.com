@@ -16,7 +16,7 @@ import { Button } from "@/registry/ui/button"
 const INITIAL_BANNER: UploadFileItem[] = [
   {
     id: "banner-preview",
-    name: "og-image.png",
+    name: "brand-image.png",
     ext: "PNG",
     mime: "image/png",
     size: 1.4e6,
@@ -24,7 +24,7 @@ const INITIAL_BANNER: UploadFileItem[] = [
     status: "done",
     progress: 100,
     speedMBs: 0,
-    previewUrl: "/og-image.png",
+    previewUrl: "/brand-image.png",
   },
 ]
 
