@@ -1428,7 +1428,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "interactive",
     schematic: MacOSToastSchematic,
     schematicType: "macos-toast",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["lucide-react"],
     registryDependencies: [],
     files: [

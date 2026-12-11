@@ -33,6 +33,7 @@ export interface MacToastReplyConfig {
 
 export interface MacToastOptions {
   id?: string
+  toasterId?: string
   title: ReactNode
   description?: ReactNode
   variant?: MacToastVariant
@@ -71,6 +72,7 @@ export type MacToastRenderFn = (
 
 export interface MacToastRecord {
   id: string
+  toasterId: string
   render: MacToastRenderFn
   duration: number
   remainingMs: number
@@ -83,6 +85,7 @@ export interface MacToastRecord {
 
 export interface MacToastCustomOptions {
   id?: string
+  toasterId?: string
   duration?: number
 }
 
@@ -92,6 +95,7 @@ export type MacToastPromiseStep = Omit<
 >
 
 export interface MacToastPromiseMessages<TData = unknown, TError = unknown> {
+  toasterId?: string
   loading: MacToastPromiseStep
   success: MacToastPromiseStep | ((data: TData) => MacToastPromiseStep)
   error: MacToastPromiseStep | ((error: TError) => MacToastPromiseStep)
@@ -107,6 +111,8 @@ export interface MacToastCardProps
 }
 
 export interface MacToasterProps {
+  /** Scope this toaster to notifications matching the same `toasterId`. @default "default" */
+  toasterId?: string
   position?: MacToastPosition
   expandByDefault?: boolean
   theme?: MacToastTheme

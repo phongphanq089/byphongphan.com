@@ -24,6 +24,9 @@ import {
 } from "@/registry/animated/macos-toast"
 import { Button } from "@/registry/ui/button"
 
+const DEMO_TOASTER_ID = "macos-toast-demo"
+const demoToast = macToast.scoped(DEMO_TOASTER_ID)
+
 export function MacOSToastDemo() {
   const customizerValues = useStudioStore((state) => state.customizerValues)
 
@@ -68,7 +71,7 @@ export function MacOSToastDemo() {
   }, [])
 
   const triggerBuildSuccess = useCallback((silent = false) => {
-    macToast.success("Build Completed", {
+    demoToast.success("Build Completed", {
       subtitle: "1.4s",
       description:
         "Production bundle deployed to global edge network with zero warnings.",
@@ -78,7 +81,7 @@ export function MacOSToastDemo() {
   }, [])
 
   const triggerPromiseSync = useCallback(() => {
-    macToast.promise(
+    demoToast.promise(
       new Promise<{ time: string }>((resolve) =>
         scheduleTimeout(() => resolve({ time: "1.28s" }), 1800)
       ),
@@ -108,14 +111,14 @@ export function MacOSToastDemo() {
 
   const triggerAirDropTransfer = useCallback(() => {
     const id = `airdrop-${Date.now()}`
-    macToast.playSound("airdrop")
+    demoToast.playSound("airdrop")
 
     const startTransfer = () => {
       let pct = 0
       const intervalId = setInterval(() => {
         pct += 25
         if (pct <= 100) {
-          macToast.custom(
+          demoToast.custom(
             (toastId, stackMeta = {}) => (
               <MacOSToastCard
                 toastId={toastId}
@@ -141,7 +144,7 @@ export function MacOSToastDemo() {
           )
         }
         if (pct >= 100) {
-          macToast.playSound("success")
+          demoToast.playSound("success")
           clearInterval(intervalId)
           intervalsRef.current.delete(intervalId)
         }
@@ -149,7 +152,7 @@ export function MacOSToastDemo() {
       intervalsRef.current.add(intervalId)
     }
 
-    macToast.custom(
+    demoToast.custom(
       (toastId, stackMeta = {}) => (
         <MacOSToastCard
           toastId={toastId}
@@ -172,7 +175,7 @@ export function MacOSToastDemo() {
   }, [])
 
   const triggerExpandableError = useCallback(() => {
-    macToast.show({
+    demoToast.show({
       title: "Build Exception",
       subtitle: "Exit 137",
       description:
@@ -205,7 +208,7 @@ export function MacOSToastDemo() {
 
   const triggerIMessageReply = useCallback(
     (silent = false, duration = 12000) => {
-      macToast.show({
+      demoToast.show({
         title: "Sarah Jenkins",
         subtitle: "iMessage",
         description:
@@ -219,7 +222,7 @@ export function MacOSToastDemo() {
           placeholder: "Reply to Sarah via iMessage...",
           onSend: (msg) => {
             scheduleTimeout(() => {
-              macToast.success("Replied to Sarah", {
+              demoToast.success("Replied to Sarah", {
                 description: `“${msg}” delivered.`,
               })
             }, 180)
@@ -235,7 +238,7 @@ export function MacOSToastDemo() {
     (silent = false, duration = 12000) => {
       triggerIMessageReply(true, duration)
       scheduleTimeout(() => {
-        macToast.warning("Memory Pressure Notice", {
+        demoToast.warning("Memory Pressure Notice", {
           subtitle: "Activity Monitor",
           description:
             "Docker Desktop is currently using 6.4 GB of unified memory.",
@@ -244,7 +247,7 @@ export function MacOSToastDemo() {
         })
       }, 120)
       scheduleTimeout(() => {
-        macToast.show({
+        demoToast.show({
           title: "Zero-Bleed Stack Active",
           subtitle: "macOS",
           description:
@@ -271,13 +274,14 @@ export function MacOSToastDemo() {
     }, 250)
 
     return () => {
-      macToast.dismiss()
+      demoToast.dismiss()
     }
   }, [scheduleTimeout, triggerStackBurst])
 
   return (
     <div className="flex w-full max-w-xl flex-col items-center justify-center gap-6 p-4 text-center sm:p-6">
       <MacOSToaster
+        toasterId={DEMO_TOASTER_ID}
         position={position}
         expandByDefault={expandByDefault}
         theme={theme}
@@ -359,7 +363,7 @@ export function MacOSToastDemo() {
           variant="outline"
           size="sm"
           onClick={() =>
-            macToast.warning("Disk Space Low", {
+            demoToast.warning("Disk Space Low", {
               subtitle: "Storage",
               description:
                 "Macintosh HD has less than 8.2 GB of available space.",
@@ -376,7 +380,7 @@ export function MacOSToastDemo() {
           variant="outline"
           size="sm"
           onClick={() =>
-            macToast.info("Software Update Ready", {
+            demoToast.info("Software Update Ready", {
               subtitle: "macOS 15.4",
               description: "Restart tonight to install security improvements.",
             })
@@ -391,7 +395,7 @@ export function MacOSToastDemo() {
           type="button"
           variant="ghost"
           size="sm"
-          onClick={() => macToast.dismiss()}
+          onClick={() => demoToast.dismiss()}
           className="gap-1.5 text-muted-foreground hover:text-destructive"
         >
           <Trash2 className="size-3.5" />
