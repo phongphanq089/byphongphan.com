@@ -13,9 +13,9 @@ import {
   Tags,
   User,
 } from "lucide-react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
-import { useAdminConfirm } from "@/admin/components"
+import { AdminTransitionOverlay, useAdminConfirm } from "@/admin/components"
 import { authClient } from "@/shared/lib/auth-client"
 import {
   Avatar,
@@ -108,6 +108,7 @@ export function SidebarAdmin() {
   const currentPath = useRouterState({ select: (s) => s.location.pathname })
   const { setOpenMobile, isMobile } = useSidebar()
   const { confirm, ConfirmDialog } = useAdminConfirm()
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   const handleLogout = async () => {
     const isConfirmed = await confirm({
@@ -122,8 +123,13 @@ export function SidebarAdmin() {
 
     if (!isConfirmed) return
 
-    await authClient.signOut()
-    window.location.href = "/admin/login"
+    setIsLoggingOut(true)
+    try {
+      await authClient.signOut()
+      window.location.href = "/admin/login"
+    } catch {
+      setIsLoggingOut(false)
+    }
   }
 
   useEffect(() => {
@@ -411,6 +417,11 @@ export function SidebarAdmin() {
       </SidebarFooter>
       <SidebarRail />
       <ConfirmDialog />
+      <AdminTransitionOverlay
+        open={isLoggingOut}
+        title="Signing out"
+        description="Ending your session and returning to login..."
+      />
     </Sidebar>
   )
 }

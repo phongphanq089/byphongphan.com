@@ -36,6 +36,10 @@ export {
   type AdminTableBottomBarProps,
 } from "./admin-table-bottom-bar"
 export {
+  AdminTransitionOverlay,
+  type AdminTransitionOverlayProps,
+} from "./admin-transition-overlay"
+export {
   type AdminViewMode,
   AdminViewModeToggle,
 } from "./admin-view-mode-toggle"
