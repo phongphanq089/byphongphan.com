@@ -12,6 +12,7 @@ import { createPortal } from "react-dom"
 
 import { setMacToastSoundEnabled } from "./sound"
 import {
+  DEFAULT_TOASTER_ID,
   dismissToast,
   getServerToastsSnapshot,
   getToastsSnapshot,
@@ -73,6 +74,7 @@ function computeExpandedLayout(
  * and auto-dismiss timer pausing.
  */
 export function MacOSToaster({
+  toasterId = DEFAULT_TOASTER_ID,
   position = "top-right",
   expandByDefault = false,
   theme = "auto",
@@ -88,9 +90,17 @@ export function MacOSToaster({
     getIsClient,
     getIsServer
   )
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeToasts(listener, toasterId),
+    [toasterId]
+  )
+  const getSnapshot = useCallback(
+    () => getToastsSnapshot(toasterId),
+    [toasterId]
+  )
   const toasts = useSyncExternalStore(
-    subscribeToasts,
-    getToastsSnapshot,
+    subscribe,
+    getSnapshot,
     getServerToastsSnapshot
   )
 
@@ -110,18 +120,18 @@ export function MacOSToaster({
       if (hoverTimeoutRef.current !== null) {
         clearTimeout(hoverTimeoutRef.current)
       }
-      resumeToastTimers()
+      resumeToastTimers(toasterId)
     }
-  }, [])
+  }, [toasterId])
 
   const shouldPause = toasts.length > 0 && (isHovered || isPinned)
   useEffect(() => {
     if (shouldPause) {
-      pauseToastTimers()
+      pauseToastTimers(toasterId)
     } else {
-      resumeToastTimers()
+      resumeToastTimers(toasterId)
     }
-  }, [shouldPause])
+  }, [shouldPause, toasterId])
 
   const handleHeightChange = useCallback((id: string, nextHeight: number) => {
     setHeights((prev) => {
@@ -276,7 +286,7 @@ export function MacOSToaster({
               onClick={() => {
                 setIsPinned(false)
                 setIsHovered(false)
-                dismissToast()
+                dismissToast(undefined, toasterId)
               }}
               className={cn(
                 "flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium backdrop-blur-xl transition-all",
