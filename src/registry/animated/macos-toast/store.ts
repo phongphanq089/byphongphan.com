@@ -4,46 +4,66 @@ import type {
   MacToastRenderFn,
 } from "./types"
 
+export const DEFAULT_TOASTER_ID = "default"
 const MAX_TOAST_HISTORY = 7
 const DEFAULT_DURATION_MS = 8500
 const DISMISS_ANIMATION_MS = 300
 const EMPTY_TOASTS: MacToastRecord[] = []
 
-let toastsState: MacToastRecord[] = []
-let toastCounter = 1
-let isPaused = false
-let expirationTimer: ReturnType<typeof setTimeout> | null = null
-
-const listeners = new Set<() => void>()
-const dismissTimers = new Map<string, ReturnType<typeof setTimeout>>()
-
-function emitChange(): void {
-  listeners.forEach((listener) => listener())
+interface ToasterStore {
+  toasts: MacToastRecord[]
+  isPaused: boolean
+  expirationTimer: ReturnType<typeof setTimeout> | null
+  listeners: Set<() => void>
+  dismissTimers: Map<string, ReturnType<typeof setTimeout>>
 }
 
-function clearExpirationTimer(): void {
-  if (expirationTimer !== null) {
-    clearTimeout(expirationTimer)
-    expirationTimer = null
+let toastCounter = 1
+const stores = new Map<string, ToasterStore>()
+
+function getOrCreateStore(toasterId = DEFAULT_TOASTER_ID): ToasterStore {
+  let store = stores.get(toasterId)
+  if (!store) {
+    store = {
+      toasts: [],
+      isPaused: false,
+      expirationTimer: null,
+      listeners: new Set(),
+      dismissTimers: new Map(),
+    }
+    stores.set(toasterId, store)
+  }
+  return store
+}
+
+function emitChange(store: ToasterStore): void {
+  store.listeners.forEach((listener) => listener())
+}
+
+function clearExpirationTimer(store: ToasterStore): void {
+  if (store.expirationTimer !== null) {
+    clearTimeout(store.expirationTimer)
+    store.expirationTimer = null
   }
 }
 
-function clearPendingDismissTimer(id: string): void {
-  const pending = dismissTimers.get(id)
+function clearPendingDismissTimer(store: ToasterStore, id: string): void {
+  const pending = store.dismissTimers.get(id)
   if (pending !== undefined) {
     clearTimeout(pending)
-    dismissTimers.delete(id)
+    store.dismissTimers.delete(id)
   }
 }
 
-function scheduleNextExpiration(): void {
-  clearExpirationTimer()
-  if (isPaused || typeof window === "undefined") return
+function scheduleNextExpiration(toasterId: string): void {
+  const store = getOrCreateStore(toasterId)
+  clearExpirationTimer(store)
+  if (store.isPaused || typeof window === "undefined") return
 
   const now = Date.now()
   let nextDelay = Infinity
 
-  for (const toast of toastsState) {
+  for (const toast of store.toasts) {
     if (toast.dismissing || !Number.isFinite(toast.duration)) continue
     const elapsed = toast.lastResumedAt !== null ? now - toast.lastResumedAt : 0
     const remaining = Math.max(0, toast.remainingMs - elapsed)
@@ -54,11 +74,11 @@ function scheduleNextExpiration(): void {
 
   if (!Number.isFinite(nextDelay)) return
 
-  expirationTimer = setTimeout(() => {
+  store.expirationTimer = setTimeout(() => {
     const firedAt = Date.now()
     const expiredIds: string[] = []
 
-    for (const toast of toastsState) {
+    for (const toast of store.toasts) {
       if (toast.dismissing || !Number.isFinite(toast.duration)) continue
       const elapsed =
         toast.lastResumedAt !== null ? firedAt - toast.lastResumedAt : 0
@@ -68,22 +88,28 @@ function scheduleNextExpiration(): void {
     }
 
     for (const id of expiredIds) {
-      dismissToast(id)
+      dismissToast(id, toasterId)
     }
 
-    scheduleNextExpiration()
+    scheduleNextExpiration(toasterId)
   }, nextDelay)
 }
 
-export function subscribeToasts(listener: () => void): () => void {
-  listeners.add(listener)
+export function subscribeToasts(
+  listener: () => void,
+  toasterId = DEFAULT_TOASTER_ID
+): () => void {
+  const store = getOrCreateStore(toasterId)
+  store.listeners.add(listener)
   return () => {
-    listeners.delete(listener)
+    store.listeners.delete(listener)
   }
 }
 
-export function getToastsSnapshot(): MacToastRecord[] {
-  return toastsState
+export function getToastsSnapshot(
+  toasterId = DEFAULT_TOASTER_ID
+): MacToastRecord[] {
+  return stores.get(toasterId)?.toasts ?? EMPTY_TOASTS
 }
 
 export function getServerToastsSnapshot(): MacToastRecord[] {
@@ -94,44 +120,47 @@ export function upsertCustomToast(
   render: MacToastRenderFn,
   options: MacToastCustomOptions = {}
 ): string {
+  const toasterId = options.toasterId ?? DEFAULT_TOASTER_ID
+  const store = getOrCreateStore(toasterId)
   const id = options.id ?? `mac-toast-${toastCounter++}`
   const now = Date.now()
   const duration = options.duration ?? DEFAULT_DURATION_MS
-  const existingIndex = toastsState.findIndex((t) => t.id === id)
+  const existingIndex = store.toasts.findIndex((t) => t.id === id)
 
   // Cancel scheduled removal if an in-flight dismiss is replaced in place
-  clearPendingDismissTimer(id)
+  clearPendingDismissTimer(store, id)
 
   const record: MacToastRecord = {
     id,
+    toasterId,
     render,
     duration,
     remainingMs: duration,
-    lastResumedAt: isPaused || !Number.isFinite(duration) ? null : now,
-    createdAt: existingIndex > -1 ? toastsState[existingIndex].createdAt : now,
+    lastResumedAt: store.isPaused || !Number.isFinite(duration) ? null : now,
+    createdAt: existingIndex > -1 ? store.toasts[existingIndex].createdAt : now,
     updatedAt: now,
     entering: existingIndex === -1 && typeof window !== "undefined",
     dismissing: false,
   }
 
   if (existingIndex > -1) {
-    toastsState = toastsState.map((item, idx) =>
+    store.toasts = store.toasts.map((item, idx) =>
       idx === existingIndex ? record : item
     )
   } else {
-    toastsState = [record, ...toastsState].slice(0, MAX_TOAST_HISTORY)
+    store.toasts = [record, ...store.toasts].slice(0, MAX_TOAST_HISTORY)
   }
 
-  emitChange()
-  scheduleNextExpiration()
+  emitChange(store)
+  scheduleNextExpiration(toasterId)
 
   if (existingIndex === -1 && typeof window !== "undefined") {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        toastsState = toastsState.map((t) =>
+        store.toasts = store.toasts.map((t) =>
           t.id === id ? { ...t, entering: false } : t
         )
-        emitChange()
+        emitChange(store)
       })
     })
   }
@@ -139,59 +168,83 @@ export function upsertCustomToast(
   return id
 }
 
-export function dismissToast(id?: string): void {
+function dismissFromStore(
+  store: ToasterStore,
+  toasterId: string,
+  id: string
+): void {
+  const target = store.toasts.find((t) => t.id === id)
+  if (!target || target.dismissing) return
+
+  store.toasts = store.toasts.map((t) =>
+    t.id === id ? { ...t, dismissing: true, lastResumedAt: null } : t
+  )
+  emitChange(store)
+  scheduleNextExpiration(toasterId)
+
+  clearPendingDismissTimer(store, id)
+  const timer = setTimeout(() => {
+    store.dismissTimers.delete(id)
+    store.toasts = store.toasts.filter((t) => t.id !== id)
+    emitChange(store)
+    scheduleNextExpiration(toasterId)
+  }, DISMISS_ANIMATION_MS)
+  store.dismissTimers.set(id, timer)
+}
+
+export function dismissToast(id?: string, toasterId?: string): void {
   if (!id) {
-    if (toastsState.length === 0) return
+    const resolvedToasterId = toasterId ?? DEFAULT_TOASTER_ID
+    const store = stores.get(resolvedToasterId)
+    if (!store || store.toasts.length === 0) return
 
-    clearExpirationTimer()
-    const targetIds = toastsState.map((t) => t.id)
+    clearExpirationTimer(store)
+    const targetIds = store.toasts.map((t) => t.id)
 
-    toastsState = toastsState.map((t) => ({
+    store.toasts = store.toasts.map((t) => ({
       ...t,
       dismissing: true,
       lastResumedAt: null,
     }))
-    emitChange()
+    emitChange(store)
 
     targetIds.forEach((targetId) => {
-      clearPendingDismissTimer(targetId)
+      clearPendingDismissTimer(store, targetId)
       const timer = setTimeout(() => {
-        dismissTimers.delete(targetId)
-        toastsState = toastsState.filter((t) => t.id !== targetId)
-        emitChange()
-        scheduleNextExpiration()
+        store.dismissTimers.delete(targetId)
+        store.toasts = store.toasts.filter((t) => t.id !== targetId)
+        emitChange(store)
+        scheduleNextExpiration(resolvedToasterId)
       }, DISMISS_ANIMATION_MS)
-      dismissTimers.set(targetId, timer)
+      store.dismissTimers.set(targetId, timer)
     })
     return
   }
 
-  const target = toastsState.find((t) => t.id === id)
-  if (!target || target.dismissing) return
+  if (toasterId !== undefined) {
+    const store = stores.get(toasterId)
+    if (store) {
+      dismissFromStore(store, toasterId, id)
+    }
+    return
+  }
 
-  toastsState = toastsState.map((t) =>
-    t.id === id ? { ...t, dismissing: true, lastResumedAt: null } : t
-  )
-  emitChange()
-  scheduleNextExpiration()
-
-  clearPendingDismissTimer(id)
-  const timer = setTimeout(() => {
-    dismissTimers.delete(id)
-    toastsState = toastsState.filter((t) => t.id !== id)
-    emitChange()
-    scheduleNextExpiration()
-  }, DISMISS_ANIMATION_MS)
-  dismissTimers.set(id, timer)
+  for (const [storeId, store] of stores.entries()) {
+    if (store.toasts.some((t) => t.id === id)) {
+      dismissFromStore(store, storeId, id)
+      return
+    }
+  }
 }
 
-export function pauseToastTimers(): void {
-  if (isPaused) return
-  isPaused = true
-  clearExpirationTimer()
+export function pauseToastTimers(toasterId = DEFAULT_TOASTER_ID): void {
+  const store = getOrCreateStore(toasterId)
+  if (store.isPaused) return
+  store.isPaused = true
+  clearExpirationTimer(store)
 
   const now = Date.now()
-  toastsState = toastsState.map((t) => {
+  store.toasts = store.toasts.map((t) => {
     if (
       t.dismissing ||
       !Number.isFinite(t.duration) ||
@@ -207,12 +260,13 @@ export function pauseToastTimers(): void {
   })
 }
 
-export function resumeToastTimers(): void {
-  if (!isPaused) return
-  isPaused = false
+export function resumeToastTimers(toasterId = DEFAULT_TOASTER_ID): void {
+  const store = getOrCreateStore(toasterId)
+  if (!store.isPaused) return
+  store.isPaused = false
 
   const now = Date.now()
-  toastsState = toastsState.map((t) => {
+  store.toasts = store.toasts.map((t) => {
     if (t.dismissing || !Number.isFinite(t.duration)) return t
     return {
       ...t,
@@ -220,5 +274,5 @@ export function resumeToastTimers(): void {
     }
   })
 
-  scheduleNextExpiration()
+  scheduleNextExpiration(toasterId)
 }
