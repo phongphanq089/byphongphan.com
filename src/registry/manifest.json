@@ -262,6 +262,10 @@
     {
       "category": "interactive",
       "slug": "sidebar-toggle"
+    },
+    {
+      "category": "interactive",
+      "slug": "file-upload"
     }
   ],
   "hookCategories": [

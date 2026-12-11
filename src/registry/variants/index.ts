@@ -9,6 +9,7 @@ import { CORNER_BUTTON_VARIANTS } from "./corner-button-variants"
 import { CRADLE_TEXT_VARIANTS } from "./cradle-text-variants"
 import { DRAWER_VARIANTS } from "./drawer-variants"
 import { ELASTIC_SLIDER_VARIANTS } from "./elastic-slider-variants"
+import { FILE_UPLOAD_VARIANTS } from "./file-upload-variants"
 import { GLASS_BUTTON_VARIANTS } from "./glass-button-variants"
 import { GLASS_CHECKBOX_VARIANTS } from "./glass-checkbox-variants"
 import { GLASS_COMBOBOX_VARIANTS } from "./glass-combobox-variants"
@@ -46,6 +47,7 @@ export * from "./corner-button-variants"
 export * from "./cradle-text-variants"
 export * from "./drawer-variants"
 export * from "./elastic-slider-variants"
+export * from "./file-upload-variants"
 export * from "./glass-button-variants"
 export * from "./glass-checkbox-variants"
 export * from "./glass-combobox-variants"
@@ -112,6 +114,7 @@ export const ALL_VARIANTS: ComponentVariant[] = [
   ...GLASS_TABS_VARIANTS,
   // ===== form field variants =====
   ...FIELD_VARIANTS,
+  ...FILE_UPLOAD_VARIANTS,
 ]
 
 export const VARIANTS_MAP = new Map<string, ComponentVariant>(
@@ -159,4 +162,5 @@ export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   "glass-tabs": GLASS_TABS_VARIANTS,
   // ===== form field variants =====
   field: FIELD_VARIANTS,
+  "file-upload": FILE_UPLOAD_VARIANTS,
 }

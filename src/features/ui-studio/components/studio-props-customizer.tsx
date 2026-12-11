@@ -12,6 +12,7 @@ import { ChevronUpIcon } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { useMemo, useState } from "react"
 
+import { ElasticSlider } from "@/registry/animated/elastic-slider"
 import { Button } from "@/registry/ui/button"
 import { Popover, PopoverPopup, PopoverTrigger } from "@/registry/ui/popover"
 import {
@@ -315,16 +316,35 @@ interface ControlRowProps {
 
 function ControlRow({ control, value, onChange }: ControlRowProps) {
   const options = normalizeOptions(control.options)
-  const isStacked =
-    control.type === "slider" ||
-    (control.type === "radio" && options.length > 3)
+
+  if (control.type === "slider") {
+    return (
+      <div className="px-1.5 py-1">
+        <ElasticSlider
+          size="sm"
+          label={control.label}
+          min={control.min ?? 0}
+          max={control.max ?? 100}
+          step={control.step ?? 1}
+          value={Number(value)}
+          onValueChange={(next) => onChange(control.key, next)}
+          formatValue={
+            control.unit ? (val) => `${val}${control.unit}` : undefined
+          }
+          wrapperClassName="w-full"
+        />
+      </div>
+    )
+  }
+
+  const isStacked = control.type === "radio" && options.length >= 3
 
   return (
     <div
       className={cn(
         "rounded-lg px-2.5 py-2 transition-colors hover:bg-muted/60",
         isStacked
-          ? "flex flex-col gap-1.5"
+          ? "flex flex-col gap-2"
           : "flex items-center justify-between gap-2.5"
       )}
     >
@@ -358,12 +378,12 @@ function ControlInput({ control, value, onChange }: ControlRowProps) {
             if (typeof next === "string") onChange(control.key, next)
           }}
           aria-label={control.label}
-          className="flex items-center gap-3"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1.5"
         >
           {options.map((opt) => (
             <label
               key={opt.value}
-              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-foreground/85 select-none"
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium whitespace-nowrap text-foreground/85 select-none"
             >
               <RadioPrimitive.Root
                 value={opt.value}
