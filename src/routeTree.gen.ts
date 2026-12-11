@@ -19,11 +19,13 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as UiRouteRouteImport } from './routes/ui/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteMcpRouteImport } from './routes/_site/mcp'
+import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as BlocksPreviewSlugRouteImport } from './routes/blocks-preview.$slug'
 import { Route as UiIndexRouteImport } from './routes/ui/index'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin/admin/index'
 import { Route as SiteBlogIndexRouteImport } from './routes/_site/blog/index'
 import { Route as SiteResourcesIndexRouteImport } from './routes/_site/resources/index'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as UiCollectionIndexRouteImport } from './routes/ui/$collection/index'
 import { Route as UiCollectionSlugRouteImport } from './routes/ui/$collection/$slug'
 import { Route as AdminAdminCategoriesIndexRouteImport } from './routes/_admin/admin/categories/index'
@@ -84,6 +86,11 @@ const SiteMcpRoute = SiteMcpRouteImport.update({
   path: '/mcp',
   getParentRoute: () => SiteRouteRoute,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin_/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlocksPreviewSlugRoute = BlocksPreviewSlugRouteImport.update({
   id: '/blocks-preview/$slug',
   path: '/blocks-preview/$slug',
@@ -108,6 +115,11 @@ const SiteResourcesIndexRoute = SiteResourcesIndexRouteImport.update({
   id: '/resources/',
   path: '/resources/',
   getParentRoute: () => SiteRouteRoute,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const UiCollectionIndexRoute = UiCollectionIndexRouteImport.update({
   id: '/$collection/',
@@ -176,8 +188,10 @@ export interface FileRoutesByFullPath {
   '/showcase': typeof ShowcaseRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
+  '/admin/login': typeof AdminLoginRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui/': typeof UiIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
   '/admin/': typeof AdminAdminIndexRoute
   '/blog/': typeof SiteBlogIndexRoute
@@ -201,8 +215,10 @@ export interface FileRoutesByTo {
   '/showcase': typeof ShowcaseRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
+  '/admin/login': typeof AdminLoginRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui': typeof UiIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
   '/admin': typeof AdminAdminIndexRoute
   '/blog': typeof SiteBlogIndexRoute
@@ -229,9 +245,11 @@ export interface FileRoutesById {
   '/showcase': typeof ShowcaseRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_site/mcp': typeof SiteMcpRoute
+  '/admin_/login': typeof AdminLoginRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/_site/': typeof SiteIndexRoute
   '/ui/': typeof UiIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
   '/_admin/admin/': typeof AdminAdminIndexRoute
   '/_site/blog/': typeof SiteBlogIndexRoute
@@ -258,8 +276,10 @@ export interface FileRouteTypes {
     | '/showcase'
     | '/sitemap.xml'
     | '/mcp'
+    | '/admin/login'
     | '/blocks-preview/$slug'
     | '/ui/'
+    | '/api/auth/$'
     | '/ui/$collection/$slug'
     | '/admin/'
     | '/blog/'
@@ -283,8 +303,10 @@ export interface FileRouteTypes {
     | '/showcase'
     | '/sitemap.xml'
     | '/mcp'
+    | '/admin/login'
     | '/blocks-preview/$slug'
     | '/ui'
+    | '/api/auth/$'
     | '/ui/$collection/$slug'
     | '/admin'
     | '/blog'
@@ -310,9 +332,11 @@ export interface FileRouteTypes {
     | '/showcase'
     | '/sitemap.xml'
     | '/_site/mcp'
+    | '/admin_/login'
     | '/blocks-preview/$slug'
     | '/_site/'
     | '/ui/'
+    | '/api/auth/$'
     | '/ui/$collection/$slug'
     | '/_admin/admin/'
     | '/_site/blog/'
@@ -338,7 +362,9 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   ShowcaseRoute: typeof ShowcaseRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   BlocksPreviewSlugRoute: typeof BlocksPreviewSlugRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -413,6 +439,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteMcpRouteImport
       parentRoute: typeof SiteRouteRoute
     }
+    '/admin_/login': {
+      id: '/admin_/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blocks-preview/$slug': {
       id: '/blocks-preview/$slug'
       path: '/blocks-preview/$slug'
@@ -447,6 +480,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/resources/'
       preLoaderRoute: typeof SiteResourcesIndexRouteImport
       parentRoute: typeof SiteRouteRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/ui/$collection/': {
       id: '/ui/$collection/'
@@ -600,7 +640,9 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   ShowcaseRoute: ShowcaseRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  AdminLoginRoute: AdminLoginRoute,
   BlocksPreviewSlugRoute: BlocksPreviewSlugRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

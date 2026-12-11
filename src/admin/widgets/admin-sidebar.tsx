@@ -16,6 +16,7 @@ import {
 import { useEffect } from "react"
 
 import { useAdminConfirm } from "@/admin/components"
+import { authClient } from "@/shared/lib/auth-client"
 import {
   Avatar,
   AvatarFallback,
@@ -121,7 +122,8 @@ export function SidebarAdmin() {
 
     if (!isConfirmed) return
 
-    window.location.href = "/"
+    await authClient.signOut()
+    window.location.href = "/admin/login"
   }
 
   useEffect(() => {

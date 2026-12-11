@@ -5,18 +5,24 @@ import { resolveStudioItem } from "@/features/ui-studio/model/unified-registry.a
 import { siteConfig } from "@/shared/config"
 
 export const Route = createFileRoute("/ui/$collection/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
+    const { resolveStudioItem } =
+      await import("@/features/ui-studio/model/unified-registry.adapter")
     const record = resolveStudioItem(params.collection, params.slug)
     if (!record) {
       throw notFound()
     }
-    return { segment: params.collection, slug: params.slug }
+    return {
+      segment: params.collection,
+      slug: params.slug,
+      title: record.item.title,
+      description: record.item.description,
+    }
   },
-  head: ({ params }) => {
-    const record = resolveStudioItem(params.collection, params.slug)
-    const title = record?.item.title ?? "UI Studio"
+  head: ({ loaderData, params }) => {
+    const title = loaderData?.title ?? "UI Studio"
     const description =
-      record?.item.description ??
+      loaderData?.description ??
       "Interactive registry item in the byphongphan UI Studio."
     const url = `${siteConfig.url}/ui/${params.collection}/${params.slug}`
 
