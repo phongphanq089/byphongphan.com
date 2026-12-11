@@ -1528,6 +1528,11 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
         target: "components/file-upload/utils.ts",
       },
       {
+        path: "animated/file-upload/card-matrix-sweep.tsx",
+        type: "registry:component",
+        target: "components/file-upload/card-matrix-sweep.tsx",
+      },
+      {
         path: "animated/file-upload/dot-matrix-progress.tsx",
         type: "registry:component",
         target: "components/file-upload/dot-matrix-progress.tsx",

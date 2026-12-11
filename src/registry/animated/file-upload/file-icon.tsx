@@ -103,17 +103,17 @@ export function FileStatusBadge({ item }: { item: UploadFileItem }) {
   switch (item.status) {
     case "queued":
       return (
-        <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-amber-600 dark:text-amber-400">
-          <Clock className="size-3 shrink-0" />
+        <span className="inline-flex items-center gap-1 rounded-sm border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-amber-600 sm:px-2 sm:text-[11px] dark:text-amber-400">
+          <Clock className="size-2.5 shrink-0 sm:size-3" />
           Queued
         </span>
       )
     case "uploading":
       return (
-        <span className="inline-flex items-center gap-1 rounded-sm border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-violet-600 tabular-nums dark:text-violet-400">
+        <span className="inline-flex items-center gap-1 rounded-sm border border-violet-500/30 bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-violet-600 tabular-nums sm:px-2 sm:text-[11px] dark:text-violet-400">
           <OdometerRoll value={item.progress} />
           {item.speedMBs > 0 && (
-            <span className="text-[10px] font-medium opacity-75">
+            <span className="text-[9.5px] font-medium opacity-75 sm:text-[10px]">
               · {item.speedMBs.toFixed(1)} MB/s
             </span>
           )}
@@ -121,22 +121,22 @@ export function FileStatusBadge({ item }: { item: UploadFileItem }) {
       )
     case "processing":
       return (
-        <span className="inline-flex items-center gap-1 rounded-sm border border-purple-500/30 bg-purple-500/10 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-purple-600 dark:text-purple-400">
-          <Loader2 className="size-3 shrink-0 animate-spin" />
+        <span className="inline-flex items-center gap-1 rounded-sm border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-purple-600 sm:px-2 sm:text-[11px] dark:text-purple-400">
+          <Loader2 className="size-2.5 shrink-0 animate-spin sm:size-3" />
           Processing
         </span>
       )
     case "reverting":
       return (
-        <span className="inline-flex items-center gap-1 rounded-sm border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-orange-600 dark:text-orange-400">
-          <Loader2 className="size-3 shrink-0 animate-spin" />
+        <span className="inline-flex items-center gap-1 rounded-sm border border-orange-500/30 bg-orange-500/10 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-orange-600 sm:px-2 sm:text-[11px] dark:text-orange-400">
+          <Loader2 className="size-2.5 shrink-0 animate-spin sm:size-3" />
           Reverting
         </span>
       )
     case "done":
       return (
-        <span className="inline-flex items-center gap-1 rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-emerald-600 dark:text-emerald-400">
-          <Check className="size-3 shrink-0" strokeWidth={2.5} />
+        <span className="inline-flex items-center gap-1 rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-emerald-600 sm:px-2 sm:text-[11px] dark:text-emerald-400">
+          <Check className="size-2.5 shrink-0 sm:size-3" strokeWidth={2.5} />
           <span>{item.restored ? "Restored" : "Complete"}</span>
           {item.serverId && (
             <span className="hidden font-mono text-[10px] opacity-75 sm:inline">
@@ -147,8 +147,8 @@ export function FileStatusBadge({ item }: { item: UploadFileItem }) {
       )
     case "error":
       return (
-        <span className="inline-flex max-w-full items-center gap-1 rounded-sm border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-          <AlertTriangle className="size-3 shrink-0" />
+        <span className="inline-flex max-w-full items-center gap-1 rounded-sm border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 sm:px-2 sm:text-[11px] dark:text-rose-400">
+          <AlertTriangle className="size-2.5 shrink-0 sm:size-3" />
           <span className="truncate">
             {item.errorMessage || "Upload failed"}
           </span>

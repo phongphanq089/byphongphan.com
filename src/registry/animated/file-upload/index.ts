@@ -1,3 +1,4 @@
+export { CardMatrixSweep } from "./card-matrix-sweep"
 export { DotMatrixProgress } from "./dot-matrix-progress"
 export { FileStatusBadge, FileTypeIcon, OdometerRoll } from "./file-icon"
 export { FileUpload, type FileUploadProps } from "./file-upload"

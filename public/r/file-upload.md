@@ -19,6 +19,7 @@ npm install motion lucide-react clsx tailwind-merge
       - Copy the component files into your project under <code>components/file-upload/</code>.
       ```tsx
 // animated/file-upload/index.ts
+export { CardMatrixSweep } from "./card-matrix-sweep"
 export { DotMatrixProgress } from "./dot-matrix-progress"
 export { FileStatusBadge, FileTypeIcon, OdometerRoll } from "./file-icon"
 export { FileUpload, type FileUploadProps } from "./file-upload"
