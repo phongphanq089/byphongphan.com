@@ -2,6 +2,8 @@
 
 import { drizzle } from "drizzle-orm/neon-http"
 
+import { relations } from "./schema/relations"
+
 function getDatabaseUrl(): string {
   const url = process.env.DATABASE_URL
   if (!url) {
@@ -10,4 +12,4 @@ function getDatabaseUrl(): string {
   return url
 }
 
-export const db = drizzle(getDatabaseUrl())
+export const db = drizzle(getDatabaseUrl(), { relations })
