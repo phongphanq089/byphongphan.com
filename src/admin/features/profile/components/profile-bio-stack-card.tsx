@@ -1,49 +1,39 @@
 import { FileText, Layers, Plus, Trash2 } from "lucide-react"
+import {
+  Controller,
+  useFieldArray,
+  useFormContext,
+  useWatch,
+} from "react-hook-form"
 
 import { AdminContentCard } from "@/admin"
-import { Button, Input, Label, Separator, Textarea } from "@/shared/ui"
+import {
+  Button,
+  Field,
+  FieldError,
+  FieldLabel,
+  Input,
+  Separator,
+  Textarea,
+} from "@/shared/ui"
 
-import type { AdminProfileData, ProfileTechGroup } from "../types"
+import type { AdminProfileInput } from "../profile.validate"
 
-interface ProfileBioStackCardProps {
-  values: AdminProfileData
-  onFieldChange: <K extends keyof AdminProfileData>(
-    field: K,
-    value: AdminProfileData[K]
-  ) => void
-}
+export function ProfileBioStackCard() {
+  const { control } = useFormContext<AdminProfileInput>()
+  const bio = useWatch({ control, name: "bio" }) ?? ""
 
-export function ProfileBioStackCard({
-  values,
-  onFieldChange,
-}: ProfileBioStackCardProps) {
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "techGroups",
+  })
+
   const handleAddTechGroup = () => {
-    const next: ProfileTechGroup = {
+    append({
       id: `stack-${Date.now()}`,
       label: "Tooling",
       items: "",
-    }
-    onFieldChange("techGroups", [...values.techGroups, next])
-  }
-
-  const handleUpdateTechGroup = (
-    id: string,
-    field: "label" | "items",
-    value: string
-  ) => {
-    onFieldChange(
-      "techGroups",
-      values.techGroups.map((group) =>
-        group.id === id ? { ...group, [field]: value } : group
-      )
-    )
-  }
-
-  const handleRemoveTechGroup = (id: string) => {
-    onFieldChange(
-      "techGroups",
-      values.techGroups.filter((group) => group.id !== id)
-    )
+    })
   }
 
   return (
@@ -60,43 +50,69 @@ export function ProfileBioStackCard({
       className="flex-none"
     >
       <div className="space-y-5">
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
-            <Label htmlFor="profile-short-bio" className="text-xs">
-              Short Tagline
-            </Label>
-            <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-              {values.bio.length}/160
-            </span>
-          </div>
-          <Input
-            id="profile-short-bio"
-            value={values.bio}
-            maxLength={160}
-            onChange={(e) => onFieldChange("bio", e.target.value)}
-            placeholder="Frontend Engineer · Fullstack Capable · Viet Nam"
-            className="h-9 text-sm"
-          />
-        </div>
+        <Controller
+          control={control}
+          name="bio"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid || undefined}>
+              <div className="flex items-center justify-between text-xs">
+                <FieldLabel htmlFor="profile-short-bio" className="text-xs">
+                  Short Tagline
+                </FieldLabel>
+                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                  {bio.length}/160
+                </span>
+              </div>
+              <Input
+                id="profile-short-bio"
+                maxLength={160}
+                {...field}
+                aria-invalid={fieldState.invalid || undefined}
+                placeholder="Frontend Engineer · Fullstack Capable · Viet Nam"
+                className="h-9 text-sm"
+              />
+              <FieldError
+                errors={
+                  fieldState.error?.message
+                    ? [{ message: fieldState.error.message }]
+                    : []
+                }
+              />
+            </Field>
+          )}
+        />
 
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
-            <Label htmlFor="profile-extended-bio" className="text-xs">
-              Editorial Intro
-            </Label>
-            <span className="text-[11px] text-muted-foreground">
-              Separate paragraphs with a blank line
-            </span>
-          </div>
-          <Textarea
-            id="profile-extended-bio"
-            rows={6}
-            value={values.extendedBio}
-            onChange={(e) => onFieldChange("extendedBio", e.target.value)}
-            placeholder="Write your introduction..."
-            className="min-h-32 resize-y text-sm leading-relaxed"
-          />
-        </div>
+        <Controller
+          control={control}
+          name="extendedBio"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid || undefined}>
+              <div className="flex items-center justify-between text-xs">
+                <FieldLabel htmlFor="profile-extended-bio" className="text-xs">
+                  Editorial Intro
+                </FieldLabel>
+                <span className="text-[11px] text-muted-foreground">
+                  Separate paragraphs with a blank line
+                </span>
+              </div>
+              <Textarea
+                id="profile-extended-bio"
+                rows={6}
+                {...field}
+                aria-invalid={fieldState.invalid || undefined}
+                placeholder="Write your introduction..."
+                className="min-h-32 resize-y text-sm leading-relaxed"
+              />
+              <FieldError
+                errors={
+                  fieldState.error?.message
+                    ? [{ message: fieldState.error.message }]
+                    : []
+                }
+              />
+            </Field>
+          )}
+        />
 
         <Separator />
 
@@ -126,54 +142,82 @@ export function ProfileBioStackCard({
           </div>
 
           <div className="space-y-3">
-            {values.techGroups.map((group) => (
+            {fields.map((group, index) => (
               <div
                 key={group.id}
                 className="flex flex-col gap-2.5 rounded-lg border border-border/70 bg-muted/20 p-3 sm:flex-row sm:items-start"
               >
-                <div className="w-full space-y-1 sm:w-44 sm:shrink-0">
-                  <Label
-                    htmlFor={`stack-label-${group.id}`}
-                    className="text-[11px] text-muted-foreground"
-                  >
-                    Group Label
-                  </Label>
-                  <Input
-                    id={`stack-label-${group.id}`}
-                    value={group.label}
-                    onChange={(e) =>
-                      handleUpdateTechGroup(group.id, "label", e.target.value)
-                    }
-                    placeholder="Frontend Core"
-                    className="h-8 bg-background text-xs font-medium"
-                  />
-                </div>
+                <Controller
+                  control={control}
+                  name={`techGroups.${index}.label`}
+                  render={({ field, fieldState }) => (
+                    <Field
+                      data-invalid={fieldState.invalid || undefined}
+                      className="w-full sm:w-44 sm:shrink-0"
+                    >
+                      <FieldLabel
+                        htmlFor={`stack-label-${group.id}`}
+                        className="text-[11px] text-muted-foreground"
+                      >
+                        Group Label
+                      </FieldLabel>
+                      <Input
+                        id={`stack-label-${group.id}`}
+                        {...field}
+                        aria-invalid={fieldState.invalid || undefined}
+                        placeholder="Frontend Core"
+                        className="h-8 bg-background text-xs font-medium"
+                      />
+                      <FieldError
+                        errors={
+                          fieldState.error?.message
+                            ? [{ message: fieldState.error.message }]
+                            : []
+                        }
+                      />
+                    </Field>
+                  )}
+                />
 
-                <div className="min-w-0 flex-1 space-y-1">
-                  <Label
-                    htmlFor={`stack-items-${group.id}`}
-                    className="text-[11px] text-muted-foreground"
-                  >
-                    Technologies
-                  </Label>
-                  <Input
-                    id={`stack-items-${group.id}`}
-                    value={group.items}
-                    onChange={(e) =>
-                      handleUpdateTechGroup(group.id, "items", e.target.value)
-                    }
-                    placeholder="TypeScript · React · TanStack · Tailwind CSS"
-                    className="h-8 bg-background text-xs"
-                  />
-                </div>
+                <Controller
+                  control={control}
+                  name={`techGroups.${index}.items`}
+                  render={({ field, fieldState }) => (
+                    <Field
+                      data-invalid={fieldState.invalid || undefined}
+                      className="min-w-0 flex-1"
+                    >
+                      <FieldLabel
+                        htmlFor={`stack-items-${group.id}`}
+                        className="text-[11px] text-muted-foreground"
+                      >
+                        Technologies
+                      </FieldLabel>
+                      <Input
+                        id={`stack-items-${group.id}`}
+                        {...field}
+                        aria-invalid={fieldState.invalid || undefined}
+                        placeholder="TypeScript · React · TanStack · Tailwind CSS"
+                        className="h-8 bg-background text-xs"
+                      />
+                      <FieldError
+                        errors={
+                          fieldState.error?.message
+                            ? [{ message: fieldState.error.message }]
+                            : []
+                        }
+                      />
+                    </Field>
+                  )}
+                />
 
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  onClick={() => handleRemoveTechGroup(group.id)}
-                  disabled={values.techGroups.length <= 1}
-                  aria-label={`Remove ${group.label} group`}
+                  onClick={() => remove(index)}
+                  disabled={fields.length <= 1}
+                  aria-label={`Remove ${group.label || "tech"} group`}
                   className="mt-5 size-8 shrink-0 text-muted-foreground hover:text-destructive"
                 >
                   <Trash2 className="size-3.5" />

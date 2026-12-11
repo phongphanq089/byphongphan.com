@@ -3,6 +3,7 @@ import {
   Folder,
   FolderOpen,
   Images,
+  Loader2,
   Search,
   Upload,
   X,
@@ -20,6 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
+  macToast,
 } from "@/shared/ui"
 
 import type {
@@ -27,6 +29,10 @@ import type {
   MediaFolder,
   MediaKind,
 } from "../features/media/types"
+import {
+  uploadedResultToMediaAsset,
+  uploadToImageKit,
+} from "../features/media/upload-imagekit"
 import { formatFileSize, getMediaFolderLabel } from "../features/media/utils"
 import { useMediaLibraryStore } from "../store/media-library-store"
 import { AdminMediaThumbnail } from "./admin-media-thumbnail"
@@ -55,13 +61,14 @@ export function AdminMediaPickerDialog({
   const fileInputRef = useRef<HTMLInputElement>(null)
   const assets = useMediaLibraryStore((state) => state.assets)
   const folders = useMediaLibraryStore((state) => state.folders)
-  const addFileAsAsset = useMediaLibraryStore((state) => state.addFileAsAsset)
+  const addAssets = useMediaLibraryStore((state) => state.addAssets)
 
   const [search, setSearch] = useState("")
   const [folderFilter, setFolderFilter] = useState<"all" | MediaFolder>(
     defaultFolder ?? "all"
   )
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null)
+  const [isUploading, setIsUploading] = useState(false)
 
   const kindFilteredAssets = useMemo(
     () =>
@@ -102,16 +109,46 @@ export function AdminMediaPickerDialog({
     return null
   }, [selectedAssetId, value, visibleAssets])
 
-  const handleUploadNew = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleUploadNew = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = ""
-    if (!file) return
+    if (!file || isUploading) return
 
     const targetFolder =
       folderFilter !== "all"
         ? folderFilter
         : (defaultFolder ?? folders[0]?.id ?? "blog")
-    const created = addFileAsAsset(file, targetFolder)
+
+    setIsUploading(true)
+    const uploaded = await macToast.promise(
+      uploadToImageKit(file, targetFolder),
+      {
+        loading: {
+          title: "Uploading to ImageKit...",
+          subtitle: file.name,
+          description: "Transferring file to ImageKit CDN.",
+        },
+        success: (res) => ({
+          title: "Upload Completed",
+          subtitle: res.name,
+          description: "Asset added to Media Library.",
+        }),
+        error: (err) => ({
+          title: "Upload Failed",
+          subtitle: file.name,
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not upload file to ImageKit.",
+        }),
+      }
+    )
+
+    setIsUploading(false)
+    if (!uploaded) return
+
+    const created = uploadedResultToMediaAsset(uploaded, file, targetFolder)
+    addAssets([created])
     setSelectedAssetId(created.id)
     onSelect(created)
     onOpenChange(false)
@@ -180,11 +217,16 @@ export function AdminMediaPickerDialog({
               type="button"
               variant="outline"
               size="sm"
+              disabled={isUploading}
               onClick={() => fileInputRef.current?.click()}
               className="h-9 shrink-0 gap-1.5 px-3 text-xs"
             >
-              <Upload className="size-3.5" />
-              <span>Upload New File</span>
+              {isUploading ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <Upload className="size-3.5" />
+              )}
+              <span>{isUploading ? "Uploading..." : "Upload New File"}</span>
             </Button>
           </div>
 

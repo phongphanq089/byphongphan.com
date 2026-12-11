@@ -1,7 +1,5 @@
 /// <reference types="node" />
 
-import { createHmac, randomUUID } from "node:crypto"
-
 import { createServerFn } from "@tanstack/react-start"
 
 import { requireAdminSessionFn } from "./auth"
@@ -32,22 +30,32 @@ export function getImageKitConfig(): ImageKitConfig {
     ""
   )
 
-  if (!publicKey || !privateKey || !urlEndpoint) {
+  const missing: string[] = []
+  if (!publicKey) missing.push("IMAGEKIT_PUBLIC_KEY")
+  if (!privateKey) missing.push("IMAGEKIT_PRIVATE_KEY")
+  if (!urlEndpoint) missing.push("IMAGEKIT_URL_ENDPOINT")
+
+  if (missing.length > 0) {
     throw new Error(
-      "Missing ImageKit configuration. Set IMAGEKIT_PUBLIC_KEY, IMAGEKIT_PRIVATE_KEY, and IMAGEKIT_URL_ENDPOINT."
+      `Missing ImageKit configuration (${missing.join(", ")}). Update .env and restart the dev server.`
     )
   }
 
-  return { publicKey, privateKey, urlEndpoint }
+  return {
+    publicKey: publicKey!,
+    privateKey: privateKey!,
+    urlEndpoint: urlEndpoint!,
+  }
 }
 
 /**
  * Generates short-lived upload authentication parameters for direct browser uploads.
  * `privateKey` never leaves the server.
  */
-export function createImageKitUploadAuth(
+export async function createImageKitUploadAuth(
   expireSeconds = 300
-): ImageKitUploadAuth {
+): Promise<ImageKitUploadAuth> {
+  const { createHmac, randomUUID } = await import("node:crypto")
   const { publicKey, privateKey, urlEndpoint } = getImageKitConfig()
   const token = randomUUID()
   const expire = Math.floor(Date.now() / 1000) + expireSeconds

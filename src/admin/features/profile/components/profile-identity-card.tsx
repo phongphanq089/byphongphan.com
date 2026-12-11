@@ -1,9 +1,15 @@
 import { MapPin, User } from "lucide-react"
+import { Controller, useFormContext } from "react-hook-form"
 
 import { AdminContentCard, AdminImageUploadField } from "@/admin"
 import {
+  Field,
+  FieldError,
+  FieldLabel,
   Input,
-  Label,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
   Select,
   SelectItem,
   SelectPopup,
@@ -11,15 +17,8 @@ import {
   SelectValue,
 } from "@/shared/ui"
 
-import type { AdminProfileData, ProfileAvailabilityStatus } from "../types"
-
-interface ProfileIdentityCardProps {
-  values: AdminProfileData
-  onFieldChange: <K extends keyof AdminProfileData>(
-    field: K,
-    value: AdminProfileData[K]
-  ) => void
-}
+import type { AdminProfileInput } from "../profile.validate"
+import type { ProfileAvailabilityStatus } from "../types"
 
 const STATUS_OPTIONS: {
   value: ProfileAvailabilityStatus
@@ -48,13 +47,8 @@ const STATUS_OPTIONS: {
   },
 ]
 
-export function ProfileIdentityCard({
-  values,
-  onFieldChange,
-}: ProfileIdentityCardProps) {
-  const currentStatusOption = STATUS_OPTIONS.find(
-    (item) => item.value === values.status
-  )
+export function ProfileIdentityCard() {
+  const { control } = useFormContext<AdminProfileInput>()
 
   return (
     <AdminContentCard
@@ -71,174 +65,316 @@ export function ProfileIdentityCard({
     >
       <div className="space-y-5">
         {/* Avatar File Upload */}
-        <AdminImageUploadField
-          id="profile-avatar-upload"
-          label="Profile Avatar"
-          value={values.avatarUrl}
-          onChange={(val) => onFieldChange("avatarUrl", val)}
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          hint="Square 1:1 · PNG, JPG, WebP or GIF"
+        <Controller
+          control={control}
+          name="avatarUrl"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid || undefined}>
+              <AdminImageUploadField
+                id="profile-avatar-upload"
+                label="Profile Avatar"
+                value={field.value}
+                onChange={field.onChange}
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                mediaFolder="avatars"
+                hint="Square 1:1 · PNG, JPG, WebP or GIF"
+              />
+              <FieldError
+                errors={
+                  fieldState.error?.message
+                    ? [{ message: fieldState.error.message }]
+                    : []
+                }
+              />
+            </Field>
+          )}
         />
 
         {/* Name & Handle */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="profile-full-name" className="text-xs">
-              Full Name
-            </Label>
-            <Input
-              id="profile-full-name"
-              value={values.fullName}
-              onChange={(e) => onFieldChange("fullName", e.target.value)}
-              placeholder="Phong Phan"
-              className="h-9 text-sm"
-            />
-          </div>
+          <Controller
+            control={control}
+            name="fullName"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid || undefined}>
+                <FieldLabel htmlFor="profile-full-name" className="text-xs">
+                  Full Name
+                </FieldLabel>
+                <Input
+                  id="profile-full-name"
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="Phong Phan"
+                  className="h-9 text-sm"
+                />
+                <FieldError
+                  errors={
+                    fieldState.error?.message
+                      ? [{ message: fieldState.error.message }]
+                      : []
+                  }
+                />
+              </Field>
+            )}
+          />
 
-          <div className="space-y-1.5">
-            <Label htmlFor="profile-display-name" className="text-xs">
-              Display Handle
-            </Label>
-            <Input
-              id="profile-display-name"
-              value={values.displayName}
-              onChange={(e) => onFieldChange("displayName", e.target.value)}
-              placeholder="@phongphanq089"
-              className="h-9 font-mono text-xs"
-            />
-          </div>
-        </div>
-
-        {/* Headline */}
-        <div className="space-y-1.5">
-          <Label htmlFor="profile-headline" className="text-xs">
-            Role / Headline
-          </Label>
-          <Input
-            id="profile-headline"
-            value={values.headline}
-            onChange={(e) => onFieldChange("headline", e.target.value)}
-            placeholder="Frontend Engineer · Fullstack Capable"
-            className="h-9 text-sm"
+          <Controller
+            control={control}
+            name="displayName"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid || undefined}>
+                <FieldLabel htmlFor="profile-display-name" className="text-xs">
+                  Display Handle
+                </FieldLabel>
+                <Input
+                  id="profile-display-name"
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="@phongphanq089"
+                  className="h-9 font-mono text-xs"
+                />
+                <FieldError
+                  errors={
+                    fieldState.error?.message
+                      ? [{ message: fieldState.error.message }]
+                      : []
+                  }
+                />
+              </Field>
+            )}
           />
         </div>
 
+        {/* Headline */}
+        <Controller
+          control={control}
+          name="headline"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid || undefined}>
+              <FieldLabel htmlFor="profile-headline" className="text-xs">
+                Role / Headline
+              </FieldLabel>
+              <Input
+                id="profile-headline"
+                {...field}
+                aria-invalid={fieldState.invalid || undefined}
+                placeholder="Frontend Engineer · Fullstack Capable"
+                className="h-9 text-sm"
+              />
+              <FieldError
+                errors={
+                  fieldState.error?.message
+                    ? [{ message: fieldState.error.message }]
+                    : []
+                }
+              />
+            </Field>
+          )}
+        />
+
         {/* Location & Timezone */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="profile-location" className="text-xs">
-              Location
-            </Label>
-            <div className="relative">
-              <MapPin className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                id="profile-location"
-                value={values.location}
-                onChange={(e) => onFieldChange("location", e.target.value)}
-                placeholder="Viet Nam"
-                className="h-9 pl-8 text-sm"
-              />
-            </div>
-          </div>
+          <Controller
+            control={control}
+            name="location"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid || undefined}>
+                <FieldLabel htmlFor="profile-location" className="text-xs">
+                  Location
+                </FieldLabel>
+                <InputGroup>
+                  <InputGroupAddon align="inline-start">
+                    <MapPin className="size-3.5 text-muted-foreground" />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    id="profile-location"
+                    nativeInput
+                    {...field}
+                    aria-invalid={fieldState.invalid || undefined}
+                    placeholder="Viet Nam"
+                    className="text-sm"
+                  />
+                </InputGroup>
+                <FieldError
+                  errors={
+                    fieldState.error?.message
+                      ? [{ message: fieldState.error.message }]
+                      : []
+                  }
+                />
+              </Field>
+            )}
+          />
 
-          <div className="space-y-1.5">
-            <Label htmlFor="profile-timezone" className="text-xs">
-              Timezone Label
-            </Label>
-            <Input
-              id="profile-timezone"
-              value={values.timezone}
-              onChange={(e) => onFieldChange("timezone", e.target.value)}
-              placeholder="UTC+7"
-              className="h-9 font-mono text-xs"
-            />
-          </div>
+          <Controller
+            control={control}
+            name="timezone"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid || undefined}>
+                <FieldLabel htmlFor="profile-timezone" className="text-xs">
+                  Timezone Label
+                </FieldLabel>
+                <Input
+                  id="profile-timezone"
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="UTC+7"
+                  className="h-9 font-mono text-xs"
+                />
+                <FieldError
+                  errors={
+                    fieldState.error?.message
+                      ? [{ message: fieldState.error.message }]
+                      : []
+                  }
+                />
+              </Field>
+            )}
+          />
         </div>
 
         {/* Email & Phone */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="profile-email" className="text-xs">
-              Email Address
-            </Label>
-            <Input
-              id="profile-email"
-              type="email"
-              value={values.email}
-              onChange={(e) => onFieldChange("email", e.target.value)}
-              placeholder="phongphanq089@gmail.com"
-              className="h-9 text-sm"
-            />
-          </div>
+          <Controller
+            control={control}
+            name="email"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid || undefined}>
+                <FieldLabel htmlFor="profile-email" className="text-xs">
+                  Email Address
+                </FieldLabel>
+                <Input
+                  id="profile-email"
+                  type="email"
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="phongphanq089@gmail.com"
+                  className="h-9 text-sm"
+                />
+                <FieldError
+                  errors={
+                    fieldState.error?.message
+                      ? [{ message: fieldState.error.message }]
+                      : []
+                  }
+                />
+              </Field>
+            )}
+          />
 
-          <div className="space-y-1.5">
-            <Label htmlFor="profile-phone" className="text-xs">
-              Phone Number
-            </Label>
-            <Input
-              id="profile-phone"
-              type="tel"
-              value={values.phone}
-              onChange={(e) => onFieldChange("phone", e.target.value)}
-              placeholder="0706113210"
-              className="h-9 font-mono text-xs"
-            />
-          </div>
+          <Controller
+            control={control}
+            name="phone"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid || undefined}>
+                <FieldLabel htmlFor="profile-phone" className="text-xs">
+                  Phone Number
+                </FieldLabel>
+                <Input
+                  id="profile-phone"
+                  type="tel"
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="0706113210"
+                  className="h-9 font-mono text-xs"
+                />
+                <FieldError
+                  errors={
+                    fieldState.error?.message
+                      ? [{ message: fieldState.error.message }]
+                      : []
+                  }
+                />
+              </Field>
+            )}
+          />
         </div>
 
         {/* Status & Badge Label */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label className="text-xs">Availability Status</Label>
-            <Select
-              value={values.status}
-              onValueChange={(val) => {
-                if (val) {
-                  onFieldChange("status", val as ProfileAvailabilityStatus)
-                }
-              }}
-            >
-              <SelectTrigger className="h-9 w-full text-xs">
-                <SelectValue>
-                  {currentStatusOption ? (
-                    <span className="inline-flex items-center gap-2">
-                      <span
-                        className={`size-2 rounded-full ${currentStatusOption.dotClass}`}
-                      />
-                      <span>{currentStatusOption.label}</span>
-                    </span>
-                  ) : (
-                    "Select status"
-                  )}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup>
-                {STATUS_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    <span className="inline-flex items-center gap-2">
-                      <span
-                        className={`size-2 rounded-full ${option.dotClass}`}
-                      />
-                      <span>{option.label}</span>
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
-          </div>
+          <Controller
+            control={control}
+            name="status"
+            render={({ field, fieldState }) => {
+              const currentStatusOption = STATUS_OPTIONS.find(
+                (item) => item.value === field.value
+              )
 
-          <div className="space-y-1.5">
-            <Label htmlFor="profile-status-label" className="text-xs">
-              Status Badge Text
-            </Label>
-            <Input
-              id="profile-status-label"
-              value={values.statusLabel}
-              onChange={(e) => onFieldChange("statusLabel", e.target.value)}
-              placeholder="Portfolio upgrade in progress"
-              className="h-9 text-xs"
-            />
-          </div>
+              return (
+                <Field data-invalid={fieldState.invalid || undefined}>
+                  <FieldLabel className="text-xs">
+                    Availability Status
+                  </FieldLabel>
+                  <Select
+                    value={field.value}
+                    onValueChange={(val) => {
+                      if (val) field.onChange(val as ProfileAvailabilityStatus)
+                    }}
+                  >
+                    <SelectTrigger className="h-9 w-full text-xs">
+                      <SelectValue>
+                        {currentStatusOption ? (
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              className={`size-2 rounded-full ${currentStatusOption.dotClass}`}
+                            />
+                            <span>{currentStatusOption.label}</span>
+                          </span>
+                        ) : (
+                          "Select status"
+                        )}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {STATUS_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              className={`size-2 rounded-full ${option.dotClass}`}
+                            />
+                            <span>{option.label}</span>
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
+                  <FieldError
+                    errors={
+                      fieldState.error?.message
+                        ? [{ message: fieldState.error.message }]
+                        : []
+                    }
+                  />
+                </Field>
+              )
+            }}
+          />
+
+          <Controller
+            control={control}
+            name="statusLabel"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid || undefined}>
+                <FieldLabel htmlFor="profile-status-label" className="text-xs">
+                  Status Badge Text
+                </FieldLabel>
+                <Input
+                  id="profile-status-label"
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="Portfolio upgrade in progress"
+                  className="h-9 text-xs"
+                />
+                <FieldError
+                  errors={
+                    fieldState.error?.message
+                      ? [{ message: fieldState.error.message }]
+                      : []
+                  }
+                />
+              </Field>
+            )}
+          />
         </div>
       </div>
     </AdminContentCard>

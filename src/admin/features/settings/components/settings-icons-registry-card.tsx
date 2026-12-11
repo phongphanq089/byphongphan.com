@@ -1,22 +1,14 @@
 import { Code2, Package } from "lucide-react"
+import { Controller, useFormContext } from "react-hook-form"
 
 import { AdminContentCard, AdminImageUploadField } from "@/admin"
-import { Input, Label, Separator } from "@/shared/ui"
+import { Field, FieldError, FieldLabel, Input, Separator } from "@/shared/ui"
 
-import type { AdminSiteSettingsData } from "../types"
+import type { SiteSettingsInput } from "../settings.validate"
 
-interface SettingsIconsRegistryCardProps {
-  values: AdminSiteSettingsData
-  onFieldChange: <K extends keyof AdminSiteSettingsData>(
-    field: K,
-    value: AdminSiteSettingsData[K]
-  ) => void
-}
+export function SettingsIconsRegistryCard() {
+  const { control } = useFormContext<SiteSettingsInput>()
 
-export function SettingsIconsRegistryCard({
-  values,
-  onFieldChange,
-}: SettingsIconsRegistryCardProps) {
   return (
     <AdminContentCard
       title={
@@ -32,41 +24,65 @@ export function SettingsIconsRegistryCard({
     >
       <div className="space-y-5">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <AdminImageUploadField
-            id="settings-favicon-ico"
-            label="Favicon (.ico)"
-            value={values.favicon}
-            onChange={(val) => onFieldChange("favicon", val)}
-            accept=".ico,image/x-icon,image/png"
-            hint="32×32px ICO/PNG"
+          <Controller
+            control={control}
+            name="favicon"
+            render={({ field }) => (
+              <AdminImageUploadField
+                id="settings-favicon-ico"
+                label="Favicon (.ico)"
+                value={field.value}
+                onChange={field.onChange}
+                accept=".ico,image/x-icon,image/png"
+                hint="32×32px ICO/PNG"
+              />
+            )}
           />
 
-          <AdminImageUploadField
-            id="settings-apple-icon"
-            label="Apple Touch Icon"
-            value={values.appleTouchIcon}
-            onChange={(val) => onFieldChange("appleTouchIcon", val)}
-            accept="image/png"
-            hint="180×180px PNG"
+          <Controller
+            control={control}
+            name="appleTouchIcon"
+            render={({ field }) => (
+              <AdminImageUploadField
+                id="settings-apple-icon"
+                label="Apple Touch Icon"
+                value={field.value}
+                onChange={field.onChange}
+                accept="image/png"
+                hint="180×180px PNG"
+              />
+            )}
           />
 
-          <AdminImageUploadField
-            id="settings-favicon-svg"
-            label="Light Mode SVG Icon"
-            value={values.faviconSvg}
-            onChange={(val) => onFieldChange("faviconSvg", val)}
-            accept=".svg,image/svg+xml"
-            hint="SVG vector"
+          <Controller
+            control={control}
+            name="faviconSvg"
+            render={({ field }) => (
+              <AdminImageUploadField
+                id="settings-favicon-svg"
+                label="Light Mode SVG Icon"
+                value={field.value}
+                onChange={field.onChange}
+                accept=".svg,image/svg+xml"
+                hint="SVG vector"
+              />
+            )}
           />
 
-          <AdminImageUploadField
-            id="settings-favicon-dark-svg"
-            label="Dark Mode SVG Icon"
-            value={values.faviconDarkSvg}
-            onChange={(val) => onFieldChange("faviconDarkSvg", val)}
-            accept=".svg,image/svg+xml"
-            previewTheme="dark"
-            hint="SVG vector (dark bg)"
+          <Controller
+            control={control}
+            name="faviconDarkSvg"
+            render={({ field }) => (
+              <AdminImageUploadField
+                id="settings-favicon-dark-svg"
+                label="Dark Mode SVG Icon"
+                value={field.value}
+                onChange={field.onChange}
+                accept=".svg,image/svg+xml"
+                previewTheme="dark"
+                hint="SVG vector (dark bg)"
+              />
+            )}
           />
         </div>
 
@@ -86,49 +102,93 @@ export function SettingsIconsRegistryCard({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="settings-registry-namespace" className="text-xs">
-                Registry Namespace
-              </Label>
-              <Input
-                id="settings-registry-namespace"
-                value={values.registryNamespace}
-                onChange={(e) =>
-                  onFieldChange("registryNamespace", e.target.value)
-                }
-                placeholder="@byphongphan"
-                className="h-9 font-mono text-xs"
-              />
-            </div>
+            <Controller
+              control={control}
+              name="registryNamespace"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid || undefined}>
+                  <FieldLabel
+                    htmlFor="settings-registry-namespace"
+                    className="text-xs"
+                  >
+                    Registry Namespace
+                  </FieldLabel>
+                  <Input
+                    id="settings-registry-namespace"
+                    {...field}
+                    aria-invalid={fieldState.invalid || undefined}
+                    placeholder="@byphongphan"
+                    className="h-9 font-mono text-xs"
+                  />
+                  <FieldError
+                    errors={
+                      fieldState.error?.message
+                        ? [{ message: fieldState.error.message }]
+                        : []
+                    }
+                  />
+                </Field>
+              )}
+            />
 
-            <div className="space-y-1.5">
-              <Label htmlFor="settings-repo-url" className="text-xs">
-                GitHub Repository URL
-              </Label>
-              <Input
-                id="settings-repo-url"
-                type="url"
-                value={values.repoUrl}
-                onChange={(e) => onFieldChange("repoUrl", e.target.value)}
-                placeholder="https://github.com/phongphanq089/byphongphan.com"
-                className="h-9 text-xs"
-              />
-            </div>
+            <Controller
+              control={control}
+              name="repoUrl"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid || undefined}>
+                  <FieldLabel htmlFor="settings-repo-url" className="text-xs">
+                    GitHub Repository URL
+                  </FieldLabel>
+                  <Input
+                    id="settings-repo-url"
+                    type="url"
+                    {...field}
+                    aria-invalid={fieldState.invalid || undefined}
+                    placeholder="https://github.com/phongphanq089/byphongphan.com"
+                    className="h-9 text-xs"
+                  />
+                  <FieldError
+                    errors={
+                      fieldState.error?.message
+                        ? [{ message: fieldState.error.message }]
+                        : []
+                    }
+                  />
+                </Field>
+              )}
+            />
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="settings-registry-url" className="text-xs">
-                Registry URL Template
-              </Label>
-              <Input
-                id="settings-registry-url"
-                value={values.registryUrlTemplate}
-                onChange={(e) =>
-                  onFieldChange("registryUrlTemplate", e.target.value)
-                }
-                placeholder="https://byphongphan.com/r/{name}.json"
-                className="h-9 font-mono text-xs"
-              />
-            </div>
+            <Controller
+              control={control}
+              name="registryUrlTemplate"
+              render={({ field, fieldState }) => (
+                <Field
+                  data-invalid={fieldState.invalid || undefined}
+                  className="sm:col-span-2"
+                >
+                  <FieldLabel
+                    htmlFor="settings-registry-url"
+                    className="text-xs"
+                  >
+                    Registry URL Template
+                  </FieldLabel>
+                  <Input
+                    id="settings-registry-url"
+                    {...field}
+                    aria-invalid={fieldState.invalid || undefined}
+                    placeholder="https://byphongphan.com/r/{name}.json"
+                    className="h-9 font-mono text-xs"
+                  />
+                  <FieldError
+                    errors={
+                      fieldState.error?.message
+                        ? [{ message: fieldState.error.message }]
+                        : []
+                    }
+                  />
+                </Field>
+              )}
+            />
           </div>
         </div>
       </div>

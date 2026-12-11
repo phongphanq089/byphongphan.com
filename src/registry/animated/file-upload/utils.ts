@@ -48,8 +48,13 @@ export function isMimeAllowed(
   const mime = (file.mime || "").toLowerCase()
   const ext = (file.ext || "").toUpperCase()
 
-  for (const pattern of allowedMimes) {
+  for (const rawPattern of allowedMimes) {
+    const pattern = rawPattern.trim()
+    if (!pattern) continue
     if (pattern === "*/*") return true
+    if (pattern.startsWith(".") && pattern.slice(1).toUpperCase() === ext) {
+      return true
+    }
     if (pattern.endsWith("/*")) {
       const prefix = pattern.slice(0, -1).toLowerCase()
       if (mime.startsWith(prefix)) return true

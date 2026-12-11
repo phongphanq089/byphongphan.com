@@ -1,27 +1,21 @@
 import { Github, Globe, Link2, Linkedin, Twitter } from "lucide-react"
+import { Controller, useFormContext } from "react-hook-form"
 
 import { AdminContentCard } from "@/admin"
-import { Input, Label } from "@/shared/ui"
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/shared/ui"
 
-import type { AdminProfileData, ProfileSocials } from "../types"
+import type { AdminProfileInput } from "../profile.validate"
 
-interface ProfileSocialLinksCardProps {
-  values: AdminProfileData
-  onFieldChange: <K extends keyof AdminProfileData>(
-    field: K,
-    value: AdminProfileData[K]
-  ) => void
-  onSocialChange: <K extends keyof ProfileSocials>(
-    field: K,
-    value: ProfileSocials[K]
-  ) => void
-}
+export function ProfileSocialLinksCard() {
+  const { control } = useFormContext<AdminProfileInput>()
 
-export function ProfileSocialLinksCard({
-  values,
-  onFieldChange,
-  onSocialChange,
-}: ProfileSocialLinksCardProps) {
   return (
     <AdminContentCard
       title={
@@ -36,89 +30,172 @@ export function ProfileSocialLinksCard({
       className="flex-none"
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="profile-github-username" className="text-xs">
-            GitHub Username
-          </Label>
-          <div className="relative">
-            <Github className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              id="profile-github-username"
-              value={values.githubUsername}
-              onChange={(e) => onFieldChange("githubUsername", e.target.value)}
-              placeholder="phongphanq089"
-              className="h-9 pl-8 font-mono text-xs"
-            />
-          </div>
-        </div>
+        <Controller
+          control={control}
+          name="githubUsername"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid || undefined}>
+              <FieldLabel htmlFor="profile-github-username" className="text-xs">
+                GitHub Username
+              </FieldLabel>
+              <InputGroup>
+                <InputGroupAddon align="inline-start">
+                  <Github className="size-3.5 text-muted-foreground" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  id="profile-github-username"
+                  nativeInput
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="phongphanq089"
+                  className="font-mono text-xs"
+                />
+              </InputGroup>
+              <FieldError
+                errors={
+                  fieldState.error?.message
+                    ? [{ message: fieldState.error.message }]
+                    : []
+                }
+              />
+            </Field>
+          )}
+        />
 
-        <div className="space-y-1.5">
-          <Label htmlFor="profile-github-url" className="text-xs">
-            GitHub URL
-          </Label>
-          <div className="relative">
-            <Github className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              id="profile-github-url"
-              type="url"
-              value={values.socials.github}
-              onChange={(e) => onSocialChange("github", e.target.value)}
-              placeholder="https://github.com/phongphanq089"
-              className="h-9 pl-8 text-xs"
-            />
-          </div>
-        </div>
+        <Controller
+          control={control}
+          name="socials.github"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid || undefined}>
+              <FieldLabel htmlFor="profile-github-url" className="text-xs">
+                GitHub URL
+              </FieldLabel>
+              <InputGroup>
+                <InputGroupAddon align="inline-start">
+                  <Github className="size-3.5 text-muted-foreground" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  id="profile-github-url"
+                  type="url"
+                  nativeInput
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="https://github.com/phongphanq089"
+                  className="text-xs"
+                />
+              </InputGroup>
+              <FieldError
+                errors={
+                  fieldState.error?.message
+                    ? [{ message: fieldState.error.message }]
+                    : []
+                }
+              />
+            </Field>
+          )}
+        />
 
-        <div className="space-y-1.5">
-          <Label htmlFor="profile-linkedin-url" className="text-xs">
-            LinkedIn URL
-          </Label>
-          <div className="relative">
-            <Linkedin className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              id="profile-linkedin-url"
-              type="url"
-              value={values.socials.linkedin}
-              onChange={(e) => onSocialChange("linkedin", e.target.value)}
-              placeholder="https://www.linkedin.com/in/..."
-              className="h-9 pl-8 text-xs"
-            />
-          </div>
-        </div>
+        <Controller
+          control={control}
+          name="socials.linkedin"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid || undefined}>
+              <FieldLabel htmlFor="profile-linkedin-url" className="text-xs">
+                LinkedIn URL
+              </FieldLabel>
+              <InputGroup>
+                <InputGroupAddon align="inline-start">
+                  <Linkedin className="size-3.5 text-muted-foreground" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  id="profile-linkedin-url"
+                  type="url"
+                  nativeInput
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="https://www.linkedin.com/in/..."
+                  className="text-xs"
+                />
+              </InputGroup>
+              <FieldError
+                errors={
+                  fieldState.error?.message
+                    ? [{ message: fieldState.error.message }]
+                    : []
+                }
+              />
+            </Field>
+          )}
+        />
 
-        <div className="space-y-1.5">
-          <Label htmlFor="profile-twitter-url" className="text-xs">
-            X (Twitter) URL
-          </Label>
-          <div className="relative">
-            <Twitter className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              id="profile-twitter-url"
-              type="url"
-              value={values.socials.twitter}
-              onChange={(e) => onSocialChange("twitter", e.target.value)}
-              placeholder="https://x.com/PhongPhanq089"
-              className="h-9 pl-8 text-xs"
-            />
-          </div>
-        </div>
+        <Controller
+          control={control}
+          name="socials.twitter"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid || undefined}>
+              <FieldLabel htmlFor="profile-twitter-url" className="text-xs">
+                X (Twitter) URL
+              </FieldLabel>
+              <InputGroup>
+                <InputGroupAddon align="inline-start">
+                  <Twitter className="size-3.5 text-muted-foreground" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  id="profile-twitter-url"
+                  type="url"
+                  nativeInput
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="https://x.com/PhongPhanq089"
+                  className="text-xs"
+                />
+              </InputGroup>
+              <FieldError
+                errors={
+                  fieldState.error?.message
+                    ? [{ message: fieldState.error.message }]
+                    : []
+                }
+              />
+            </Field>
+          )}
+        />
 
-        <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="profile-website-url" className="text-xs">
-            Personal Website
-          </Label>
-          <div className="relative">
-            <Globe className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              id="profile-website-url"
-              type="url"
-              value={values.socials.website}
-              onChange={(e) => onSocialChange("website", e.target.value)}
-              placeholder="https://byphongphan.com"
-              className="h-9 pl-8 text-xs"
-            />
-          </div>
-        </div>
+        <Controller
+          control={control}
+          name="socials.website"
+          render={({ field, fieldState }) => (
+            <Field
+              data-invalid={fieldState.invalid || undefined}
+              className="sm:col-span-2"
+            >
+              <FieldLabel htmlFor="profile-website-url" className="text-xs">
+                Personal Website
+              </FieldLabel>
+              <InputGroup>
+                <InputGroupAddon align="inline-start">
+                  <Globe className="size-3.5 text-muted-foreground" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  id="profile-website-url"
+                  type="url"
+                  nativeInput
+                  {...field}
+                  aria-invalid={fieldState.invalid || undefined}
+                  placeholder="https://byphongphan.com"
+                  className="text-xs"
+                />
+              </InputGroup>
+              <FieldError
+                errors={
+                  fieldState.error?.message
+                    ? [{ message: fieldState.error.message }]
+                    : []
+                }
+              />
+            </Field>
+          )}
+        />
       </div>
     </AdminContentCard>
   )

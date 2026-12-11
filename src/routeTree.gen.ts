@@ -20,6 +20,8 @@ import { Route as UiRouteRouteImport } from './routes/ui/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteMcpRouteImport } from './routes/_site/mcp'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
+import { Route as ApiProfileRouteImport } from './routes/api/profile'
+import { Route as ApiSettingsRouteImport } from './routes/api/settings'
 import { Route as BlocksPreviewSlugRouteImport } from './routes/blocks-preview.$slug'
 import { Route as UiIndexRouteImport } from './routes/ui/index'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin/admin/index'
@@ -89,6 +91,16 @@ const SiteMcpRoute = SiteMcpRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin_/login',
   path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProfileRoute = ApiProfileRouteImport.update({
+  id: '/api/profile',
+  path: '/api/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSettingsRoute = ApiSettingsRouteImport.update({
+  id: '/api/settings',
+  path: '/api/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlocksPreviewSlugRoute = BlocksPreviewSlugRouteImport.update({
@@ -189,6 +201,8 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
   '/admin/login': typeof AdminLoginRoute
+  '/api/profile': typeof ApiProfileRoute
+  '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui/': typeof UiIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -216,6 +230,8 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
   '/admin/login': typeof AdminLoginRoute
+  '/api/profile': typeof ApiProfileRoute
+  '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui': typeof UiIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -246,6 +262,8 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_site/mcp': typeof SiteMcpRoute
   '/admin_/login': typeof AdminLoginRoute
+  '/api/profile': typeof ApiProfileRoute
+  '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/_site/': typeof SiteIndexRoute
   '/ui/': typeof UiIndexRoute
@@ -277,6 +295,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/mcp'
     | '/admin/login'
+    | '/api/profile'
+    | '/api/settings'
     | '/blocks-preview/$slug'
     | '/ui/'
     | '/api/auth/$'
@@ -304,6 +324,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/mcp'
     | '/admin/login'
+    | '/api/profile'
+    | '/api/settings'
     | '/blocks-preview/$slug'
     | '/ui'
     | '/api/auth/$'
@@ -333,6 +355,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_site/mcp'
     | '/admin_/login'
+    | '/api/profile'
+    | '/api/settings'
     | '/blocks-preview/$slug'
     | '/_site/'
     | '/ui/'
@@ -363,6 +387,8 @@ export interface RootRouteChildren {
   ShowcaseRoute: typeof ShowcaseRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  ApiProfileRoute: typeof ApiProfileRoute
+  ApiSettingsRoute: typeof ApiSettingsRoute
   BlocksPreviewSlugRoute: typeof BlocksPreviewSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -444,6 +470,20 @@ declare module '@tanstack/react-router' {
       path: '/admin/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/profile': {
+      id: '/api/profile'
+      path: '/api/profile'
+      fullPath: '/api/profile'
+      preLoaderRoute: typeof ApiProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/settings': {
+      id: '/api/settings'
+      path: '/api/settings'
+      fullPath: '/api/settings'
+      preLoaderRoute: typeof ApiSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blocks-preview/$slug': {
@@ -641,6 +681,8 @@ const rootRouteChildren: RootRouteChildren = {
   ShowcaseRoute: ShowcaseRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminLoginRoute: AdminLoginRoute,
+  ApiProfileRoute: ApiProfileRoute,
+  ApiSettingsRoute: ApiSettingsRoute,
   BlocksPreviewSlugRoute: BlocksPreviewSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
