@@ -4,7 +4,15 @@ import { Activity, Database, FileText, Images, KeyRound } from "lucide-react"
 import { AdminContentCard } from "@/admin"
 import { Badge, Button } from "@/shared/ui"
 
-export function DashboardPostHogCard() {
+interface DashboardPostHogCardProps {
+  configured?: boolean
+  projectId?: string | null
+}
+
+export function DashboardPostHogCard({
+  configured = false,
+  projectId = null,
+}: DashboardPostHogCardProps) {
   return (
     <AdminContentCard
       title={
@@ -18,12 +26,21 @@ export function DashboardPostHogCard() {
       padding="default"
       className="flex-none"
       actions={
-        <Badge
-          variant="outline"
-          className="border-amber-500/30 bg-amber-500/10 text-[10px] font-medium text-amber-700 dark:text-amber-400"
-        >
-          Demo Mode
-        </Badge>
+        configured ? (
+          <Badge
+            variant="outline"
+            className="border-emerald-500/30 bg-emerald-500/10 text-[10px] font-medium text-emerald-700 dark:text-emerald-400"
+          >
+            Connected {projectId ? `#${projectId}` : ""}
+          </Badge>
+        ) : (
+          <Badge
+            variant="outline"
+            className="border-amber-500/30 bg-amber-500/10 text-[10px] font-medium text-amber-700 dark:text-amber-400"
+          >
+            Demo Mode
+          </Badge>
+        )
       }
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
