@@ -20,6 +20,7 @@ import { Route as UiRouteRouteImport } from './routes/ui/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteMcpRouteImport } from './routes/_site/mcp'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
+import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
 import { Route as ApiProfileRouteImport } from './routes/api/profile'
 import { Route as ApiResourcesRouteImport } from './routes/api/resources'
 import { Route as ApiSettingsRouteImport } from './routes/api/settings'
@@ -92,6 +93,11 @@ const SiteMcpRoute = SiteMcpRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin_/login',
   path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCategoriesRoute = ApiCategoriesRouteImport.update({
+  id: '/api/categories',
+  path: '/api/categories',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiProfileRoute = ApiProfileRouteImport.update({
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
   '/admin/login': typeof AdminLoginRoute
+  '/api/categories': typeof ApiCategoriesRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
   '/admin/login': typeof AdminLoginRoute
+  '/api/categories': typeof ApiCategoriesRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
@@ -270,6 +278,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_site/mcp': typeof SiteMcpRoute
   '/admin_/login': typeof AdminLoginRoute
+  '/api/categories': typeof ApiCategoriesRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
@@ -304,6 +313,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/mcp'
     | '/admin/login'
+    | '/api/categories'
     | '/api/profile'
     | '/api/resources'
     | '/api/settings'
@@ -334,6 +344,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/mcp'
     | '/admin/login'
+    | '/api/categories'
     | '/api/profile'
     | '/api/resources'
     | '/api/settings'
@@ -366,6 +377,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_site/mcp'
     | '/admin_/login'
+    | '/api/categories'
     | '/api/profile'
     | '/api/resources'
     | '/api/settings'
@@ -399,6 +411,7 @@ export interface RootRouteChildren {
   ShowcaseRoute: typeof ShowcaseRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  ApiCategoriesRoute: typeof ApiCategoriesRoute
   ApiProfileRoute: typeof ApiProfileRoute
   ApiResourcesRoute: typeof ApiResourcesRoute
   ApiSettingsRoute: typeof ApiSettingsRoute
@@ -483,6 +496,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/categories': {
+      id: '/api/categories'
+      path: '/api/categories'
+      fullPath: '/api/categories'
+      preLoaderRoute: typeof ApiCategoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/profile': {
@@ -701,6 +721,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShowcaseRoute: ShowcaseRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminLoginRoute: AdminLoginRoute,
+  ApiCategoriesRoute: ApiCategoriesRoute,
   ApiProfileRoute: ApiProfileRoute,
   ApiResourcesRoute: ApiResourcesRoute,
   ApiSettingsRoute: ApiSettingsRoute,

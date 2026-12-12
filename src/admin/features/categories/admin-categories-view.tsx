@@ -18,13 +18,14 @@ import {
   AdminContentCard,
   AdminDataTable,
   AdminEmptyState,
+  AdminErrorState,
   AdminPageHeader,
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
 import {
-  Badge,
   Button,
+  macToast,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -33,9 +34,9 @@ import {
 import { createCategoryColumns, createTagColumns } from "./columns"
 import { CategoryFormDialog } from "./components/category-form-dialog"
 import { TagFormDialog } from "./components/tag-form-dialog"
+import { TaxonomyLoadingSkeleton } from "./components/taxonomy-loading-skeleton"
 import { TaxonomyStatsStrip } from "./components/taxonomy-stats-strip"
 import { TaxonomyToolbar } from "./components/taxonomy-toolbar"
-import { MOCK_CATEGORIES_WITH_COUNT, MOCK_TAGS_WITH_COUNT } from "./mock-data"
 import { taxonomyTableFeatures } from "./table-config"
 import type {
   AdminCategoryWithCount,
@@ -44,15 +45,31 @@ import type {
   TagFormValues,
   TaxonomyTab,
 } from "./types"
+import {
+  useCreateCategoryMutation,
+  useCreateTagMutation,
+  useDeleteCategoriesMutation,
+  useDeleteTagsMutation,
+  useTaxonomyQuery,
+  useUpdateCategoryMutation,
+  useUpdateTagMutation,
+} from "./use-categories"
 
 export function AdminCategoriesView() {
+  const { data, isPending, isFetching, isError, error, refetch } =
+    useTaxonomyQuery()
+  const createCategoryMutation = useCreateCategoryMutation()
+  const updateCategoryMutation = useUpdateCategoryMutation()
+  const deleteCategoriesMutation = useDeleteCategoriesMutation()
+  const createTagMutation = useCreateTagMutation()
+  const updateTagMutation = useUpdateTagMutation()
+  const deleteTagsMutation = useDeleteTagsMutation()
+
+  const categories = useMemo(() => data?.categories ?? [], [data?.categories])
+  const tags = useMemo(() => data?.tags ?? [], [data?.tags])
+
   const [activeTab, setActiveTab] = useState<TaxonomyTab>("categories")
   const [search, setSearch] = useState("")
-
-  const [categories, setCategories] = useState<AdminCategoryWithCount[]>(
-    MOCK_CATEGORIES_WITH_COUNT
-  )
-  const [tags, setTags] = useState<AdminTagWithCount[]>(MOCK_TAGS_WITH_COUNT)
 
   // Category table state
   const [catSorting, setCatSorting] = useState<SortingState>([
@@ -126,7 +143,30 @@ export function AdminCategoriesView() {
       })
       if (!confirmed) return
 
-      setCategories((prev) => prev.filter((item) => item.id !== category.id))
+      const deleted = await macToast.promise(
+        deleteCategoriesMutation.mutateAsync([category.id]),
+        {
+          loading: {
+            title: "Deleting Category...",
+            subtitle: category.title,
+            description: "Removing category from Neon DB.",
+          },
+          success: {
+            title: "Category Deleted",
+            subtitle: category.title,
+            description: "Category has been removed.",
+          },
+          error: (err) => ({
+            title: "Delete Failed",
+            subtitle: category.title,
+            description:
+              err instanceof Error ? err.message : "Could not delete category.",
+          }),
+        }
+      )
+
+      if (!deleted) return
+
       setCatSelection((prev) => {
         if (!prev[category.id]) return prev
         const next = { ...prev }
@@ -134,7 +174,7 @@ export function AdminCategoriesView() {
         return next
       })
     },
-    [confirm]
+    [confirm, deleteCategoriesMutation]
   )
 
   const handleDeleteTag = useCallback(
@@ -151,7 +191,30 @@ export function AdminCategoriesView() {
       })
       if (!confirmed) return
 
-      setTags((prev) => prev.filter((item) => item.id !== tag.id))
+      const deleted = await macToast.promise(
+        deleteTagsMutation.mutateAsync([tag.id]),
+        {
+          loading: {
+            title: "Deleting Tag...",
+            subtitle: `#${tag.title}`,
+            description: "Removing tag from Neon DB.",
+          },
+          success: {
+            title: "Tag Deleted",
+            subtitle: `#${tag.title}`,
+            description: "Tag has been removed.",
+          },
+          error: (err) => ({
+            title: "Delete Failed",
+            subtitle: `#${tag.title}`,
+            description:
+              err instanceof Error ? err.message : "Could not delete tag.",
+          }),
+        }
+      )
+
+      if (!deleted) return
+
       setTagSelection((prev) => {
         if (!prev[tag.id]) return prev
         const next = { ...prev }
@@ -159,7 +222,7 @@ export function AdminCategoriesView() {
         return next
       })
     },
-    [confirm]
+    [confirm, deleteTagsMutation]
   )
 
   const categoryColumns = useMemo(
@@ -218,70 +281,118 @@ export function AdminCategoriesView() {
     onRowSelectionChange: setTagSelection,
   })
 
-  const handleSubmitCategory = (values: CategoryFormValues) => {
-    const now = new Date().toISOString()
+  const handleSubmitCategory = async (
+    values: CategoryFormValues
+  ): Promise<boolean> => {
     if (editingCategory) {
-      setCategories((prev) =>
-        prev.map((c) =>
-          c.id === editingCategory.id
-            ? {
-                ...c,
-                title: values.title,
-                slug: values.slug,
-                description: values.description || null,
-                color: values.color,
-                updatedAt: now,
-              }
-            : c
-        )
+      const updated = await macToast.promise(
+        updateCategoryMutation.mutateAsync({
+          id: editingCategory.id,
+          ...values,
+        }),
+        {
+          loading: {
+            title: "Updating Category...",
+            subtitle: values.title,
+            description: "Saving category changes to Neon DB.",
+          },
+          success: {
+            title: "Category Updated",
+            subtitle: values.title,
+            description: "Category has been updated.",
+          },
+          error: (err) => ({
+            title: "Update Failed",
+            subtitle: values.title,
+            description:
+              err instanceof Error ? err.message : "Could not update category.",
+          }),
+        }
       )
-      return
+      return Boolean(updated)
     }
 
-    const created: AdminCategoryWithCount = {
-      id: `cat-${Date.now()}`,
-      title: values.title,
-      slug: values.slug,
-      description: values.description || null,
-      color: values.color,
-      postsCount: 0,
-      createdAt: now,
-      updatedAt: now,
+    const created = await macToast.promise(
+      createCategoryMutation.mutateAsync(values),
+      {
+        loading: {
+          title: "Creating Category...",
+          subtitle: values.title,
+          description: "Adding category to Neon DB.",
+        },
+        success: {
+          title: "Category Created",
+          subtitle: values.title,
+          description: "New category has been added.",
+        },
+        error: (err) => ({
+          title: "Create Failed",
+          subtitle: values.title,
+          description:
+            err instanceof Error ? err.message : "Could not create category.",
+        }),
+      }
+    )
+    if (created) {
+      setCatPagination((prev) => ({ ...prev, pageIndex: 0 }))
     }
-    setCategories((prev) => [created, ...prev])
-    setCatPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    return Boolean(created)
   }
 
-  const handleSubmitTag = (values: TagFormValues) => {
-    const now = new Date().toISOString()
+  const handleSubmitTag = async (values: TagFormValues): Promise<boolean> => {
     if (editingTag) {
-      setTags((prev) =>
-        prev.map((t) =>
-          t.id === editingTag.id
-            ? {
-                ...t,
-                title: values.title,
-                slug: values.slug,
-                description: values.description || null,
-                updatedAt: now,
-              }
-            : t
-        )
+      const updated = await macToast.promise(
+        updateTagMutation.mutateAsync({
+          id: editingTag.id,
+          ...values,
+        }),
+        {
+          loading: {
+            title: "Updating Tag...",
+            subtitle: `#${values.title}`,
+            description: "Saving tag changes to Neon DB.",
+          },
+          success: {
+            title: "Tag Updated",
+            subtitle: `#${values.title}`,
+            description: "Tag has been updated.",
+          },
+          error: (err) => ({
+            title: "Update Failed",
+            subtitle: `#${values.title}`,
+            description:
+              err instanceof Error ? err.message : "Could not update tag.",
+          }),
+        }
       )
-      return
+      return Boolean(updated)
     }
 
-    const created: AdminTagWithCount = {
-      id: `tag-${Date.now()}`,
-      title: values.title,
-      slug: values.slug,
-      description: values.description || null,
-      postsCount: 0,
-      createdAt: now,
-      updatedAt: now,
+    const created = await macToast.promise(
+      createTagMutation.mutateAsync(values),
+      {
+        loading: {
+          title: "Creating Tag...",
+          subtitle: `#${values.title}`,
+          description: "Adding tag to Neon DB.",
+        },
+        success: {
+          title: "Tag Created",
+          subtitle: `#${values.title}`,
+          description: "New tag has been added.",
+        },
+        error: (err) => ({
+          title: "Create Failed",
+          subtitle: `#${values.title}`,
+          description:
+            err instanceof Error ? err.message : "Could not create tag.",
+        }),
+      }
+    )
+    if (created) {
+      setTagPagination((prev) => ({ ...prev, pageIndex: 0 }))
     }
-    setTags((prev) => [created, ...prev])
-    setTagPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    return Boolean(created)
   }
 
   const selectedCatIds = categoryTable.getSelectedRowIds()
@@ -300,9 +411,32 @@ export function AdminCategoriesView() {
     })
     if (!confirmed) return
 
-    const idSet = new Set(selectedCatIds)
-    setCategories((prev) => prev.filter((c) => !idSet.has(c.id)))
-    categoryTable.resetRowSelection()
+    const deleted = await macToast.promise(
+      deleteCategoriesMutation.mutateAsync(selectedCatIds),
+      {
+        loading: {
+          title: `Deleting ${count} category(ies)...`,
+          subtitle: "Neon DB",
+          description: "Removing selected categories.",
+        },
+        success: {
+          title: "Categories Deleted",
+          subtitle: `${count} removed`,
+          description: "Selected categories have been deleted.",
+        },
+        error: (err) => ({
+          title: "Bulk Delete Failed",
+          subtitle: "Categories",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not delete selected categories.",
+        }),
+      }
+    )
+    if (deleted) {
+      categoryTable.resetRowSelection()
+    }
   }
 
   const handleBulkDeleteTags = async () => {
@@ -318,9 +452,71 @@ export function AdminCategoriesView() {
     })
     if (!confirmed) return
 
-    const idSet = new Set(selectedTagIds)
-    setTags((prev) => prev.filter((t) => !idSet.has(t.id)))
-    tagTable.resetRowSelection()
+    const deleted = await macToast.promise(
+      deleteTagsMutation.mutateAsync(selectedTagIds),
+      {
+        loading: {
+          title: `Deleting ${count} tag(s)...`,
+          subtitle: "Neon DB",
+          description: "Removing selected tags.",
+        },
+        success: {
+          title: "Tags Deleted",
+          subtitle: `${count} removed`,
+          description: "Selected tags have been deleted.",
+        },
+        error: (err) => ({
+          title: "Bulk Delete Failed",
+          subtitle: "Tags",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not delete selected tags.",
+        }),
+      }
+    )
+    if (deleted) {
+      tagTable.resetRowSelection()
+    }
+  }
+
+  if (isPending) {
+    return (
+      <div className="flex min-h-[calc(100svh-8.5rem)] flex-1 flex-col gap-5">
+        <AdminPageHeader
+          title="Categories & Tags"
+          description="Taxonomy management for blog articles, topic colors, and #tag filtering."
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "Content & Blog" },
+            { label: "Categories" },
+          ]}
+        />
+        <TaxonomyLoadingSkeleton />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="flex min-h-[calc(100svh-8.5rem)] flex-1 flex-col gap-5">
+        <AdminPageHeader
+          title="Categories & Tags"
+          description="Taxonomy management for blog articles, topic colors, and #tag filtering."
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "Content & Blog" },
+            { label: "Categories" },
+          ]}
+        />
+        <AdminErrorState
+          title="Failed to load categories and tags"
+          error={error}
+          isRetrying={isFetching}
+          onRetry={() => void refetch()}
+        />
+      </div>
+    )
   }
 
   return (
@@ -328,11 +524,6 @@ export function AdminCategoriesView() {
       <AdminPageHeader
         title="Categories & Tags"
         description="Taxonomy management for blog articles, topic colors, and #tag filtering."
-        badge={
-          <Badge variant="outline" size="sm" shape="pill" className="font-mono">
-            UI Preview · Mock Data
-          </Badge>
-        }
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
           { label: "Content & Blog" },
@@ -376,25 +567,14 @@ export function AdminCategoriesView() {
                 title="No categories created"
                 description="Create categories with accent colors to organize articles by domain."
                 actions={
-                  <>
-                    <Button
-                      type="button"
-                      className="gap-2"
-                      onClick={handleOpenCreate}
-                    >
-                      <Plus className="size-4" />
-                      <span>Add first category</span>
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="gap-2"
-                      onClick={() => setCategories(MOCK_CATEGORIES_WITH_COUNT)}
-                    >
-                      <RotateCcw className="size-4" />
-                      <span>Restore sample data</span>
-                    </Button>
-                  </>
+                  <Button
+                    type="button"
+                    className="gap-2"
+                    onClick={handleOpenCreate}
+                  >
+                    <Plus className="size-4" />
+                    <span>Add first category</span>
+                  </Button>
                 }
               />
             ) : filteredCategories.length === 0 ? (
@@ -424,25 +604,14 @@ export function AdminCategoriesView() {
               title="No tags created"
               description="Create #tags to help readers filter articles by technology or concept."
               actions={
-                <>
-                  <Button
-                    type="button"
-                    className="gap-2"
-                    onClick={handleOpenCreate}
-                  >
-                    <Plus className="size-4" />
-                    <span>Add first tag</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="gap-2"
-                    onClick={() => setTags(MOCK_TAGS_WITH_COUNT)}
-                  >
-                    <RotateCcw className="size-4" />
-                    <span>Restore sample data</span>
-                  </Button>
-                </>
+                <Button
+                  type="button"
+                  className="gap-2"
+                  onClick={handleOpenCreate}
+                >
+                  <Plus className="size-4" />
+                  <span>Add first tag</span>
+                </Button>
               }
             />
           ) : filteredTags.length === 0 ? (
