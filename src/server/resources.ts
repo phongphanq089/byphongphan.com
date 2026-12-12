@@ -1,0 +1,411 @@
+import { createServerFn } from "@tanstack/react-start"
+
+import {
+  bulkSetResourcesFeaturedSchema,
+  deleteResourceCategoriesSchema,
+  deleteResourcesSchema,
+  resourceCategoryFormSchema,
+  resourceFormSchema,
+  toggleResourceFeaturedSchema,
+  updateResourceCategorySchema,
+  updateResourceSchema,
+} from "@/admin/features/resources/resources.validate"
+import type {
+  AdminResource,
+  AdminResourceCategory,
+} from "@/admin/features/resources/types"
+import type { resourceCategories, resources } from "@/db/schema"
+
+import { requireAdminSessionFn } from "./auth"
+
+export interface ResourcesCatalogData {
+  resources: AdminResource[]
+  categories: AdminResourceCategory[]
+}
+
+function mapCategoryRow(
+  row: typeof resourceCategories.$inferSelect
+): AdminResourceCategory {
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    icon: row.icon,
+    color: row.color,
+    order: row.order,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  }
+}
+
+function mapResourceRow(
+  row: typeof resources.$inferSelect,
+  category: AdminResourceCategory
+): AdminResource {
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    url: row.url,
+    description: row.description,
+    coverImage: row.coverImage,
+    coverImageAlt: row.coverImageAlt,
+    logo: row.logo,
+    categoryId: row.categoryId,
+    category,
+    pricing: row.pricing,
+    isFeatured: row.isFeatured,
+    publishedAt: row.publishedAt.toISOString(),
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  }
+}
+
+function parsePublishedAt(value: string): Date {
+  if (!value) return new Date()
+  const parsed = new Date(value)
+  return Number.isNaN(parsed.getTime()) ? new Date() : parsed
+}
+
+export async function readResourcesCatalogFromDb(): Promise<ResourcesCatalogData> {
+  const [{ asc, desc }, { db }, { resourceCategories, resources }] =
+    await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+  const [categoryRows, resourceRows] = await Promise.all([
+    db
+      .select()
+      .from(resourceCategories)
+      .orderBy(
+        asc(resourceCategories.order),
+        asc(resourceCategories.createdAt)
+      ),
+    db.select().from(resources).orderBy(desc(resources.publishedAt)),
+  ])
+
+  const categories = categoryRows.map(mapCategoryRow)
+  const categoryMap = new Map(categories.map((cat) => [cat.id, cat]))
+
+  const mappedResources: AdminResource[] = []
+  for (const row of resourceRows) {
+    const category = categoryMap.get(row.categoryId)
+    if (!category) continue
+    mappedResources.push(mapResourceRow(row, category))
+  }
+
+  return {
+    resources: mappedResources,
+    categories,
+  }
+}
+
+export const getResourcesCatalogFn = createServerFn({ method: "GET" }).handler(
+  async (): Promise<ResourcesCatalogData> => {
+    await requireAdminSessionFn()
+    return readResourcesCatalogFromDb()
+  }
+)
+
+export const createResourceFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => resourceFormSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminResource> => {
+    await requireAdminSessionFn()
+
+    const [{ randomUUID }, { eq }, { db }, { resourceCategories, resources }] =
+      await Promise.all([
+        import("node:crypto"),
+        import("drizzle-orm"),
+        import("@/db"),
+        import("@/db/schema"),
+      ])
+
+    const [existingSlug] = await db
+      .select({ id: resources.id })
+      .from(resources)
+      .where(eq(resources.slug, data.slug))
+      .limit(1)
+
+    if (existingSlug) {
+      throw new Error(`Slug "${data.slug}" is already in use.`)
+    }
+
+    const [catRow] = await db
+      .select()
+      .from(resourceCategories)
+      .where(eq(resourceCategories.id, data.categoryId))
+      .limit(1)
+
+    if (!catRow) {
+      throw new Error("Selected category does not exist.")
+    }
+
+    const [created] = await db
+      .insert(resources)
+      .values({
+        id: `res-${randomUUID()}`,
+        title: data.title,
+        slug: data.slug,
+        url: data.url,
+        description: data.description || null,
+        coverImage: data.coverImage,
+        coverImageAlt: data.coverImageAlt || null,
+        logo: data.logo || null,
+        categoryId: data.categoryId,
+        pricing: data.pricing,
+        isFeatured: data.isFeatured,
+        publishedAt: parsePublishedAt(data.publishedAt),
+      })
+      .returning()
+
+    return mapResourceRow(created, mapCategoryRow(catRow))
+  })
+
+export const updateResourceFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => updateResourceSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminResource> => {
+    await requireAdminSessionFn()
+
+    const [{ and, eq, ne }, { db }, { resourceCategories, resources }] =
+      await Promise.all([
+        import("drizzle-orm"),
+        import("@/db"),
+        import("@/db/schema"),
+      ])
+
+    const [existingSlug] = await db
+      .select({ id: resources.id })
+      .from(resources)
+      .where(and(eq(resources.slug, data.slug), ne(resources.id, data.id)))
+      .limit(1)
+
+    if (existingSlug) {
+      throw new Error(`Slug "${data.slug}" is already in use.`)
+    }
+
+    const [catRow] = await db
+      .select()
+      .from(resourceCategories)
+      .where(eq(resourceCategories.id, data.categoryId))
+      .limit(1)
+
+    if (!catRow) {
+      throw new Error("Selected category does not exist.")
+    }
+
+    const [updated] = await db
+      .update(resources)
+      .set({
+        title: data.title,
+        slug: data.slug,
+        url: data.url,
+        description: data.description || null,
+        coverImage: data.coverImage,
+        coverImageAlt: data.coverImageAlt || null,
+        logo: data.logo || null,
+        categoryId: data.categoryId,
+        pricing: data.pricing,
+        isFeatured: data.isFeatured,
+        publishedAt: parsePublishedAt(data.publishedAt),
+        updatedAt: new Date(),
+      })
+      .where(eq(resources.id, data.id))
+      .returning()
+
+    if (!updated) {
+      throw new Error("Resource not found.")
+    }
+
+    return mapResourceRow(updated, mapCategoryRow(catRow))
+  })
+
+export const toggleResourceFeaturedFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => toggleResourceFeaturedSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminResource> => {
+    await requireAdminSessionFn()
+
+    const [{ eq }, { db }, { resourceCategories, resources }] =
+      await Promise.all([
+        import("drizzle-orm"),
+        import("@/db"),
+        import("@/db/schema"),
+      ])
+
+    const [existing] = await db
+      .select()
+      .from(resources)
+      .where(eq(resources.id, data.id))
+      .limit(1)
+
+    if (!existing) {
+      throw new Error("Resource not found.")
+    }
+
+    const [updated] = await db
+      .update(resources)
+      .set({
+        isFeatured: !existing.isFeatured,
+        updatedAt: new Date(),
+      })
+      .where(eq(resources.id, data.id))
+      .returning()
+
+    const [catRow] = await db
+      .select()
+      .from(resourceCategories)
+      .where(eq(resourceCategories.id, updated.categoryId))
+      .limit(1)
+
+    if (!catRow) {
+      throw new Error("Resource category not found.")
+    }
+
+    return mapResourceRow(updated, mapCategoryRow(catRow))
+  })
+
+export const bulkSetResourcesFeaturedFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => bulkSetResourcesFeaturedSchema.parse(data))
+  .handler(async ({ data }): Promise<void> => {
+    await requireAdminSessionFn()
+
+    const [{ inArray }, { db }, { resources }] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+    await db
+      .update(resources)
+      .set({
+        isFeatured: data.isFeatured,
+        updatedAt: new Date(),
+      })
+      .where(inArray(resources.id, data.ids))
+  })
+
+export const deleteResourcesFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => deleteResourcesSchema.parse(data))
+  .handler(async ({ data }): Promise<void> => {
+    await requireAdminSessionFn()
+
+    const [{ inArray }, { db }, { resources }] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+    await db.delete(resources).where(inArray(resources.id, data.ids))
+  })
+
+export const createResourceCategoryFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => resourceCategoryFormSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminResourceCategory> => {
+    await requireAdminSessionFn()
+
+    const [{ randomUUID }, { eq }, { db }, { resourceCategories }] =
+      await Promise.all([
+        import("node:crypto"),
+        import("drizzle-orm"),
+        import("@/db"),
+        import("@/db/schema"),
+      ])
+
+    const [existingSlug] = await db
+      .select({ id: resourceCategories.id })
+      .from(resourceCategories)
+      .where(eq(resourceCategories.slug, data.slug))
+      .limit(1)
+
+    if (existingSlug) {
+      throw new Error(`Category slug "${data.slug}" is already in use.`)
+    }
+
+    const [created] = await db
+      .insert(resourceCategories)
+      .values({
+        id: `rcat-${randomUUID()}`,
+        title: data.title,
+        slug: data.slug,
+        icon: data.icon || null,
+        color: data.color || null,
+        order: data.order,
+      })
+      .returning()
+
+    return mapCategoryRow(created)
+  })
+
+export const updateResourceCategoryFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => updateResourceCategorySchema.parse(data))
+  .handler(async ({ data }): Promise<AdminResourceCategory> => {
+    await requireAdminSessionFn()
+
+    const [{ and, eq, ne }, { db }, { resourceCategories }] = await Promise.all(
+      [import("drizzle-orm"), import("@/db"), import("@/db/schema")]
+    )
+
+    const [existingSlug] = await db
+      .select({ id: resourceCategories.id })
+      .from(resourceCategories)
+      .where(
+        and(
+          eq(resourceCategories.slug, data.slug),
+          ne(resourceCategories.id, data.id)
+        )
+      )
+      .limit(1)
+
+    if (existingSlug) {
+      throw new Error(`Category slug "${data.slug}" is already in use.`)
+    }
+
+    const [updated] = await db
+      .update(resourceCategories)
+      .set({
+        title: data.title,
+        slug: data.slug,
+        icon: data.icon || null,
+        color: data.color || null,
+        order: data.order,
+        updatedAt: new Date(),
+      })
+      .where(eq(resourceCategories.id, data.id))
+      .returning()
+
+    if (!updated) {
+      throw new Error("Category not found.")
+    }
+
+    return mapCategoryRow(updated)
+  })
+
+export const deleteResourceCategoriesFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => deleteResourceCategoriesSchema.parse(data))
+  .handler(async ({ data }): Promise<void> => {
+    await requireAdminSessionFn()
+
+    const [{ inArray }, { db }, { resourceCategories, resources }] =
+      await Promise.all([
+        import("drizzle-orm"),
+        import("@/db"),
+        import("@/db/schema"),
+      ])
+
+    const linkedResources = await db
+      .select({ id: resources.id })
+      .from(resources)
+      .where(inArray(resources.categoryId, data.ids))
+      .limit(1)
+
+    if (linkedResources.length > 0) {
+      throw new Error(
+        "Cannot delete a category that still has resources. Reassign or delete those resources first."
+      )
+    }
+
+    await db
+      .delete(resourceCategories)
+      .where(inArray(resourceCategories.id, data.ids))
+  })

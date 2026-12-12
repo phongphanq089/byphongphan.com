@@ -189,17 +189,20 @@ function MediaPreviewDialogContent({
             <div className="space-y-1.5">
               <Label className="text-xs">Folder</Label>
               <Select
-                value={folder}
+                value={folder || "__none__"}
                 onValueChange={(val) => {
-                  if (val) setFolder(val as MediaFolder)
+                  setFolder(val === "__none__" || !val ? "" : val)
                 }}
               >
                 <SelectTrigger className="h-9 w-full text-xs">
                   <SelectValue>
-                    {getMediaFolderLabel(folders, folder)}
+                    {folder
+                      ? getMediaFolderLabel(folders, folder)
+                      : "No folder"}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPopup>
+                  <SelectItem value="__none__">No folder</SelectItem>
                   {folders.map((item) => (
                     <SelectItem key={item.id} value={item.id}>
                       {item.name}

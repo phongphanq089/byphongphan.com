@@ -21,6 +21,7 @@ import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteMcpRouteImport } from './routes/_site/mcp'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as ApiProfileRouteImport } from './routes/api/profile'
+import { Route as ApiResourcesRouteImport } from './routes/api/resources'
 import { Route as ApiSettingsRouteImport } from './routes/api/settings'
 import { Route as BlocksPreviewSlugRouteImport } from './routes/blocks-preview.$slug'
 import { Route as UiIndexRouteImport } from './routes/ui/index'
@@ -96,6 +97,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
 const ApiProfileRoute = ApiProfileRouteImport.update({
   id: '/api/profile',
   path: '/api/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiResourcesRoute = ApiResourcesRouteImport.update({
+  id: '/api/resources',
+  path: '/api/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSettingsRoute = ApiSettingsRouteImport.update({
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof SiteMcpRoute
   '/admin/login': typeof AdminLoginRoute
   '/api/profile': typeof ApiProfileRoute
+  '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui/': typeof UiIndexRoute
@@ -231,6 +238,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof SiteMcpRoute
   '/admin/login': typeof AdminLoginRoute
   '/api/profile': typeof ApiProfileRoute
+  '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui': typeof UiIndexRoute
@@ -263,6 +271,7 @@ export interface FileRoutesById {
   '/_site/mcp': typeof SiteMcpRoute
   '/admin_/login': typeof AdminLoginRoute
   '/api/profile': typeof ApiProfileRoute
+  '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/_site/': typeof SiteIndexRoute
@@ -296,6 +305,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/admin/login'
     | '/api/profile'
+    | '/api/resources'
     | '/api/settings'
     | '/blocks-preview/$slug'
     | '/ui/'
@@ -325,6 +335,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/admin/login'
     | '/api/profile'
+    | '/api/resources'
     | '/api/settings'
     | '/blocks-preview/$slug'
     | '/ui'
@@ -356,6 +367,7 @@ export interface FileRouteTypes {
     | '/_site/mcp'
     | '/admin_/login'
     | '/api/profile'
+    | '/api/resources'
     | '/api/settings'
     | '/blocks-preview/$slug'
     | '/_site/'
@@ -388,6 +400,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminLoginRoute: typeof AdminLoginRoute
   ApiProfileRoute: typeof ApiProfileRoute
+  ApiResourcesRoute: typeof ApiResourcesRoute
   ApiSettingsRoute: typeof ApiSettingsRoute
   BlocksPreviewSlugRoute: typeof BlocksPreviewSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -477,6 +490,13 @@ declare module '@tanstack/react-router' {
       path: '/api/profile'
       fullPath: '/api/profile'
       preLoaderRoute: typeof ApiProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/resources': {
+      id: '/api/resources'
+      path: '/api/resources'
+      fullPath: '/api/resources'
+      preLoaderRoute: typeof ApiResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/settings': {
@@ -682,6 +702,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminLoginRoute: AdminLoginRoute,
   ApiProfileRoute: ApiProfileRoute,
+  ApiResourcesRoute: ApiResourcesRoute,
   ApiSettingsRoute: ApiSettingsRoute,
   BlocksPreviewSlugRoute: BlocksPreviewSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

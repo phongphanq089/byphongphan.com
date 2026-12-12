@@ -89,8 +89,8 @@ export function MediaFoldersDialog({
   }
 
   const commitDelete = () => {
-    if (!deletingId || !reassignTargetId) return
-    onDeleteFolder(deletingId, reassignTargetId)
+    if (!deletingId) return
+    onDeleteFolder(deletingId, reassignTargetId || undefined)
     setDeletingId(null)
     setReassignTargetId("")
   }
@@ -139,158 +139,190 @@ export function MediaFoldersDialog({
           </div>
 
           <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-            {folders.map((folder) => {
-              const count = folderCounts[folder.id] ?? 0
-              const isEditing = editingId === folder.id
-              const isDeleting = deletingId === folder.id
-              const isLastFolder = folders.length <= 1
-              const otherFolders = folders.filter(
-                (item) => item.id !== folder.id
-              )
+            {folders.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-border/70 bg-muted/15 px-3 py-6 text-center text-xs text-muted-foreground">
+                No folders yet. Add a folder above to organize your media.
+              </div>
+            ) : (
+              folders.map((folder) => {
+                const count = folderCounts[folder.id] ?? 0
+                const isEditing = editingId === folder.id
+                const isDeleting = deletingId === folder.id
+                const otherFolders = folders.filter(
+                  (item) => item.id !== folder.id
+                )
 
-              return (
-                <div
-                  key={folder.id}
-                  className="rounded-lg border border-border/70 bg-muted/20 px-3 py-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    {isEditing ? (
-                      <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                        <Input
-                          value={editingName}
-                          onChange={(e) => setEditingName(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault()
-                              commitEditing()
-                            } else if (e.key === "Escape") {
+                return (
+                  <div
+                    key={folder.id}
+                    className="rounded-lg border border-border/70 bg-muted/20 px-3 py-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      {isEditing ? (
+                        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                          <Input
+                            value={editingName}
+                            onChange={(e) => setEditingName(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault()
+                                commitEditing()
+                              } else if (e.key === "Escape") {
+                                setEditingId(null)
+                                setEditingName("")
+                              }
+                            }}
+                            autoFocus
+                            className="h-7 flex-1 text-xs"
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={commitEditing}
+                            aria-label="Save folder name"
+                            className="size-7 text-emerald-600 hover:text-emerald-700"
+                          >
+                            <Check className="size-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => {
                               setEditingId(null)
                               setEditingName("")
-                            }
-                          }}
-                          autoFocus
-                          className="h-7 flex-1 text-xs"
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={commitEditing}
-                          aria-label="Save folder name"
-                          className="size-7 text-emerald-600 hover:text-emerald-700"
-                        >
-                          <Check className="size-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => {
-                            setEditingId(null)
-                            setEditingName("")
-                          }}
-                          aria-label="Cancel rename"
-                          className="size-7 text-muted-foreground"
-                        >
-                          <X className="size-3.5" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="flex min-w-0 flex-1 items-center gap-2">
-                          <Folder className="size-3.5 shrink-0 text-muted-foreground" />
-                          <span className="truncate text-xs font-medium text-foreground">
-                            {folder.name}
-                          </span>
-                          <span className="hidden truncate font-mono text-[11px] text-muted-foreground sm:inline">
-                            /{folder.id}
-                          </span>
-                          <Badge
-                            variant="secondary"
-                            className="h-4 min-w-5 px-1.5 text-[10px] tabular-nums"
+                            }}
+                            aria-label="Cancel rename"
+                            className="size-7 text-muted-foreground"
                           >
-                            {count}
-                          </Badge>
+                            <X className="size-3.5" />
+                          </Button>
                         </div>
+                      ) : (
+                        <>
+                          <div className="flex min-w-0 flex-1 items-center gap-2">
+                            <Folder className="size-3.5 shrink-0 text-muted-foreground" />
+                            <span className="truncate text-xs font-medium text-foreground">
+                              {folder.name}
+                            </span>
+                            <span className="hidden truncate font-mono text-[11px] text-muted-foreground sm:inline">
+                              /{folder.id}
+                            </span>
+                            <Badge
+                              variant="secondary"
+                              className="h-4 min-w-5 px-1.5 text-[10px] tabular-nums"
+                            >
+                              {count}
+                            </Badge>
+                          </div>
 
-                        <div className="flex shrink-0 items-center gap-1">
+                          <div className="flex shrink-0 items-center gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              onClick={() => startEditing(folder)}
+                              aria-label={`Rename ${folder.name}`}
+                              className="size-7 text-muted-foreground hover:text-foreground"
+                            >
+                              <Pencil className="size-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              onClick={() => startDeleting(folder)}
+                              aria-label={`Delete ${folder.name}`}
+                              className="size-7 text-muted-foreground hover:text-destructive"
+                            >
+                              <Trash2 className="size-3.5" />
+                            </Button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {isDeleting && otherFolders.length > 0 && (
+                      <div className="mt-2.5 flex flex-col gap-2 border-t border-border/60 pt-2.5 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-[11px] text-muted-foreground">
+                          Move {count} asset(s) to:
+                        </p>
+                        <div className="flex items-center gap-1.5">
+                          <Select
+                            value={reassignTargetId}
+                            onValueChange={(val) => {
+                              if (val) setReassignTargetId(val)
+                            }}
+                          >
+                            <SelectTrigger className="h-7 w-36 text-xs">
+                              <SelectValue>
+                                {otherFolders.find(
+                                  (item) => item.id === reassignTargetId
+                                )?.name ?? "Select folder"}
+                              </SelectValue>
+                            </SelectTrigger>
+                            <SelectPopup>
+                              {otherFolders.map((item) => (
+                                <SelectItem key={item.id} value={item.id}>
+                                  {item.name}
+                                </SelectItem>
+                              ))}
+                            </SelectPopup>
+                          </Select>
                           <Button
                             type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => startEditing(folder)}
-                            aria-label={`Rename ${folder.name}`}
-                            className="size-7 text-muted-foreground hover:text-foreground"
+                            variant="destructive"
+                            size="sm"
+                            onClick={commitDelete}
+                            className="h-7 px-2.5 text-[11px]"
                           >
-                            <Pencil className="size-3.5" />
+                            Move &amp; Delete
                           </Button>
                           <Button
                             type="button"
                             variant="ghost"
-                            size="icon-sm"
-                            disabled={isLastFolder}
-                            onClick={() => startDeleting(folder)}
-                            aria-label={`Delete ${folder.name}`}
-                            className="size-7 text-muted-foreground hover:text-destructive disabled:opacity-40"
+                            size="sm"
+                            onClick={() => setDeletingId(null)}
+                            className="h-7 px-2 text-[11px]"
                           >
-                            <Trash2 className="size-3.5" />
+                            Cancel
                           </Button>
                         </div>
-                      </>
+                      </div>
+                    )}
+                    {isDeleting && otherFolders.length === 0 && (
+                      <div className="mt-2.5 flex flex-col gap-2 border-t border-border/60 pt-2.5 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-[11px] text-muted-foreground">
+                          Remove folder? {count} asset(s) will become
+                          unfoldered.
+                        </p>
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            onClick={commitDelete}
+                            className="h-7 px-2.5 text-xs"
+                          >
+                            Remove
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setDeletingId(null)}
+                            className="h-7 px-2 text-xs"
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
                     )}
                   </div>
-
-                  {isDeleting && otherFolders.length > 0 && (
-                    <div className="mt-2.5 flex flex-col gap-2 border-t border-border/60 pt-2.5 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-[11px] text-muted-foreground">
-                        Move {count} asset(s) to:
-                      </p>
-                      <div className="flex items-center gap-1.5">
-                        <Select
-                          value={reassignTargetId}
-                          onValueChange={(val) => {
-                            if (val) setReassignTargetId(val)
-                          }}
-                        >
-                          <SelectTrigger className="h-7 w-36 text-xs">
-                            <SelectValue>
-                              {otherFolders.find(
-                                (item) => item.id === reassignTargetId
-                              )?.name ?? "Select folder"}
-                            </SelectValue>
-                          </SelectTrigger>
-                          <SelectPopup>
-                            {otherFolders.map((item) => (
-                              <SelectItem key={item.id} value={item.id}>
-                                {item.name}
-                              </SelectItem>
-                            ))}
-                          </SelectPopup>
-                        </Select>
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="sm"
-                          onClick={commitDelete}
-                          className="h-7 px-2.5 text-[11px]"
-                        >
-                          Move &amp; Delete
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setDeletingId(null)}
-                          className="h-7 px-2 text-[11px]"
-                        >
-                          Cancel
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )
-            })}
+                )
+              })
+            )}
           </div>
         </div>
 

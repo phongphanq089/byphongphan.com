@@ -19,13 +19,14 @@ import {
   AdminContentCard,
   AdminDataTable,
   AdminEmptyState,
+  AdminErrorState,
   AdminPageHeader,
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
 import {
-  Badge,
   Button,
+  macToast,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -35,13 +36,12 @@ import { createResourceCategoryColumns, createResourceColumns } from "./columns"
 import { ResourceCategoryFormDialog } from "./components/resource-category-form-dialog"
 import { ResourceFormDialog } from "./components/resource-form-dialog"
 import { ResourcesGrid } from "./components/resources-grid"
+import { ResourcesLoadingSkeleton } from "./components/resources-loading-skeleton"
 import { ResourcesStatsStrip } from "./components/resources-stats-strip"
 import { ResourcesToolbar } from "./components/resources-toolbar"
-import { MOCK_RESOURCE_CATEGORIES, MOCK_RESOURCES } from "./mock-data"
 import { resourcesTableFeatures } from "./table-config"
 import type {
   AdminResource,
-  AdminResourceCategory,
   AdminResourceCategoryWithCount,
   ResourceCategoryFormValues,
   ResourceFormValues,
@@ -49,6 +49,17 @@ import type {
   ResourcesTab,
   ResourcesViewMode,
 } from "./types"
+import {
+  useBulkSetResourcesFeaturedMutation,
+  useCreateResourceCategoryMutation,
+  useCreateResourceMutation,
+  useDeleteResourceCategoriesMutation,
+  useDeleteResourcesMutation,
+  useResourcesCatalogQuery,
+  useToggleResourceFeaturedMutation,
+  useUpdateResourceCategoryMutation,
+  useUpdateResourceMutation,
+} from "./use-resources"
 
 const INITIAL_FILTERS: ResourcesFilterState = {
   search: "",
@@ -58,11 +69,21 @@ const INITIAL_FILTERS: ResourcesFilterState = {
 }
 
 export function AdminResourcesView() {
+  const { data, isPending, isFetching, isError, error, refetch } =
+    useResourcesCatalogQuery()
+  const createResourceMutation = useCreateResourceMutation()
+  const updateResourceMutation = useUpdateResourceMutation()
+  const toggleFeaturedMutation = useToggleResourceFeaturedMutation()
+  const bulkFeaturedMutation = useBulkSetResourcesFeaturedMutation()
+  const deleteResourcesMutation = useDeleteResourcesMutation()
+  const createCategoryMutation = useCreateResourceCategoryMutation()
+  const updateCategoryMutation = useUpdateResourceCategoryMutation()
+  const deleteCategoriesMutation = useDeleteResourceCategoriesMutation()
+
+  const resources = useMemo(() => data?.resources ?? [], [data?.resources])
+  const categories = useMemo(() => data?.categories ?? [], [data?.categories])
+
   const [activeTab, setActiveTab] = useState<ResourcesTab>("resources")
-  const [resources, setResources] = useState<AdminResource[]>(MOCK_RESOURCES)
-  const [categories, setCategories] = useState<AdminResourceCategory[]>(
-    MOCK_RESOURCE_CATEGORIES
-  )
   const [filters, setFilters] = useState<ResourcesFilterState>(INITIAL_FILTERS)
   const [viewMode, setViewMode] = useState<ResourcesViewMode>("table")
 
@@ -150,16 +171,33 @@ export function AdminResourcesView() {
     }
   }
 
-  const handleToggleFeatured = useCallback((resourceId: string) => {
-    const now = new Date().toISOString()
-    setResources((prev) =>
-      prev.map((r) =>
-        r.id === resourceId
-          ? { ...r, isFeatured: !r.isFeatured, updatedAt: now }
-          : r
-      )
-    )
-  }, [])
+  const handleToggleFeatured = useCallback(
+    (resourceId: string) => {
+      void macToast.promise(toggleFeaturedMutation.mutateAsync(resourceId), {
+        loading: {
+          title: "Updating Featured...",
+          subtitle: "Neon DB",
+          description: "Toggling featured status.",
+        },
+        success: (updated) => ({
+          title: updated.isFeatured
+            ? "Marked as Featured"
+            : "Removed from Featured",
+          subtitle: updated.title,
+          description: "Resource visibility updated.",
+        }),
+        error: (err) => ({
+          title: "Update Failed",
+          subtitle: "Database",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not update featured status.",
+        }),
+      })
+    },
+    [toggleFeaturedMutation]
+  )
 
   const handleDeleteResource = useCallback(
     async (resource: AdminResource) => {
@@ -172,7 +210,30 @@ export function AdminResourcesView() {
       })
       if (!confirmed) return
 
-      setResources((prev) => prev.filter((item) => item.id !== resource.id))
+      const deleted = await macToast.promise(
+        deleteResourcesMutation.mutateAsync([resource.id]),
+        {
+          loading: {
+            title: "Deleting Resource...",
+            subtitle: resource.title,
+            description: "Removing resource from Neon DB.",
+          },
+          success: {
+            title: "Resource Deleted",
+            subtitle: resource.title,
+            description: "Resource has been removed.",
+          },
+          error: (err) => ({
+            title: "Delete Failed",
+            subtitle: resource.title,
+            description:
+              err instanceof Error ? err.message : "Could not delete resource.",
+          }),
+        }
+      )
+
+      if (!deleted) return
+
       setResSelection((prev) => {
         if (!prev[resource.id]) return prev
         const next = { ...prev }
@@ -180,7 +241,7 @@ export function AdminResourcesView() {
         return next
       })
     },
-    [confirm]
+    [confirm, deleteResourcesMutation]
   )
 
   const handleDeleteCategory = useCallback(
@@ -189,7 +250,7 @@ export function AdminResourcesView() {
         title: "Delete resource category?",
         description:
           category.resourcesCount > 0
-            ? `"${category.title}" has ${category.resourcesCount} resources. Reassign or delete them before removing this category in production (onDelete: "restrict").`
+            ? `"${category.title}" has ${category.resourcesCount} resources. Reassign or delete them before removing this category.`
             : `This will permanently remove "${category.title}".`,
         variant: "destructive",
         confirmText: "Delete Category",
@@ -197,7 +258,30 @@ export function AdminResourcesView() {
       })
       if (!confirmed) return
 
-      setCategories((prev) => prev.filter((item) => item.id !== category.id))
+      const deleted = await macToast.promise(
+        deleteCategoriesMutation.mutateAsync([category.id]),
+        {
+          loading: {
+            title: "Deleting Category...",
+            subtitle: category.title,
+            description: "Removing category from Neon DB.",
+          },
+          success: {
+            title: "Category Deleted",
+            subtitle: category.title,
+            description: "Resource category has been removed.",
+          },
+          error: (err) => ({
+            title: "Delete Failed",
+            subtitle: category.title,
+            description:
+              err instanceof Error ? err.message : "Could not delete category.",
+          }),
+        }
+      )
+
+      if (!deleted) return
+
       setCatSelection((prev) => {
         if (!prev[category.id]) return prev
         const next = { ...prev }
@@ -205,7 +289,7 @@ export function AdminResourcesView() {
         return next
       })
     },
-    [confirm]
+    [confirm, deleteCategoriesMutation]
   )
 
   const resourceColumns = useMemo(
@@ -265,91 +349,117 @@ export function AdminResourcesView() {
     onRowSelectionChange: setCatSelection,
   })
 
-  const handleSubmitResource = (values: ResourceFormValues) => {
-    const now = new Date().toISOString()
-    const category =
-      categories.find((c) => c.id === values.categoryId) ?? categories[0]
-    if (!category) return
-
+  const handleSubmitResource = async (
+    values: ResourceFormValues
+  ): Promise<boolean> => {
     if (editingResource) {
-      setResources((prev) =>
-        prev.map((r) =>
-          r.id === editingResource.id
-            ? {
-                ...r,
-                title: values.title,
-                slug: values.slug,
-                url: values.url,
-                description: values.description || null,
-                coverImage: values.coverImage,
-                coverImageAlt: values.coverImageAlt || null,
-                logo: values.logo || null,
-                categoryId: category.id,
-                category,
-                pricing: values.pricing,
-                isFeatured: values.isFeatured,
-                publishedAt: new Date(values.publishedAt || now).toISOString(),
-                updatedAt: now,
-              }
-            : r
-        )
+      const updated = await macToast.promise(
+        updateResourceMutation.mutateAsync({
+          id: editingResource.id,
+          ...values,
+        }),
+        {
+          loading: {
+            title: "Updating Resource...",
+            subtitle: values.title,
+            description: "Saving resource changes to Neon DB.",
+          },
+          success: {
+            title: "Resource Updated",
+            subtitle: values.title,
+            description: "Resource details have been saved.",
+          },
+          error: (err) => ({
+            title: "Update Failed",
+            subtitle: values.title,
+            description:
+              err instanceof Error ? err.message : "Could not update resource.",
+          }),
+        }
       )
-      return
+      return Boolean(updated)
     }
 
-    const created: AdminResource = {
-      id: `res-${Date.now()}`,
-      title: values.title,
-      slug: values.slug,
-      url: values.url,
-      description: values.description || null,
-      coverImage: values.coverImage,
-      coverImageAlt: values.coverImageAlt || null,
-      logo: values.logo || null,
-      categoryId: category.id,
-      category,
-      pricing: values.pricing,
-      isFeatured: values.isFeatured,
-      publishedAt: new Date(values.publishedAt || now).toISOString(),
-      createdAt: now,
-      updatedAt: now,
+    const created = await macToast.promise(
+      createResourceMutation.mutateAsync(values),
+      {
+        loading: {
+          title: "Creating Resource...",
+          subtitle: values.title,
+          description: "Adding resource to Neon DB.",
+        },
+        success: {
+          title: "Resource Created",
+          subtitle: values.title,
+          description: "New resource has been added.",
+        },
+        error: (err) => ({
+          title: "Create Failed",
+          subtitle: values.title,
+          description:
+            err instanceof Error ? err.message : "Could not create resource.",
+        }),
+      }
+    )
+    if (created) {
+      setResPagination((prev) => ({ ...prev, pageIndex: 0 }))
     }
-    setResources((prev) => [created, ...prev])
-    setResPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    return Boolean(created)
   }
 
-  const handleSubmitCategory = (values: ResourceCategoryFormValues) => {
-    const now = new Date().toISOString()
+  const handleSubmitCategory = async (
+    values: ResourceCategoryFormValues
+  ): Promise<boolean> => {
     if (editingCategory) {
-      setCategories((prev) =>
-        prev.map((c) =>
-          c.id === editingCategory.id
-            ? {
-                ...c,
-                title: values.title,
-                slug: values.slug,
-                icon: values.icon || null,
-                color: values.color,
-                order: values.order,
-                updatedAt: now,
-              }
-            : c
-        )
+      const updated = await macToast.promise(
+        updateCategoryMutation.mutateAsync({
+          id: editingCategory.id,
+          ...values,
+        }),
+        {
+          loading: {
+            title: "Updating Category...",
+            subtitle: values.title,
+            description: "Saving category changes to Neon DB.",
+          },
+          success: {
+            title: "Category Updated",
+            subtitle: values.title,
+            description: "Category has been updated.",
+          },
+          error: (err) => ({
+            title: "Update Failed",
+            subtitle: values.title,
+            description:
+              err instanceof Error ? err.message : "Could not update category.",
+          }),
+        }
       )
-      return
+      return Boolean(updated)
     }
 
-    const created: AdminResourceCategory = {
-      id: `rcat-${Date.now()}`,
-      title: values.title,
-      slug: values.slug,
-      icon: values.icon || null,
-      color: values.color,
-      order: values.order,
-      createdAt: now,
-      updatedAt: now,
-    }
-    setCategories((prev) => [...prev, created])
+    const created = await macToast.promise(
+      createCategoryMutation.mutateAsync(values),
+      {
+        loading: {
+          title: "Creating Category...",
+          subtitle: values.title,
+          description: "Adding category to Neon DB.",
+        },
+        success: {
+          title: "Category Created",
+          subtitle: values.title,
+          description: "New resource category has been added.",
+        },
+        error: (err) => ({
+          title: "Create Failed",
+          subtitle: values.title,
+          description:
+            err instanceof Error ? err.message : "Could not create category.",
+        }),
+      }
+    )
+    return Boolean(created)
   }
 
   const selectedResIds = resourceTable.getSelectedRowIds()
@@ -357,12 +467,30 @@ export function AdminResourcesView() {
 
   const handleBulkFeatured = (isFeatured: boolean) => {
     if (selectedResIds.length === 0) return
-    const idSet = new Set(selectedResIds)
-    const now = new Date().toISOString()
-    setResources((prev) =>
-      prev.map((r) =>
-        idSet.has(r.id) ? { ...r, isFeatured, updatedAt: now } : r
-      )
+    void macToast.promise(
+      bulkFeaturedMutation.mutateAsync({ ids: selectedResIds, isFeatured }),
+      {
+        loading: {
+          title: "Updating Resources...",
+          subtitle: `${selectedResIds.length} selected`,
+          description: "Updating featured status in Neon DB.",
+        },
+        success: {
+          title: "Resources Updated",
+          subtitle: `${selectedResIds.length} item(s)`,
+          description: isFeatured
+            ? "Marked as featured."
+            : "Removed from featured.",
+        },
+        error: (err) => ({
+          title: "Bulk Update Failed",
+          subtitle: "Resources",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not update selected resources.",
+        }),
+      }
     )
     resourceTable.resetRowSelection()
   }
@@ -380,9 +508,32 @@ export function AdminResourcesView() {
     })
     if (!confirmed) return
 
-    const idSet = new Set(selectedResIds)
-    setResources((prev) => prev.filter((r) => !idSet.has(r.id)))
-    resourceTable.resetRowSelection()
+    const deleted = await macToast.promise(
+      deleteResourcesMutation.mutateAsync(selectedResIds),
+      {
+        loading: {
+          title: `Deleting ${count} resource(s)...`,
+          subtitle: "Neon DB",
+          description: "Removing selected resources.",
+        },
+        success: {
+          title: "Resources Deleted",
+          subtitle: `${count} removed`,
+          description: "Selected resources have been deleted.",
+        },
+        error: (err) => ({
+          title: "Bulk Delete Failed",
+          subtitle: "Resources",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not delete selected resources.",
+        }),
+      }
+    )
+    if (deleted) {
+      resourceTable.resetRowSelection()
+    }
   }
 
   const handleBulkDeleteCategories = async () => {
@@ -397,9 +548,71 @@ export function AdminResourcesView() {
     })
     if (!confirmed) return
 
-    const idSet = new Set(selectedCatIds)
-    setCategories((prev) => prev.filter((c) => !idSet.has(c.id)))
-    categoryTable.resetRowSelection()
+    const deleted = await macToast.promise(
+      deleteCategoriesMutation.mutateAsync(selectedCatIds),
+      {
+        loading: {
+          title: `Deleting ${count} category(ies)...`,
+          subtitle: "Neon DB",
+          description: "Removing selected categories.",
+        },
+        success: {
+          title: "Categories Deleted",
+          subtitle: `${count} removed`,
+          description: "Selected categories have been deleted.",
+        },
+        error: (err) => ({
+          title: "Bulk Delete Failed",
+          subtitle: "Categories",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not delete selected categories.",
+        }),
+      }
+    )
+    if (deleted) {
+      categoryTable.resetRowSelection()
+    }
+  }
+
+  if (isPending) {
+    return (
+      <div className="flex min-h-[calc(100svh-8.5rem)] flex-1 flex-col gap-5">
+        <AdminPageHeader
+          title="Resources & Tools"
+          description="Curate design tools, repositories, icons, and inspiration links."
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "Showcase & Registry" },
+            { label: "Resources" },
+          ]}
+        />
+        <ResourcesLoadingSkeleton />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="flex min-h-[calc(100svh-8.5rem)] flex-1 flex-col gap-5">
+        <AdminPageHeader
+          title="Resources & Tools"
+          description="Curate design tools, repositories, icons, and inspiration links."
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "Showcase & Registry" },
+            { label: "Resources" },
+          ]}
+        />
+        <AdminErrorState
+          title="Failed to load resources"
+          error={error}
+          isRetrying={isFetching}
+          onRetry={() => void refetch()}
+        />
+      </div>
+    )
   }
 
   const pageResourceRows = resourceTable.getRowModel().rows
@@ -409,11 +622,6 @@ export function AdminResourcesView() {
       <AdminPageHeader
         title="Resources & Tools"
         description="Curate design tools, repositories, icons, and inspiration links."
-        badge={
-          <Badge variant="outline" size="sm" shape="pill" className="font-mono">
-            UI Preview · Mock Data
-          </Badge>
-        }
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
           { label: "Showcase & Registry" },
@@ -467,9 +675,26 @@ export function AdminResourcesView() {
               <AdminEmptyState
                 icon={<BookmarkCheck className="size-6" />}
                 title="No curated resources yet"
-                description="Add external tools, design systems, and utilities to feature on your site."
+                description={
+                  categories.length === 0
+                    ? "Create a resource category first, then add external tools, design systems, and utilities."
+                    : "Add external tools, design systems, and utilities to feature on your site."
+                }
                 actions={
-                  <>
+                  categories.length === 0 ? (
+                    <Button
+                      type="button"
+                      className="gap-2"
+                      onClick={() => {
+                        setActiveTab("categories")
+                        setEditingCategory(null)
+                        setCatFormOpen(true)
+                      }}
+                    >
+                      <Plus className="size-4" />
+                      <span>Add first category</span>
+                    </Button>
+                  ) : (
                     <Button
                       type="button"
                       className="gap-2"
@@ -478,16 +703,7 @@ export function AdminResourcesView() {
                       <Plus className="size-4" />
                       <span>Add first resource</span>
                     </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="gap-2"
-                      onClick={() => setResources(MOCK_RESOURCES)}
-                    >
-                      <RotateCcw className="size-4" />
-                      <span>Restore sample data</span>
-                    </Button>
-                  </>
+                  )
                 }
               />
             ) : filteredResources.length === 0 ? (
