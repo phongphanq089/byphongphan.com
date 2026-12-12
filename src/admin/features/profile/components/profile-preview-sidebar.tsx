@@ -5,6 +5,7 @@ import {
   ExternalLink,
   Eye,
   Github,
+  Globe,
   Linkedin,
   Mail,
   ShieldCheck,
@@ -179,6 +180,17 @@ export function ProfilePreviewSidebar() {
                   className="inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-muted/30 text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <Twitter className="size-3.5" />
+                </a>
+              )}
+              {socials.website && (
+                <a
+                  href={socials.website}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Personal Website"
+                  className="inline-flex size-8 items-center justify-center rounded-full border border-border/80 bg-muted/30 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <Globe className="size-3.5" />
                 </a>
               )}
               {email && (

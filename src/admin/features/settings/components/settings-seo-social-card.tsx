@@ -55,6 +55,7 @@ export function SettingsSeoSocialCard() {
                 onChange={field.onChange}
                 variant="og"
                 accept="image/png,image/jpeg,image/webp"
+                mediaFolder="og-icons"
                 hint="1200×630px · PNG, JPG or WebP"
               />
               <FieldError

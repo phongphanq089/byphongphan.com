@@ -71,7 +71,7 @@ const EMPTY_ADMIN_PROFILE: AdminProfileInput = {
   bio: "",
   extendedBio: "",
   location: "",
-  timezone: "Asia/Ho_Chi_Minh",
+  timezone: "UTC+7",
   email: "",
   phone: "",
   avatarUrl: "",

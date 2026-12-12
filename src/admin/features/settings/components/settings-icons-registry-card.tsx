@@ -34,6 +34,7 @@ export function SettingsIconsRegistryCard() {
                 value={field.value}
                 onChange={field.onChange}
                 accept=".ico,image/x-icon,image/png"
+                mediaFolder="og-icons"
                 hint="32×32px ICO/PNG"
               />
             )}
@@ -49,6 +50,7 @@ export function SettingsIconsRegistryCard() {
                 value={field.value}
                 onChange={field.onChange}
                 accept="image/png"
+                mediaFolder="og-icons"
                 hint="180×180px PNG"
               />
             )}
@@ -64,6 +66,7 @@ export function SettingsIconsRegistryCard() {
                 value={field.value}
                 onChange={field.onChange}
                 accept=".svg,image/svg+xml"
+                mediaFolder="og-icons"
                 hint="SVG vector"
               />
             )}
@@ -80,6 +83,7 @@ export function SettingsIconsRegistryCard() {
                 onChange={field.onChange}
                 accept=".svg,image/svg+xml"
                 previewTheme="dark"
+                mediaFolder="og-icons"
                 hint="SVG vector (dark bg)"
               />
             )}

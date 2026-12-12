@@ -216,7 +216,6 @@ export function ProfileBioStackCard() {
                   variant="ghost"
                   size="icon"
                   onClick={() => remove(index)}
-                  disabled={fields.length <= 1}
                   aria-label={`Remove ${group.label || "tech"} group`}
                   className="mt-5 size-8 shrink-0 text-muted-foreground hover:text-destructive"
                 >

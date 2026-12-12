@@ -234,7 +234,11 @@ export function SettingsGeneralCard() {
                   <input
                     type="color"
                     aria-label="Pick browser theme color"
-                    value={field.value}
+                    value={
+                      /^#[0-9a-fA-F]{6}$/.test(field.value)
+                        ? field.value
+                        : "#09090b"
+                    }
                     onChange={(e) => field.onChange(e.target.value)}
                     className="h-9 w-11 cursor-pointer rounded-md border border-border bg-background p-1"
                   />
