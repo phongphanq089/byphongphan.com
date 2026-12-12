@@ -21,6 +21,7 @@ import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteMcpRouteImport } from './routes/_site/mcp'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
+import { Route as ApiGroupsRouteImport } from './routes/api/groups'
 import { Route as ApiProfileRouteImport } from './routes/api/profile'
 import { Route as ApiResourcesRouteImport } from './routes/api/resources'
 import { Route as ApiSettingsRouteImport } from './routes/api/settings'
@@ -98,6 +99,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
 const ApiCategoriesRoute = ApiCategoriesRouteImport.update({
   id: '/api/categories',
   path: '/api/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGroupsRoute = ApiGroupsRouteImport.update({
+  id: '/api/groups',
+  path: '/api/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiProfileRoute = ApiProfileRouteImport.update({
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof SiteMcpRoute
   '/admin/login': typeof AdminLoginRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/groups': typeof ApiGroupsRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof SiteMcpRoute
   '/admin/login': typeof AdminLoginRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/groups': typeof ApiGroupsRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
@@ -279,6 +287,7 @@ export interface FileRoutesById {
   '/_site/mcp': typeof SiteMcpRoute
   '/admin_/login': typeof AdminLoginRoute
   '/api/categories': typeof ApiCategoriesRoute
+  '/api/groups': typeof ApiGroupsRoute
   '/api/profile': typeof ApiProfileRoute
   '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
@@ -314,6 +323,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/admin/login'
     | '/api/categories'
+    | '/api/groups'
     | '/api/profile'
     | '/api/resources'
     | '/api/settings'
@@ -345,6 +355,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/admin/login'
     | '/api/categories'
+    | '/api/groups'
     | '/api/profile'
     | '/api/resources'
     | '/api/settings'
@@ -378,6 +389,7 @@ export interface FileRouteTypes {
     | '/_site/mcp'
     | '/admin_/login'
     | '/api/categories'
+    | '/api/groups'
     | '/api/profile'
     | '/api/resources'
     | '/api/settings'
@@ -412,6 +424,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminLoginRoute: typeof AdminLoginRoute
   ApiCategoriesRoute: typeof ApiCategoriesRoute
+  ApiGroupsRoute: typeof ApiGroupsRoute
   ApiProfileRoute: typeof ApiProfileRoute
   ApiResourcesRoute: typeof ApiResourcesRoute
   ApiSettingsRoute: typeof ApiSettingsRoute
@@ -503,6 +516,13 @@ declare module '@tanstack/react-router' {
       path: '/api/categories'
       fullPath: '/api/categories'
       preLoaderRoute: typeof ApiCategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/groups': {
+      id: '/api/groups'
+      path: '/api/groups'
+      fullPath: '/api/groups'
+      preLoaderRoute: typeof ApiGroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/profile': {
@@ -722,6 +742,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminLoginRoute: AdminLoginRoute,
   ApiCategoriesRoute: ApiCategoriesRoute,
+  ApiGroupsRoute: ApiGroupsRoute,
   ApiProfileRoute: ApiProfileRoute,
   ApiResourcesRoute: ApiResourcesRoute,
   ApiSettingsRoute: ApiSettingsRoute,
