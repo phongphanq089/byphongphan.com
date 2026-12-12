@@ -11,6 +11,7 @@ interface PostEditorHeaderProps {
   isEdit: boolean
   status: PostStatus
   isDirty: boolean
+  isSaving?: boolean
   savedNotice: string | null
   onOpenPreview: () => void
   onSaveDraft: () => void
@@ -21,6 +22,7 @@ export function PostEditorHeader({
   isEdit,
   status,
   isDirty,
+  isSaving = false,
   savedNotice,
   onOpenPreview,
   onSaveDraft,
@@ -93,15 +95,17 @@ export function PostEditorHeader({
             type="button"
             variant="secondary"
             size="sm"
+            disabled={isSaving}
             onClick={onSaveDraft}
             className="gap-1.5 text-xs"
           >
             <Save className="size-3.5" />
-            <span>Save Draft</span>
+            <span>{isSaving ? "Saving..." : "Save Draft"}</span>
           </Button>
           <Button
             type="button"
             size="sm"
+            disabled={isSaving}
             onClick={onPublish}
             className="gap-1.5 text-xs"
           >

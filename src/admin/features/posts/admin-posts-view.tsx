@@ -21,13 +21,14 @@ import {
   AdminContentCard,
   AdminDataTable,
   AdminEmptyState,
+  AdminErrorState,
   AdminPageHeader,
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
 import {
-  Badge,
   Button,
+  macToast,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -36,9 +37,9 @@ import {
 import { createPostColumns } from "./columns"
 import { PostPreviewDialog } from "./components/post-preview-dialog"
 import { PostsGrid } from "./components/posts-grid"
+import { PostsLoadingSkeleton } from "./components/posts-loading-skeleton"
 import { PostsStatsStrip } from "./components/posts-stats-strip"
 import { PostsToolbar } from "./components/posts-toolbar"
-import { MOCK_CATEGORIES, MOCK_GROUPS, MOCK_POSTS } from "./mock-data"
 import { postsTableFeatures } from "./table-config"
 import type {
   AdminPost,
@@ -47,6 +48,14 @@ import type {
   PostStatus,
   PostsViewMode,
 } from "./types"
+import {
+  useBulkSetPostsStatusMutation,
+  useChangePostStatusMutation,
+  useDeletePostsMutation,
+  useDuplicatePostMutation,
+  usePostsCatalogQuery,
+  useTogglePostFeaturedMutation,
+} from "./use-posts"
 
 const INITIAL_FILTERS: PostsFilterState = {
   search: "",
@@ -78,7 +87,18 @@ function getSortingFromPreset(preset: PostsSortOption): SortingState {
 }
 
 export function AdminPostsView() {
-  const [posts, setPosts] = useState<AdminPost[]>(MOCK_POSTS)
+  const { data, isPending, isFetching, isError, error, refetch } =
+    usePostsCatalogQuery()
+  const changeStatusMutation = useChangePostStatusMutation()
+  const toggleFeaturedMutation = useTogglePostFeaturedMutation()
+  const duplicateMutation = useDuplicatePostMutation()
+  const bulkStatusMutation = useBulkSetPostsStatusMutation()
+  const deletePostsMutation = useDeletePostsMutation()
+
+  const posts = useMemo(() => data?.posts ?? [], [data?.posts])
+  const categories = useMemo(() => data?.categories ?? [], [data?.categories])
+  const groups = useMemo(() => data?.groups ?? [], [data?.groups])
+
   const [filters, setFilters] = useState<PostsFilterState>(INITIAL_FILTERS)
   const [viewMode, setViewMode] = useState<PostsViewMode>("table")
   const [sorting, setSorting] = useState<SortingState>(INITIAL_SORTING)
@@ -149,56 +169,89 @@ export function AdminPostsView() {
 
   const handleChangeStatus = useCallback(
     (postId: string, status: PostStatus) => {
-      const now = new Date().toISOString()
-      setPosts((prev) =>
-        prev.map((post) =>
-          post.id === postId
-            ? {
-                ...post,
-                status,
-                publishedAt: status === "published" ? now : post.publishedAt,
-                updatedAt: now,
-              }
-            : post
-        )
+      void macToast.promise(
+        changeStatusMutation.mutateAsync({ id: postId, status }),
+        {
+          loading: {
+            title: "Updating Status...",
+            subtitle: "Neon DB",
+            description: `Setting status to ${status}.`,
+          },
+          success: (updated) => ({
+            title: "Status Updated",
+            subtitle: updated.title,
+            description: `Article is now ${updated.status}.`,
+          }),
+          error: (err) => ({
+            title: "Update Failed",
+            subtitle: "Database",
+            description:
+              err instanceof Error ? err.message : "Could not update status.",
+          }),
+        }
       )
     },
-    []
+    [changeStatusMutation]
   )
 
-  const handleToggleFeatured = useCallback((postId: string) => {
-    const now = new Date().toISOString()
-    setPosts((prev) =>
-      prev.map((post) =>
-        post.id === postId
-          ? { ...post, isFeatured: !post.isFeatured, updatedAt: now }
-          : post
-      )
-    )
-  }, [])
+  const handleToggleFeatured = useCallback(
+    (postId: string) => {
+      void macToast.promise(toggleFeaturedMutation.mutateAsync(postId), {
+        loading: {
+          title: "Updating Featured...",
+          subtitle: "Neon DB",
+          description: "Toggling featured flag.",
+        },
+        success: (updated) => ({
+          title: updated.isFeatured
+            ? "Marked as Featured"
+            : "Removed from Featured",
+          subtitle: updated.title,
+          description: "Article visibility updated.",
+        }),
+        error: (err) => ({
+          title: "Update Failed",
+          subtitle: "Database",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not update featured status.",
+        }),
+      })
+    },
+    [toggleFeaturedMutation]
+  )
 
-  const handleDuplicate = useCallback((source: AdminPost) => {
-    const now = new Date().toISOString()
-    const suffix = Math.random().toString(36).slice(2, 6)
-    const duplicated: AdminPost = {
-      ...source,
-      id: `post-${Date.now()}-${suffix}`,
-      title: `${source.title} (Copy)`,
-      slug: `${source.slug}-copy-${suffix}`,
-      status: "draft",
-      isFeatured: false,
-      createdAt: now,
-      updatedAt: now,
-    }
-    setPosts((prev) => [duplicated, ...prev])
-    setPagination((prev) => ({ ...prev, pageIndex: 0 }))
-  }, [])
+  const handleDuplicate = useCallback(
+    (source: AdminPost) => {
+      void macToast.promise(duplicateMutation.mutateAsync(source.id), {
+        loading: {
+          title: "Duplicating Article...",
+          subtitle: source.title,
+          description: "Creating a draft copy in Neon DB.",
+        },
+        success: (created) => ({
+          title: "Article Duplicated",
+          subtitle: created.title,
+          description: "Draft copy created.",
+        }),
+        error: (err) => ({
+          title: "Duplicate Failed",
+          subtitle: source.title,
+          description:
+            err instanceof Error ? err.message : "Could not duplicate article.",
+        }),
+      })
+      setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    },
+    [duplicateMutation]
+  )
 
   const handleDeletePost = useCallback(
     async (post: AdminPost) => {
       const confirmed = await confirm({
         title: "Delete article?",
-        description: `This will permanently remove "${post.title}" from the local preview list.`,
+        description: `This will permanently remove "${post.title}" from Neon DB.`,
         variant: "destructive",
         confirmText: "Delete Article",
         cancelText: "Cancel",
@@ -206,7 +259,30 @@ export function AdminPostsView() {
 
       if (!confirmed) return
 
-      setPosts((prev) => prev.filter((item) => item.id !== post.id))
+      const deleted = await macToast.promise(
+        deletePostsMutation.mutateAsync([post.id]),
+        {
+          loading: {
+            title: "Deleting Article...",
+            subtitle: post.title,
+            description: "Removing article from Neon DB.",
+          },
+          success: {
+            title: "Article Deleted",
+            subtitle: post.title,
+            description: "Article has been permanently deleted.",
+          },
+          error: (err) => ({
+            title: "Delete Failed",
+            subtitle: post.title,
+            description:
+              err instanceof Error ? err.message : "Could not delete article.",
+          }),
+        }
+      )
+
+      if (!deleted) return
+
       setRowSelection((prev) => {
         if (!prev[post.id]) return prev
         const next = { ...prev }
@@ -215,7 +291,7 @@ export function AdminPostsView() {
       })
       setPreviewPostId((prev) => (prev === post.id ? null : prev))
     },
-    [confirm]
+    [confirm, deletePostsMutation]
   )
 
   const handleEditPost = useCallback(
@@ -267,7 +343,6 @@ export function AdminPostsView() {
   })
 
   const selectedIds = table.getSelectedRowIds()
-  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds])
 
   const previewPost = useMemo(
     () => posts.find((post) => post.id === previewPostId) ?? null,
@@ -286,31 +361,41 @@ export function AdminPostsView() {
   }
 
   const handleBulkStatusChange = (status: PostStatus) => {
-    if (selectedIdSet.size === 0) return
-    const now = new Date().toISOString()
-    setPosts((prev) =>
-      prev.map((post) =>
-        selectedIdSet.has(post.id)
-          ? {
-              ...post,
-              status,
-              publishedAt: status === "published" ? now : post.publishedAt,
-              updatedAt: now,
-            }
-          : post
-      )
+    if (selectedIds.length === 0) return
+    void macToast.promise(
+      bulkStatusMutation.mutateAsync({ ids: selectedIds, status }),
+      {
+        loading: {
+          title: "Updating Articles...",
+          subtitle: `${selectedIds.length} selected`,
+          description: `Setting status to ${status}.`,
+        },
+        success: {
+          title: "Articles Updated",
+          subtitle: `${selectedIds.length} item(s)`,
+          description: `Moved to ${status}.`,
+        },
+        error: (err) => ({
+          title: "Bulk Update Failed",
+          subtitle: "Blog Posts",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not update selected articles.",
+        }),
+      }
     )
     table.resetRowSelection()
   }
 
   const handleBulkDelete = async () => {
-    const count = selectedIdSet.size
+    const count = selectedIds.length
     if (count === 0) return
 
     const confirmed = await confirm({
       title: `Delete ${count} selected ${count === 1 ? "article" : "articles"}?`,
       description:
-        "Selected articles will be removed from this list. Once backend integration is enabled, this action will permanently delete them from Neon DB.",
+        "Selected articles will be permanently deleted from Neon DB.",
       variant: "destructive",
       confirmText: `Delete (${count})`,
       cancelText: "Cancel",
@@ -318,8 +403,71 @@ export function AdminPostsView() {
 
     if (!confirmed) return
 
-    setPosts((prev) => prev.filter((post) => !selectedIdSet.has(post.id)))
-    table.resetRowSelection()
+    const deleted = await macToast.promise(
+      deletePostsMutation.mutateAsync(selectedIds),
+      {
+        loading: {
+          title: `Deleting ${count} article(s)...`,
+          subtitle: "Neon DB",
+          description: "Removing selected articles.",
+        },
+        success: {
+          title: "Articles Deleted",
+          subtitle: `${count} removed`,
+          description: "Selected articles have been deleted.",
+        },
+        error: (err) => ({
+          title: "Bulk Delete Failed",
+          subtitle: "Blog Posts",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not delete selected articles.",
+        }),
+      }
+    )
+    if (deleted) {
+      table.resetRowSelection()
+    }
+  }
+
+  if (isPending) {
+    return (
+      <div className="flex min-h-[calc(100svh-8.5rem)] flex-1 flex-col gap-5">
+        <AdminPageHeader
+          title="Blog Posts"
+          description="Manage, filter, and organize articles, series order, categories, and publication status."
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "Content & Blog" },
+            { label: "Posts" },
+          ]}
+        />
+        <PostsLoadingSkeleton />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="flex min-h-[calc(100svh-8.5rem)] flex-1 flex-col gap-5">
+        <AdminPageHeader
+          title="Blog Posts"
+          description="Manage, filter, and organize articles, series order, categories, and publication status."
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "Content & Blog" },
+            { label: "Posts" },
+          ]}
+        />
+        <AdminErrorState
+          title="Failed to load blog posts"
+          error={error}
+          isRetrying={isFetching}
+          onRetry={() => void refetch()}
+        />
+      </div>
+    )
   }
 
   const pageRows = table.getRowModel().rows
@@ -329,11 +477,6 @@ export function AdminPostsView() {
       <AdminPageHeader
         title="Blog Posts"
         description="Manage, filter, and organize articles, series order, categories, and publication status."
-        badge={
-          <Badge variant="outline" size="sm" shape="pill" className="font-mono">
-            UI Preview · Mock Data
-          </Badge>
-        }
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
           { label: "Content & Blog" },
@@ -354,8 +497,8 @@ export function AdminPostsView() {
       <AdminContentCard padding="none" minHeight="min-h-0" className="flex-1">
         <PostsToolbar
           posts={posts}
-          categories={MOCK_CATEGORIES}
-          groups={MOCK_GROUPS}
+          categories={categories}
+          groups={groups}
           filters={filters}
           sorting={sorting}
           viewMode={viewMode}
@@ -377,28 +520,14 @@ export function AdminPostsView() {
             <AdminEmptyState
               icon={<FileText className="size-6" />}
               title="No articles in this workspace"
-              description="Create your first article or restore the sample dataset to preview the management table."
+              description="Create your first article to publish on your blog."
               actions={
-                <>
-                  <Button asChild className="gap-2">
-                    <Link to="/admin/posts/new">
-                      <Plus className="size-4" />
-                      <span>Create first article</span>
-                    </Link>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="gap-2"
-                    onClick={() => {
-                      setPosts(MOCK_POSTS)
-                      handleResetFilters()
-                    }}
-                  >
-                    <RotateCcw className="size-4" />
-                    <span>Restore sample data</span>
-                  </Button>
-                </>
+                <Button asChild className="gap-2">
+                  <Link to="/admin/posts/new">
+                    <Plus className="size-4" />
+                    <span>Create first article</span>
+                  </Link>
+                </Button>
               }
             />
           ) : filteredPosts.length === 0 ? (

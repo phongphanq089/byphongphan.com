@@ -22,6 +22,7 @@ import { Route as SiteMcpRouteImport } from './routes/_site/mcp'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
 import { Route as ApiGroupsRouteImport } from './routes/api/groups'
+import { Route as ApiPostsRouteImport } from './routes/api/posts'
 import { Route as ApiProfileRouteImport } from './routes/api/profile'
 import { Route as ApiResourcesRouteImport } from './routes/api/resources'
 import { Route as ApiSettingsRouteImport } from './routes/api/settings'
@@ -31,6 +32,7 @@ import { Route as AdminAdminIndexRouteImport } from './routes/_admin/admin/index
 import { Route as SiteBlogIndexRouteImport } from './routes/_site/blog/index'
 import { Route as SiteResourcesIndexRouteImport } from './routes/_site/resources/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiPostsSlugRouteImport } from './routes/api/posts.$slug'
 import { Route as UiCollectionIndexRouteImport } from './routes/ui/$collection/index'
 import { Route as UiCollectionSlugRouteImport } from './routes/ui/$collection/$slug'
 import { Route as AdminAdminCategoriesIndexRouteImport } from './routes/_admin/admin/categories/index'
@@ -106,6 +108,11 @@ const ApiGroupsRoute = ApiGroupsRouteImport.update({
   path: '/api/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPostsRoute = ApiPostsRouteImport.update({
+  id: '/api/posts',
+  path: '/api/posts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiProfileRoute = ApiProfileRouteImport.update({
   id: '/api/profile',
   path: '/api/profile',
@@ -150,6 +157,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPostsSlugRoute = ApiPostsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ApiPostsRoute,
 } as any)
 const UiCollectionIndexRoute = UiCollectionIndexRouteImport.update({
   id: '/$collection/',
@@ -221,12 +233,14 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/groups': typeof ApiGroupsRoute
+  '/api/posts': typeof ApiPostsRouteWithChildren
   '/api/profile': typeof ApiProfileRoute
   '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui/': typeof UiIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/posts/$slug': typeof ApiPostsSlugRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
   '/admin/': typeof AdminAdminIndexRoute
   '/blog/': typeof SiteBlogIndexRoute
@@ -253,12 +267,14 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/groups': typeof ApiGroupsRoute
+  '/api/posts': typeof ApiPostsRouteWithChildren
   '/api/profile': typeof ApiProfileRoute
   '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui': typeof UiIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/posts/$slug': typeof ApiPostsSlugRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
   '/admin': typeof AdminAdminIndexRoute
   '/blog': typeof SiteBlogIndexRoute
@@ -288,6 +304,7 @@ export interface FileRoutesById {
   '/admin_/login': typeof AdminLoginRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/groups': typeof ApiGroupsRoute
+  '/api/posts': typeof ApiPostsRouteWithChildren
   '/api/profile': typeof ApiProfileRoute
   '/api/resources': typeof ApiResourcesRoute
   '/api/settings': typeof ApiSettingsRoute
@@ -295,6 +312,7 @@ export interface FileRoutesById {
   '/_site/': typeof SiteIndexRoute
   '/ui/': typeof UiIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/posts/$slug': typeof ApiPostsSlugRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
   '/_admin/admin/': typeof AdminAdminIndexRoute
   '/_site/blog/': typeof SiteBlogIndexRoute
@@ -324,12 +342,14 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/api/categories'
     | '/api/groups'
+    | '/api/posts'
     | '/api/profile'
     | '/api/resources'
     | '/api/settings'
     | '/blocks-preview/$slug'
     | '/ui/'
     | '/api/auth/$'
+    | '/api/posts/$slug'
     | '/ui/$collection/$slug'
     | '/admin/'
     | '/blog/'
@@ -356,12 +376,14 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/api/categories'
     | '/api/groups'
+    | '/api/posts'
     | '/api/profile'
     | '/api/resources'
     | '/api/settings'
     | '/blocks-preview/$slug'
     | '/ui'
     | '/api/auth/$'
+    | '/api/posts/$slug'
     | '/ui/$collection/$slug'
     | '/admin'
     | '/blog'
@@ -390,6 +412,7 @@ export interface FileRouteTypes {
     | '/admin_/login'
     | '/api/categories'
     | '/api/groups'
+    | '/api/posts'
     | '/api/profile'
     | '/api/resources'
     | '/api/settings'
@@ -397,6 +420,7 @@ export interface FileRouteTypes {
     | '/_site/'
     | '/ui/'
     | '/api/auth/$'
+    | '/api/posts/$slug'
     | '/ui/$collection/$slug'
     | '/_admin/admin/'
     | '/_site/blog/'
@@ -425,6 +449,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   ApiCategoriesRoute: typeof ApiCategoriesRoute
   ApiGroupsRoute: typeof ApiGroupsRoute
+  ApiPostsRoute: typeof ApiPostsRouteWithChildren
   ApiProfileRoute: typeof ApiProfileRoute
   ApiResourcesRoute: typeof ApiResourcesRoute
   ApiSettingsRoute: typeof ApiSettingsRoute
@@ -525,6 +550,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/posts': {
+      id: '/api/posts'
+      path: '/api/posts'
+      fullPath: '/api/posts'
+      preLoaderRoute: typeof ApiPostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/profile': {
       id: '/api/profile'
       path: '/api/profile'
@@ -587,6 +619,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/posts/$slug': {
+      id: '/api/posts/$slug'
+      path: '/$slug'
+      fullPath: '/api/posts/$slug'
+      preLoaderRoute: typeof ApiPostsSlugRouteImport
+      parentRoute: typeof ApiPostsRoute
     }
     '/ui/$collection/': {
       id: '/ui/$collection/'
@@ -731,6 +770,18 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
 const UiRouteRouteWithChildren =
   UiRouteRoute._addFileChildren(UiRouteRouteChildren)
 
+interface ApiPostsRouteChildren {
+  ApiPostsSlugRoute: typeof ApiPostsSlugRoute
+}
+
+const ApiPostsRouteChildren: ApiPostsRouteChildren = {
+  ApiPostsSlugRoute: ApiPostsSlugRoute,
+}
+
+const ApiPostsRouteWithChildren = ApiPostsRoute._addFileChildren(
+  ApiPostsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   SiteRouteRoute: SiteRouteRouteWithChildren,
@@ -743,6 +794,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   ApiCategoriesRoute: ApiCategoriesRoute,
   ApiGroupsRoute: ApiGroupsRoute,
+  ApiPostsRoute: ApiPostsRouteWithChildren,
   ApiProfileRoute: ApiProfileRoute,
   ApiResourcesRoute: ApiResourcesRoute,
   ApiSettingsRoute: ApiSettingsRoute,
