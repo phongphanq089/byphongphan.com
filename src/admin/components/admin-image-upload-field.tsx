@@ -19,7 +19,7 @@ import {
   uploadedResultToMediaAsset,
   uploadToImageKit,
 } from "../features/media/upload-imagekit"
-import { useMediaLibraryStore } from "../store/media-library-store"
+import { useCreateMediaAssetsMutation } from "../features/media/use-media-library"
 import { AdminMediaPickerDialog } from "./admin-media-picker-dialog"
 
 export interface AdminImageUploadFieldProps {
@@ -58,7 +58,7 @@ export function AdminImageUploadField({
   className,
 }: AdminImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const addAssets = useMediaLibraryStore((state) => state.addAssets)
+  const createAssetsMutation = useCreateMediaAssetsMutation()
   const [isDragging, setIsDragging] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false)
@@ -97,29 +97,12 @@ export function AdminImageUploadField({
     setIsUploading(false)
     if (!uploaded) return
 
-    const baseTitle = file.name
-      .replace(/\.[^/.]+$/, "")
-      .replace(/[-_]+/g, " ")
-      .replace(/\b\w/g, (char) => char.toUpperCase())
-
-    addAssets([
-      {
-        id: uploaded.fileId,
-        name: baseTitle,
-        fileName: uploaded.name,
-        kind: "image",
-        mimeType: file.type || "image/*",
-        folder: mediaFolder ?? "blog",
-        url: uploaded.url,
-        thumbnailUrl: uploaded.thumbnailUrl ?? uploaded.url,
-        sizeBytes: uploaded.size,
-        width: uploaded.width,
-        height: uploaded.height,
-        altText: baseTitle,
-        usedInCount: 0,
-        createdAt: new Date().toISOString(),
-      },
-    ])
+    const asset = uploadedResultToMediaAsset(
+      uploaded,
+      file,
+      mediaFolder ?? "blog"
+    )
+    await createAssetsMutation.mutateAsync([asset]).catch(() => undefined)
 
     setFileName(uploaded.name)
     setHasImageError(false)
@@ -390,47 +373,49 @@ export function AdminImageUploadField({
       )}
 
       <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
-        <DialogContent className="overflow-hidden sm:max-w-2xl">
-          <DialogHeader>
+        <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-2xl">
+          <DialogHeader className="shrink-0">
             <DialogTitle>Upload {label}</DialogTitle>
             <DialogDescription>
               Upload an image directly to ImageKit CDN.
             </DialogDescription>
           </DialogHeader>
 
-          <FileUpload
-            className="w-full min-w-0"
-            storageKey={null}
-            maxFiles={1}
-            maxSizeMB={10}
-            allowedMimes={accept
-              .split(",")
-              .map((part) => part.trim())
-              .filter(Boolean)}
-            dropzoneTitle="Drop image here or click to browse"
-            onUpload={async ({ item, signal, onProgress }) => {
-              if (!item.rawFile) {
-                throw new Error("Missing file payload")
-              }
-              const uploaded = await uploadToImageKit(item.rawFile, {
-                folder: mediaFolder,
-                signal,
-                onProgress,
-              })
-              onProgress(100, item.speedMBs || 1)
-              const asset = uploadedResultToMediaAsset(
-                uploaded,
-                item.rawFile,
-                mediaFolder ?? "blog"
-              )
-              addAssets([asset])
-              setFileName(uploaded.name)
-              setHasImageError(false)
-              onChange(uploaded.url)
-              setUploadDialogOpen(false)
-              return { serverId: uploaded.fileId }
-            }}
-          />
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto py-1">
+            <FileUpload
+              className="w-full min-w-0"
+              storageKey={null}
+              maxFiles={1}
+              maxSizeMB={10}
+              allowedMimes={accept
+                .split(",")
+                .map((part) => part.trim())
+                .filter(Boolean)}
+              dropzoneTitle="Drop image here or click to browse"
+              onUpload={async ({ item, signal, onProgress }) => {
+                if (!item.rawFile) {
+                  throw new Error("Missing file payload")
+                }
+                const uploaded = await uploadToImageKit(item.rawFile, {
+                  folder: mediaFolder,
+                  signal,
+                  onProgress,
+                })
+                onProgress(100, item.speedMBs || 1)
+                const asset = uploadedResultToMediaAsset(
+                  uploaded,
+                  item.rawFile,
+                  mediaFolder ?? "blog"
+                )
+                await createAssetsMutation.mutateAsync([asset])
+                setFileName(uploaded.name)
+                setHasImageError(false)
+                onChange(uploaded.url)
+                setUploadDialogOpen(false)
+                return { serverId: uploaded.fileId }
+              }}
+            />
+          </div>
         </DialogContent>
       </Dialog>
 

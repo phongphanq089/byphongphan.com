@@ -94,6 +94,27 @@ export async function deleteImageKitFile(fileId: string): Promise<void> {
   }
 }
 
+export async function deleteImageKitFolder(folderPath: string): Promise<void> {
+  const { privateKey } = getImageKitConfig()
+  const credentials = Buffer.from(`${privateKey}:`).toString("base64")
+
+  const response = await fetch(`${IMAGEKIT_API_BASE}/folder`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Basic ${credentials}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ folderPath }),
+  })
+
+  if (!response.ok && response.status !== 404) {
+    const body = await response.text().catch(() => "")
+    throw new Error(
+      `ImageKit folder delete failed (${response.status}): ${body || response.statusText}`
+    )
+  }
+}
+
 export const getImageKitUploadAuthFn = createServerFn({
   method: "GET",
 }).handler(async () => {

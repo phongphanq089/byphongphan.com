@@ -18,6 +18,7 @@ import {
   AdminContentCard,
   AdminDataTable,
   AdminEmptyState,
+  AdminErrorState,
   AdminPageHeader,
   AdminTableBottomBar,
   useAdminConfirm,
@@ -28,12 +29,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  macToast,
 } from "@/shared/ui"
 
-import { useMediaLibraryStore } from "../../store/media-library-store"
 import { createMediaColumns } from "./columns"
 import { MediaFoldersDialog } from "./components/media-folders-dialog"
 import { MediaGrid } from "./components/media-grid"
+import { MediaLoadingSkeleton } from "./components/media-loading-skeleton"
 import { MediaPreviewDialog } from "./components/media-preview-dialog"
 import { MediaStatsStrip } from "./components/media-stats-strip"
 import { MediaToolbar } from "./components/media-toolbar"
@@ -46,6 +48,16 @@ import type {
   MediaTab,
   MediaViewMode,
 } from "./types"
+import {
+  useCreateMediaAssetsMutation,
+  useCreateMediaFolderMutation,
+  useDeleteMediaAssetsMutation,
+  useDeleteMediaFolderMutation,
+  useMediaLibraryQuery,
+  useMoveMediaAssetsMutation,
+  useRenameMediaFolderMutation,
+  useUpdateMediaAssetMutation,
+} from "./use-media-library"
 
 const INITIAL_FILTERS: MediaFilterState = {
   search: "",
@@ -54,20 +66,18 @@ const INITIAL_FILTERS: MediaFilterState = {
 }
 
 export function AdminMediaView() {
-  const assets = useMediaLibraryStore((state) => state.assets)
-  const folders = useMediaLibraryStore((state) => state.folders)
-  const addAssets = useMediaLibraryStore((state) => state.addAssets)
-  const updateAssetMetadata = useMediaLibraryStore(
-    (state) => state.updateAssetMetadata
-  )
-  const removeAsset = useMediaLibraryStore((state) => state.removeAsset)
-  const removeAssets = useMediaLibraryStore((state) => state.removeAssets)
-  const moveAssetsToFolder = useMediaLibraryStore(
-    (state) => state.moveAssetsToFolder
-  )
-  const createFolder = useMediaLibraryStore((state) => state.createFolder)
-  const renameFolder = useMediaLibraryStore((state) => state.renameFolder)
-  const deleteFolder = useMediaLibraryStore((state) => state.deleteFolder)
+  const { data, isPending, isFetching, isError, error, refetch } =
+    useMediaLibraryQuery()
+  const createAssetsMutation = useCreateMediaAssetsMutation()
+  const updateAssetMutation = useUpdateMediaAssetMutation()
+  const moveAssetsMutation = useMoveMediaAssetsMutation()
+  const deleteAssetsMutation = useDeleteMediaAssetsMutation()
+  const createFolderMutation = useCreateMediaFolderMutation()
+  const renameFolderMutation = useRenameMediaFolderMutation()
+  const deleteFolderMutation = useDeleteMediaFolderMutation()
+
+  const assets = useMemo(() => data?.assets ?? [], [data?.assets])
+  const folders = useMemo(() => data?.folders ?? [], [data?.folders])
   const [filters, setFilters] = useState<MediaFilterState>(INITIAL_FILTERS)
   const [viewMode, setViewMode] = useState<MediaViewMode>("grid")
   const [sorting, setSorting] = useState<SortingState>([])
@@ -146,14 +156,37 @@ export function AdminMediaView() {
       })
       if (!ok) return
 
-      removeAsset(asset.id)
+      const deleted = await macToast.promise(
+        deleteAssetsMutation.mutateAsync({ ids: [asset.id] }),
+        {
+          loading: {
+            title: "Deleting Asset...",
+            subtitle: asset.name,
+            description: "Removing file from ImageKit and database.",
+          },
+          success: {
+            title: "Asset Deleted",
+            subtitle: asset.name,
+            description: "Media asset has been removed.",
+          },
+          error: (err) => ({
+            title: "Delete Failed",
+            subtitle: asset.name,
+            description:
+              err instanceof Error ? err.message : "Could not delete asset.",
+          }),
+        }
+      )
+
+      if (!deleted) return
+
       setRowSelection((prev) => {
         const next = { ...prev }
         delete next[asset.id]
         return next
       })
     },
-    [confirm, removeAsset]
+    [confirm, deleteAssetsMutation]
   )
 
   const handleSaveMetadata = useCallback(
@@ -161,41 +194,146 @@ export function AdminMediaView() {
       id: string,
       updates: Pick<AdminMediaAsset, "name" | "altText" | "folder">
     ) => {
-      updateAssetMetadata(id, updates)
+      void macToast.promise(
+        updateAssetMutation.mutateAsync({
+          id,
+          name: updates.name,
+          altText: updates.altText,
+          folder: updates.folder,
+        }),
+        {
+          loading: {
+            title: "Saving Metadata...",
+            subtitle: updates.name,
+            description: "Updating asset details in Neon DB.",
+          },
+          success: {
+            title: "Metadata Saved",
+            subtitle: updates.name,
+            description: "Asset details have been updated.",
+          },
+          error: (err) => ({
+            title: "Update Failed",
+            subtitle: updates.name,
+            description:
+              err instanceof Error
+                ? err.message
+                : "Could not update asset metadata.",
+          }),
+        }
+      )
     },
-    [updateAssetMetadata]
+    [updateAssetMutation]
   )
 
   const handleUploadAssets = useCallback(
     (uploaded: AdminMediaAsset[]) => {
-      addAssets(uploaded)
+      if (uploaded.length === 0) return
+      void macToast.promise(createAssetsMutation.mutateAsync(uploaded), {
+        loading: {
+          title: "Saving Media...",
+          subtitle: `${uploaded.length} asset(s)`,
+          description: "Registering uploaded files in Media Library.",
+        },
+        success: {
+          title: "Media Saved",
+          subtitle: `${uploaded.length} asset(s)`,
+          description: "Assets are ready in your Media Library.",
+        },
+        error: (err) => ({
+          title: "Save Failed",
+          subtitle: "Database",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not save uploaded assets.",
+        }),
+      })
       setPagination((prev) => ({ ...prev, pageIndex: 0 }))
     },
-    [addAssets]
+    [createAssetsMutation]
   )
 
   const handleCreateFolder = useCallback(
-    (name: string): MediaFolder | null => {
-      return createFolder(name)
+    async (name: string): Promise<MediaFolder | null> => {
+      const created = await macToast.promise(
+        createFolderMutation.mutateAsync({ name }),
+        {
+          loading: {
+            title: "Creating Folder...",
+            subtitle: name,
+            description: "Adding folder to Media Library.",
+          },
+          success: (res) => ({
+            title: "Folder Created",
+            subtitle: res.name,
+            description: "Folder is ready to use.",
+          }),
+          error: (err) => ({
+            title: "Create Failed",
+            subtitle: name,
+            description:
+              err instanceof Error ? err.message : "Could not create folder.",
+          }),
+        }
+      )
+      return created?.id ?? null
     },
-    [createFolder]
+    [createFolderMutation]
   )
 
   const handleRenameFolder = useCallback(
     (id: MediaFolder, name: string) => {
-      renameFolder(id, name)
+      void macToast.promise(renameFolderMutation.mutateAsync({ id, name }), {
+        loading: {
+          title: "Renaming Folder...",
+          subtitle: name,
+          description: "Updating folder name.",
+        },
+        success: {
+          title: "Folder Renamed",
+          subtitle: name,
+          description: "Folder name updated.",
+        },
+        error: (err) => ({
+          title: "Rename Failed",
+          subtitle: name,
+          description:
+            err instanceof Error ? err.message : "Could not rename folder.",
+        }),
+      })
     },
-    [renameFolder]
+    [renameFolderMutation]
   )
 
   const handleDeleteFolder = useCallback(
     (id: MediaFolder, reassignToId?: MediaFolder) => {
-      deleteFolder(id, reassignToId)
+      void macToast.promise(
+        deleteFolderMutation.mutateAsync({ id, reassignToId }),
+        {
+          loading: {
+            title: "Deleting Folder...",
+            subtitle: id,
+            description: "Updating folder assignments.",
+          },
+          success: {
+            title: "Folder Deleted",
+            subtitle: id,
+            description: "Folder has been removed.",
+          },
+          error: (err) => ({
+            title: "Delete Failed",
+            subtitle: id,
+            description:
+              err instanceof Error ? err.message : "Could not delete folder.",
+          }),
+        }
+      )
       setFilters((prev) =>
         prev.folder === id ? { ...prev, folder: "all" } : prev
       )
     },
-    [deleteFolder]
+    [deleteFolderMutation]
   )
 
   const columns = useMemo(
@@ -241,14 +379,95 @@ export function AdminMediaView() {
     })
     if (!ok) return
 
-    removeAssets(selectedIds)
-    setRowSelection({})
+    const deleted = await macToast.promise(
+      deleteAssetsMutation.mutateAsync({ ids: selectedIds }),
+      {
+        loading: {
+          title: `Deleting ${selectedIds.length} asset(s)...`,
+          subtitle: "ImageKit & Neon DB",
+          description: "Removing selected files from CDN and database.",
+        },
+        success: {
+          title: "Assets Deleted",
+          subtitle: `${selectedIds.length} removed`,
+          description: "Selected media assets have been deleted.",
+        },
+        error: (err) => ({
+          title: "Bulk Delete Failed",
+          subtitle: "Media Library",
+          description:
+            err instanceof Error ? err.message : "Could not delete assets.",
+        }),
+      }
+    )
+    if (deleted) {
+      setRowSelection({})
+    }
   }
 
   const handleBulkMoveToFolder = (targetFolderId: MediaFolder) => {
     if (selectedIds.length === 0) return
-    moveAssetsToFolder(selectedIds, targetFolderId)
+    void macToast.promise(
+      moveAssetsMutation.mutateAsync({ ids: selectedIds, targetFolderId }),
+      {
+        loading: {
+          title: "Moving Assets...",
+          subtitle: `${selectedIds.length} item(s)`,
+          description: "Updating folder assignment.",
+        },
+        success: {
+          title: "Assets Moved",
+          subtitle: `${selectedIds.length} item(s)`,
+          description: "Folder updated successfully.",
+        },
+        error: (err) => ({
+          title: "Move Failed",
+          subtitle: "Media Library",
+          description:
+            err instanceof Error ? err.message : "Could not move assets.",
+        }),
+      }
+    )
     setRowSelection({})
+  }
+
+  if (isPending) {
+    return (
+      <div className="flex flex-1 flex-col gap-6">
+        <AdminPageHeader
+          title="Media Library"
+          description="Manage images, demo videos, and audio tracks used across your portfolio and blog."
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "System & Media" },
+            { label: "Media Library" },
+          ]}
+        />
+        <MediaLoadingSkeleton />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="flex flex-1 flex-col gap-6">
+        <AdminPageHeader
+          title="Media Library"
+          description="Manage images, demo videos, and audio tracks used across your portfolio and blog."
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "System & Media" },
+            { label: "Media Library" },
+          ]}
+        />
+        <AdminErrorState
+          title="Failed to load media library"
+          error={error}
+          isRetrying={isFetching}
+          onRetry={() => void refetch()}
+        />
+      </div>
+    )
   }
 
   return (
@@ -418,6 +637,7 @@ export function AdminMediaView() {
         defaultFolder={filters.folder !== "all" ? filters.folder : undefined}
         onOpenChange={setUploadOpen}
         onUpload={handleUploadAssets}
+        onCreateFolder={handleCreateFolder}
       />
 
       <MediaPreviewDialog
@@ -436,7 +656,7 @@ export function AdminMediaView() {
         folders={folders}
         folderCounts={folderCounts}
         onCreateFolder={(name) => {
-          handleCreateFolder(name)
+          void handleCreateFolder(name)
         }}
         onRenameFolder={handleRenameFolder}
         onDeleteFolder={handleDeleteFolder}

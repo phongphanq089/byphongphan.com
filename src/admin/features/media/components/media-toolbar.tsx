@@ -33,7 +33,9 @@ interface MediaToolbarProps {
   onToggleSelectAllPage: () => void
   onFiltersChange: (next: MediaFilterState) => void
   onViewModeChange: (mode: MediaViewMode) => void
-  onCreateFolder: (name: string) => MediaFolder | null
+  onCreateFolder: (
+    name: string
+  ) => Promise<MediaFolder | null> | MediaFolder | null
   onOpenManageFolders: () => void
   onReset: () => void
 }
@@ -67,10 +69,10 @@ export function MediaToolbar({
   const hasActiveFilters =
     filters.search.trim().length > 0 || filters.folder !== "all"
 
-  const handleQuickCreateFolder = () => {
+  const handleQuickCreateFolder = async () => {
     const trimmed = newFolderName.trim()
     if (!trimmed) return
-    const createdId = onCreateFolder(trimmed)
+    const createdId = await onCreateFolder(trimmed)
     setNewFolderName("")
     setIsAddingFolder(false)
     if (createdId) {
@@ -212,7 +214,7 @@ export function MediaToolbar({
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault()
-                  handleQuickCreateFolder()
+                  void handleQuickCreateFolder()
                 } else if (e.key === "Escape") {
                   setIsAddingFolder(false)
                   setNewFolderName("")

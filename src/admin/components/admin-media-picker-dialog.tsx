@@ -2,6 +2,7 @@ import {
   Check,
   Folder,
   FolderOpen,
+  FolderPlus,
   Images,
   Loader2,
   Search,
@@ -21,6 +22,9 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
   macToast,
 } from "@/shared/ui"
 
@@ -33,8 +37,12 @@ import {
   uploadedResultToMediaAsset,
   uploadToImageKit,
 } from "../features/media/upload-imagekit"
+import {
+  useCreateMediaAssetsMutation,
+  useCreateMediaFolderMutation,
+  useMediaLibraryQuery,
+} from "../features/media/use-media-library"
 import { formatFileSize, getMediaFolderLabel } from "../features/media/utils"
-import { useMediaLibraryStore } from "../store/media-library-store"
 import { AdminMediaThumbnail } from "./admin-media-thumbnail"
 
 export interface AdminMediaPickerDialogProps {
@@ -54,19 +62,20 @@ export function AdminMediaPickerDialog({
   onSelect,
   value,
   allowedKinds = ["image"],
-  defaultFolder,
   title = "Choose from Media Library",
   description = "Select an existing asset to reuse or upload a new file to the library.",
 }: AdminMediaPickerDialogProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const assets = useMediaLibraryStore((state) => state.assets)
-  const folders = useMediaLibraryStore((state) => state.folders)
-  const addAssets = useMediaLibraryStore((state) => state.addAssets)
+  const { data } = useMediaLibraryQuery()
+  const createAssetsMutation = useCreateMediaAssetsMutation()
+  const createFolderMutation = useCreateMediaFolderMutation()
+  const assets = useMemo(() => data?.assets ?? [], [data?.assets])
+  const folders = useMemo(() => data?.folders ?? [], [data?.folders])
 
   const [search, setSearch] = useState("")
-  const [folderFilter, setFolderFilter] = useState<"all" | MediaFolder>(
-    defaultFolder ?? "all"
-  )
+  const [folderFilter, setFolderFilter] = useState<"all" | MediaFolder>("all")
+  const [isAddingFolder, setIsAddingFolder] = useState(false)
+  const [newFolderName, setNewFolderName] = useState("")
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null)
   const [isUploading, setIsUploading] = useState(false)
 
@@ -109,15 +118,46 @@ export function AdminMediaPickerDialog({
     return null
   }, [selectedAssetId, value, visibleAssets])
 
+  const canUploadToFolder =
+    folderFilter !== "all" && folders.some((item) => item.id === folderFilter)
+
+  const handleQuickCreateFolder = async () => {
+    const trimmed = newFolderName.trim()
+    if (!trimmed) return
+    const created = await macToast.promise(
+      createFolderMutation.mutateAsync({ name: trimmed }),
+      {
+        loading: {
+          title: "Creating Folder...",
+          subtitle: trimmed,
+          description: "Adding folder to Media Library.",
+        },
+        success: (res) => ({
+          title: "Folder Created",
+          subtitle: res.name,
+          description: "Folder selected for upload.",
+        }),
+        error: (err) => ({
+          title: "Create Failed",
+          subtitle: trimmed,
+          description:
+            err instanceof Error ? err.message : "Could not create folder.",
+        }),
+      }
+    )
+    setNewFolderName("")
+    setIsAddingFolder(false)
+    if (created?.id) {
+      setFolderFilter(created.id)
+    }
+  }
+
   const handleUploadNew = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = ""
-    if (!file || isUploading) return
+    if (!file || isUploading || !canUploadToFolder) return
 
-    const targetFolder =
-      folderFilter !== "all"
-        ? folderFilter
-        : (defaultFolder ?? folders[0]?.id ?? "blog")
+    const targetFolder = folderFilter
 
     setIsUploading(true)
     const uploaded = await macToast.promise(
@@ -148,9 +188,12 @@ export function AdminMediaPickerDialog({
     if (!uploaded) return
 
     const created = uploadedResultToMediaAsset(uploaded, file, targetFolder)
-    addAssets([created])
-    setSelectedAssetId(created.id)
-    onSelect(created)
+    const saved = await createAssetsMutation
+      .mutateAsync([created])
+      .catch(() => null)
+    const finalAsset = saved?.[0] ?? created
+    setSelectedAssetId(finalAsset.id)
+    onSelect(finalAsset)
     onOpenChange(false)
   }
 
@@ -170,9 +213,11 @@ export function AdminMediaPickerDialog({
       open={open}
       onOpenChange={(nextOpen) => {
         if (nextOpen) {
-          setFolderFilter(defaultFolder ?? "all")
+          setFolderFilter("all")
           setSearch("")
           setSelectedAssetId(null)
+          setIsAddingFolder(false)
+          setNewFolderName("")
         }
         onOpenChange(nextOpen)
       }}
@@ -192,43 +237,57 @@ export function AdminMediaPickerDialog({
         />
 
         <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search existing media by name, filename, or alt text..."
-                className="h-9 pr-8 pl-8 text-xs"
-              />
+          <InputGroup>
+            <InputGroupAddon align="inline-start">
+              <Search className="size-3.5 text-muted-foreground" />
+            </InputGroupAddon>
+
+            <InputGroupInput
+              nativeInput
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search existing media by name, filename, or alt text..."
+              className="text-xs"
+            />
+
+            <InputGroupAddon align="inline-end" className="gap-1.5">
               {search && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => setSearch("")}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                  className="size-6 rounded-md text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-3.5" />
-                </button>
+                </Button>
               )}
-            </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isUploading}
-              onClick={() => fileInputRef.current?.click()}
-              className="h-9 shrink-0 gap-1.5 px-3 text-xs"
-            >
-              {isUploading ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Upload className="size-3.5" />
-              )}
-              <span>{isUploading ? "Uploading..." : "Upload New File"}</span>
-            </Button>
-          </div>
+              <div className="h-4 w-px bg-border" />
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={isUploading || !canUploadToFolder}
+                title={
+                  canUploadToFolder
+                    ? `Upload to ${getMediaFolderLabel(folders, folderFilter)}`
+                    : "Select or create a folder first before uploading"
+                }
+                onClick={() => fileInputRef.current?.click()}
+                className="h-7 shrink-0 gap-1.5 rounded-md px-2.5 text-xs font-medium text-foreground"
+              >
+                {isUploading ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Upload className="size-3.5" />
+                )}
+                <span>{isUploading ? "Uploading..." : "Upload New File"}</span>
+              </Button>
+            </InputGroupAddon>
+          </InputGroup>
 
           <div className="flex flex-wrap items-center gap-1.5">
             <Button
@@ -270,7 +329,68 @@ export function AdminMediaPickerDialog({
                 </Button>
               )
             })}
+
+            {isAddingFolder ? (
+              <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background py-0.5 pr-1 pl-2.5">
+                <Input
+                  value={newFolderName}
+                  onChange={(e) => setNewFolderName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      void handleQuickCreateFolder()
+                    } else if (e.key === "Escape") {
+                      setIsAddingFolder(false)
+                      setNewFolderName("")
+                    }
+                  }}
+                  placeholder="Folder name..."
+                  autoFocus
+                  className="h-6 w-28 border-0 bg-transparent px-0 text-[11px] shadow-none focus-visible:ring-0"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => void handleQuickCreateFolder()}
+                  aria-label="Create folder"
+                  className="size-5 rounded-full"
+                >
+                  <Check className="size-3" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => {
+                    setIsAddingFolder(false)
+                    setNewFolderName("")
+                  }}
+                  aria-label="Cancel new folder"
+                  className="size-5 rounded-full"
+                >
+                  <X className="size-3" />
+                </Button>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsAddingFolder(true)}
+                className="h-7 gap-1 rounded-full border border-dashed border-border/80 px-2.5 text-[11px] text-muted-foreground hover:text-foreground"
+              >
+                <FolderPlus className="size-3" />
+                <span>New Folder</span>
+              </Button>
+            )}
           </div>
+
+          {!canUploadToFolder && (
+            <p className="text-[11px] text-muted-foreground">
+              Select or create a folder above to enable uploading a new file.
+            </p>
+          )}
         </div>
 
         <div className="min-h-60 flex-1 overflow-y-auto rounded-xl border border-border/70 bg-muted/15 p-3">
