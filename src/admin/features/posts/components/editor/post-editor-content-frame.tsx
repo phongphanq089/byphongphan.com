@@ -1,9 +1,18 @@
 import { FileCode2 } from "lucide-react"
-import { useMemo } from "react"
+import { lazy, Suspense, useMemo } from "react"
 
 import { AdminContentCard } from "@/admin"
-import { Editor } from "@/admin/editor"
-import { Badge } from "@/shared/ui"
+import { AdminMediaPickerDialog } from "@/admin/components/admin-media-picker-dialog"
+import {
+  uploadedResultToMediaAsset,
+  uploadToImageKit,
+} from "@/admin/features/media/upload-imagekit"
+import { useCreateMediaAssetsMutation } from "@/admin/features/media/use-media-library"
+import { Skeleton } from "@/shared/ui"
+
+const LazyEditor = lazy(() =>
+  import("@/admin/editor").then((mod) => ({ default: mod.Editor }))
+)
 
 interface PostEditorContentFrameProps {
   content: Record<string, unknown>
@@ -15,6 +24,7 @@ export function PostEditorContentFrame({
   onContentChange,
 }: PostEditorContentFrameProps) {
   const initialJson = useMemo(() => JSON.stringify(content), [content])
+  const createAssetsMutation = useCreateMediaAssetsMutation()
 
   return (
     <AdminContentCard
@@ -24,33 +34,51 @@ export function PostEditorContentFrame({
           <span>Content Editor</span>
         </span>
       }
-      description="Lexical rich-text editor outputting serialized JSON AST & Markdown"
-      actions={
-        <Badge variant="subtle" size="xs" shape="rounded" className="font-mono">
-          posts.content (jsonb)
-        </Badge>
-      }
+      description="Write and format your article content"
       variant="default"
       minHeight="min-h-[480px]"
       padding="default"
       className="flex-1"
     >
       <div className="flex flex-1 flex-col gap-3">
-        <Editor
-          variant="default"
-          defaultValue={initialJson}
-          minHeight={320}
-          onChange={(data) => onContentChange?.(data.state)}
-        />
-
-        <details className="w-full text-left">
-          <summary className="cursor-pointer font-mono text-[11px] text-muted-foreground hover:text-foreground">
-            Inspect current JSON AST payload
-          </summary>
-          <pre className="mt-2 max-h-48 overflow-auto rounded-lg border border-border/70 bg-muted/35 p-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
-            {JSON.stringify(content, null, 2)}
-          </pre>
-        </details>
+        <Suspense
+          fallback={
+            <Skeleton className="min-h-[380px] w-full rounded-xl border border-border/70" />
+          }
+        >
+          <LazyEditor
+            variant="default"
+            defaultValue={initialJson}
+            minHeight={320}
+            onChange={(data) => onContentChange?.(data.state)}
+            onUploadImage={async (file, { signal, onProgress }) => {
+              const res = await uploadToImageKit(file, {
+                folder: "blog",
+                signal,
+                onProgress,
+              })
+              await createAssetsMutation.mutateAsync([
+                uploadedResultToMediaAsset(res, file, "blog"),
+              ])
+              return {
+                url: res.url,
+                altText: file.name.replace(/\.[^/.]+$/, ""),
+                serverId: res.fileId,
+              }
+            }}
+            renderMediaPicker={({ open, onOpenChange, value, onSelect }) => (
+              <AdminMediaPickerDialog
+                open={open}
+                onOpenChange={onOpenChange}
+                value={value}
+                defaultFolder="blog"
+                onSelect={(asset) =>
+                  onSelect({ url: asset.url, altText: asset.altText })
+                }
+              />
+            )}
+          />
+        </Suspense>
       </div>
     </AdminContentCard>
   )
