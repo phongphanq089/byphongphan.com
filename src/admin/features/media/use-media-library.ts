@@ -14,6 +14,7 @@ import {
   type MediaLibraryData,
   moveMediaAssetsFn,
   renameMediaFolderFn,
+  syncMediaFromImageKitFn,
   updateMediaAssetFn,
 } from "@/server/media"
 
@@ -228,6 +229,23 @@ export function useDeleteMediaFolderMutation() {
           }
         }
       )
+    },
+  })
+}
+
+export function useSyncMediaFromImageKitMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => syncMediaFromImageKitFn(),
+    onSuccess: (result) => {
+      queryClient.setQueryData<MediaLibraryData>(
+        mediaLibraryQueryKeys.list(),
+        result.library
+      )
+      void queryClient.invalidateQueries({
+        queryKey: mediaLibraryQueryKeys.list(),
+      })
     },
   })
 }

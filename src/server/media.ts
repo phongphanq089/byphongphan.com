@@ -17,7 +17,11 @@ import { createUniqueFolderSlug } from "@/admin/features/media/utils"
 import type { mediaAssets, mediaFolders } from "@/db/schema"
 
 import { requireAdminSessionFn } from "./auth"
-import { deleteImageKitFile, deleteImageKitFolder } from "./imagekit"
+import {
+  deleteImageKitFile,
+  deleteImageKitFolder,
+  listImageKitRecursive,
+} from "./imagekit"
 
 export interface MediaLibraryData {
   assets: AdminMediaAsset[]
@@ -76,6 +80,118 @@ export const getMediaLibraryFn = createServerFn({ method: "GET" }).handler(
     return readMediaLibraryFromDb()
   }
 )
+
+export interface SyncImageKitResult {
+  syncedFolders: number
+  syncedAssets: number
+  library: MediaLibraryData
+}
+
+function formatFolderLabel(slug: string): string {
+  return slug
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
+function detectSyncedMediaKind(
+  mime?: string,
+  fileType?: string
+): "image" | "video" | "audio" {
+  if (mime?.startsWith("video/") || fileType === "video") return "video"
+  if (mime?.startsWith("audio/") || fileType === "audio") return "audio"
+  return "image"
+}
+
+export const syncMediaFromImageKitFn = createServerFn({
+  method: "POST",
+}).handler(async (): Promise<SyncImageKitResult> => {
+  await requireAdminSessionFn()
+
+  const [{ db }, { mediaAssets, mediaFolders }] = await Promise.all([
+    import("@/db"),
+    import("@/db/schema"),
+  ])
+
+  const { folders, files } = await listImageKitRecursive("/byphongphan")
+
+  const folderIds = new Set<string>()
+  const folderValues: { id: string; name: string }[] = []
+
+  for (const folder of folders) {
+    const relative = folder.folderPath
+      .replace(/^\/byphongphan\/?/, "")
+      .replace(/\/+$/, "")
+    const topSegment = relative.split("/")[0]?.trim()
+    if (!topSegment || folderIds.has(topSegment)) continue
+    folderIds.add(topSegment)
+    folderValues.push({
+      id: topSegment,
+      name: formatFolderLabel(topSegment),
+    })
+  }
+
+  let syncedFolders = 0
+  if (folderValues.length > 0) {
+    const insertedFolders = await db
+      .insert(mediaFolders)
+      .values(folderValues)
+      .onConflictDoNothing()
+      .returning({ id: mediaFolders.id })
+    syncedFolders = insertedFolders.length
+  }
+
+  const allFolders = await db.select({ id: mediaFolders.id }).from(mediaFolders)
+  const validFolderIds = new Set(allFolders.map((item) => item.id))
+
+  let syncedAssets = 0
+  if (files.length > 0) {
+    const assetValues = files.map((file) => {
+      const relative = file.filePath.replace(/^\/byphongphan\/?/, "")
+      const segments = relative.split("/")
+      const folderCandidate = segments.length > 1 ? segments[0] : null
+      const folderId =
+        folderCandidate && validFolderIds.has(folderCandidate)
+          ? folderCandidate
+          : null
+
+      const kind = detectSyncedMediaKind(file.mime, file.fileType)
+      const baseTitle = file.name
+        .replace(/\.[^/.]+$/, "")
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, (char) => char.toUpperCase())
+
+      return {
+        id: file.fileId,
+        name: baseTitle || file.name,
+        fileName: file.name,
+        kind,
+        mimeType: file.mime || `${kind}/*`,
+        folderId,
+        url: file.url,
+        thumbnailUrl: kind === "image" ? (file.thumbnail ?? file.url) : null,
+        sizeBytes: file.size ?? 0,
+        width: file.width ?? null,
+        height: file.height ?? null,
+        durationSeconds: null,
+        altText: baseTitle || file.name,
+        usedInCount: 0,
+      }
+    })
+
+    const insertedAssets = await db
+      .insert(mediaAssets)
+      .values(assetValues)
+      .onConflictDoNothing()
+      .returning({ id: mediaAssets.id })
+    syncedAssets = insertedAssets.length
+  }
+
+  return {
+    syncedFolders,
+    syncedAssets,
+    library: await readMediaLibraryFromDb(),
+  }
+})
 
 export const createMediaAssetsFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => createMediaAssetsSchema.parse(data))

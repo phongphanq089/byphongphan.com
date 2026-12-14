@@ -9,6 +9,7 @@ import {
   Folder,
   FolderInput,
   Images,
+  RefreshCw,
   Trash2,
   Upload,
 } from "lucide-react"
@@ -56,6 +57,7 @@ import {
   useMediaLibraryQuery,
   useMoveMediaAssetsMutation,
   useRenameMediaFolderMutation,
+  useSyncMediaFromImageKitMutation,
   useUpdateMediaAssetMutation,
 } from "./use-media-library"
 
@@ -75,6 +77,28 @@ export function AdminMediaView() {
   const createFolderMutation = useCreateMediaFolderMutation()
   const renameFolderMutation = useRenameMediaFolderMutation()
   const deleteFolderMutation = useDeleteMediaFolderMutation()
+  const syncImageKitMutation = useSyncMediaFromImageKitMutation()
+
+  const handleSyncImageKit = async () => {
+    await macToast.promise(syncImageKitMutation.mutateAsync(), {
+      loading: {
+        title: "Syncing ImageKit...",
+        subtitle: "/byphongphan",
+        description: "Fetching folders and files from ImageKit.",
+      },
+      success: (res) => ({
+        title: "ImageKit Synced",
+        subtitle: `${res.syncedFolders} folders · ${res.syncedAssets} files`,
+        description: "Media library updated from ImageKit.",
+      }),
+      error: (err) => ({
+        title: "Sync Failed",
+        subtitle: "ImageKit API",
+        description:
+          err instanceof Error ? err.message : "Could not sync from ImageKit.",
+      }),
+    })
+  }
 
   const assets = useMemo(() => data?.assets ?? [], [data?.assets])
   const folders = useMemo(() => data?.folders ?? [], [data?.folders])
@@ -491,6 +515,28 @@ export function AdminMediaView() {
                 <ExternalLink className="size-3.5" />
                 <span>ImageKit</span>
               </a>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              disabled={syncImageKitMutation.isPending}
+              onClick={() => void handleSyncImageKit()}
+            >
+              <RefreshCw
+                className={
+                  syncImageKitMutation.isPending
+                    ? "size-3.5 animate-spin"
+                    : "size-3.5"
+                }
+              />
+              <span>
+                {syncImageKitMutation.isPending
+                  ? "Syncing..."
+                  : "Sync ImageKit"}
+              </span>
             </Button>
 
             <Button

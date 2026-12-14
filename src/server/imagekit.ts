@@ -115,6 +115,93 @@ export async function deleteImageKitFolder(folderPath: string): Promise<void> {
   }
 }
 
+export interface ImageKitFileItem {
+  type: "file"
+  fileId: string
+  name: string
+  filePath: string
+  url: string
+  thumbnail?: string
+  size: number
+  width?: number
+  height?: number
+  mime?: string
+  fileType?: string
+  createdAt?: string
+}
+
+export interface ImageKitFolderItem {
+  type: "folder"
+  name: string
+  folderPath: string
+}
+
+export type ImageKitListItem = ImageKitFileItem | ImageKitFolderItem
+
+export async function listImageKitItems(
+  folderPath = "/byphongphan"
+): Promise<ImageKitListItem[]> {
+  const { privateKey } = getImageKitConfig()
+  const credentials = Buffer.from(`${privateKey}:`).toString("base64")
+
+  const params = new URLSearchParams({
+    path: folderPath,
+    includeFolder: "true",
+    limit: "1000",
+  })
+
+  const response = await fetch(
+    `${IMAGEKIT_API_BASE}/files?${params.toString()}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Basic ${credentials}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => "")
+    throw new Error(
+      `ImageKit list failed (${response.status}): ${body || response.statusText}`
+    )
+  }
+
+  return (await response.json()) as ImageKitListItem[]
+}
+
+export async function listImageKitRecursive(
+  rootPath = "/byphongphan"
+): Promise<{
+  folders: ImageKitFolderItem[]
+  files: ImageKitFileItem[]
+}> {
+  const folders: ImageKitFolderItem[] = []
+  const files: ImageKitFileItem[] = []
+  const visited = new Set<string>()
+  const queue: string[] = [rootPath]
+
+  while (queue.length > 0) {
+    const currentPath = queue.shift()!
+    if (visited.has(currentPath)) continue
+    visited.add(currentPath)
+
+    const items = await listImageKitItems(currentPath)
+    for (const item of items) {
+      if (item.type === "folder") {
+        folders.push(item)
+        if (!visited.has(item.folderPath)) {
+          queue.push(item.folderPath)
+        }
+      } else if (item.type === "file") {
+        files.push(item)
+      }
+    }
+  }
+
+  return { folders, files }
+}
+
 export const getImageKitUploadAuthFn = createServerFn({
   method: "GET",
 }).handler(async () => {
