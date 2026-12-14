@@ -1,3 +1,8 @@
+import type {
+  EditorMediaPickerRenderer,
+  EditorUploadImageFn,
+} from "./context/editor-adapter-context"
+
 export type EditorVariant = "default" | "basic" | "frameless" | "mobile"
 
 export interface EditorChangeData {
@@ -108,7 +113,9 @@ export interface EditorProps {
   /** Feature flags override */
   features?: EditorFeatures
   /** Custom image upload handler */
-  onUploadImage?: (file: File) => Promise<string>
+  onUploadImage?: EditorUploadImageFn
+  /** Optional media library picker renderer */
+  renderMediaPicker?: EditorMediaPickerRenderer
   /** Document ID displayed in the footer status bar */
   documentId?: string | number
   /** Quick save handler */

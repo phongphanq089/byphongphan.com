@@ -1,7 +1,8 @@
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
-import { cn } from "cn"
 import { $createParagraphNode, $getNodeByKey, $isParagraphNode } from "lexical"
 import { CornerDownLeft } from "lucide-react"
+
+import { cn } from "../utils/cn"
 
 interface BlockBreakoutButtonProps {
   nodeKey: string

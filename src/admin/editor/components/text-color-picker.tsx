@@ -1,7 +1,7 @@
 import { useState } from "react"
 
-import { cn } from "@/shared/lib/utils"
-import { Button, Popover, PopoverContent, PopoverTrigger } from "@/shared/ui"
+import { Button, Popover, PopoverContent, PopoverTrigger } from "../ui"
+import { cn } from "../utils/cn"
 
 const TEXT_COLOR_PRESETS = [
   "#000000",

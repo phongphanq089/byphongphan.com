@@ -1,6 +1,7 @@
 import { CodeHighlightNode, CodeNode } from "@lexical/code"
 import { AutoLinkNode, LinkNode } from "@lexical/link"
 import { ListItemNode, ListNode } from "@lexical/list"
+import { HorizontalRuleNode } from "@lexical/react/LexicalHorizontalRuleNode"
 import { HeadingNode, QuoteNode } from "@lexical/rich-text"
 import type { Klass, LexicalNode } from "lexical"
 
@@ -23,6 +24,8 @@ export const BASIC_EDITOR_NODES: ReadonlyArray<Klass<LexicalNode>> = [
   CodeHighlightNode,
   LinkNode,
   AutoLinkNode,
+  HorizontalRuleNode,
+  //  ===custom nodes=== //
   ImageNode,
   CollapsibleContainerNode,
   CollapsibleTitleNode,

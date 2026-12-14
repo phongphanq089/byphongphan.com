@@ -10,6 +10,7 @@ import {
 } from "lucide-react"
 import { useMemo, useState } from "react"
 
+import type { EditorChangeData } from "../type"
 import {
   Button,
   Dialog,
@@ -21,9 +22,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/shared/ui"
-
-import type { EditorChangeData } from "../type"
+} from "../ui"
 import { buildStandaloneHtml, downloadTextFile } from "../utils/export"
 
 type InspectorTab = "preview" | "html" | "markdown" | "json"

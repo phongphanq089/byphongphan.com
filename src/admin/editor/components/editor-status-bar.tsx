@@ -3,9 +3,8 @@ import { $getRoot } from "lexical"
 import { Code2, FileDown, Save, Trash2 } from "lucide-react"
 import { useState } from "react"
 
-import { Button } from "@/shared/ui"
-
 import type { EditorChangeData } from "../type"
+import { Button } from "../ui"
 import { buildStandaloneHtml, downloadTextFile } from "../utils/export"
 import { EditorOutputInspectorDialog } from "./editor-output-inspector-dialog"
 

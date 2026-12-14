@@ -1,5 +1,4 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import { cn } from "cn"
 import {
   AlignCenter,
   AlignLeft,
@@ -11,12 +10,12 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import { AdminMediaPickerDialog } from "@/admin/components/admin-media-picker-dialog"
-import {
-  uploadedResultToMediaAsset,
-  uploadToImageKit,
-} from "@/admin/features/media/upload-imagekit"
-import { useCreateMediaAssetsMutation } from "@/admin/features/media/use-media-library"
+import { useEditorAdapters } from "../context/editor-adapter-context"
+import type {
+  ImageAlign,
+  ImagePayload,
+  ImageSizePreset,
+} from "../nodes/image-node"
 import {
   Button,
   Dialog,
@@ -32,13 +31,8 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/shared/ui"
-
-import type {
-  ImageAlign,
-  ImagePayload,
-  ImageSizePreset,
-} from "../nodes/image-node"
+} from "../ui"
+import { cn } from "../utils/cn"
 
 interface InsertImageDialogProps {
   open: boolean
@@ -62,9 +56,11 @@ export function InsertImageDialog({
   mode = "insert",
   initialValues,
 }: InsertImageDialogProps) {
-  const [tab, setTab] = useState<"upload" | "url">("upload")
+  const { onUploadImage, renderMediaPicker } = useEditorAdapters()
+  const [tab, setTab] = useState<"upload" | "url">(
+    onUploadImage ? "upload" : "url"
+  )
   const [pickerOpen, setPickerOpen] = useState(false)
-  const createAssetsMutation = useCreateMediaAssetsMutation()
   const [url, setUrl] = useState(initialValues?.src ?? "")
   const [altText, setAltText] = useState(initialValues?.altText ?? "")
   const [caption, setCaption] = useState(initialValues?.caption ?? "")
@@ -82,8 +78,8 @@ export function InsertImageDialog({
     setCaption(initialValues?.caption ?? "")
     setWidth(initialValues?.width ?? 600)
     setAlign(initialValues?.align ?? "center")
-    setTab(initialValues?.src ? "url" : "upload")
-  }, [open, initialValues])
+    setTab(initialValues?.src || !onUploadImage ? "url" : "upload")
+  }, [open, initialValues, onUploadImage])
 
   const resetForm = () => {
     setUrl("")
@@ -131,57 +127,66 @@ export function InsertImageDialog({
           className="flex flex-col gap-3"
         >
           <div className="flex items-center gap-2">
-            <TabsList className="grid flex-1 grid-cols-2">
-              <TabsTrigger value="upload" className="gap-1.5 text-xs">
-                <UploadCloud className="size-3.5" />
-                <span>Upload File</span>
-              </TabsTrigger>
+            <TabsList
+              className={cn(
+                "grid flex-1",
+                onUploadImage ? "grid-cols-2" : "grid-cols-1"
+              )}
+            >
+              {onUploadImage && (
+                <TabsTrigger value="upload" className="gap-1.5 text-xs">
+                  <UploadCloud className="size-3.5" />
+                  <span>Upload File</span>
+                </TabsTrigger>
+              )}
               <TabsTrigger value="url" className="gap-1.5 text-xs">
                 <Link2 className="size-3.5" />
                 <span>Web URL</span>
               </TabsTrigger>
             </TabsList>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-9 shrink-0 gap-1.5 text-xs"
-              onClick={() => setPickerOpen(true)}
-            >
-              <Images className="size-3.5" />
-              <span>Media Library</span>
-            </Button>
+            {renderMediaPicker && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 shrink-0 gap-1.5 text-xs"
+                onClick={() => setPickerOpen(true)}
+              >
+                <Images className="size-3.5" />
+                <span>Media Library</span>
+              </Button>
+            )}
           </div>
 
-          <TabsContent value="upload" className="mt-0">
-            <FileUpload
-              maxFiles={1}
-              maxSizeMB={10}
-              allowedMimes={["image/*"]}
-              storageKey={null}
-              dropzoneTitle="Drag & drop your image here, or browse files"
-              onRevert={async () => {
-                setUrl("")
-              }}
-              onUpload={async ({ item, signal, onProgress }) => {
-                if (!item.rawFile) return
-                const res = await uploadToImageKit(item.rawFile, {
-                  folder: "blog",
-                  signal,
-                  onProgress,
-                })
-                await createAssetsMutation.mutateAsync([
-                  uploadedResultToMediaAsset(res, item.rawFile, "blog"),
-                ])
-                setUrl(res.url)
-                if (!altText) {
-                  setAltText(item.name.replace(/\.[^/.]+$/, ""))
-                }
-                return { serverId: res.fileId }
-              }}
-            />
-          </TabsContent>
+          {onUploadImage && (
+            <TabsContent value="upload" className="mt-0">
+              <FileUpload
+                maxFiles={1}
+                maxSizeMB={10}
+                allowedMimes={["image/*"]}
+                storageKey={null}
+                dropzoneTitle="Drag & drop your image here, or browse files"
+                onRevert={async () => {
+                  setUrl("")
+                }}
+                onUpload={async ({ item, signal, onProgress }) => {
+                  if (!item.rawFile) return
+                  const res = await onUploadImage(item.rawFile, {
+                    signal,
+                    onProgress,
+                  })
+                  setUrl(res.url)
+                  if (!altText) {
+                    setAltText(
+                      res.altText ?? item.name.replace(/\.[^/.]+$/, "")
+                    )
+                  }
+                  return res.serverId ? { serverId: res.serverId } : undefined
+                }}
+              />
+            </TabsContent>
+          )}
 
           <TabsContent value="url" className="mt-0 space-y-2">
             <Label htmlFor="lexical-img-url" className="text-xs">
@@ -304,19 +309,18 @@ export function InsertImageDialog({
         </DialogFooter>
       </DialogContent>
 
-      <AdminMediaPickerDialog
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        value={url}
-        defaultFolder="blog"
-        onSelect={(asset) => {
+      {renderMediaPicker?.({
+        open: pickerOpen,
+        onOpenChange: setPickerOpen,
+        value: url,
+        onSelect: (asset) => {
           setUrl(asset.url)
           if (!altText && asset.altText) {
             setAltText(asset.altText)
           }
           setPickerOpen(false)
-        }}
-      />
+        },
+      })}
     </Dialog>
   )
 }
