@@ -21,7 +21,9 @@ import { EditorStatusBar } from "./components/editor-status-bar"
 import { BASIC_EDITOR_NODES } from "./core/nodes"
 import { lexicalTheme } from "./core/theme"
 import { BasicToolbarPlugin } from "./plugins/basic-toolbar-plugin"
+import { BlockBreakoutPlugin } from "./plugins/block-breakout-plugin"
 import { EditorBridgePlugin } from "./plugins/editor-bridge-plugin"
+import { MarkdownPastePlugin } from "./plugins/mark-down-paste-plugin"
 import type { EditorChangeData, EditorProps } from "./type"
 import { resolveInitialLexicalState } from "./utils/serialize"
 
@@ -106,6 +108,7 @@ export function Editor({
               }
               ErrorBoundary={LexicalErrorBoundary}
             />
+            <BlockBreakoutPlugin />
           </div>
         </div>
 
@@ -114,7 +117,10 @@ export function Editor({
         <ListPlugin />
         <LinkPlugin />
         {enableMarkdown && (
-          <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
+          <>
+            <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
+            <MarkdownPastePlugin />
+          </>
         )}
         {enableAutoFocus && <AutoFocusPlugin />}
 

@@ -4,6 +4,12 @@ import { ListItemNode, ListNode } from "@lexical/list"
 import { HeadingNode, QuoteNode } from "@lexical/rich-text"
 import type { Klass, LexicalNode } from "lexical"
 
+import {
+  CollapsibleContainerNode,
+  CollapsibleContentNode,
+  CollapsibleTitleNode,
+} from "../nodes/collapsible-node"
+import { ImageNode } from "../nodes/image-node"
 /**
  * Every custom/rich-text node used by plugins or markdown shortcuts
  * must be registered here in `initialConfig.nodes`.
@@ -17,4 +23,8 @@ export const BASIC_EDITOR_NODES: ReadonlyArray<Klass<LexicalNode>> = [
   CodeHighlightNode,
   LinkNode,
   AutoLinkNode,
+  ImageNode,
+  CollapsibleContainerNode,
+  CollapsibleTitleNode,
+  CollapsibleContentNode,
 ]

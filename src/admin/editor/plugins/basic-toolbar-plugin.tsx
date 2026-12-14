@@ -13,11 +13,18 @@ import {
   $isHeadingNode,
   type HeadingTagType,
 } from "@lexical/rich-text"
-import { $setBlocksType } from "@lexical/selection"
+import {
+  $getSelectionStyleValueForProperty,
+  $patchStyleText,
+  $setBlocksType,
+} from "@lexical/selection"
 import { $getNearestNodeOfType, mergeRegister } from "@lexical/utils"
 import {
   $createParagraphNode,
+  $createTextNode,
+  $getRoot,
   $getSelection,
+  $insertNodes,
   $isRangeSelection,
   CAN_REDO_COMMAND,
   CAN_UNDO_COMMAND,
@@ -27,25 +34,59 @@ import {
   UNDO_COMMAND,
 } from "lexical"
 import {
+  BarChart3,
   Bold,
+  ChevronDown,
+  ChevronRight,
   Code,
   Code2,
+  Columns2,
+  Eraser,
+  Figma,
   Heading1,
   Heading2,
   Heading3,
+  ImagePlus,
   Italic,
   List,
   ListOrdered,
+  Mic,
+  Minus,
   Pilcrow,
+  Plus,
   Quote,
   Redo2,
+  Scissors,
+  Share2,
+  Sigma,
+  StickyNote,
   Strikethrough,
+  Table,
   Underline,
   Undo2,
+  Video,
+  Workflow,
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { Button, Separator } from "@/shared/ui"
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Separator,
+} from "@/shared/ui"
+
+import { InsertImageDialog } from "../components/insert-image-dialog"
+import { TextColorPicker } from "../components/text-color-picker"
+import {
+  $createCollapsibleContainerNode,
+  $createCollapsibleContentNode,
+  $createCollapsibleTitleNode,
+} from "../nodes/collapsible-node"
+import { $createImageNode, type ImagePayload } from "../nodes/image-node"
 
 type BlockType =
   "paragraph" | "h1" | "h2" | "h3" | "quote" | "code" | "bullet" | "number"
@@ -62,6 +103,10 @@ export function BasicToolbarPlugin() {
   const [isStrikethrough, setIsStrikethrough] = useState(false)
   const [isCode, setIsCode] = useState(false)
 
+  // ==== Component for toolbar buttons ===== //
+  const [fontColor, setFontColor] = useState("")
+  const [imageDialogOpen, setImageDialogOpen] = useState(false)
+
   const syncToolbarState = useCallback(() => {
     const selection = $getSelection()
     if (!$isRangeSelection(selection)) return
@@ -71,6 +116,8 @@ export function BasicToolbarPlugin() {
     setIsUnderline(selection.hasFormat("underline"))
     setIsStrikethrough(selection.hasFormat("strikethrough"))
     setIsCode(selection.hasFormat("code"))
+    // ==== Component for toolbar buttons ===== //
+    setFontColor($getSelectionStyleValueForProperty(selection, "color", ""))
 
     const anchorNode = selection.anchor.getNode()
     const element =
@@ -157,6 +204,15 @@ export function BasicToolbarPlugin() {
     })
   }
 
+  const applyTextColor = (color: string) => {
+    editor.update(() => {
+      const selection = $getSelection()
+      if ($isRangeSelection(selection)) {
+        $patchStyleText(selection, { color: color || null })
+      }
+    })
+  }
+
   const setQuote = () => {
     if (blockType === "quote") {
       setParagraph()
@@ -194,6 +250,62 @@ export function BasicToolbarPlugin() {
         : INSERT_ORDERED_LIST_COMMAND,
       undefined
     )
+  }
+
+  //  ==== Add custom node ===== //
+  const clearFormatting = () => {
+    editor.update(() => {
+      const selection = $getSelection()
+      if (!$isRangeSelection(selection)) return
+
+      // 1. Xóa inline formats (bold, italic, underline, strikethrough, code)
+      const formats = [
+        "bold",
+        "italic",
+        "underline",
+        "strikethrough",
+        "code",
+      ] as const
+      formats.forEach((format) => {
+        if (selection.hasFormat(format)) {
+          selection.formatText(format)
+        }
+      })
+
+      // 2. Xóa inline styles (màu chữ, background...)
+      $patchStyleText(selection, { color: null, "background-color": null })
+
+      // 3. Đưa block về paragraph
+      $setBlocksType(selection, () => $createParagraphNode())
+    })
+  }
+
+  const insertImage = (payload: ImagePayload) => {
+    editor.update(() => {
+      const imageNode = $createImageNode(payload)
+      const selection = $getSelection()
+
+      if ($isRangeSelection(selection)) {
+        selection.insertNodes([imageNode])
+      } else {
+        $getRoot().append(imageNode)
+      }
+    })
+  }
+
+  const insertToggleDetails = () => {
+    editor.update(() => {
+      const container = $createCollapsibleContainerNode()
+      const title = $createCollapsibleTitleNode()
+      const content = $createCollapsibleContentNode()
+
+      title.append($createTextNode("Toggle title"))
+      content.append($createParagraphNode())
+      container.append(title, content)
+
+      $insertNodes([container])
+      title.selectEnd()
+    })
   }
 
   return (
@@ -328,6 +440,7 @@ export function BasicToolbarPlugin() {
 
       <Separator orientation="vertical" className="mx-1 h-4" />
 
+      <TextColorPicker value={fontColor} onChange={applyTextColor} />
       {/* Lists, Quote & Code Block */}
       <Button
         type="button"
@@ -369,6 +482,109 @@ export function BasicToolbarPlugin() {
       >
         <Code2 className="size-3.5" />
       </Button>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        onClick={clearFormatting}
+        title="Clear Formatting"
+        aria-label="Clear Formatting"
+      >
+        <Eraser className="size-3.5" />
+      </Button>
+
+      <Separator orientation="vertical" className="mx-1 h-4" />
+
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1 px-2 text-xs"
+            >
+              <Plus className="size-3.5" />
+              <span>Insert</span>
+              <ChevronDown className="size-3 opacity-60" />
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="start" className="w-52">
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <Table className="size-4" />
+            <span>Table</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => setImageDialogOpen(true)}
+            className="gap-2"
+          >
+            <ImagePlus className="size-4" />
+            <span>Image</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <Minus className="size-4" />
+            <span>Horizontal Rule</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <Scissors className="size-4" />
+            <span>Page Break</span>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem onClick={insertToggleDetails} className="gap-2">
+            <ChevronRight className="size-4" />
+            <span>Toggle Details</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <Columns2 className="size-4 text-violet-400" />
+            <span>Columns Layout</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <BarChart3 className="size-4" />
+            <span>Poll</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <Sigma className="size-4" />
+            <span>LaTeX Equation</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <Workflow className="size-4" />
+            <span>Excalidraw</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <StickyNote className="size-4 text-amber-400" />
+            <span>Sticky Note</span>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <Video className="size-4 text-red-400" />
+            <span>YouTube Video</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <Figma className="size-4 text-purple-400" />
+            <span>Figma Design</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <Share2 className="size-4 text-sky-400" />
+            <span>X / Tweet</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled className="gap-2 opacity-50">
+            <Mic className="size-4 text-rose-400" />
+            <span>Speech to Text</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <InsertImageDialog
+        open={imageDialogOpen}
+        onOpenChange={setImageDialogOpen}
+        onInsert={insertImage}
+      />
     </div>
   )
 }

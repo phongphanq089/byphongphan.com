@@ -1,5 +1,9 @@
 import { $generateHtmlFromNodes } from "@lexical/html"
-import { $convertToMarkdownString, TRANSFORMERS } from "@lexical/markdown"
+import {
+  $convertFromMarkdownString,
+  $convertToMarkdownString,
+  TRANSFORMERS,
+} from "@lexical/markdown"
 import { $getRoot, type EditorState, type LexicalEditor } from "lexical"
 
 import type { EditorChangeData } from "../type"
@@ -41,7 +45,7 @@ export function extractEditorChangeData(
  */
 export function resolveInitialLexicalState(
   rawValue?: string
-): string | undefined {
+): string | (() => void) | undefined {
   if (!rawValue || rawValue.trim().length === 0) return undefined
 
   try {
@@ -54,8 +58,13 @@ export function resolveInitialLexicalState(
     ) {
       return rawValue
     }
+
+    // JSON is not in Lexical format (e.g. { type: "doc", content: [] } when creating a new post)
     return undefined
   } catch {
-    return undefined
+    // not valid JSON, assume it's Markdown and convert to Lexical nodes
+    return () => {
+      $convertFromMarkdownString(rawValue, TRANSFORMERS)
+    }
   }
 }

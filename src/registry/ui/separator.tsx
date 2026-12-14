@@ -1,29 +1,23 @@
-import type * as React from "react"
-
+import { Separator as SeparatorPrimitive } from "@base-ui/react/separator"
+import type React from "react"
 import { cn } from "cn"
 
-function Separator({
+export function Separator({
   className,
   orientation = "horizontal",
-  decorative = true,
   ...props
-}: React.ComponentProps<"div"> & {
-  orientation?: "horizontal" | "vertical"
-  decorative?: boolean
-}) {
+}: SeparatorPrimitive.Props): React.ReactElement {
   return (
-    <div
-      data-slot="separator-root"
-      role={decorative ? "none" : "separator"}
-      aria-orientation={!decorative ? orientation : undefined}
-      data-orientation={orientation}
+    <SeparatorPrimitive
       className={cn(
-        "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
+        "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:not-[[class^='h-']]:not-[[class*='_h-']]:self-stretch",
         className
       )}
+      data-slot="separator"
+      orientation={orientation}
       {...props}
     />
   )
 }
 
-export { Separator }
+export { SeparatorPrimitive }
