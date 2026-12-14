@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 
-import { AdminErrorState } from "@/admin"
+import { AdminErrorState, AdminUnsavedBar } from "@/admin"
 import { macToast } from "@/shared/ui"
 
 import {
@@ -103,6 +103,15 @@ function PostEditorContent({
   const [isDirty, setIsDirty] = useState(false)
   const [savedNotice, setSavedNotice] = useState<string | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
+  const [discardCount, setDiscardCount] = useState(0)
+
+  const handleDiscard = () => {
+    setValues(createInitialEditorValues(existingPost))
+    setIsSlugLocked(isEdit)
+    setIsDirty(false)
+    setSavedNotice(null)
+    setDiscardCount((prev) => prev + 1)
+  }
 
   const isSaving = createPostMutation.isPending || updatePostMutation.isPending
 
@@ -245,6 +254,7 @@ function PostEditorContent({
           />
 
           <PostEditorContentFrame
+            key={discardCount}
             content={values.content}
             onContentChange={(nextContent) =>
               updateField("content", nextContent)
@@ -260,6 +270,21 @@ function PostEditorContent({
           onChange={updateField}
         />
       </div>
+
+      <AdminUnsavedBar
+        visible={isDirty || isSaving}
+        isSaving={isSaving}
+        label={
+          isEdit
+            ? "You have unsaved article changes"
+            : "New article not saved yet"
+        }
+        saveLabel={
+          values.status === "published" ? "Save & Publish" : "Save Draft"
+        }
+        onDiscard={handleDiscard}
+        onSave={() => void handleSaveAction(values.status)}
+      />
 
       <PostPreviewDialog
         post={previewOpen ? previewPost : null}
