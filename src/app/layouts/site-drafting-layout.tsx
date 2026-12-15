@@ -52,7 +52,10 @@ function HomeScrollRail() {
 export function SiteDraftingLayout({ children }: SiteDraftingLayoutProps) {
   useScrollToTop()
 
-  const currentPath = useRouterState({ select: (s) => s.location.pathname })
+  // Use resolvedLocation so layout chrome stays synced with the actually rendered <Outlet /> during async transitions
+  const currentPath = useRouterState({
+    select: (s) => s.resolvedLocation?.pathname ?? s.location.pathname,
+  })
   const isHome =
     currentPath === "/" ||
     currentPath === "" ||
