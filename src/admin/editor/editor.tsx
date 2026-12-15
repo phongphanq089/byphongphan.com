@@ -1,18 +1,11 @@
 import "./styles/lexical-editor.css"
 
-import { TRANSFORMERS } from "@lexical/markdown"
-import { AutoFocusPlugin } from "@lexical/react/LexicalAutoFocusPlugin"
 import {
   type InitialConfigType,
   LexicalComposer,
 } from "@lexical/react/LexicalComposer"
 import { ContentEditable } from "@lexical/react/LexicalContentEditable"
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary"
-import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin"
-import { HorizontalRulePlugin } from "@lexical/react/LexicalHorizontalRulePlugin"
-import { LinkPlugin } from "@lexical/react/LexicalLinkPlugin"
-import { ListPlugin } from "@lexical/react/LexicalListPlugin"
-import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPlugin"
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin"
 import { useMemo, useState } from "react"
 
@@ -22,8 +15,8 @@ import { BASIC_EDITOR_NODES } from "./core/nodes"
 import { lexicalTheme } from "./core/theme"
 import { BasicToolbarPlugin } from "./plugins/basic-toolbar-plugin"
 import { BlockBreakoutPlugin } from "./plugins/block-breakout-plugin"
-import { EditorBridgePlugin } from "./plugins/editor-bridge-plugin"
-import { MarkdownPastePlugin } from "./plugins/mark-down-paste-plugin"
+import { CodeCollapsePlugin } from "./plugins/code-collapse-plugin"
+import { EditorPlugins } from "./plugins/editor-plugins"
 import type { EditorChangeData, EditorProps } from "./type"
 import { cn } from "./utils/cn"
 import { resolveInitialLexicalState } from "./utils/serialize"
@@ -91,8 +84,10 @@ export function Editor({
             className
           )}
         >
+          {/* 1. Top Toolbar */}
           {showToolbar && !readOnly && <BasicToolbarPlugin />}
 
+          {/* 2. Scrollable Canvas & Block Overlays */}
           <div className="relative flex-1 overflow-y-auto">
             {header}
 
@@ -116,29 +111,11 @@ export function Editor({
                 ErrorBoundary={LexicalErrorBoundary}
               />
               <BlockBreakoutPlugin />
+              <CodeCollapsePlugin />
             </div>
           </div>
 
-          {/* Core Lexical Plugins */}
-          {enableHistory && <HistoryPlugin />}
-          <ListPlugin />
-          <LinkPlugin />
-          <HorizontalRulePlugin />
-          {enableMarkdown && (
-            <>
-              <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
-              <MarkdownPastePlugin />
-            </>
-          )}
-          {enableAutoFocus && <AutoFocusPlugin />}
-
-          <EditorBridgePlugin
-            readOnly={readOnly}
-            onChange={onChange}
-            onReady={onReady}
-            onStatsChange={setStats}
-          />
-
+          {/* 3. Bottom Status Bar */}
           {showStatusBar && (
             <EditorStatusBar
               stats={stats}
@@ -146,6 +123,17 @@ export function Editor({
               onSave={onSave}
             />
           )}
+
+          {/* 4. Headless Behavior Plugins */}
+          <EditorPlugins
+            readOnly={readOnly}
+            enableHistory={enableHistory}
+            enableMarkdown={enableMarkdown}
+            enableAutoFocus={enableAutoFocus}
+            onChange={onChange}
+            onReady={onReady}
+            onStatsChange={setStats}
+          />
         </div>
       </LexicalComposer>
     </EditorAdapterProvider>

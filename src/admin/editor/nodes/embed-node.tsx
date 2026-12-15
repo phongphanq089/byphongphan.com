@@ -72,8 +72,7 @@ export class EmbedNode extends DecoratorNode<JSX.Element> {
       const iframe = document.createElement("iframe")
       iframe.src = parsed.embedUrl
       iframe.setAttribute("allowfullscreen", "true")
-      iframe.style.width = "100%"
-      iframe.style.border = "0"
+      iframe.setAttribute("loading", "lazy")
       wrapper.appendChild(iframe)
     } else {
       const link = document.createElement("a")

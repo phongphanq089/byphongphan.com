@@ -106,13 +106,20 @@ export class VideoNode extends DecoratorNode<JSX.Element> {
 
   exportDOM(): DOMExportOutput {
     const figure = document.createElement("figure")
+    figure.setAttribute("data-align", this.__align)
+    figure.style.maxWidth =
+      this.__width === "full" ? "100%" : `${this.__width}px`
+    if (this.__align === "center") {
+      figure.style.marginLeft = "auto"
+      figure.style.marginRight = "auto"
+    } else if (this.__align === "right") {
+      figure.style.marginLeft = "auto"
+    }
+
     const video = document.createElement("video")
     video.src = this.__src
     video.controls = true
     video.setAttribute("playsinline", "true")
-    if (this.__width !== "full") {
-      video.style.maxWidth = `${this.__width}px`
-    }
     figure.appendChild(video)
 
     if (this.__caption) {

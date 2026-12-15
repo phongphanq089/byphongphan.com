@@ -117,12 +117,19 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
 
   exportDOM(): DOMExportOutput {
     const figure = document.createElement("figure")
+    figure.setAttribute("data-align", this.__align)
+    figure.style.maxWidth =
+      this.__width === "full" ? "100%" : `${this.__width}px`
+    if (this.__align === "center") {
+      figure.style.marginLeft = "auto"
+      figure.style.marginRight = "auto"
+    } else if (this.__align === "right") {
+      figure.style.marginLeft = "auto"
+    }
+
     const img = document.createElement("img")
     img.src = this.__src
     img.alt = this.__altText
-    if (this.__width !== "full") {
-      img.style.maxWidth = `${this.__width}px`
-    }
     figure.appendChild(img)
 
     if (this.__caption) {

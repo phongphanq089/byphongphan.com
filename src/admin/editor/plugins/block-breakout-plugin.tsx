@@ -2,12 +2,14 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import { mergeRegister } from "@lexical/utils"
 import {
   $createParagraphNode,
+  $getNodeByKey,
   $getSelection,
   $isParagraphNode,
   $isRangeSelection,
   COMMAND_PRIORITY_HIGH,
   KEY_ENTER_COMMAND,
 } from "lexical"
+import { Trash2 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
 import { BlockBreakoutButton } from "../components/block-breakout-button"
@@ -114,11 +116,31 @@ export function BlockBreakoutPlugin() {
 
   if (!activeBlock) return null
 
+  const handleDeleteBlock = () => {
+    editor.update(() => {
+      const node = $getNodeByKey(activeBlock.key)
+      if (!node) return
+      const topBlock = node.getTopLevelElementOrThrow()
+      topBlock.remove()
+    })
+    setActiveBlock(null)
+  }
+
   return (
     <div
-      className="pointer-events-auto absolute z-10"
+      className="pointer-events-auto absolute z-10 flex items-center gap-1"
       style={{ top: activeBlock.top, right: activeBlock.right }}
     >
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={handleDeleteBlock}
+        title="Delete block"
+        aria-label="Delete block"
+        className="inline-flex size-6 items-center justify-center rounded-md border border-border/70 bg-background/90 text-muted-foreground shadow-xs backdrop-blur-xs transition-colors hover:border-destructive/50 hover:text-destructive"
+      >
+        <Trash2 className="size-3" />
+      </button>
       <BlockBreakoutButton nodeKey={activeBlock.key} />
     </div>
   )

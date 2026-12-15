@@ -1,6 +1,7 @@
 import { $createCodeNode, $isCodeNode } from "@lexical/code"
 import {
   $isListNode,
+  INSERT_CHECK_LIST_COMMAND,
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND,
   ListNode,
@@ -16,31 +17,54 @@ import { $setBlocksType } from "@lexical/selection"
 import { $getNearestNodeOfType } from "@lexical/utils"
 import { $createParagraphNode, $getSelection, $isRangeSelection } from "lexical"
 import {
+  ChevronDown,
   Code2,
   Heading1,
   Heading2,
   Heading3,
   List,
+  ListChecks,
   ListOrdered,
   Pilcrow,
   Quote,
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { ToolbarGroup, ToolbarSeparator } from "../../ui"
-import { ToolbarTooltipButton } from "../../ui/toolbar-tooltip-button"
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  ToolbarGroup,
+} from "../../ui"
+import { cn } from "../../utils/cn"
 
 type BlockType =
-  "paragraph" | "h1" | "h2" | "h3" | "quote" | "code" | "bullet" | "number"
+  | "paragraph"
+  | "h1"
+  | "h2"
+  | "h3"
+  | "bullet"
+  | "number"
+  | "check"
+  | "quote"
+  | "code"
 
-const HEADING_OPTIONS: {
-  tag: "h1" | "h2" | "h3"
+const BLOCK_TYPE_OPTIONS: {
+  type: BlockType
   label: string
-  icon: typeof Heading1
+  icon: typeof Pilcrow
 }[] = [
-  { tag: "h1", label: "Heading 1", icon: Heading1 },
-  { tag: "h2", label: "Heading 2", icon: Heading2 },
-  { tag: "h3", label: "Heading 3", icon: Heading3 },
+  { type: "paragraph", label: "Normal", icon: Pilcrow },
+  { type: "h1", label: "Heading 1", icon: Heading1 },
+  { type: "h2", label: "Heading 2", icon: Heading2 },
+  { type: "h3", label: "Heading 3", icon: Heading3 },
+  { type: "bullet", label: "Bullet List", icon: List },
+  { type: "number", label: "Numbered List", icon: ListOrdered },
+  { type: "check", label: "Check List", icon: ListChecks },
+  { type: "quote", label: "Quote", icon: Quote },
+  { type: "code", label: "Code Block", icon: Code2 },
 ]
 
 export function BlockTypeControls() {
@@ -62,7 +86,11 @@ export function BlockTypeControls() {
       const listType = parentList
         ? parentList.getListType()
         : element.getListType()
-      setBlockType(listType === "number" ? "number" : "bullet")
+      if (listType === "check") {
+        setBlockType("check")
+      } else {
+        setBlockType(listType === "number" ? "number" : "bullet")
+      }
       return
     }
 
@@ -104,94 +132,89 @@ export function BlockTypeControls() {
     })
   }
 
-  const toggleBlock = (
-    target: BlockType,
-    createNode: () => ReturnType<
-      | typeof $createHeadingNode
-      | typeof $createQuoteNode
-      | typeof $createCodeNode
-    >
-  ) => {
-    if (blockType === target) {
+  const handleSelectBlock = (target: BlockType) => {
+    if (target === "bullet" || target === "number" || target === "check") {
+      if (blockType === target) {
+        editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined)
+        return
+      }
+      const command =
+        target === "check"
+          ? INSERT_CHECK_LIST_COMMAND
+          : target === "number"
+            ? INSERT_ORDERED_LIST_COMMAND
+            : INSERT_UNORDERED_LIST_COMMAND
+      editor.dispatchCommand(command, undefined)
+      return
+    }
+
+    if (target === "paragraph" || blockType === target) {
       setParagraph()
       return
     }
+
     editor.update(() => {
       const selection = $getSelection()
-      if ($isRangeSelection(selection)) {
-        $setBlocksType(selection, createNode)
+      if (!$isRangeSelection(selection)) return
+
+      switch (target) {
+        case "h1":
+        case "h2":
+        case "h3":
+          $setBlocksType(selection, () => $createHeadingNode(target))
+          break
+        case "quote":
+          $setBlocksType(selection, () => $createQuoteNode())
+          break
+        case "code":
+          $setBlocksType(selection, () => $createCodeNode())
+          break
       }
     })
   }
 
-  const toggleList = (kind: "bullet" | "number") => {
-    if (blockType === kind) {
-      editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined)
-      return
-    }
-    editor.dispatchCommand(
-      kind === "bullet"
-        ? INSERT_UNORDERED_LIST_COMMAND
-        : INSERT_ORDERED_LIST_COMMAND,
-      undefined
-    )
-  }
+  const currentOption =
+    BLOCK_TYPE_OPTIONS.find((item) => item.type === blockType) ??
+    BLOCK_TYPE_OPTIONS[0]
+  const CurrentIcon = currentOption.icon
 
   return (
-    <>
-      <ToolbarGroup>
-        <ToolbarTooltipButton
-          tooltip="Paragraph"
-          active={blockType === "paragraph"}
-          onClick={setParagraph}
-        >
-          <Pilcrow className="size-3.5" />
-        </ToolbarTooltipButton>
+    <ToolbarGroup>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1.5 px-2 text-xs font-medium"
+            >
+              <CurrentIcon className="size-3.5" />
+              <span>{currentOption.label}</span>
+              <ChevronDown className="size-3 opacity-60" />
+            </Button>
+          }
+        />
 
-        {HEADING_OPTIONS.map(({ tag, label, icon: Icon }) => (
-          <ToolbarTooltipButton
-            key={tag}
-            tooltip={label}
-            active={blockType === tag}
-            onClick={() => toggleBlock(tag, () => $createHeadingNode(tag))}
-          >
-            <Icon className="size-3.5" />
-          </ToolbarTooltipButton>
-        ))}
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <ToolbarTooltipButton
-          tooltip="Bullet List"
-          active={blockType === "bullet"}
-          onClick={() => toggleList("bullet")}
-        >
-          <List className="size-3.5" />
-        </ToolbarTooltipButton>
-        <ToolbarTooltipButton
-          tooltip="Numbered List"
-          active={blockType === "number"}
-          onClick={() => toggleList("number")}
-        >
-          <ListOrdered className="size-3.5" />
-        </ToolbarTooltipButton>
-        <ToolbarTooltipButton
-          tooltip="Blockquote"
-          active={blockType === "quote"}
-          onClick={() => toggleBlock("quote", () => $createQuoteNode())}
-        >
-          <Quote className="size-3.5" />
-        </ToolbarTooltipButton>
-        <ToolbarTooltipButton
-          tooltip="Code Block"
-          active={blockType === "code"}
-          onClick={() => toggleBlock("code", () => $createCodeNode())}
-        >
-          <Code2 className="size-3.5" />
-        </ToolbarTooltipButton>
-      </ToolbarGroup>
-    </>
+        <DropdownMenuContent align="start" className="w-44">
+          {BLOCK_TYPE_OPTIONS.map(({ type, label, icon: Icon }) => {
+            const isActive = blockType === type
+            return (
+              <DropdownMenuItem
+                key={type}
+                onClick={() => handleSelectBlock(type)}
+                className={cn(
+                  "gap-2 text-xs",
+                  isActive && "bg-primary/10 font-medium text-primary"
+                )}
+              >
+                <Icon className="size-3.5" />
+                <span>{label}</span>
+              </DropdownMenuItem>
+            )
+          })}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </ToolbarGroup>
   )
 }

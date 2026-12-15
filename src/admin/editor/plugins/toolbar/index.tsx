@@ -1,5 +1,7 @@
 import { Toolbar, ToolbarSeparator, TooltipProvider } from "../../ui"
 import { BlockTypeControls } from "./block-type-controls"
+import { CodeLanguageControls } from "./code-language-controls"
+import { FontSizeControls } from "./font-size-controls"
 import { HistoryControls } from "./history-controls"
 import { InlineFormatControls } from "./inline-format-controls"
 import { InsertMenu } from "./insert-menu"
@@ -16,6 +18,10 @@ export function BasicToolbarPlugin() {
         <ToolbarSeparator />
 
         <BlockTypeControls />
+
+        <CodeLanguageControls />
+
+        <FontSizeControls />
 
         <ToolbarSeparator />
 

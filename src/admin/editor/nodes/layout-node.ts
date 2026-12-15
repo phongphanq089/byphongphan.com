@@ -54,9 +54,8 @@ export class LayoutContainerNode extends ElementNode {
 
   exportDOM(): DOMExportOutput {
     const element = document.createElement("div")
-    element.style.display = "grid"
+    element.className = "lexical-export-layout"
     element.style.gridTemplateColumns = this.__templateColumns
-    element.style.gap = "1rem"
     return { element }
   }
 
@@ -107,6 +106,12 @@ export class LayoutItemNode extends ElementNode {
       type: "layout-item",
       version: 1,
     }
+  }
+
+  exportDOM(): DOMExportOutput {
+    const element = document.createElement("div")
+    element.className = "lexical-export-layout-item"
+    return { element }
   }
 
   createDOM(_config: EditorConfig): HTMLElement {

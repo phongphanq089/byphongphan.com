@@ -24,3 +24,77 @@
     grid-template-columns: 1fr !important;
   }
 }
+
+.lexical-content-editable li[role="checkbox"] {
+  position: relative;
+  list-style: none;
+  padding-left: 1.5rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.lexical-content-editable li[role="checkbox"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+.lexical-content-editable li[role="checkbox"][aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0.34rem;
+  top: 0.5rem;
+  width: 0.32rem;
+  height: 0.55rem;
+  border: solid var(--primary-foreground);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.lexical-content-editable li[role="checkbox"][aria-checked="true"]::before {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.lexical-content-editable li[role="checkbox"][aria-checked="true"] {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.lexical-content-editable code[data-gutter] {
+  position: relative;
+  padding-left: 3.25rem;
+  tab-size: 2;
+}
+
+.lexical-content-editable code[data-gutter]::before {
+  content: attr(data-gutter);
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0;
+  width: 2.5rem;
+  padding-right: 0.625rem;
+  border-right: 1px solid var(--border);
+  color: var(--muted-foreground);
+  opacity: 0.6;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: right;
+  white-space: pre-wrap;
+  user-select: none;
+}
+
+.lexical-content-editable code.lexical-code-collapsed {
+  max-height: 260px;
+  overflow: hidden;
+  padding-bottom: 2.25rem;
+  mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
+}
