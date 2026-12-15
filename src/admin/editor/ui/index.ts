@@ -8,6 +8,7 @@ export {
   ToolbarSeparator,
 } from "./toolbar"
 export {
+  Badge,
   Button,
   Dialog,
   DialogContent,
@@ -22,6 +23,9 @@ export {
   DropdownMenuTrigger,
   FileUpload,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
   Label,
   Popover,
   PopoverContent,

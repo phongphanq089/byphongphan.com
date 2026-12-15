@@ -13,6 +13,7 @@ import {
 import { EmbedNode } from "../nodes/embed-node"
 import { ImageNode } from "../nodes/image-node"
 import { LayoutContainerNode, LayoutItemNode } from "../nodes/layout-node"
+import { ShowcaseNode } from "../nodes/showcase-node"
 import { VideoNode } from "../nodes/video-node"
 /**
  * Every custom/rich-text node used by plugins or markdown shortcuts
@@ -37,4 +38,5 @@ export const BASIC_EDITOR_NODES: ReadonlyArray<Klass<LexicalNode>> = [
   LayoutItemNode,
   EmbedNode,
   VideoNode,
+  ShowcaseNode,
 ]

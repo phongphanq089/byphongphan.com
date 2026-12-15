@@ -9,6 +9,7 @@ import {
   $isRangeSelection,
 } from "lexical"
 import {
+  AppWindow,
   BarChart3,
   ChevronDown,
   ChevronRight,
@@ -35,6 +36,7 @@ import {
   InsertLayoutDialog,
   type LayoutPreset,
 } from "../../components/insert-layout-dialog"
+import { InsertShowcaseDialog } from "../../components/insert-showcase-dialog"
 import { InsertVideoDialog } from "../../components/insert-video-dialog"
 import {
   $createCollapsibleContainerNode,
@@ -47,6 +49,10 @@ import {
   $createLayoutContainerNode,
   $createLayoutItemNode,
 } from "../../nodes/layout-node"
+import {
+  $createShowcaseNode,
+  type ShowcasePayload,
+} from "../../nodes/showcase-node"
 import { $createVideoNode, type VideoPayload } from "../../nodes/video-node"
 import {
   Button,
@@ -67,6 +73,7 @@ type InsertActionId =
   | "page-break"
   | "toggle"
   | "columns"
+  | "showcase"
   | "poll"
   | "equation"
   | "excalidraw"
@@ -104,6 +111,12 @@ const INSERT_MENU_GROUPS: InsertMenuItemConfig[][] = [
       label: "Columns Layout",
       icon: Columns2,
       iconClassName: "text-violet-400",
+      enabled: true,
+    },
+    {
+      id: "showcase",
+      label: "Interactive Showcase",
+      icon: AppWindow,
       enabled: true,
     },
     { id: "poll", label: "Poll", icon: BarChart3 },
@@ -152,6 +165,7 @@ export function InsertMenu() {
   const [imageDialogOpen, setImageDialogOpen] = useState(false)
   const [videoDialogOpen, setVideoDialogOpen] = useState(false)
   const [layoutDialogOpen, setLayoutDialogOpen] = useState(false)
+  const [showcaseDialogOpen, setShowcaseDialogOpen] = useState(false)
   const [embedProvider, setEmbedProvider] = useState<EmbedProvider | null>(null)
 
   const insertImage = (payload: ImagePayload) => {
@@ -229,6 +243,18 @@ export function InsertMenu() {
     })
   }
 
+  const insertShowcase = (payload: ShowcasePayload) => {
+    editor.update(() => {
+      const showcaseNode = $createShowcaseNode(payload)
+      const selection = $getSelection()
+      if ($isRangeSelection(selection)) {
+        selection.insertNodes([showcaseNode])
+      } else {
+        $getRoot().append(showcaseNode)
+      }
+    })
+  }
+
   const handleSelect = (id: InsertActionId) => {
     switch (id) {
       case "image":
@@ -245,6 +271,9 @@ export function InsertMenu() {
         break
       case "columns":
         setLayoutDialogOpen(true)
+        break
+      case "showcase":
+        setShowcaseDialogOpen(true)
         break
       case "youtube":
       case "figma":
@@ -315,6 +344,12 @@ export function InsertMenu() {
         open={layoutDialogOpen}
         onOpenChange={setLayoutDialogOpen}
         onInsert={insertColumnsLayout}
+      />
+
+      <InsertShowcaseDialog
+        open={showcaseDialogOpen}
+        onOpenChange={setShowcaseDialogOpen}
+        onInsert={insertShowcase}
       />
 
       {embedProvider && (
