@@ -347,6 +347,10 @@
   background: var(--scrollbar-thumb-hover);
 }
 
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* Fallback for standard browsers like Firefox that do not support ::-webkit-scrollbar */
 @supports not selector(::-webkit-scrollbar) {
   * {

@@ -7,15 +7,17 @@ import { Badge, Checkbox } from "@/shared/ui"
 import { MediaActionsMenu } from "./components/media-actions-menu"
 import { MediaKindBadge } from "./components/media-kind-badge"
 import { mediaColumnHelper } from "./table-config"
-import type { AdminMediaAsset } from "./types"
-import { formatDuration, formatFileSize, MEDIA_FOLDER_LABELS } from "./utils"
+import type { AdminMediaAsset, AdminMediaFolder } from "./types"
+import { formatDuration, formatFileSize, getMediaFolderLabel } from "./utils"
 
 interface CreateMediaColumnsOptions {
+  folders: AdminMediaFolder[]
   onInspect: (asset: AdminMediaAsset) => void
   onDelete: (asset: AdminMediaAsset) => void
 }
 
 export function createMediaColumns({
+  folders,
   onInspect,
   onDelete,
 }: CreateMediaColumnsOptions) {
@@ -105,7 +107,7 @@ export function createMediaColumns({
       header: "Folder",
       cell: ({ row }) => (
         <Badge variant="outline" className="text-[11px] font-normal">
-          {MEDIA_FOLDER_LABELS[row.original.folder]}
+          {getMediaFolderLabel(folders, row.original.folder)}
         </Badge>
       ),
     }),

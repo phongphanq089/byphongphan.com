@@ -19,11 +19,21 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as UiRouteRouteImport } from './routes/ui/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteMcpRouteImport } from './routes/_site/mcp'
+import { Route as AdminLoginRouteImport } from './routes/admin_.login'
+import { Route as AdminResetPasswordRouteImport } from './routes/admin_.reset-password'
+import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
+import { Route as ApiGroupsRouteImport } from './routes/api/groups'
+import { Route as ApiPostsRouteImport } from './routes/api/posts'
+import { Route as ApiProfileRouteImport } from './routes/api/profile'
+import { Route as ApiResourcesRouteImport } from './routes/api/resources'
+import { Route as ApiSettingsRouteImport } from './routes/api/settings'
 import { Route as BlocksPreviewSlugRouteImport } from './routes/blocks-preview.$slug'
 import { Route as UiIndexRouteImport } from './routes/ui/index'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin/admin/index'
 import { Route as SiteBlogIndexRouteImport } from './routes/_site/blog/index'
 import { Route as SiteResourcesIndexRouteImport } from './routes/_site/resources/index'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiPostsSlugRouteImport } from './routes/api/posts.$slug'
 import { Route as UiCollectionIndexRouteImport } from './routes/ui/$collection/index'
 import { Route as UiCollectionSlugRouteImport } from './routes/ui/$collection/$slug'
 import { Route as AdminAdminCategoriesIndexRouteImport } from './routes/_admin/admin/categories/index'
@@ -84,6 +94,46 @@ const SiteMcpRoute = SiteMcpRouteImport.update({
   path: '/mcp',
   getParentRoute: () => SiteRouteRoute,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin_/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
+  id: '/admin_/reset-password',
+  path: '/admin/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCategoriesRoute = ApiCategoriesRouteImport.update({
+  id: '/api/categories',
+  path: '/api/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGroupsRoute = ApiGroupsRouteImport.update({
+  id: '/api/groups',
+  path: '/api/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPostsRoute = ApiPostsRouteImport.update({
+  id: '/api/posts',
+  path: '/api/posts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProfileRoute = ApiProfileRouteImport.update({
+  id: '/api/profile',
+  path: '/api/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiResourcesRoute = ApiResourcesRouteImport.update({
+  id: '/api/resources',
+  path: '/api/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSettingsRoute = ApiSettingsRouteImport.update({
+  id: '/api/settings',
+  path: '/api/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlocksPreviewSlugRoute = BlocksPreviewSlugRouteImport.update({
   id: '/blocks-preview/$slug',
   path: '/blocks-preview/$slug',
@@ -108,6 +158,16 @@ const SiteResourcesIndexRoute = SiteResourcesIndexRouteImport.update({
   id: '/resources/',
   path: '/resources/',
   getParentRoute: () => SiteRouteRoute,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPostsSlugRoute = ApiPostsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ApiPostsRoute,
 } as any)
 const UiCollectionIndexRoute = UiCollectionIndexRouteImport.update({
   id: '/$collection/',
@@ -176,8 +236,18 @@ export interface FileRoutesByFullPath {
   '/showcase': typeof ShowcaseRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/api/categories': typeof ApiCategoriesRoute
+  '/api/groups': typeof ApiGroupsRoute
+  '/api/posts': typeof ApiPostsRouteWithChildren
+  '/api/profile': typeof ApiProfileRoute
+  '/api/resources': typeof ApiResourcesRoute
+  '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui/': typeof UiIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/posts/$slug': typeof ApiPostsSlugRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
   '/admin/': typeof AdminAdminIndexRoute
   '/blog/': typeof SiteBlogIndexRoute
@@ -201,8 +271,18 @@ export interface FileRoutesByTo {
   '/showcase': typeof ShowcaseRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
+  '/api/categories': typeof ApiCategoriesRoute
+  '/api/groups': typeof ApiGroupsRoute
+  '/api/posts': typeof ApiPostsRouteWithChildren
+  '/api/profile': typeof ApiProfileRoute
+  '/api/resources': typeof ApiResourcesRoute
+  '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui': typeof UiIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/posts/$slug': typeof ApiPostsSlugRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
   '/admin': typeof AdminAdminIndexRoute
   '/blog': typeof SiteBlogIndexRoute
@@ -229,9 +309,19 @@ export interface FileRoutesById {
   '/showcase': typeof ShowcaseRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_site/mcp': typeof SiteMcpRoute
+  '/admin_/login': typeof AdminLoginRoute
+  '/admin_/reset-password': typeof AdminResetPasswordRoute
+  '/api/categories': typeof ApiCategoriesRoute
+  '/api/groups': typeof ApiGroupsRoute
+  '/api/posts': typeof ApiPostsRouteWithChildren
+  '/api/profile': typeof ApiProfileRoute
+  '/api/resources': typeof ApiResourcesRoute
+  '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/_site/': typeof SiteIndexRoute
   '/ui/': typeof UiIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/posts/$slug': typeof ApiPostsSlugRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
   '/_admin/admin/': typeof AdminAdminIndexRoute
   '/_site/blog/': typeof SiteBlogIndexRoute
@@ -258,8 +348,18 @@ export interface FileRouteTypes {
     | '/showcase'
     | '/sitemap.xml'
     | '/mcp'
+    | '/admin/login'
+    | '/admin/reset-password'
+    | '/api/categories'
+    | '/api/groups'
+    | '/api/posts'
+    | '/api/profile'
+    | '/api/resources'
+    | '/api/settings'
     | '/blocks-preview/$slug'
     | '/ui/'
+    | '/api/auth/$'
+    | '/api/posts/$slug'
     | '/ui/$collection/$slug'
     | '/admin/'
     | '/blog/'
@@ -283,8 +383,18 @@ export interface FileRouteTypes {
     | '/showcase'
     | '/sitemap.xml'
     | '/mcp'
+    | '/admin/login'
+    | '/admin/reset-password'
+    | '/api/categories'
+    | '/api/groups'
+    | '/api/posts'
+    | '/api/profile'
+    | '/api/resources'
+    | '/api/settings'
     | '/blocks-preview/$slug'
     | '/ui'
+    | '/api/auth/$'
+    | '/api/posts/$slug'
     | '/ui/$collection/$slug'
     | '/admin'
     | '/blog'
@@ -310,9 +420,19 @@ export interface FileRouteTypes {
     | '/showcase'
     | '/sitemap.xml'
     | '/_site/mcp'
+    | '/admin_/login'
+    | '/admin_/reset-password'
+    | '/api/categories'
+    | '/api/groups'
+    | '/api/posts'
+    | '/api/profile'
+    | '/api/resources'
+    | '/api/settings'
     | '/blocks-preview/$slug'
     | '/_site/'
     | '/ui/'
+    | '/api/auth/$'
+    | '/api/posts/$slug'
     | '/ui/$collection/$slug'
     | '/_admin/admin/'
     | '/_site/blog/'
@@ -338,7 +458,16 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   ShowcaseRoute: typeof ShowcaseRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminResetPasswordRoute: typeof AdminResetPasswordRoute
+  ApiCategoriesRoute: typeof ApiCategoriesRoute
+  ApiGroupsRoute: typeof ApiGroupsRoute
+  ApiPostsRoute: typeof ApiPostsRouteWithChildren
+  ApiProfileRoute: typeof ApiProfileRoute
+  ApiResourcesRoute: typeof ApiResourcesRoute
+  ApiSettingsRoute: typeof ApiSettingsRoute
   BlocksPreviewSlugRoute: typeof BlocksPreviewSlugRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -413,6 +542,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteMcpRouteImport
       parentRoute: typeof SiteRouteRoute
     }
+    '/admin_/login': {
+      id: '/admin_/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/reset-password': {
+      id: '/admin_/reset-password'
+      path: '/admin/reset-password'
+      fullPath: '/admin/reset-password'
+      preLoaderRoute: typeof AdminResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/categories': {
+      id: '/api/categories'
+      path: '/api/categories'
+      fullPath: '/api/categories'
+      preLoaderRoute: typeof ApiCategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/groups': {
+      id: '/api/groups'
+      path: '/api/groups'
+      fullPath: '/api/groups'
+      preLoaderRoute: typeof ApiGroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/posts': {
+      id: '/api/posts'
+      path: '/api/posts'
+      fullPath: '/api/posts'
+      preLoaderRoute: typeof ApiPostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/profile': {
+      id: '/api/profile'
+      path: '/api/profile'
+      fullPath: '/api/profile'
+      preLoaderRoute: typeof ApiProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/resources': {
+      id: '/api/resources'
+      path: '/api/resources'
+      fullPath: '/api/resources'
+      preLoaderRoute: typeof ApiResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/settings': {
+      id: '/api/settings'
+      path: '/api/settings'
+      fullPath: '/api/settings'
+      preLoaderRoute: typeof ApiSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blocks-preview/$slug': {
       id: '/blocks-preview/$slug'
       path: '/blocks-preview/$slug'
@@ -447,6 +632,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/resources/'
       preLoaderRoute: typeof SiteResourcesIndexRouteImport
       parentRoute: typeof SiteRouteRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/posts/$slug': {
+      id: '/api/posts/$slug'
+      path: '/$slug'
+      fullPath: '/api/posts/$slug'
+      preLoaderRoute: typeof ApiPostsSlugRouteImport
+      parentRoute: typeof ApiPostsRoute
     }
     '/ui/$collection/': {
       id: '/ui/$collection/'
@@ -591,6 +790,18 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
 const UiRouteRouteWithChildren =
   UiRouteRoute._addFileChildren(UiRouteRouteChildren)
 
+interface ApiPostsRouteChildren {
+  ApiPostsSlugRoute: typeof ApiPostsSlugRoute
+}
+
+const ApiPostsRouteChildren: ApiPostsRouteChildren = {
+  ApiPostsSlugRoute: ApiPostsSlugRoute,
+}
+
+const ApiPostsRouteWithChildren = ApiPostsRoute._addFileChildren(
+  ApiPostsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   SiteRouteRoute: SiteRouteRouteWithChildren,
@@ -600,7 +811,16 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   ShowcaseRoute: ShowcaseRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminResetPasswordRoute: AdminResetPasswordRoute,
+  ApiCategoriesRoute: ApiCategoriesRoute,
+  ApiGroupsRoute: ApiGroupsRoute,
+  ApiPostsRoute: ApiPostsRouteWithChildren,
+  ApiProfileRoute: ApiProfileRoute,
+  ApiResourcesRoute: ApiResourcesRoute,
+  ApiSettingsRoute: ApiSettingsRoute,
   BlocksPreviewSlugRoute: BlocksPreviewSlugRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

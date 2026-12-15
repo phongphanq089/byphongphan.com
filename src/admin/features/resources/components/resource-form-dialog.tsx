@@ -1,8 +1,8 @@
 import { format } from "date-fns"
-import { Lock, RefreshCw, Save, Unlock, X } from "lucide-react"
+import { Lock, RefreshCw, Save, Unlock } from "lucide-react"
 import { useState } from "react"
 
-import { AdminMediaThumbnail } from "@/admin"
+import { AdminImageUploadField } from "@/admin"
 import {
   slugifyTitle,
   toLocalDateTimeInput,
@@ -41,7 +41,7 @@ interface ResourceFormDialogProps {
   initialResource: AdminResource | null
   categories: AdminResourceCategory[]
   onOpenChange: (open: boolean) => void
-  onSubmit: (values: ResourceFormValues) => void
+  onSubmit: (values: ResourceFormValues) => Promise<boolean> | boolean | void
 }
 
 const PRICING_OPTIONS: ResourcePricing[] = ["Free", "MIT", "Freemium", "Paid"]
@@ -93,6 +93,7 @@ export function ResourceFormDialog({
     getInitialValues(initialResource, categories)
   )
   const [isSlugLocked, setIsSlugLocked] = useState(isEdit)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const selectedCategory = categories.find((c) => c.id === values.categoryId)
 
@@ -105,15 +106,17 @@ export function ResourceFormDialog({
   }
 
   const canSubmit =
+    !isSubmitting &&
     values.title.trim().length > 0 &&
     values.slug.trim().length > 0 &&
     values.url.trim().length > 0 &&
     values.categoryId.length > 0
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!canSubmit) return
-    onSubmit({
+    setIsSubmitting(true)
+    const ok = await onSubmit({
       ...values,
       title: values.title.trim(),
       slug: values.slug.trim(),
@@ -123,7 +126,10 @@ export function ResourceFormDialog({
       coverImageAlt: values.coverImageAlt.trim() || "Resource preview",
       logo: values.logo.trim(),
     })
-    onOpenChange(false)
+    setIsSubmitting(false)
+    if (ok !== false) {
+      onOpenChange(false)
+    }
   }
 
   return (
@@ -142,7 +148,7 @@ export function ResourceFormDialog({
 
         <form
           id="resource-form"
-          onSubmit={handleSubmit}
+          onSubmit={(e) => void handleSubmit(e)}
           className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5"
         >
           {/* Title */}
@@ -271,6 +277,11 @@ export function ResourceFormDialog({
                   ))}
                 </SelectContent>
               </Select>
+              {categories.length === 0 && (
+                <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                  No categories yet. Create one in the Categories tab first.
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -322,50 +333,18 @@ export function ResourceFormDialog({
           </div>
 
           {/* Cover Image */}
-          <div className="space-y-2.5 rounded-xl border border-border/70 bg-muted/20 p-3.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-foreground">
-                Screenshot Preview
-              </span>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                16:9 · resources.coverImage
-              </span>
-            </div>
-
-            <AdminMediaThumbnail
-              src={values.coverImage || null}
-              alt={values.coverImageAlt || null}
-              title={values.title || "Resource preview"}
-              className="aspect-[16/9] w-full rounded-lg"
-              iconClassName="size-7"
-            />
-
-            <div className="flex items-center gap-1.5">
-              <Input
-                value={values.coverImage}
-                onChange={(e) =>
-                  setValues((prev) => ({ ...prev, coverImage: e.target.value }))
-                }
-                placeholder="https://ik.imagekit.io/... or /og-image.png"
-                aria-label="Cover image URL"
-                className="font-mono text-xs"
-              />
-              {values.coverImage && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() =>
-                    setValues((prev) => ({ ...prev, coverImage: "" }))
-                  }
-                  aria-label="Clear cover image"
-                  className="shrink-0"
-                >
-                  <X className="size-3.5" />
-                </Button>
-              )}
-            </div>
-          </div>
+          <AdminImageUploadField
+            id="res-cover-image"
+            label="Screenshot Preview"
+            value={values.coverImage}
+            onChange={(url) =>
+              setValues((prev) => ({ ...prev, coverImage: url }))
+            }
+            variant="og"
+            accept="image/png,image/jpeg,image/webp"
+            mediaFolder="resources"
+            hint="16:9 · PNG, JPG or WebP"
+          />
 
           {/* Featured */}
           <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/25 px-3 py-2.5">
@@ -408,7 +387,13 @@ export function ResourceFormDialog({
             className="gap-1.5 text-xs"
           >
             <Save className="size-3.5" />
-            <span>{isEdit ? "Save Changes" : "Add Resource"}</span>
+            <span>
+              {isSubmitting
+                ? "Saving..."
+                : isEdit
+                  ? "Save Changes"
+                  : "Add Resource"}
+            </span>
           </Button>
         </DialogFooter>
       </DialogContent>

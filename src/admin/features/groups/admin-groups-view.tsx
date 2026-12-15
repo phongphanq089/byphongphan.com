@@ -19,13 +19,14 @@ import {
   AdminContentCard,
   AdminDataTable,
   AdminEmptyState,
+  AdminErrorState,
   AdminPageHeader,
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
 import {
-  Badge,
   Button,
+  macToast,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -35,9 +36,9 @@ import { createGroupColumns } from "./columns"
 import { GroupFormDialog } from "./components/group-form-dialog"
 import { GroupPostsDialog } from "./components/group-posts-dialog"
 import { GroupsGrid } from "./components/groups-grid"
+import { GroupsLoadingSkeleton } from "./components/groups-loading-skeleton"
 import { GroupsStatsStrip } from "./components/groups-stats-strip"
 import { GroupsToolbar } from "./components/groups-toolbar"
-import { MOCK_GROUPS_WITH_POSTS } from "./mock-data"
 import { groupsTableFeatures } from "./table-config"
 import type {
   AdminGroupWithPosts,
@@ -45,6 +46,14 @@ import type {
   GroupsFilterState,
   GroupsViewMode,
 } from "./types"
+import {
+  useBulkSetGroupsCompletedMutation,
+  useCreateGroupMutation,
+  useDeleteGroupsMutation,
+  useGroupsQuery,
+  useToggleGroupCompletedMutation,
+  useUpdateGroupMutation,
+} from "./use-groups"
 
 const INITIAL_FILTERS: GroupsFilterState = {
   search: "",
@@ -54,9 +63,22 @@ const INITIAL_FILTERS: GroupsFilterState = {
 const INITIAL_SORTING: SortingState = [{ id: "updatedAt", desc: true }]
 
 export function AdminGroupsView() {
-  const [groups, setGroups] = useState<AdminGroupWithPosts[]>(
-    MOCK_GROUPS_WITH_POSTS
-  )
+  const {
+    data: groupsData,
+    isPending,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useGroupsQuery()
+  const createGroupMutation = useCreateGroupMutation()
+  const updateGroupMutation = useUpdateGroupMutation()
+  const toggleCompletedMutation = useToggleGroupCompletedMutation()
+  const bulkCompletedMutation = useBulkSetGroupsCompletedMutation()
+  const deleteGroupsMutation = useDeleteGroupsMutation()
+
+  const groups = useMemo(() => groupsData ?? [], [groupsData])
+
   const [filters, setFilters] = useState<GroupsFilterState>(INITIAL_FILTERS)
   const [viewMode, setViewMode] = useState<GroupsViewMode>("table")
   const [sorting, setSorting] = useState<SortingState>(INITIAL_SORTING)
@@ -112,16 +134,33 @@ export function AdminGroupsView() {
     setFormOpen(true)
   }, [])
 
-  const handleToggleCompleted = useCallback((groupId: string) => {
-    const now = new Date().toISOString()
-    setGroups((prev) =>
-      prev.map((group) =>
-        group.id === groupId
-          ? { ...group, isCompleted: !group.isCompleted, updatedAt: now }
-          : group
-      )
-    )
-  }, [])
+  const handleToggleCompleted = useCallback(
+    (groupId: string) => {
+      void macToast.promise(toggleCompletedMutation.mutateAsync(groupId), {
+        loading: {
+          title: "Updating Status...",
+          subtitle: "Neon DB",
+          description: "Toggling series completion status.",
+        },
+        success: (updated) => ({
+          title: updated.isCompleted
+            ? "Marked as Completed"
+            : "Marked In Progress",
+          subtitle: updated.title,
+          description: "Series status updated.",
+        }),
+        error: (err) => ({
+          title: "Update Failed",
+          subtitle: "Database",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not update series status.",
+        }),
+      })
+    },
+    [toggleCompletedMutation]
+  )
 
   const handleDeleteGroup = useCallback(
     async (group: AdminGroupWithPosts) => {
@@ -138,7 +177,30 @@ export function AdminGroupsView() {
 
       if (!confirmed) return
 
-      setGroups((prev) => prev.filter((item) => item.id !== group.id))
+      const deleted = await macToast.promise(
+        deleteGroupsMutation.mutateAsync([group.id]),
+        {
+          loading: {
+            title: "Deleting Series...",
+            subtitle: group.title,
+            description: "Removing series from Neon DB.",
+          },
+          success: {
+            title: "Series Deleted",
+            subtitle: group.title,
+            description: "Series has been removed.",
+          },
+          error: (err) => ({
+            title: "Delete Failed",
+            subtitle: group.title,
+            description:
+              err instanceof Error ? err.message : "Could not delete series.",
+          }),
+        }
+      )
+
+      if (!deleted) return
+
       setRowSelection((prev) => {
         if (!prev[group.id]) return prev
         const next = { ...prev }
@@ -147,44 +209,65 @@ export function AdminGroupsView() {
       })
       setViewingGroupId((prev) => (prev === group.id ? null : prev))
     },
-    [confirm]
+    [confirm, deleteGroupsMutation]
   )
 
-  const handleSubmitForm = (values: GroupFormValues) => {
-    const now = new Date().toISOString()
-
+  const handleSubmitForm = async (
+    values: GroupFormValues
+  ): Promise<boolean> => {
     if (editingGroup) {
-      setGroups((prev) =>
-        prev.map((group) =>
-          group.id === editingGroup.id
-            ? {
-                ...group,
-                title: values.title,
-                slug: values.slug,
-                description: values.description || null,
-                coverImage: values.coverImage || null,
-                isCompleted: values.isCompleted,
-                updatedAt: now,
-              }
-            : group
-        )
+      const updated = await macToast.promise(
+        updateGroupMutation.mutateAsync({
+          id: editingGroup.id,
+          ...values,
+        }),
+        {
+          loading: {
+            title: "Updating Series...",
+            subtitle: values.title,
+            description: "Saving series changes to Neon DB.",
+          },
+          success: {
+            title: "Series Updated",
+            subtitle: values.title,
+            description: "Series details have been saved.",
+          },
+          error: (err) => ({
+            title: "Update Failed",
+            subtitle: values.title,
+            description:
+              err instanceof Error ? err.message : "Could not update series.",
+          }),
+        }
       )
-      return
+      return Boolean(updated)
     }
 
-    const created: AdminGroupWithPosts = {
-      id: `grp-${Date.now()}`,
-      title: values.title,
-      slug: values.slug,
-      description: values.description || null,
-      coverImage: values.coverImage || null,
-      isCompleted: values.isCompleted,
-      posts: [],
-      createdAt: now,
-      updatedAt: now,
+    const created = await macToast.promise(
+      createGroupMutation.mutateAsync(values),
+      {
+        loading: {
+          title: "Creating Series...",
+          subtitle: values.title,
+          description: "Adding series to Neon DB.",
+        },
+        success: {
+          title: "Series Created",
+          subtitle: values.title,
+          description: "New series has been added.",
+        },
+        error: (err) => ({
+          title: "Create Failed",
+          subtitle: values.title,
+          description:
+            err instanceof Error ? err.message : "Could not create series.",
+        }),
+      }
+    )
+    if (created) {
+      setPagination((prev) => ({ ...prev, pageIndex: 0 }))
     }
-    setGroups((prev) => [created, ...prev])
-    setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    return Boolean(created)
   }
 
   const columns = useMemo(
@@ -215,7 +298,6 @@ export function AdminGroupsView() {
   })
 
   const selectedIds = table.getSelectedRowIds()
-  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds])
 
   const viewingGroup = useMemo(
     () => groups.find((g) => g.id === viewingGroupId) ?? null,
@@ -234,20 +316,37 @@ export function AdminGroupsView() {
   }
 
   const handleBulkCompletionChange = (isCompleted: boolean) => {
-    if (selectedIdSet.size === 0) return
-    const now = new Date().toISOString()
-    setGroups((prev) =>
-      prev.map((group) =>
-        selectedIdSet.has(group.id)
-          ? { ...group, isCompleted, updatedAt: now }
-          : group
-      )
+    if (selectedIds.length === 0) return
+    void macToast.promise(
+      bulkCompletedMutation.mutateAsync({ ids: selectedIds, isCompleted }),
+      {
+        loading: {
+          title: "Updating Series...",
+          subtitle: `${selectedIds.length} selected`,
+          description: "Updating completion status in Neon DB.",
+        },
+        success: {
+          title: "Series Updated",
+          subtitle: `${selectedIds.length} item(s)`,
+          description: isCompleted
+            ? "Marked as completed."
+            : "Marked as in progress.",
+        },
+        error: (err) => ({
+          title: "Bulk Update Failed",
+          subtitle: "Series & Groups",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not update selected series.",
+        }),
+      }
     )
     table.resetRowSelection()
   }
 
   const handleBulkDelete = async () => {
-    const count = selectedIdSet.size
+    const count = selectedIds.length
     if (count === 0) return
 
     const confirmed = await confirm({
@@ -261,8 +360,71 @@ export function AdminGroupsView() {
 
     if (!confirmed) return
 
-    setGroups((prev) => prev.filter((group) => !selectedIdSet.has(group.id)))
-    table.resetRowSelection()
+    const deleted = await macToast.promise(
+      deleteGroupsMutation.mutateAsync(selectedIds),
+      {
+        loading: {
+          title: `Deleting ${count} series...`,
+          subtitle: "Neon DB",
+          description: "Removing selected series.",
+        },
+        success: {
+          title: "Series Deleted",
+          subtitle: `${count} removed`,
+          description: "Selected series have been deleted.",
+        },
+        error: (err) => ({
+          title: "Bulk Delete Failed",
+          subtitle: "Series & Groups",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not delete selected series.",
+        }),
+      }
+    )
+    if (deleted) {
+      table.resetRowSelection()
+    }
+  }
+
+  if (isPending) {
+    return (
+      <div className="flex min-h-[calc(100svh-8.5rem)] flex-1 flex-col gap-5">
+        <AdminPageHeader
+          title="Series & Groups"
+          description="Organize articles into curated collections and sequential learning series."
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "Content & Blog" },
+            { label: "Series & Groups" },
+          ]}
+        />
+        <GroupsLoadingSkeleton />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="flex min-h-[calc(100svh-8.5rem)] flex-1 flex-col gap-5">
+        <AdminPageHeader
+          title="Series & Groups"
+          description="Organize articles into curated collections and sequential learning series."
+          breadcrumbs={[
+            { label: "Admin", href: "/admin" },
+            { label: "Content & Blog" },
+            { label: "Series & Groups" },
+          ]}
+        />
+        <AdminErrorState
+          title="Failed to load series and groups"
+          error={error}
+          isRetrying={isFetching}
+          onRetry={() => void refetch()}
+        />
+      </div>
+    )
   }
 
   const pageRows = table.getRowModel().rows
@@ -272,11 +434,6 @@ export function AdminGroupsView() {
       <AdminPageHeader
         title="Series & Groups"
         description="Organize articles into curated collections and sequential learning series."
-        badge={
-          <Badge variant="outline" size="sm" shape="pill" className="font-mono">
-            UI Preview · Mock Data
-          </Badge>
-        }
         breadcrumbs={[
           { label: "Admin", href: "/admin" },
           { label: "Content & Blog" },
@@ -313,28 +470,14 @@ export function AdminGroupsView() {
               title="No series or groups created"
               description="Create serialized collections to bundle multi-part engineering deep dives together."
               actions={
-                <>
-                  <Button
-                    type="button"
-                    className="gap-2"
-                    onClick={handleOpenCreate}
-                  >
-                    <Plus className="size-4" />
-                    <span>Create new series</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="gap-2"
-                    onClick={() => {
-                      setGroups(MOCK_GROUPS_WITH_POSTS)
-                      handleResetFilters()
-                    }}
-                  >
-                    <RotateCcw className="size-4" />
-                    <span>Restore sample data</span>
-                  </Button>
-                </>
+                <Button
+                  type="button"
+                  className="gap-2"
+                  onClick={handleOpenCreate}
+                >
+                  <Plus className="size-4" />
+                  <span>Create new series</span>
+                </Button>
               }
             />
           ) : filteredGroups.length === 0 ? (

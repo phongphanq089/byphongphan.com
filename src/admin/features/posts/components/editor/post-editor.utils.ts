@@ -1,7 +1,12 @@
 import { format } from "date-fns"
 
-import { MOCK_CATEGORIES, MOCK_GROUPS } from "../../mock-data"
-import type { AdminPost, AdminTag, PostStatus } from "../../types"
+import type {
+  AdminCategory,
+  AdminPost,
+  AdminPostGroup,
+  AdminTag,
+  PostStatus,
+} from "../../types"
 
 export interface PostEditorFormValues {
   title: string
@@ -81,7 +86,9 @@ export function createInitialEditorValues(
 
 export function buildPreviewPost(
   values: PostEditorFormValues,
-  existingPost: AdminPost | null
+  existingPost: AdminPost | null,
+  categories: AdminCategory[] = [],
+  groups: AdminPostGroup[] = []
 ): AdminPost {
   const publishedAt = values.publishedAt
     ? new Date(values.publishedAt).toISOString()
@@ -97,16 +104,14 @@ export function buildPreviewPost(
     groupId: values.groupId,
     groupOrder: values.groupOrder,
     group: values.groupId
-      ? (MOCK_GROUPS.find((g) => g.id === values.groupId) ?? null)
+      ? (groups.find((g) => g.id === values.groupId) ?? null)
       : null,
     status: values.status,
     publishedAt,
     readTime: values.readTime,
     isFeatured: values.isFeatured,
     content: values.content,
-    categories: MOCK_CATEGORIES.filter((c) =>
-      values.categoryIds.includes(c.id)
-    ),
+    categories: categories.filter((c) => values.categoryIds.includes(c.id)),
     tags: values.tags,
     createdAt: existingPost?.createdAt ?? publishedAt,
     updatedAt: existingPost?.updatedAt ?? publishedAt,

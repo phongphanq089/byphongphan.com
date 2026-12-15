@@ -13,7 +13,7 @@ import {
   Separator,
   SidebarTrigger,
 } from "@/shared/ui"
-import { openCommandMenu } from "@/widgets/command-menu"
+import { openCommandMenu } from "@/widgets/command-menu/use-command-menu"
 
 const ROUTE_CONFIG: Record<string, { group?: string; title: string }> = {
   "/admin": { title: "Overview" },

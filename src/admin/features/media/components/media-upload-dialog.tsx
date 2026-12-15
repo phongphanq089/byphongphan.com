@@ -1,5 +1,5 @@
-import { Upload, X } from "lucide-react"
-import { type ChangeEvent, type DragEvent, useRef, useState } from "react"
+import { FolderPlus } from "lucide-react"
+import { useState } from "react"
 
 import {
   Button,
@@ -9,6 +9,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  FileUpload,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
   Label,
   Select,
   SelectItem,
@@ -17,230 +21,185 @@ import {
   SelectValue,
 } from "@/shared/ui"
 
-import type { AdminMediaAsset, MediaFolder, MediaKind } from "../types"
-import { formatFileSize, MEDIA_FOLDER_LABELS } from "../utils"
-import { MediaKindBadge } from "./media-kind-badge"
+import type { AdminMediaAsset, AdminMediaFolder, MediaFolder } from "../types"
+import {
+  uploadedResultToMediaAsset,
+  uploadToImageKit,
+} from "../upload-imagekit"
+import { getMediaFolderLabel } from "../utils"
 
 interface MediaUploadDialogProps {
   open: boolean
+  folders: AdminMediaFolder[]
+  defaultFolder?: MediaFolder
   onOpenChange: (open: boolean) => void
   onUpload: (assets: AdminMediaAsset[]) => void
-}
-
-interface StagedFile {
-  id: string
-  file: File
-  kind: MediaKind
-  previewUrl: string
-}
-
-function detectMediaKind(mimeType: string): MediaKind {
-  if (mimeType.startsWith("video/")) return "video"
-  if (mimeType.startsWith("audio/")) return "audio"
-  return "image"
-}
-
-function formatAssetTitle(fileName: string): string {
-  const withoutExt = fileName.replace(/\.[^/.]+$/, "")
-  return withoutExt
-    .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase())
+  onCreateFolder?: (name: string) => Promise<MediaFolder | null>
 }
 
 export function MediaUploadDialog({
   open,
+  folders,
+  defaultFolder,
   onOpenChange,
   onUpload,
+  onCreateFolder,
 }: MediaUploadDialogProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [folder, setFolder] = useState<MediaFolder>("blog")
-  const [stagedFiles, setStagedFiles] = useState<StagedFile[]>([])
-  const [isDragging, setIsDragging] = useState(false)
+  const fallbackFolder = defaultFolder ?? folders[0]?.id ?? ""
+  const [selectedFolder, setSelectedFolder] =
+    useState<MediaFolder>(fallbackFolder)
+  const [newFolderName, setNewFolderName] = useState("")
+  const [isCreatingFolder, setIsCreatingFolder] = useState(false)
 
-  const addFiles = (fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return
+  const folder = folders.some((item) => item.id === selectedFolder)
+    ? selectedFolder
+    : fallbackFolder
+  const hasValidFolder = Boolean(
+    folder && folders.some((item) => item.id === folder)
+  )
 
-    const nextItems: StagedFile[] = Array.from(fileList).map((file, idx) => ({
-      id: `${file.name}-${Date.now()}-${idx}`,
-      file,
-      kind: detectMediaKind(file.type),
-      previewUrl: URL.createObjectURL(file),
-    }))
-
-    setStagedFiles((prev) => [...prev, ...nextItems])
-  }
-
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    addFiles(e.target.files)
-    e.target.value = ""
-  }
-
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault()
-    setIsDragging(false)
-    addFiles(e.dataTransfer.files)
-  }
-
-  const handleRemoveStaged = (id: string) => {
-    setStagedFiles((prev) => prev.filter((item) => item.id !== id))
-  }
-
-  const handleConfirmUpload = () => {
-    if (stagedFiles.length === 0) return
-
-    const now = new Date().toISOString()
-    const createdAssets: AdminMediaAsset[] = stagedFiles.map((item) => ({
-      id: `media-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: formatAssetTitle(item.file.name),
-      fileName: item.file.name,
-      kind: item.kind,
-      mimeType: item.file.type || "application/octet-stream",
-      folder,
-      url: item.previewUrl,
-      thumbnailUrl: item.kind === "image" ? item.previewUrl : undefined,
-      sizeBytes: item.file.size,
-      altText: formatAssetTitle(item.file.name),
-      usedInCount: 0,
-      createdAt: now,
-    }))
-
-    onUpload(createdAssets)
-    setStagedFiles([])
-    onOpenChange(false)
+  const handleCreateFolder = async () => {
+    const trimmed = newFolderName.trim()
+    if (!trimmed || !onCreateFolder || isCreatingFolder) return
+    setIsCreatingFolder(true)
+    const createdId = await onCreateFolder(trimmed).catch(() => null)
+    setIsCreatingFolder(false)
+    if (createdId) {
+      setSelectedFolder(createdId)
+      setNewFolderName("")
+    }
   }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
-        if (!nextOpen) setStagedFiles([])
+        if (nextOpen && defaultFolder) {
+          setSelectedFolder(defaultFolder)
+        }
         onOpenChange(nextOpen)
       }}
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-2xl">
+        <DialogHeader className="shrink-0">
           <DialogTitle>Upload Media Assets</DialogTitle>
           <DialogDescription>
-            Add images, videos, or audio files to your media library.
+            Upload images, videos, or audio files directly to ImageKit CDN.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-1">
-          <div className="space-y-1.5">
+        <div className="min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto py-1 pr-1">
+          <div className="space-y-2">
             <Label className="text-xs">Destination Folder</Label>
-            <Select
-              value={folder}
-              onValueChange={(val) => {
-                if (val) setFolder(val as MediaFolder)
-              }}
-            >
-              <SelectTrigger className="h-9 w-full text-xs">
-                <SelectValue>{MEDIA_FOLDER_LABELS[folder]}</SelectValue>
-              </SelectTrigger>
-              <SelectPopup>
-                {(
-                  Object.entries(MEDIA_FOLDER_LABELS) as [MediaFolder, string][]
-                ).map(([key, label]) => (
-                  <SelectItem key={key} value={key}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
-          </div>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept="image/*,video/*,audio/*"
-            onChange={handleInputChange}
-            className="sr-only"
-          />
-
-          <div
-            onDragOver={(e) => {
-              e.preventDefault()
-              setIsDragging(true)
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center transition-colors ${
-              isDragging
-                ? "border-primary bg-primary/5"
-                : "border-border/80 bg-muted/20 hover:bg-muted/40"
-            }`}
-          >
-            <div className="flex size-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-xs">
-              <Upload className="size-4" />
-            </div>
-            <div className="space-y-0.5">
-              <p className="text-xs font-medium text-foreground">
-                Click to browse or drag &amp; drop files
+            {folders.length > 0 ? (
+              <Select
+                value={folder}
+                onValueChange={(val) => {
+                  if (val) setSelectedFolder(val as MediaFolder)
+                }}
+              >
+                <SelectTrigger className="h-9 w-full text-xs">
+                  <SelectValue>
+                    {hasValidFolder
+                      ? getMediaFolderLabel(folders, folder)
+                      : "Select a folder..."}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPopup>
+                  {folders.map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                No folders yet. Create a folder below before uploading files.
               </p>
-              <p className="text-[11px] text-muted-foreground">
-                Supports Images (PNG, JPG, WebP, SVG), Videos (MP4, WebM), and
-                Audio (MP3, WAV)
-              </p>
-            </div>
-          </div>
+            )}
 
-          {stagedFiles.length > 0 && (
-            <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
-              {stagedFiles.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-2.5 rounded-lg border border-border/70 bg-muted/20 px-3 py-2"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium text-foreground">
-                      {item.file.name}
-                    </p>
-                    <div className="mt-1 flex items-center gap-2">
-                      <MediaKindBadge kind={item.kind} />
-                      <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                        {formatFileSize(item.file.size)}
-                      </span>
-                    </div>
-                  </div>
+            {onCreateFolder && (
+              <InputGroup>
+                <InputGroupInput
+                  nativeInput
+                  value={newFolderName}
+                  onChange={(e) => setNewFolderName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      void handleCreateFolder()
+                    }
+                  }}
+                  placeholder="Or create a new folder..."
+                  className="text-xs"
+                />
+                <InputGroupAddon align="inline-end" className="gap-1.5">
+                  <div className="h-4 w-px bg-border" />
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-sm"
-                    onClick={() => handleRemoveStaged(item.id)}
-                    aria-label={`Remove ${item.file.name}`}
-                    className="size-7 shrink-0 text-muted-foreground hover:text-destructive"
+                    size="sm"
+                    disabled={!newFolderName.trim() || isCreatingFolder}
+                    onClick={() => void handleCreateFolder()}
+                    className="h-7 shrink-0 gap-1.5 rounded-md px-2.5 text-xs font-medium text-foreground"
                   >
-                    <X className="size-3.5" />
+                    <FolderPlus className="size-3.5" />
+                    <span>{isCreatingFolder ? "Creating..." : "Create"}</span>
                   </Button>
-                </div>
-              ))}
+                </InputGroupAddon>
+              </InputGroup>
+            )}
+          </div>
+
+          {hasValidFolder ? (
+            <FileUpload
+              className="w-full min-w-0"
+              storageKey={null}
+              maxFiles={10}
+              maxSizeMB={25}
+              allowedMimes={["image/*", "video/*", "audio/*"]}
+              dropzoneTitle="Drop images, videos, or audio here or click to browse"
+              onUpload={async ({ item, signal, onProgress }) => {
+                if (!item.rawFile) {
+                  throw new Error("Missing file payload")
+                }
+                const uploaded = await uploadToImageKit(item.rawFile, {
+                  folder,
+                  signal,
+                  onProgress,
+                })
+                onProgress(100, item.speedMBs || 1)
+                const asset = uploadedResultToMediaAsset(
+                  uploaded,
+                  item.rawFile,
+                  folder
+                )
+                onUpload([asset])
+                return { serverId: uploaded.fileId }
+              }}
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 px-4 py-10 text-center">
+              <p className="text-xs font-medium text-foreground">
+                Select or create a destination folder first
+              </p>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Files must be uploaded into a folder so your Media Library stays
+                organized.
+              </p>
             </div>
           )}
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="shrink-0">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
           >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            disabled={stagedFiles.length === 0}
-            onClick={handleConfirmUpload}
-            className="gap-1.5"
-          >
-            <Upload className="size-3.5" />
-            <span>
-              Upload{" "}
-              {stagedFiles.length > 0 ? `(${stagedFiles.length})` : "Files"}
-            </span>
+            Done
           </Button>
         </DialogFooter>
       </DialogContent>

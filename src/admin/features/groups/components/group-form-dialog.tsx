@@ -1,7 +1,7 @@
-import { Lock, RefreshCw, Save, Unlock, X } from "lucide-react"
+import { Lock, RefreshCw, Save, Unlock } from "lucide-react"
 import { useState } from "react"
 
-import { AdminMediaThumbnail } from "@/admin"
+import { AdminImageUploadField } from "@/admin"
 import { slugifyTitle } from "@/admin/features/posts/components/editor/post-editor.utils"
 import {
   Button,
@@ -26,7 +26,7 @@ interface GroupFormDialogProps {
   open: boolean
   initialGroup: AdminGroupWithPosts | null
   onOpenChange: (open: boolean) => void
-  onSubmit: (values: GroupFormValues) => void
+  onSubmit: (values: GroupFormValues) => Promise<boolean> | boolean | void
 }
 
 function getInitialValues(group: AdminGroupWithPosts | null): GroupFormValues {
@@ -60,6 +60,7 @@ export function GroupFormDialog({
     getInitialValues(initialGroup)
   )
   const [isSlugLocked, setIsSlugLocked] = useState(isEdit)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleTitleChange = (nextTitle: string) => {
     setValues((prev) => ({
@@ -70,19 +71,25 @@ export function GroupFormDialog({
   }
 
   const canSubmit =
-    values.title.trim().length > 0 && values.slug.trim().length > 0
+    !isSubmitting &&
+    values.title.trim().length > 0 &&
+    values.slug.trim().length > 0
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!canSubmit) return
-    onSubmit({
+    setIsSubmitting(true)
+    const ok = await onSubmit({
       ...values,
       title: values.title.trim(),
       slug: values.slug.trim(),
       description: values.description.trim(),
       coverImage: values.coverImage.trim(),
     })
-    onOpenChange(false)
+    setIsSubmitting(false)
+    if (ok !== false) {
+      onOpenChange(false)
+    }
   }
 
   return (
@@ -101,7 +108,7 @@ export function GroupFormDialog({
 
         <form
           id="group-form"
-          onSubmit={handleSubmit}
+          onSubmit={(e) => void handleSubmit(e)}
           className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5"
         >
           {/* Title */}
@@ -197,48 +204,18 @@ export function GroupFormDialog({
           </div>
 
           {/* Cover Image */}
-          <div className="space-y-2.5 rounded-xl border border-border/70 bg-muted/20 p-3.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-foreground">Cover Image</span>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                16:9 · post_groups.coverImage
-              </span>
-            </div>
-
-            <AdminMediaThumbnail
-              src={values.coverImage || null}
-              alt={values.title || "Series cover preview"}
-              title={values.title || "Series cover"}
-              className="aspect-[16/9] w-full rounded-lg"
-              iconClassName="size-7"
-            />
-
-            <div className="flex items-center gap-1.5">
-              <Input
-                value={values.coverImage}
-                onChange={(e) =>
-                  setValues((prev) => ({ ...prev, coverImage: e.target.value }))
-                }
-                placeholder="https://ik.imagekit.io/... or /og-image.png"
-                aria-label="Cover image URL"
-                className="font-mono text-xs"
-              />
-              {values.coverImage && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() =>
-                    setValues((prev) => ({ ...prev, coverImage: "" }))
-                  }
-                  aria-label="Clear cover image"
-                  className="shrink-0"
-                >
-                  <X className="size-3.5" />
-                </Button>
-              )}
-            </div>
-          </div>
+          <AdminImageUploadField
+            id="group-cover-image"
+            label="Cover Image"
+            value={values.coverImage}
+            onChange={(url) =>
+              setValues((prev) => ({ ...prev, coverImage: url }))
+            }
+            variant="og"
+            accept="image/png,image/jpeg,image/webp"
+            mediaFolder="groups"
+            hint="16:9 · PNG, JPG or WebP"
+          />
 
           {/* Completion Switch */}
           <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/25 px-3 py-2.5">
@@ -284,7 +261,13 @@ export function GroupFormDialog({
             className="gap-1.5 text-xs"
           >
             <Save className="size-3.5" />
-            <span>{isEdit ? "Save Changes" : "Create Series"}</span>
+            <span>
+              {isSubmitting
+                ? "Saving..."
+                : isEdit
+                  ? "Save Changes"
+                  : "Create Series"}
+            </span>
           </Button>
         </DialogFooter>
       </DialogContent>

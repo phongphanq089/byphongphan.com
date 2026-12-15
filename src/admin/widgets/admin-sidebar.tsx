@@ -13,9 +13,10 @@ import {
   Tags,
   User,
 } from "lucide-react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
-import { useAdminConfirm } from "@/admin/components"
+import { AdminTransitionOverlay, useAdminConfirm } from "@/admin/components"
+import { authClient } from "@/shared/lib/auth-client"
 import {
   Avatar,
   AvatarFallback,
@@ -107,6 +108,18 @@ export function SidebarAdmin() {
   const currentPath = useRouterState({ select: (s) => s.location.pathname })
   const { setOpenMobile, isMobile } = useSidebar()
   const { confirm, ConfirmDialog } = useAdminConfirm()
+  const { data: session } = authClient.useSession()
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+
+  const userName = session?.user?.name?.trim() || "Admin"
+  const userEmail = session?.user?.email || ""
+  const userInitials =
+    userName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "AD"
 
   const handleLogout = async () => {
     const isConfirmed = await confirm({
@@ -121,7 +134,13 @@ export function SidebarAdmin() {
 
     if (!isConfirmed) return
 
-    window.location.href = "/"
+    setIsLoggingOut(true)
+    try {
+      await authClient.signOut()
+      window.location.href = "/admin/login"
+    } catch {
+      setIsLoggingOut(false)
+    }
   }
 
   useEffect(() => {
@@ -334,7 +353,7 @@ export function SidebarAdmin() {
                     size="lg"
                     className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                     tooltip={{
-                      children: "Phong Phan (Admin)",
+                      children: `${userName} (Admin)`,
                       side: "right",
                     }}
                   />
@@ -342,16 +361,18 @@ export function SidebarAdmin() {
               >
                 <Avatar className="size-8 rounded-lg">
                   <AvatarFallback className="rounded-lg bg-primary/15 text-xs font-bold text-primary">
-                    PP
+                    {userInitials}
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-xs leading-tight">
                   <span className="truncate font-semibold text-foreground">
-                    Phong Phan
+                    {userName}
                   </span>
-                  <span className="truncate text-[10px] text-muted-foreground">
-                    phongphanq089@gmail.com
-                  </span>
+                  {userEmail && (
+                    <span className="truncate text-[10px] text-muted-foreground">
+                      {userEmail}
+                    </span>
+                  )}
                 </div>
                 <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" />
               </DropdownMenuTrigger>
@@ -363,11 +384,13 @@ export function SidebarAdmin() {
               >
                 <div className="flex flex-col space-y-1 p-2">
                   <p className="leading-none font-semibold text-foreground">
-                    Phong Phan
+                    {userName}
                   </p>
-                  <p className="text-[11px] leading-none text-muted-foreground">
-                    phongphanq089@gmail.com
-                  </p>
+                  {userEmail && (
+                    <p className="text-[11px] leading-none text-muted-foreground">
+                      {userEmail}
+                    </p>
+                  )}
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
@@ -409,6 +432,11 @@ export function SidebarAdmin() {
       </SidebarFooter>
       <SidebarRail />
       <ConfirmDialog />
+      <AdminTransitionOverlay
+        open={isLoggingOut}
+        title="Signing out"
+        description="Ending your session and returning to login..."
+      />
     </Sidebar>
   )
 }

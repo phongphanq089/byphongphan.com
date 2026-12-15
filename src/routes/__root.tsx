@@ -6,6 +6,7 @@ import {
   Outlet,
   // redirect,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router"
 import { Suspense, useEffect } from "react"
 import type { JSX } from "react/jsx-runtime"
@@ -228,12 +229,18 @@ function RootLayoutBody({
   blogCategories?: unknown
   blogGroups?: unknown
 }) {
+  const isAdminRoute = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/admin"),
+  })
+
   return (
     <TooltipProvider>
       {children}
-      <Suspense fallback={null}>
-        <LazyCommandMenu />
-      </Suspense>
+      {!isAdminRoute && (
+        <Suspense fallback={null}>
+          <LazyCommandMenu />
+        </Suspense>
+      )}
     </TooltipProvider>
   )
 }

@@ -23,7 +23,7 @@ interface TagFormDialogProps {
   open: boolean
   initialTag: AdminTagWithCount | null
   onOpenChange: (open: boolean) => void
-  onSubmit: (values: TagFormValues) => void
+  onSubmit: (values: TagFormValues) => Promise<boolean> | boolean | void
 }
 
 function getInitialValues(tag: AdminTagWithCount | null): TagFormValues {
@@ -53,6 +53,7 @@ export function TagFormDialog({
     getInitialValues(initialTag)
   )
   const [isSlugLocked, setIsSlugLocked] = useState(isEdit)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleTitleChange = (nextTitle: string) => {
     setValues((prev) => ({
@@ -63,18 +64,24 @@ export function TagFormDialog({
   }
 
   const canSubmit =
-    values.title.trim().length > 0 && values.slug.trim().length > 0
+    !isSubmitting &&
+    values.title.trim().length > 0 &&
+    values.slug.trim().length > 0
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!canSubmit) return
-    onSubmit({
+    setIsSubmitting(true)
+    const ok = await onSubmit({
       ...values,
       title: values.title.trim().replace(/^#+/, ""),
       slug: values.slug.trim(),
       description: values.description.trim(),
     })
-    onOpenChange(false)
+    setIsSubmitting(false)
+    if (ok !== false) {
+      onOpenChange(false)
+    }
   }
 
   return (
@@ -93,7 +100,7 @@ export function TagFormDialog({
 
         <form
           id="tag-form"
-          onSubmit={handleSubmit}
+          onSubmit={(e) => void handleSubmit(e)}
           className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5"
         >
           {/* Title */}
@@ -219,7 +226,13 @@ export function TagFormDialog({
             className="gap-1.5 text-xs"
           >
             <Save className="size-3.5" />
-            <span>{isEdit ? "Save Changes" : "Create Tag"}</span>
+            <span>
+              {isSubmitting
+                ? "Saving..."
+                : isEdit
+                  ? "Save Changes"
+                  : "Create Tag"}
+            </span>
           </Button>
         </DialogFooter>
       </DialogContent>
