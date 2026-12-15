@@ -21,6 +21,7 @@ import {
 import { lazyWithRetry } from "@/shared/lib/lazy-with-retry"
 import { ThemeProvider } from "@/shared/providers/theme-provider"
 import { TooltipProvider } from "@/shared/ui/core/tooltip"
+import { NavigationProgressBar } from "@/shared/ui/system/navigation-progress-bar"
 const LazyCommandMenu = lazyWithRetry(() =>
   import("@/widgets/command-menu").then((m) => ({ default: m.CommandMenu }))
 )
@@ -207,6 +208,7 @@ function RootDocument({
               blogCategories={blogCategories}
               blogGroups={blogGroups}
             >
+              <NavigationProgressBar />
               {children}
               <MacOSToaster />
             </RootLayoutBody>
