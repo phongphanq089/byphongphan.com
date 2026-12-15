@@ -25,9 +25,11 @@ import {
 import { Badge, Button, macToast, type UnboxingChipItem } from "@/shared/ui"
 
 import { ProfileBioStackCard } from "./components/profile-bio-stack-card"
+import { ProfileEmailNotificationsCard } from "./components/profile-email-notifications-card"
 import { ProfileIdentityCard } from "./components/profile-identity-card"
 import { ProfileLoadingSkeleton } from "./components/profile-loading-skeleton"
 import { ProfilePreviewSidebar } from "./components/profile-preview-sidebar"
+import { ProfileSecurityCard } from "./components/profile-security-card"
 import { ProfileSocialLinksCard } from "./components/profile-social-links-card"
 import { INITIAL_ADMIN_PROFILE } from "./mock-data"
 import { type AdminProfileInput, adminProfileSchema } from "./profile.validate"
@@ -395,6 +397,8 @@ function ProfileFormContent({
             <ProfileIdentityCard />
             <ProfileBioStackCard />
             <ProfileSocialLinksCard />
+            <ProfileSecurityCard />
+            <ProfileEmailNotificationsCard />
           </div>
 
           <ProfilePreviewSidebar />

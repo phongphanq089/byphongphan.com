@@ -20,6 +20,7 @@ import { Route as UiRouteRouteImport } from './routes/ui/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteMcpRouteImport } from './routes/_site/mcp'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
+import { Route as AdminResetPasswordRouteImport } from './routes/admin_.reset-password'
 import { Route as ApiCategoriesRouteImport } from './routes/api/categories'
 import { Route as ApiGroupsRouteImport } from './routes/api/groups'
 import { Route as ApiPostsRouteImport } from './routes/api/posts'
@@ -96,6 +97,11 @@ const SiteMcpRoute = SiteMcpRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin_/login',
   path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
+  id: '/admin_/reset-password',
+  path: '/admin/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCategoriesRoute = ApiCategoriesRouteImport.update({
@@ -231,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/groups': typeof ApiGroupsRoute
   '/api/posts': typeof ApiPostsRouteWithChildren
@@ -265,6 +272,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/mcp': typeof SiteMcpRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/reset-password': typeof AdminResetPasswordRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/groups': typeof ApiGroupsRoute
   '/api/posts': typeof ApiPostsRouteWithChildren
@@ -302,6 +310,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_site/mcp': typeof SiteMcpRoute
   '/admin_/login': typeof AdminLoginRoute
+  '/admin_/reset-password': typeof AdminResetPasswordRoute
   '/api/categories': typeof ApiCategoriesRoute
   '/api/groups': typeof ApiGroupsRoute
   '/api/posts': typeof ApiPostsRouteWithChildren
@@ -340,6 +349,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/mcp'
     | '/admin/login'
+    | '/admin/reset-password'
     | '/api/categories'
     | '/api/groups'
     | '/api/posts'
@@ -374,6 +384,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/mcp'
     | '/admin/login'
+    | '/admin/reset-password'
     | '/api/categories'
     | '/api/groups'
     | '/api/posts'
@@ -410,6 +421,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_site/mcp'
     | '/admin_/login'
+    | '/admin_/reset-password'
     | '/api/categories'
     | '/api/groups'
     | '/api/posts'
@@ -447,6 +459,7 @@ export interface RootRouteChildren {
   ShowcaseRoute: typeof ShowcaseRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminResetPasswordRoute: typeof AdminResetPasswordRoute
   ApiCategoriesRoute: typeof ApiCategoriesRoute
   ApiGroupsRoute: typeof ApiGroupsRoute
   ApiPostsRoute: typeof ApiPostsRouteWithChildren
@@ -534,6 +547,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/reset-password': {
+      id: '/admin_/reset-password'
+      path: '/admin/reset-password'
+      fullPath: '/admin/reset-password'
+      preLoaderRoute: typeof AdminResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/categories': {
@@ -792,6 +812,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShowcaseRoute: ShowcaseRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminResetPasswordRoute: AdminResetPasswordRoute,
   ApiCategoriesRoute: ApiCategoriesRoute,
   ApiGroupsRoute: ApiGroupsRoute,
   ApiPostsRoute: ApiPostsRouteWithChildren,

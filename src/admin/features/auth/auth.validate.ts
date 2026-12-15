@@ -45,6 +45,35 @@ export const loginSchema = z.object({
   password: passwordValidation,
 })
 
+export const forgotPasswordSchema = z.object({
+  email: z.email({ message: "Invalid email address" }),
+})
+
+export const resetPasswordSchema = z
+  .object({
+    password: passwordValidation,
+    confirmPassword: z.string().min(1, "Please confirm your password"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  })
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current password is required"),
+    newPassword: passwordValidation,
+    confirmPassword: z.string().min(1, "Please confirm your new password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: "New password must be different from current password",
+    path: ["newPassword"],
+  })
+
 export const registerSchema = z
   .object({
     fullName: z
@@ -62,5 +91,11 @@ export const registerSchema = z
   })
 
 export type LoginSchemaValues = z.infer<typeof loginSchema>
+
+export type ForgotPasswordSchemaValues = z.infer<typeof forgotPasswordSchema>
+
+export type ResetPasswordSchemaValues = z.infer<typeof resetPasswordSchema>
+
+export type ChangePasswordSchemaValues = z.infer<typeof changePasswordSchema>
 
 export type RegisterSchemaValues = z.infer<typeof registerSchema>
