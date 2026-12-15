@@ -66,11 +66,18 @@ export function PostEditorContentFrame({
                 serverId: res.fileId,
               }
             }}
-            renderMediaPicker={({ open, onOpenChange, value, onSelect }) => (
+            renderMediaPicker={({
+              open,
+              onOpenChange,
+              value,
+              allowedKinds,
+              onSelect,
+            }) => (
               <AdminMediaPickerDialog
                 open={open}
                 onOpenChange={onOpenChange}
                 value={value}
+                allowedKinds={allowedKinds}
                 defaultFolder="blog"
                 onSelect={(asset) =>
                   onSelect({ url: asset.url, altText: asset.altText })

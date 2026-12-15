@@ -18,3 +18,9 @@
   outline-offset: 2px;
   border-radius: 2px;
 }
+
+@media (max-width: 640px) {
+  .lexical-layout-container {
+    grid-template-columns: 1fr !important;
+  }
+}

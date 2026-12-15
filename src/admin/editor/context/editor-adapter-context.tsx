@@ -20,7 +20,8 @@ export interface EditorMediaPickerRenderProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   value?: string
-  onSelect: (image: { url: string; altText?: string }) => void
+  allowedKinds?: ("image" | "video" | "audio")[]
+  onSelect: (media: { url: string; altText?: string }) => void
 }
 
 export type EditorMediaPickerRenderer = (

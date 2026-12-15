@@ -16,7 +16,12 @@ import { BlockBreakoutButton } from "../components/block-breakout-button"
  * Declare the types of ElementNode for which you want to display the "insert new line" button at the bottom-right corner.
  * In the future, when adding a new block (e.g., "columns-layout"), just add its type here.
  */
-const BREAKOUT_NODE_TYPES = new Set(["collapsible-container", "code", "quote"])
+const BREAKOUT_NODE_TYPES = new Set([
+  "collapsible-container",
+  "layout-container",
+  "code",
+  "quote",
+])
 
 interface ActiveBlockPos {
   key: string

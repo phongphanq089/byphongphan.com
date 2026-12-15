@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Columns2,
   Figma,
+  Film,
   ImagePlus,
   Mic,
   Minus,
@@ -28,13 +29,25 @@ import {
 } from "lucide-react"
 import { Fragment, useState } from "react"
 
+import { InsertEmbedDialog } from "../../components/insert-embed-dialog"
 import { InsertImageDialog } from "../../components/insert-image-dialog"
+import {
+  InsertLayoutDialog,
+  type LayoutPreset,
+} from "../../components/insert-layout-dialog"
+import { InsertVideoDialog } from "../../components/insert-video-dialog"
 import {
   $createCollapsibleContainerNode,
   $createCollapsibleContentNode,
   $createCollapsibleTitleNode,
 } from "../../nodes/collapsible-node"
+import { $createEmbedNode, type EmbedPayload } from "../../nodes/embed-node"
 import { $createImageNode, type ImagePayload } from "../../nodes/image-node"
+import {
+  $createLayoutContainerNode,
+  $createLayoutItemNode,
+} from "../../nodes/layout-node"
+import { $createVideoNode, type VideoPayload } from "../../nodes/video-node"
 import {
   Button,
   DropdownMenu,
@@ -44,10 +57,12 @@ import {
   DropdownMenuTrigger,
   ToolbarGroup,
 } from "../../ui"
+import type { EmbedProvider } from "../../utils/embed"
 
 type InsertActionId =
   | "table"
   | "image"
+  | "video"
   | "hr"
   | "page-break"
   | "toggle"
@@ -73,6 +88,7 @@ const INSERT_MENU_GROUPS: InsertMenuItemConfig[][] = [
   [
     { id: "table", label: "Table", icon: Table },
     { id: "image", label: "Image", icon: ImagePlus, enabled: true },
+    { id: "video", label: "Video", icon: Film, enabled: true },
     { id: "hr", label: "Horizontal Rule", icon: Minus, enabled: true },
     { id: "page-break", label: "Page Break", icon: Scissors },
   ],
@@ -88,6 +104,7 @@ const INSERT_MENU_GROUPS: InsertMenuItemConfig[][] = [
       label: "Columns Layout",
       icon: Columns2,
       iconClassName: "text-violet-400",
+      enabled: true,
     },
     { id: "poll", label: "Poll", icon: BarChart3 },
     { id: "equation", label: "LaTeX Equation", icon: Sigma },
@@ -105,18 +122,21 @@ const INSERT_MENU_GROUPS: InsertMenuItemConfig[][] = [
       label: "YouTube Video",
       icon: Video,
       iconClassName: "text-red-400",
+      enabled: true,
     },
     {
       id: "figma",
       label: "Figma Design",
       icon: Figma,
       iconClassName: "text-purple-400",
+      enabled: true,
     },
     {
       id: "tweet",
       label: "X / Tweet",
       icon: Share2,
       iconClassName: "text-sky-400",
+      enabled: true,
     },
     {
       id: "speech",
@@ -130,6 +150,9 @@ const INSERT_MENU_GROUPS: InsertMenuItemConfig[][] = [
 export function InsertMenu() {
   const [editor] = useLexicalComposerContext()
   const [imageDialogOpen, setImageDialogOpen] = useState(false)
+  const [videoDialogOpen, setVideoDialogOpen] = useState(false)
+  const [layoutDialogOpen, setLayoutDialogOpen] = useState(false)
+  const [embedProvider, setEmbedProvider] = useState<EmbedProvider | null>(null)
 
   const insertImage = (payload: ImagePayload) => {
     editor.update(() => {
@@ -139,6 +162,18 @@ export function InsertMenu() {
         selection.insertNodes([imageNode])
       } else {
         $getRoot().append(imageNode)
+      }
+    })
+  }
+
+  const insertVideo = (payload: VideoPayload) => {
+    editor.update(() => {
+      const videoNode = $createVideoNode(payload)
+      const selection = $getSelection()
+      if ($isRangeSelection(selection)) {
+        selection.insertNodes([videoNode])
+      } else {
+        $getRoot().append(videoNode)
       }
     })
   }
@@ -158,16 +193,63 @@ export function InsertMenu() {
     })
   }
 
+  const insertColumnsLayout = (preset: LayoutPreset) => {
+    editor.update(() => {
+      const container = $createLayoutContainerNode(preset.templateColumns)
+      let firstParagraph: ReturnType<typeof $createParagraphNode> | null = null
+
+      for (let i = 0; i < preset.columns; i++) {
+        const item = $createLayoutItemNode()
+        const paragraph = $createParagraphNode()
+        if (i === 0) firstParagraph = paragraph
+        item.append(paragraph)
+        container.append(item)
+      }
+
+      const selection = $getSelection()
+      if ($isRangeSelection(selection)) {
+        selection.insertNodes([container])
+      } else {
+        $getRoot().append(container)
+      }
+
+      firstParagraph?.selectStart()
+    })
+  }
+
+  const insertEmbed = (payload: EmbedPayload) => {
+    editor.update(() => {
+      const embedNode = $createEmbedNode(payload)
+      const selection = $getSelection()
+      if ($isRangeSelection(selection)) {
+        selection.insertNodes([embedNode])
+      } else {
+        $getRoot().append(embedNode)
+      }
+    })
+  }
+
   const handleSelect = (id: InsertActionId) => {
     switch (id) {
       case "image":
         setImageDialogOpen(true)
+        break
+      case "video":
+        setVideoDialogOpen(true)
         break
       case "hr":
         editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined)
         break
       case "toggle":
         insertToggleDetails()
+        break
+      case "columns":
+        setLayoutDialogOpen(true)
+        break
+      case "youtube":
+      case "figma":
+      case "tweet":
+        setEmbedProvider(id)
         break
       default:
         break
@@ -223,6 +305,28 @@ export function InsertMenu() {
         onOpenChange={setImageDialogOpen}
         onInsert={insertImage}
       />
+
+      <InsertVideoDialog
+        open={videoDialogOpen}
+        onOpenChange={setVideoDialogOpen}
+        onInsert={insertVideo}
+      />
+      <InsertLayoutDialog
+        open={layoutDialogOpen}
+        onOpenChange={setLayoutDialogOpen}
+        onInsert={insertColumnsLayout}
+      />
+
+      {embedProvider && (
+        <InsertEmbedDialog
+          open={true}
+          onOpenChange={(open) => {
+            if (!open) setEmbedProvider(null)
+          }}
+          provider={embedProvider}
+          onInsert={insertEmbed}
+        />
+      )}
     </ToolbarGroup>
   )
 }
