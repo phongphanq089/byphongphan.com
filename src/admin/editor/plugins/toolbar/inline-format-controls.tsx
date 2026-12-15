@@ -68,6 +68,7 @@ export function InlineFormatControls() {
     code: false,
   })
   const [fontColor, setFontColor] = useState("")
+  const [bgColor, setBgColor] = useState("")
 
   const syncInlineState = useCallback(() => {
     const selection = $getSelection()
@@ -81,6 +82,9 @@ export function InlineFormatControls() {
       code: selection.hasFormat("code"),
     })
     setFontColor($getSelectionStyleValueForProperty(selection, "color", ""))
+    setBgColor(
+      $getSelectionStyleValueForProperty(selection, "background-color", "")
+    )
   }, [])
 
   useEffect(() => {
@@ -91,11 +95,14 @@ export function InlineFormatControls() {
     })
   }, [editor, syncInlineState])
 
-  const applyTextColor = (color: string) => {
+  const applyTextStyle = (
+    property: "color" | "background-color",
+    color: string
+  ) => {
     editor.update(() => {
       const selection = $getSelection()
       if ($isRangeSelection(selection)) {
-        $patchStyleText(selection, { color: color || null })
+        $patchStyleText(selection, { [property]: color || null })
       }
     })
   }
@@ -135,7 +142,16 @@ export function InlineFormatControls() {
       <ToolbarSeparator />
 
       <ToolbarGroup>
-        <TextColorPicker value={fontColor} onChange={applyTextColor} />
+        <TextColorPicker
+          mode="text"
+          value={fontColor}
+          onChange={(color) => applyTextStyle("color", color)}
+        />
+        <TextColorPicker
+          mode="background"
+          value={bgColor}
+          onChange={(color) => applyTextStyle("background-color", color)}
+        />
 
         <ToolbarTooltipButton
           tooltip="Clear Formatting"

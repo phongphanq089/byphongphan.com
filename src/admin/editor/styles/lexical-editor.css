@@ -98,3 +98,29 @@
   mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, black 68%, transparent 100%);
 }
+
+.draggable-block-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform;
+  z-index: 20;
+}
+
+.draggable-block-menu[data-menu-open="true"] {
+  opacity: 1;
+}
+
+.draggable-block-target-line {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 3px;
+  border-radius: 9999px;
+  background-color: var(--primary);
+  opacity: 0;
+  will-change: transform;
+  z-index: 20;
+}

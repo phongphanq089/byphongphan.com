@@ -1,4 +1,5 @@
 import { Toolbar, ToolbarSeparator, TooltipProvider } from "../../ui"
+import { AlignmentControls } from "./alignment-controls"
 import { BlockTypeControls } from "./block-type-controls"
 import { CodeLanguageControls } from "./code-language-controls"
 import { FontSizeControls } from "./font-size-controls"
@@ -11,7 +12,7 @@ export function BasicToolbarPlugin() {
     <TooltipProvider delay={300}>
       <Toolbar
         aria-label="Text formatting"
-        className="flex-wrap rounded-none border-0 border-b border-border/70 bg-muted/30 px-3 py-2"
+        className="sticky top-0 z-20 flex-wrap rounded-none rounded-t-xl border-0 border-b border-border/70 bg-background/95 px-3 py-2 backdrop-blur-md"
       >
         <HistoryControls />
 
@@ -26,6 +27,10 @@ export function BasicToolbarPlugin() {
         <ToolbarSeparator />
 
         <InlineFormatControls />
+
+        <ToolbarSeparator />
+
+        <AlignmentControls />
 
         <ToolbarSeparator />
 

@@ -1,3 +1,4 @@
+import { Highlighter } from "lucide-react"
 import { useState } from "react"
 
 import { Button, Popover, PopoverContent, PopoverTrigger } from "../ui"
@@ -30,13 +31,20 @@ const TEXT_COLOR_PRESETS = [
 ] as const
 
 interface TextColorPickerProps {
+  mode?: "text" | "background"
   value: string
   onChange: (color: string) => void
 }
 
-export function TextColorPicker({ value, onChange }: TextColorPickerProps) {
+export function TextColorPicker({
+  mode = "text",
+  value,
+  onChange,
+}: TextColorPickerProps) {
   const [open, setOpen] = useState(false)
   const normalizedValue = value.trim().toLowerCase()
+  const isBackground = mode === "background"
+  const label = isBackground ? "Background Color" : "Text Color"
 
   const handleSelect = (color: string) => {
     onChange(color)
@@ -51,11 +59,15 @@ export function TextColorPicker({ value, onChange }: TextColorPickerProps) {
             type="button"
             variant={normalizedValue ? "secondary" : "ghost"}
             size="icon-sm"
-            title="Text Color"
-            aria-label="Text Color"
+            title={label}
+            aria-label={label}
             className="flex-col gap-0.5"
           >
-            <span className="text-xs leading-none font-semibold">A</span>
+            {isBackground ? (
+              <Highlighter className="size-3" />
+            ) : (
+              <span className="text-xs leading-none font-semibold">A</span>
+            )}
             <span
               className="h-0.5 w-3.5 rounded-full"
               style={{ backgroundColor: normalizedValue || "currentColor" }}
@@ -66,9 +78,7 @@ export function TextColorPicker({ value, onChange }: TextColorPickerProps) {
 
       <PopoverContent align="start" className="w-56 p-3">
         <div className="flex flex-col gap-3">
-          <span className="text-xs font-semibold text-foreground">
-            Text Color
-          </span>
+          <span className="text-xs font-semibold text-foreground">{label}</span>
 
           {/* Bảng màu preset 6 cột */}
           <div className="grid grid-cols-6 gap-2">
