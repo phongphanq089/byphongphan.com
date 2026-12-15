@@ -1,3 +1,7 @@
 [build]
   command = "pnpm run build"
   publish = "dist/client"
+
+[build.environment]
+  # Public endpoints/identifiers intentionally present in client bundles or .env.example
+  SECRETS_SCAN_OMIT_KEYS = "POSTHOG_HOST,BETTER_AUTH_URL,RESEND_FROM_EMAIL,VITE_PUBLIC_POSTHOG_HOST,VITE_PUBLIC_POSTHOG_PROJECT_TOKEN,VITE_SITE_PUBLIC_GITHUB_CONTRIBUTIONS_API_URL,IMAGEKIT_URL_ENDPOINT,IMAGEKIT_PUBLIC_KEY"
