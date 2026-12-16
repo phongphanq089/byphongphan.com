@@ -18,7 +18,7 @@ import {
   createSeoMeta,
   createSiteLinks,
 } from "@/shared/config"
-import { lazyWithRetry } from "@/shared/lib/lazy-with-retry"
+import { lazyWithRetry } from "@/shared/lib/client/lazy-with-retry"
 import { ThemeProvider } from "@/shared/providers/theme-provider"
 import { TooltipProvider } from "@/shared/ui/core/tooltip"
 import { NavigationProgressBar } from "@/shared/ui/system/navigation-progress-bar"
@@ -27,7 +27,7 @@ const LazyCommandMenu = lazyWithRetry(() =>
 )
 
 import { PostHogRootProvider } from "@/shared/providers/posthog-provider"
-import { MacOSToaster } from "@/shared/ui"
+import { MacOSToaster } from "@/shared/ui/animation/macos-toast"
 
 import appCss from "../styles/app.css?url"
 

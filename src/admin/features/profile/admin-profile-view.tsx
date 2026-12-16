@@ -22,7 +22,10 @@ import {
   AdminUnsavedBar,
   useAdminConfirm,
 } from "@/admin"
-import { Badge, Button, macToast, type UnboxingChipItem } from "@/shared/ui"
+import { macToast } from "@/shared/ui/animation/macos-toast"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
+import { type UnboxingChipItem } from "@/shared/ui/system/unboxing-bucket"
 
 import { ProfileBioStackCard } from "./components/profile-bio-stack-card"
 import { ProfileEmailNotificationsCard } from "./components/profile-email-notifications-card"

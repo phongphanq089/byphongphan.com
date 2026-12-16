@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/static-components */
 import { SpinnerGapIcon } from "@phosphor-icons/react"
-import { Suspense, useCallback, useRef, useState } from "react"
+import { Suspense, useCallback, useEffect, useRef, useState } from "react"
 
 import { CodeBlock } from "@/registry/ui/code-block"
 import { cn } from "@/shared/lib/utils"
@@ -9,8 +9,9 @@ import type { StudioItem } from "../model/types"
 import {
   getLiveDemo,
   getRecordByItem,
-  getStudioSourceFiles,
+  loadStudioSourceFiles,
   resolveCanvasLayout,
+  type StudioSourceFile,
 } from "../model/unified-registry.adapter"
 import { useStudioStore } from "../store/studio-store"
 import { StudioCanvasBackground } from "./studio-canvas-background"
@@ -91,12 +92,28 @@ function HookCodeStage({
   item: StudioItem
   hasVariants: boolean
 }) {
-  const files = getStudioSourceFiles(item)
-  const primary = files[0]
+  const [filesState, setFilesState] = useState<{
+    itemId: string
+    files: StudioSourceFile[]
+  }>({ itemId: item.id, files: [] })
+
+  useEffect(() => {
+    let cancelled = false
+    void loadStudioSourceFiles(item).then((files) => {
+      if (!cancelled) {
+        setFilesState({ itemId: item.id, files })
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [item])
+
+  const primary = filesState.itemId === item.id ? filesState.files[0] : null
   if (!primary) {
     return (
       <div className="flex h-full items-center justify-center p-8 text-sm text-muted-foreground">
-        Source unavailable in the local registry.
+        Loading source...
       </div>
     )
   }

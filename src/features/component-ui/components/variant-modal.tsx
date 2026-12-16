@@ -3,13 +3,13 @@ import { useMemo, useState } from "react"
 
 import { siteConfig } from "@/shared/config"
 import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/shared/ui/core"
+} from "@/shared/ui/core/dialog"
 
 import type { ComponentVariant } from "../types"
 import { resolveRegistrySource } from "./mdx-custom-components"

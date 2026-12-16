@@ -10,7 +10,7 @@ const sendTestEmailInputSchema = z.object({
 export const getEmailConfigStatusFn = createServerFn({ method: "GET" }).handler(
   async () => {
     await requireAdminSessionFn()
-    const { getResendConfigStatus } = await import("@/shared/lib/email")
+    const { getResendConfigStatus } = await import("@/server/lib/email")
     return getResendConfigStatus()
   }
 )
@@ -35,7 +35,7 @@ export const sendAdminTestEmailFn = createServerFn({ method: "POST" })
       )
     }
 
-    const { sendTestNotificationEmail } = await import("@/shared/lib/email")
+    const { sendTestNotificationEmail } = await import("@/server/lib/email")
     await sendTestNotificationEmail(data.to.trim())
     return { ok: true, to: data.to.trim() }
   })

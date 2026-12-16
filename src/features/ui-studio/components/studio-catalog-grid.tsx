@@ -18,7 +18,7 @@ import {
   VALID_CRAFT_CATEGORY_IDS,
   VALID_HOOK_CATEGORY_IDS,
 } from "@/shared/config"
-import { playClickSound, playHoverSound } from "@/shared/lib/sound"
+import { playClickSound, playHoverSound } from "@/shared/lib/client/sound/sound"
 import { cn } from "@/shared/lib/utils"
 
 import { getStudioSegmentLabel } from "../model/unified-registry.adapter"

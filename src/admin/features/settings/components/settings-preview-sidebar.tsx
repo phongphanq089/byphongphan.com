@@ -10,7 +10,9 @@ import {
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
 import { AdminContentCard } from "@/admin"
-import { Badge, Separator, Switch } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
+import { Separator } from "@/shared/ui/core/separator"
+import { Switch } from "@/shared/ui/core/switch"
 
 import type { SiteSettingsInput } from "../settings.validate"
 

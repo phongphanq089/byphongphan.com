@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { AdminErrorState, AdminPageHeader } from "@/admin"
-import { Button } from "@/shared/ui"
+import { Button } from "@/shared/ui/core/button"
 
 import { DashboardEngagementChart } from "./components/dashboard-engagement-chart"
 import { DashboardKpiStrip } from "./components/dashboard-kpi-strip"

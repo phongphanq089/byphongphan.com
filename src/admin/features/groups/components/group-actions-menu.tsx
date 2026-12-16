@@ -10,15 +10,15 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/shared/ui"
+} from "@/shared/ui/core/dropdown-menu"
 
 import type { AdminGroupWithPosts } from "../types"
 

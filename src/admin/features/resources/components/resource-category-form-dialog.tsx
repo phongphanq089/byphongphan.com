@@ -3,20 +3,22 @@ import { useState } from "react"
 
 import { slugifyTitle } from "@/admin/features/posts/components/editor/post-editor.utils"
 import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
+} from "@/shared/ui/core/dialog"
+import { Input } from "@/shared/ui/core/input"
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Label,
-} from "@/shared/ui"
+} from "@/shared/ui/core/input-group"
+import { Label } from "@/shared/ui/core/label"
 
 import type {
   AdminResourceCategoryWithCount,

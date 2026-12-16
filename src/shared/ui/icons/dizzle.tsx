@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/utils"
 
-import type { IconProps } from "./index"
+import type { IconProps } from "./types"
 const DrizzleORM = ({ size = 24, className, ...props }: IconProps) => (
   <svg
     {...props}

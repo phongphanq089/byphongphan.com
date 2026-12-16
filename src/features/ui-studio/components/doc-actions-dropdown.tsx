@@ -10,7 +10,8 @@ import React, { useMemo, useState } from "react"
 
 import { siteConfig } from "@/shared/config"
 import { cn } from "@/shared/lib/utils"
-import { Button } from "@/shared/ui/core"
+import { usePostHog } from "@/shared/providers/posthog-provider"
+import { Button } from "@/shared/ui/core/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,14 +25,14 @@ import {
   ChatGptIcon,
   ClaudeIcon,
   CursorIcon,
-  GitHub,
   GrokIcon,
   MarkdownIcon,
   V0Icon,
-} from "@/shared/ui/icons"
+} from "@/shared/ui/icons/ai-icons"
+import { GitHub } from "@/shared/ui/icons/github"
 
 import type { StudioItem } from "../model/types"
-import { getStudioSourceFiles } from "../model/unified-registry.adapter"
+import { getStudioSourcePaths } from "../model/unified-registry.adapter"
 
 export interface DocItemInfo {
   slug: string
@@ -56,6 +57,7 @@ export function DocActionsDropdown({
   className,
   size = "sm",
 }: DocActionsDropdownProps) {
+  const posthog = usePostHog()
   const [copied, setCopied] = useState(false)
 
   const itemTitle = item.title || item.name || item.slug
@@ -69,8 +71,8 @@ export function DocActionsDropdown({
   const primarySourcePath = useMemo(() => {
     if (item.sourcePath) return item.sourcePath
     try {
-      const sources = getStudioSourceFiles(item as StudioItem)
-      return sources[0]?.path
+      const paths = getStudioSourcePaths(item as StudioItem)
+      return paths[0]
     } catch {
       return undefined
     }
@@ -101,14 +103,24 @@ Be ready to answer follow-up questions and help debug issues based on the docume
       await navigator.clipboard.writeText(textToCopy)
       setCopied(true)
       play("tap", { emphasis: "subtle" })
+      posthog?.capture("registry_copy", {
+        item_slug: item.slug,
+        collection: item.collection,
+        action: "copy_markdown",
+      })
       setTimeout(() => setCopied(false), 2000)
     } catch {
       // Fallback
     }
   }
 
-  const openExternal = (url: string) => {
+  const openExternal = (url: string, action: string) => {
     play("tap", { emphasis: "subtle" })
+    posthog?.capture("doc_action_opened", {
+      item_slug: item.slug,
+      collection: item.collection,
+      action,
+    })
     window.open(url, "_blank", "noopener,noreferrer")
   }
 
@@ -185,7 +197,7 @@ Be ready to answer follow-up questions and help debug issues based on the docume
           {/* Markdown & Repo Views */}
           <DropdownMenuGroup>
             <DropdownMenuItem
-              onClick={() => openExternal(docUrl)}
+              onClick={() => openExternal(docUrl, "view_markdown")}
               className="cursor-pointer gap-2 py-1.5 text-xs font-medium"
             >
               <MarkdownIcon size={14} />
@@ -211,7 +223,7 @@ Be ready to answer follow-up questions and help debug issues based on the docume
 
             {primarySourcePath && (
               <DropdownMenuItem
-                onClick={() => openExternal(githubUrl)}
+                onClick={() => openExternal(githubUrl, "github")}
                 className="cursor-pointer gap-2 py-1.5 text-xs font-medium"
               >
                 <GitHub size={14} />
@@ -236,7 +248,8 @@ Be ready to answer follow-up questions and help debug issues based on the docume
             <DropdownMenuItem
               onClick={() =>
                 openExternal(
-                  `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`
+                  `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`,
+                  "chatgpt"
                 )
               }
               className="cursor-pointer gap-2 py-1.5 text-xs font-medium"
@@ -253,7 +266,8 @@ Be ready to answer follow-up questions and help debug issues based on the docume
             <DropdownMenuItem
               onClick={() =>
                 openExternal(
-                  `https://claude.ai/new?q=${encodeURIComponent(prompt)}`
+                  `https://claude.ai/new?q=${encodeURIComponent(prompt)}`,
+                  "claude"
                 )
               }
               className="cursor-pointer gap-2 py-1.5 text-xs font-medium"
@@ -270,7 +284,8 @@ Be ready to answer follow-up questions and help debug issues based on the docume
             <DropdownMenuItem
               onClick={() =>
                 openExternal(
-                  `cursor://anysphere.cursor-always-local/open-remote?url=${encodeURIComponent(docUrl)}`
+                  `cursor://anysphere.cursor-always-local/open-remote?url=${encodeURIComponent(docUrl)}`,
+                  "cursor"
                 )
               }
               className="cursor-pointer gap-2 py-1.5 text-xs font-medium"
@@ -287,7 +302,8 @@ Be ready to answer follow-up questions and help debug issues based on the docume
             <DropdownMenuItem
               onClick={() =>
                 openExternal(
-                  `https://v0.dev/chat?q=${encodeURIComponent(prompt)}`
+                  `https://v0.dev/chat?q=${encodeURIComponent(prompt)}`,
+                  "v0"
                 )
               }
               className="cursor-pointer gap-2 py-1.5 text-xs font-medium"
@@ -304,7 +320,8 @@ Be ready to answer follow-up questions and help debug issues based on the docume
             <DropdownMenuItem
               onClick={() =>
                 openExternal(
-                  `https://x.com/i/grok?text=${encodeURIComponent(prompt)}`
+                  `https://x.com/i/grok?text=${encodeURIComponent(prompt)}`,
+                  "grok"
                 )
               }
               className="cursor-pointer gap-2 py-1.5 text-xs font-medium"

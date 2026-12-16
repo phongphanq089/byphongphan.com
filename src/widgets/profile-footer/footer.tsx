@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router"
 import { ArrowUp, ArrowUpRight, Globe, Mail } from "lucide-react"
 
 import { footerSocials, siteConfig, TELEMETRY_CONFIG } from "@/shared/config"
-import { ExternalLink } from "@/shared/ui"
-import { SpotlightText } from "@/shared/ui/animation"
+import { SpotlightText } from "@/shared/ui/animation/spotlight-text"
 import UnderlineToBackground from "@/shared/ui/animation/underline-to-background"
+import { ExternalLink } from "@/shared/ui/system/external-link"
 
 import { footerNavigation } from "./setting-footer"
 

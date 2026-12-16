@@ -1,5 +1,5 @@
 import { AdminContentCard } from "@/admin"
-import { Skeleton } from "@/shared/ui"
+import { Skeleton } from "@/shared/ui/core/skeleton"
 
 export function PostsLoadingSkeleton() {
   return (

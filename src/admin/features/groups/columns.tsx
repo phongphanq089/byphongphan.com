@@ -2,7 +2,9 @@ import { format } from "date-fns"
 import { FileText } from "lucide-react"
 
 import { AdminMediaThumbnail, AdminSlugCopyButton } from "@/admin"
-import { Badge, BadgeDot, Checkbox, Switch } from "@/shared/ui"
+import { Badge, BadgeDot } from "@/shared/ui/core/badge"
+import { Checkbox } from "@/shared/ui/core/checkbox"
+import { Switch } from "@/shared/ui/core/switch"
 
 import { GroupActionsMenu } from "./components/group-actions-menu"
 import { groupsColumnHelper } from "./table-config"

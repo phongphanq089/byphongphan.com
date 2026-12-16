@@ -27,11 +27,13 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Kbd,
+} from "@/shared/ui/core/dropdown-menu"
+import { Kbd } from "@/shared/ui/core/kbd"
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui"
+} from "@/shared/ui/core/tooltip"
 
 import type { StudioItem } from "../model/types"
 import {

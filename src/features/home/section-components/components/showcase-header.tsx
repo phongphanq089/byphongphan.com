@@ -1,7 +1,7 @@
 import { ArrowRightIcon } from "@phosphor-icons/react"
 import { Link } from "@tanstack/react-router"
 
-import { playClickSound, playHoverSound } from "@/shared/lib/sound"
+import { playClickSound, playHoverSound } from "@/shared/lib/client/sound/sound"
 import { cn } from "@/shared/lib/utils"
 import TextBurnNeon from "@/shared/ui/animation/text-burn-neon"
 import UnderlineToBackground from "@/shared/ui/animation/underline-to-background"

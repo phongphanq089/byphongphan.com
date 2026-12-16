@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 
 import { AdminErrorState, AdminUnsavedBar } from "@/admin"
-import { macToast } from "@/shared/ui"
+import { macToast } from "@/shared/ui/animation/macos-toast"
 
 import {
   buildPreviewPost,

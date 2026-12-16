@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from "react"
 
 import { useSound } from "@/shared/hooks/use-sound"
-import { uMiniMapOpenSound } from "@/shared/lib/u-mini-map-open"
+import { uMiniMapOpenSound } from "@/shared/lib/client/sound/u-mini-map-open"
 import { cn } from "@/shared/lib/utils"
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/shared/ui/core/hover-card"
-
-import { ScrollArea } from "../core"
+import { ScrollArea } from "@/shared/ui/core/scroll-area"
 
 export type TOCItemType = {
   title: React.ReactNode | string

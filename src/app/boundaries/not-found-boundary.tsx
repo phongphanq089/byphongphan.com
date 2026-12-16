@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 
-import { lazyWithRetry } from "@/shared/lib"
+import { lazyWithRetry } from "@/shared/lib/client/lazy-with-retry"
 
 const LazyNotFound = lazyWithRetry(() => import("@/shared/ui/block/not-found"))
 

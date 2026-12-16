@@ -6,10 +6,14 @@ import {
   DEFAULT_GITHUB_REPO,
   formatStarCount,
   githubStarsQueryOptions,
-} from "@/shared/lib/get-github-stars"
+} from "@/shared/lib/github/get-github-stars"
 import { cn } from "@/shared/lib/utils"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/core"
-import { GitHub } from "@/shared/ui/icons"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/core/tooltip"
+import { GitHub } from "@/shared/ui/icons/github"
 
 export interface GitHubStarButtonProps {
   className?: string

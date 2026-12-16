@@ -2,10 +2,10 @@ import { ArrowUpRightIcon } from "@phosphor-icons/react"
 
 import { DraftingSectionRow } from "@/app/layouts/drafting-section-row"
 import { TECH_STACK, type TechStackItem } from "@/content"
-import { playClickSound, playHoverSound } from "@/shared/lib/sound"
+import { playClickSound, playHoverSound } from "@/shared/lib/client/sound/sound"
 import { cn } from "@/shared/lib/utils"
-import { iconComponents } from "@/shared/ui/icons"
-import { ExternalLink } from "@/shared/ui/system"
+import { iconComponents } from "@/shared/ui/icons/render-icon"
+import { ExternalLink } from "@/shared/ui/system/external-link"
 
 export interface SectionTechStackProps {
   className?: string

@@ -1,4 +1,4 @@
-import type { SoundAsset } from "@/shared/lib/sound-types"
+import type { SoundAsset } from "@/shared/lib/client/sound/sound-types"
 
 export const uMiniMapOpenSound: SoundAsset = {
   name: "u-mini-map-open",

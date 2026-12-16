@@ -9,18 +9,16 @@ import {
   type ChangePasswordSchemaValues,
   PasswordStrengthIndicator,
 } from "@/admin/features/auth"
-import { authClient } from "@/shared/lib/auth-client"
+import { authClient } from "@/shared/lib/client/auth-client"
+import { macToast } from "@/shared/ui/animation/macos-toast"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
+import { Field, FieldError, FieldLabel } from "@/shared/ui/core/field"
 import {
-  Badge,
-  Button,
-  Field,
-  FieldError,
-  FieldLabel,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  macToast,
-} from "@/shared/ui"
+} from "@/shared/ui/core/input-group"
 
 export function ProfileSecurityCard() {
   const { data: session } = authClient.useSession()

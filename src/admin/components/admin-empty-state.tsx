@@ -2,7 +2,10 @@ import { Database, Eye, Inbox, Sparkles } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { cn } from "@/shared/lib/utils"
-import { UnboxingBucket, type UnboxingChipItem } from "@/shared/ui"
+import {
+  UnboxingBucket,
+  type UnboxingChipItem,
+} from "@/shared/ui/system/unboxing-bucket"
 
 const ADMIN_EMPTY_CHIPS: UnboxingChipItem[] = [
   {

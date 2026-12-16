@@ -2,19 +2,21 @@ import { CalendarClock, Star } from "lucide-react"
 
 import { AdminContentCard } from "@/admin"
 import { cn } from "@/shared/lib/utils"
+import { Input } from "@/shared/ui/core/input"
 import {
-  Input,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Label,
+} from "@/shared/ui/core/input-group"
+import { Label } from "@/shared/ui/core/label"
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Switch,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
+import { Switch } from "@/shared/ui/core/switch"
 
 import type { PostStatus } from "../../types"
 import type { PostEditorFormValues } from "./post-editor.utils"

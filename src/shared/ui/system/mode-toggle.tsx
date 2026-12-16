@@ -4,7 +4,12 @@ import * as React from "react"
 import { useKeyboardShortcuts } from "@/shared/hooks/use-keyboard-shortcuts"
 import { cn } from "@/shared/lib/utils"
 import { useTheme } from "@/shared/providers/theme-provider"
-import { Kbd, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/core"
+import { Kbd } from "@/shared/ui/core/kbd"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/core/tooltip"
 
 export function ThemeContrastIcon({
   isDark = false,

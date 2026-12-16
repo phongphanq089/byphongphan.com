@@ -2,17 +2,17 @@ import { ImageIcon, Images, Loader2, Upload, X } from "lucide-react"
 import { type ChangeEvent, type DragEvent, useRef, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
+import { FileUpload } from "@/shared/ui/animation/file-upload"
+import { macToast } from "@/shared/ui/animation/macos-toast"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  FileUpload,
-  Label,
-  macToast,
-} from "@/shared/ui"
+} from "@/shared/ui/core/dialog"
+import { Label } from "@/shared/ui/core/label"
 
 import type { MediaFolder } from "../features/media/types"
 import {

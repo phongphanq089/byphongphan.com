@@ -1,7 +1,8 @@
 import { Music, Play } from "lucide-react"
 
 import { AdminMediaThumbnail } from "@/admin"
-import { Badge, Checkbox } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
+import { Checkbox } from "@/shared/ui/core/checkbox"
 
 import type { AdminMediaAsset, AdminMediaFolder } from "../types"
 import { formatDuration, formatFileSize, getMediaFolderLabel } from "../utils"

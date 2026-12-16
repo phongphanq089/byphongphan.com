@@ -7,14 +7,16 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-  Input,
+} from "@/shared/ui/core/field"
+import { Input } from "@/shared/ui/core/input"
+import {
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
-  Textarea,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
+import { Textarea } from "@/shared/ui/core/textarea"
 
 import type { SiteSettingsInput } from "../settings.validate"
 

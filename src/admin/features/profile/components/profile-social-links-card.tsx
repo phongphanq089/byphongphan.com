@@ -2,14 +2,12 @@ import { Github, Globe, Link2, Linkedin, Twitter } from "lucide-react"
 import { Controller, useFormContext } from "react-hook-form"
 
 import { AdminContentCard } from "@/admin"
+import { Field, FieldError, FieldLabel } from "@/shared/ui/core/field"
 import {
-  Field,
-  FieldError,
-  FieldLabel,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@/shared/ui"
+} from "@/shared/ui/core/input-group"
 
 import type { AdminProfileInput } from "../profile.validate"
 

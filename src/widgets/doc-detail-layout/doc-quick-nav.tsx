@@ -4,15 +4,15 @@ import { LayoutGrid, type LucideIcon, PanelLeft } from "lucide-react"
 import { useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Drawer,
   DrawerDescription,
   DrawerHeader,
   DrawerPopup,
   DrawerTitle,
   DrawerTrigger,
-} from "@/shared/ui/core"
+} from "@/shared/ui/core/drawer"
 import {
   LineNav,
   type LineNavGroup,

@@ -4,7 +4,9 @@ import { FileText } from "lucide-react"
 
 import { AdminMediaThumbnail } from "@/admin"
 import { cn } from "@/shared/lib/utils"
-import { Badge, BadgeDot, Checkbox, Switch } from "@/shared/ui"
+import { Badge, BadgeDot } from "@/shared/ui/core/badge"
+import { Checkbox } from "@/shared/ui/core/checkbox"
+import { Switch } from "@/shared/ui/core/switch"
 
 import type { groupsTableFeatures } from "../table-config"
 import type { AdminGroupWithPosts } from "../types"

@@ -13,29 +13,28 @@ import {
   Smartphone,
   Tablet,
 } from "lucide-react"
-import { usePostHog } from "posthog-js/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { PanelImperativeHandle } from "react-resizable-panels"
 
 import { GridContainer } from "@/app/layouts"
 import { useKeyboardShortcuts } from "@/shared/hooks/use-keyboard-shortcuts"
-import { posthogInteractionLogger } from "@/shared/lib/posthog-logger"
+import { posthogInteractionLogger } from "@/shared/lib/client/posthog-logger"
 import { cn } from "@/shared/lib/utils"
+import { usePostHog } from "@/shared/providers/posthog-provider"
+import { Button } from "@/shared/ui/core/button"
+import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+import { Kbd } from "@/shared/ui/core/kbd"
 import {
-  Button,
-  Kbd,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
+} from "@/shared/ui/core/resizable"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/core/tabs"
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
-import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+} from "@/shared/ui/core/tooltip"
 
 import { buildFileTree, resolveBlockFiles } from "../block-files"
 import { BLOCKS_DATA } from "../blocks-data"
@@ -158,7 +157,7 @@ export function BlockDetail({ block }: BlockDetailProps) {
   const handleSetViewport = useCallback(
     (mode: ViewportMode) => {
       setViewport(mode)
-      posthog.capture("block_viewport_changed", {
+      posthog?.capture("block_viewport_changed", {
         block_category: block.category,
         viewport: mode,
       })

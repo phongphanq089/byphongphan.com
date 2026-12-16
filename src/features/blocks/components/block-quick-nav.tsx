@@ -16,7 +16,8 @@ import {
   DrawerTrigger,
 } from "@/registry/ui/drawer"
 import { cn } from "@/shared/lib/utils"
-import { Button, Kbd } from "@/shared/ui/core"
+import { Button } from "@/shared/ui/core/button"
+import { Kbd } from "@/shared/ui/core/kbd"
 import {
   LineNav,
   type LineNavGroup,

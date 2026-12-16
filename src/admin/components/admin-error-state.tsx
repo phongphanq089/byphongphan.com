@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "motion/react"
 import type { ReactNode } from "react"
 
 import { cn } from "@/shared/lib/utils"
-import { Button } from "@/shared/ui"
+import { Button } from "@/shared/ui/core/button"
 
 export interface AdminErrorStateProps {
   icon?: ReactNode

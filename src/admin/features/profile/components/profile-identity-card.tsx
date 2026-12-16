@@ -2,20 +2,20 @@ import { MapPin, User } from "lucide-react"
 import { Controller, useFormContext } from "react-hook-form"
 
 import { AdminContentCard, AdminImageUploadField } from "@/admin"
+import { Field, FieldError, FieldLabel } from "@/shared/ui/core/field"
+import { Input } from "@/shared/ui/core/input"
 import {
-  Field,
-  FieldError,
-  FieldLabel,
-  Input,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
+} from "@/shared/ui/core/input-group"
+import {
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
 
 import type { AdminProfileInput } from "../profile.validate"
 import type { ProfileAvailabilityStatus } from "../types"

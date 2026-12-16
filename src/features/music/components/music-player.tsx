@@ -17,7 +17,7 @@ import { AnimatePresence, motion } from "motion/react"
 import * as React from "react"
 
 import { cn } from "@/shared/lib/utils"
-import { Button } from "@/shared/ui"
+import { Button } from "@/shared/ui/core/button"
 
 import { useMusicStore } from "../store/music-store"
 import type { MusicTrack } from "../types"

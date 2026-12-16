@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowLeft, ArrowRight, BookOpen, Code2, Copy } from "lucide-react"
 
-import { Button, Skeleton } from "@/shared/ui/core"
+import { Button } from "@/shared/ui/core/button"
+import { Skeleton } from "@/shared/ui/core/skeleton"
 import { DocDetailSkeleton } from "@/widgets/doc-detail-layout"
 
 export interface ComponentDetailSkeletonProps {

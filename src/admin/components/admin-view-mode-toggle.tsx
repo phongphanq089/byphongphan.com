@@ -1,6 +1,6 @@
 import { LayoutGrid, List } from "lucide-react"
 
-import { Button } from "@/shared/ui"
+import { Button } from "@/shared/ui/core/button"
 
 export type AdminViewMode = "table" | "grid"
 

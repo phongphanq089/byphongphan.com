@@ -1,15 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import {
-  SectionAbout,
-  SectionBlocks,
-  SectionBlog,
-  SectionComponents,
-  SectionHooks,
-  SectionLocation,
-  SectionResources,
-  SectionTechStack,
-} from "@/features/home"
+import { SectionAbout } from "@/features/home/section-about"
+import { SectionBlocks } from "@/features/home/section-blocks"
+import { SectionBlog } from "@/features/home/section-blog"
+import { SectionComponents } from "@/features/home/section-components"
+import { SectionHooks } from "@/features/home/section-hooks"
+import { SectionLocation } from "@/features/home/section-location"
+import { SectionResources } from "@/features/home/section-resources"
+import { SectionTechStack } from "@/features/home/section-tech-stack"
 import { createSeoMeta } from "@/shared/config"
 
 export const Route = createFileRoute("/_site/")({

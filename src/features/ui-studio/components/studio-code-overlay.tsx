@@ -24,11 +24,12 @@ import {
   DrawerTitle,
 } from "@/registry/ui/drawer"
 import { cn } from "@/shared/lib/utils"
-import { ScrollArea } from "@/shared/ui"
+import { usePostHog } from "@/shared/providers/posthog-provider"
+import { ScrollArea } from "@/shared/ui/core/scroll-area"
 import { Tree, TreeItem, TreeItemLabel } from "@/shared/ui/core/tree"
 
 import {
-  getStudioResolvedFiles,
+  loadStudioResolvedFiles,
   type StudioResolvedFile,
 } from "../model/studio-mdx.adapter"
 import type { StudioItem } from "../model/types"
@@ -208,13 +209,26 @@ export function StudioCodeDrawer({
   open,
   onOpenChange,
 }: StudioCodeDrawerProps) {
+  const posthog = usePostHog()
   const activeVariantId = useStudioStore((state) => state.activeVariantId)
   const setActiveVariantId = useStudioStore((state) => state.setActiveVariantId)
 
-  const resolvedFiles = React.useMemo(
-    () => getStudioResolvedFiles(item),
-    [item]
-  )
+  const [resolvedFiles, setResolvedFiles] = React.useState<
+    StudioResolvedFile[]
+  >([])
+
+  React.useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    void loadStudioResolvedFiles(item).then((files) => {
+      if (!cancelled) {
+        setResolvedFiles(files)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [item, open])
 
   const [activeFilePath, setActiveFilePath] = React.useState<string | null>(
     null
@@ -314,6 +328,13 @@ export function StudioCodeDrawer({
                       aria-label="Copy code"
                       title="Copy code"
                       className="size-7 shrink-0 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                      onCopySuccess={() => {
+                        posthog?.capture("code_copy", {
+                          item_slug: item.slug,
+                          file_name: currentFile.name,
+                          source: "studio_code_drawer",
+                        })
+                      }}
                     />
                     <DrawerClose
                       render={

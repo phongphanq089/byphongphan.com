@@ -2,7 +2,8 @@ import { format } from "date-fns"
 import { FileText } from "lucide-react"
 
 import { AdminSlugCopyButton } from "@/admin"
-import { Badge, Checkbox } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
+import { Checkbox } from "@/shared/ui/core/checkbox"
 
 import { TaxonomyActionsMenu } from "./components/taxonomy-actions-menu"
 import { categoryColumnHelper, tagColumnHelper } from "./table-config"

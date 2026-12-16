@@ -2,7 +2,7 @@ import React from "react"
 
 import { cn } from "@/shared/lib/utils"
 
-import type { IconProps } from "./index"
+import type { IconProps } from "./types"
 
 export const ChatGptIcon = ({ size = 16, className, ...props }: IconProps) => (
   <svg

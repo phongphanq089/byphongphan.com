@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm"
 
 import { db } from "../src/db"
 import { user } from "../src/db/schema"
-import { auth } from "../src/shared/lib/auth"
+import { auth } from "../src/server/lib/auth"
 
 async function main() {
   const email = process.env.ADMIN_EMAIL?.trim()

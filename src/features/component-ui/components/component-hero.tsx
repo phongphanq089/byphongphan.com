@@ -1,4 +1,4 @@
-import { PageHero } from "@/shared/ui/system"
+import { PageHero } from "@/shared/ui/system/page-hero"
 
 import type { ComponentCategoryIdWithAll } from "../types"
 

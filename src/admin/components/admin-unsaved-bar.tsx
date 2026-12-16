@@ -1,7 +1,7 @@
 import { Loader2, RotateCcw, Save } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 
-import { Button } from "@/shared/ui"
+import { Button } from "@/shared/ui/core/button"
 
 export interface AdminUnsavedBarProps {
   visible: boolean

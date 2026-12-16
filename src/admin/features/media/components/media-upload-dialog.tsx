@@ -1,25 +1,29 @@
 import { FolderPlus } from "lucide-react"
 import { useState } from "react"
 
+import { FileUpload } from "@/shared/ui/animation/file-upload"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  FileUpload,
+} from "@/shared/ui/core/dialog"
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Label,
+} from "@/shared/ui/core/input-group"
+import { Label } from "@/shared/ui/core/label"
+import {
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
 
 import type { AdminMediaAsset, AdminMediaFolder, MediaFolder } from "../types"
 import {

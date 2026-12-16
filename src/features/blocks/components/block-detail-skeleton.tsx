@@ -10,16 +10,14 @@ import {
 } from "lucide-react"
 
 import { GridContainer } from "@/app/layouts"
+import { Button } from "@/shared/ui/core/button"
+import { Skeleton } from "@/shared/ui/core/skeleton"
+import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/core/tabs"
 import {
-  Button,
-  Skeleton,
-  Tabs,
-  TabsList,
-  TabsTrigger,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
+} from "@/shared/ui/core/tooltip"
 
 export interface BlockDetailSkeletonProps {
   title?: string

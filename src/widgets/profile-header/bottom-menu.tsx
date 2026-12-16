@@ -37,11 +37,13 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Kbd,
+} from "@/shared/ui/core/dropdown-menu"
+import { Kbd } from "@/shared/ui/core/kbd"
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
+} from "@/shared/ui/core/tooltip"
 import { ThemeContrastIcon } from "@/shared/ui/system/mode-toggle"
 import { openCommandMenu } from "@/widgets/command-menu"
 

@@ -1,4 +1,4 @@
-import { Skeleton } from "@/shared/ui"
+import { Skeleton } from "@/shared/ui/core/skeleton"
 
 export function PostEditorLoadingSkeleton() {
   return (

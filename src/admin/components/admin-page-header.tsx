@@ -9,7 +9,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/shared/ui"
+} from "@/shared/ui/core/breadcrumb"
 
 export interface BreadcrumbItemType {
   label: string

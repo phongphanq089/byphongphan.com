@@ -4,7 +4,8 @@ import React from "react"
 
 import { GridContainer } from "@/app/layouts"
 import { cn } from "@/shared/lib/utils"
-import { Badge, Button } from "@/shared/ui/core"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
 import {
   UnboxingBucket,
   type UnboxingChipItem,

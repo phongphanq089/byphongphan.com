@@ -13,12 +13,12 @@ import {
   CarouselItem,
 } from "@/registry/ui/carousel"
 import type { BlockCategoryId } from "@/shared/config"
-import { playClickSound, playHoverSound } from "@/shared/lib/sound"
+import { playClickSound, playHoverSound } from "@/shared/lib/client/sound/sound"
 import { cn } from "@/shared/lib/utils"
 import TextBurnNeon from "@/shared/ui/animation/text-burn-neon"
 import UnderlineToBackground from "@/shared/ui/animation/underline-to-background"
-import { SpotlightCard } from "@/shared/ui/core"
-import { SchematicWrapper } from "@/shared/ui/system"
+import { SpotlightCard } from "@/shared/ui/core/spotlight-card"
+import { SchematicWrapper } from "@/shared/ui/system/schematic-wrapper"
 
 type BlockSlideCategory = BlockCategoryId
 

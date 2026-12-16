@@ -15,16 +15,16 @@ import { DocActionsDropdown } from "@/features/ui-studio/components/doc-actions-
 import { HOOK_DEMOS } from "@/registry/demos"
 import { siteConfig } from "@/shared/config"
 import { useKeyboardShortcuts } from "@/shared/hooks/use-keyboard-shortcuts"
-import { extractTocFromMarkdown } from "@/shared/lib"
+import { extractTocFromMarkdown } from "@/shared/lib/toc"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
+import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+import { Kbd } from "@/shared/ui/core/kbd"
 import {
-  Badge,
-  Button,
-  Kbd,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
-import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+} from "@/shared/ui/core/tooltip"
 import { mdxComponents } from "@/shared/ui/system/mdx-components"
 import { DocDetailLayout } from "@/widgets/doc-detail-layout"
 

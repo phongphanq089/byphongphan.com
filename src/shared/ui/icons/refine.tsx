@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/utils"
 
-import type { IconProps } from "./index"
+import type { IconProps } from "./types"
 
 export const Refine = ({ size = 24, className, ...props }: IconProps) => (
   <svg

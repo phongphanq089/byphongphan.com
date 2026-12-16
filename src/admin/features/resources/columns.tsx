@@ -9,17 +9,17 @@ import {
 } from "lucide-react"
 
 import { AdminMediaThumbnail, AdminSlugCopyButton } from "@/admin"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
+import { Checkbox } from "@/shared/ui/core/checkbox"
 import {
-  Badge,
-  Button,
-  Checkbox,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Switch,
-} from "@/shared/ui"
+} from "@/shared/ui/core/dropdown-menu"
+import { Switch } from "@/shared/ui/core/switch"
 
 import { ResourceActionsMenu } from "./components/resource-actions-menu"
 import { ResourcePricingBadge } from "./components/resource-pricing-badge"

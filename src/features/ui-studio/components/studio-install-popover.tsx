@@ -5,8 +5,12 @@ import { useState } from "react"
 
 import { Popover, PopoverPopup, PopoverTrigger } from "@/registry/ui/popover"
 import { cn } from "@/shared/lib/utils"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui"
 import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/core/tooltip"
 
 import type { StudioItem } from "../model/types"
 import { DockActionPill } from "./studio-dock-pill"
