@@ -24,6 +24,7 @@ import {
   DrawerTitle,
 } from "@/registry/ui/drawer"
 import { cn } from "@/shared/lib/utils"
+import { usePostHog } from "@/shared/providers/posthog-provider"
 import { ScrollArea } from "@/shared/ui/core/scroll-area"
 import { Tree, TreeItem, TreeItemLabel } from "@/shared/ui/core/tree"
 
@@ -208,6 +209,7 @@ export function StudioCodeDrawer({
   open,
   onOpenChange,
 }: StudioCodeDrawerProps) {
+  const posthog = usePostHog()
   const activeVariantId = useStudioStore((state) => state.activeVariantId)
   const setActiveVariantId = useStudioStore((state) => state.setActiveVariantId)
 
@@ -314,6 +316,13 @@ export function StudioCodeDrawer({
                       aria-label="Copy code"
                       title="Copy code"
                       className="size-7 shrink-0 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                      onCopySuccess={() => {
+                        posthog?.capture("code_copy", {
+                          item_slug: item.slug,
+                          file_name: currentFile.name,
+                          source: "studio_code_drawer",
+                        })
+                      }}
                     />
                     <DrawerClose
                       render={

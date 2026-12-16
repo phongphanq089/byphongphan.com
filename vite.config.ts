@@ -119,7 +119,7 @@ const config = defineConfig({
     },
   },
   ssr: {
-    noExternal: ["gsap", "@gsap/react", "use-sound", "posthog-js"],
+    noExternal: ["gsap", "@gsap/react", "use-sound"],
   },
   optimizeDeps: {
     include: [

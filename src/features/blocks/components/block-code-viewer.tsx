@@ -4,13 +4,13 @@ import { useMemo } from "react"
 import {
   CodeBlock,
   CodeBlockContent,
-  CodeBlockCopyButton,
   CodeBlockHeader,
   CodeBlockLanguage,
   CodeBlockTitle,
   CodeBlockWrapToggle,
 } from "@/registry/ui/code-block"
 import { cn } from "@/shared/lib/utils"
+import { CodeBlockCopyButton } from "@/shared/ui/core/code-block"
 import { ScrollArea } from "@/shared/ui/core/scroll-area"
 
 import type { ResolvedBlockFile } from "../types"

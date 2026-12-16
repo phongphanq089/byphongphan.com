@@ -153,8 +153,8 @@ export const getDashboardOverviewFn = createServerFn({ method: "GET" })
             uniqIf(distinct_id, timestamp >= now() - INTERVAL ${days * 2} DAY AND timestamp < now() - INTERVAL ${days} DAY) AS prev_visitors,
             countIf(event = '$pageview' AND timestamp >= now() - INTERVAL ${days} DAY) AS curr_pageviews,
             countIf(event = '$pageview' AND timestamp >= now() - INTERVAL ${days * 2} DAY AND timestamp < now() - INTERVAL ${days} DAY) AS prev_pageviews,
-            countIf(event IN ('registry_install', 'registry_copy', 'code_copy') AND timestamp >= now() - INTERVAL ${days} DAY) AS curr_registry,
-            countIf(event IN ('registry_install', 'registry_copy', 'code_copy') AND timestamp >= now() - INTERVAL ${days * 2} DAY AND timestamp < now() - INTERVAL ${days} DAY) AS prev_registry
+            countIf(event IN ('registry_install', 'registry_copy', 'code_copy', 'component_name_copied', 'hook_name_copied') AND timestamp >= now() - INTERVAL ${days} DAY) AS curr_registry,
+            countIf(event IN ('registry_install', 'registry_copy', 'code_copy', 'component_name_copied', 'hook_name_copied') AND timestamp >= now() - INTERVAL ${days * 2} DAY AND timestamp < now() - INTERVAL ${days} DAY) AS prev_registry
           FROM events
           WHERE timestamp >= now() - INTERVAL ${days * 2} DAY
           `
@@ -189,7 +189,7 @@ export const getDashboardOverviewFn = createServerFn({ method: "GET" })
             uniq(distinct_id) AS visitors,
             countIf(event = '$pageview') AS pageviews,
             countIf(event = '$pageview' AND properties.$pathname LIKE '/blog/%') AS blog_reads,
-            countIf(event IN ('registry_install', 'registry_copy', 'code_copy')) AS registry_copies
+            countIf(event IN ('registry_install', 'registry_copy', 'code_copy', 'component_name_copied', 'hook_name_copied')) AS registry_copies
           FROM events
           WHERE timestamp >= now() - INTERVAL ${days} DAY
           GROUP BY day

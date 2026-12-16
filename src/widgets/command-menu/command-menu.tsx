@@ -1,9 +1,9 @@
 import { useNavigate } from "@tanstack/react-router"
-import { usePostHog } from "posthog-js/react"
 import React, { useCallback, useEffect } from "react"
 
 import { useIsMobile } from "@/shared/hooks/use-media-query"
 import { posthogInteractionLogger } from "@/shared/lib/client/posthog-logger"
+import { usePostHog } from "@/shared/providers/posthog-provider"
 import { useTheme } from "@/shared/providers/theme-provider"
 import { Card, CardFrame, CardFrameFooter } from "@/shared/ui/core/card"
 import {
@@ -40,7 +40,7 @@ export function CommandMenu() {
           ? "external"
           : "navigation"
 
-      posthog.capture("command_menu_item_selected", {
+      posthog?.capture("command_menu_item_selected", {
         command_group: item.group,
         command_type: commandType,
       })

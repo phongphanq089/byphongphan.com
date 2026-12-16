@@ -1,6 +1,6 @@
-import { createServerFn } from "@tanstack/react-start"
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 
-async function resolveAdminSession() {
+const resolveAdminSession = createServerOnlyFn(async () => {
   const [{ getRequestHeaders }, { auth }] = await Promise.all([
     import("@tanstack/react-start/server"),
     import("@/server/lib/auth"),
@@ -13,7 +13,7 @@ async function resolveAdminSession() {
   }
 
   return session
-}
+})
 
 export const getAdminSessionFn = createServerFn({ method: "GET" }).handler(
   async () => {
@@ -25,11 +25,11 @@ export const getAdminSessionFn = createServerFn({ method: "GET" }).handler(
  * Server-side guard for admin mutations and protected queries.
  * Throws if the caller is unauthenticated or lacks the `admin` role.
  */
-export async function requireAdminSessionFn() {
+export const requireAdminSessionFn = createServerOnlyFn(async () => {
   const session = await resolveAdminSession()
   if (!session) {
     throw new Error("Unauthorized: Admin access required.")
   }
 
   return session
-}
+})

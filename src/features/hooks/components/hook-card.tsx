@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router"
 import { Check, Copy } from "lucide-react"
-import { usePostHog } from "posthog-js/react"
 import {
   type CSSProperties,
   type MouseEvent,
@@ -10,6 +9,7 @@ import {
 
 import { RenderHookSchematic } from "@/registry/schematics"
 import { cn } from "@/shared/lib/utils"
+import { usePostHog } from "@/shared/providers/posthog-provider"
 import { Badge } from "@/shared/ui/core/badge"
 import {
   Tooltip,
@@ -88,7 +88,7 @@ export function HookCard({ hook }: HookCardProps) {
     e.preventDefault()
     if (navigator.clipboard) {
       navigator.clipboard.writeText(hook.name)
-      posthog.capture("hook_name_copied", {
+      posthog?.capture("hook_name_copied", {
         hook_category: hook.category,
         hook_slug: hook.slug,
       })
