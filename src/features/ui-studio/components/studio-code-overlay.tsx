@@ -29,7 +29,7 @@ import { ScrollArea } from "@/shared/ui/core/scroll-area"
 import { Tree, TreeItem, TreeItemLabel } from "@/shared/ui/core/tree"
 
 import {
-  getStudioResolvedFiles,
+  loadStudioResolvedFiles,
   type StudioResolvedFile,
 } from "../model/studio-mdx.adapter"
 import type { StudioItem } from "../model/types"
@@ -213,10 +213,22 @@ export function StudioCodeDrawer({
   const activeVariantId = useStudioStore((state) => state.activeVariantId)
   const setActiveVariantId = useStudioStore((state) => state.setActiveVariantId)
 
-  const resolvedFiles = React.useMemo(
-    () => getStudioResolvedFiles(item),
-    [item]
-  )
+  const [resolvedFiles, setResolvedFiles] = React.useState<
+    StudioResolvedFile[]
+  >([])
+
+  React.useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    void loadStudioResolvedFiles(item).then((files) => {
+      if (!cancelled) {
+        setResolvedFiles(files)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [item, open])
 
   const [activeFilePath, setActiveFilePath] = React.useState<string | null>(
     null

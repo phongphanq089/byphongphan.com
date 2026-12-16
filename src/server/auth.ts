@@ -15,6 +15,13 @@ const resolveAdminSession = createServerOnlyFn(async () => {
   return session
 })
 
+export const handleAuthRequest = createServerOnlyFn(
+  async (request: Request) => {
+    const { auth } = await import("@/server/lib/auth")
+    return auth.handler(request)
+  }
+)
+
 export const getAdminSessionFn = createServerFn({ method: "GET" }).handler(
   async () => {
     return resolveAdminSession()

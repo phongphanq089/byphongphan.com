@@ -4,7 +4,6 @@ import AboutGithubcontributions from "./components/about-github-contributions"
 import { AboutHeroBanner } from "./components/about-hero-banner"
 import { AboutHeroSocials } from "./components/about-hero-socials"
 import { AboutHeroStory } from "./components/about-hero-story"
-import { AboutStickerStack } from "./components/about-sticker-stack"
 import { PPPixelBadge } from "./components/pp-pixel-badge"
 
 export interface SectionAboutV2Props {
@@ -21,7 +20,6 @@ export interface SectionAboutV2Props {
  *   - Name & Role identity headline with live availability status
  *   - Editorial craft philosophy statement with interactive avatar popover
  *   - Tactile audio-enhanced social links and quick action CTAs
- *   - Interactive horizontal sticker deck (stick-it-up)
  *   - GitHub contribution graph
  */
 export function SectionAbout({ className }: SectionAboutV2Props) {
@@ -41,10 +39,7 @@ export function SectionAbout({ className }: SectionAboutV2Props) {
       {/* 4. Social Links & Quick Actions */}
       <AboutHeroSocials />
 
-      {/* 5. Horizontal Sticker Deck */}
-      <AboutStickerStack />
-
-      {/* 6. GitHub Contributions */}
+      {/* 5. GitHub Contributions */}
       <AboutGithubcontributions />
     </DraftingSectionRow>
   )

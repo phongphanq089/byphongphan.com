@@ -32,7 +32,7 @@ import {
 import { GitHub } from "@/shared/ui/icons/github"
 
 import type { StudioItem } from "../model/types"
-import { getStudioSourceFiles } from "../model/unified-registry.adapter"
+import { getStudioSourcePaths } from "../model/unified-registry.adapter"
 
 export interface DocItemInfo {
   slug: string
@@ -71,8 +71,8 @@ export function DocActionsDropdown({
   const primarySourcePath = useMemo(() => {
     if (item.sourcePath) return item.sourcePath
     try {
-      const sources = getStudioSourceFiles(item as StudioItem)
-      return sources[0]?.path
+      const paths = getStudioSourcePaths(item as StudioItem)
+      return paths[0]
     } catch {
       return undefined
     }

@@ -29,8 +29,9 @@ import {
 } from "@/shared/ui/system/toc-minimap"
 
 import {
-  getStudioMdxData,
+  loadStudioMdxData,
   studioMdxComponents,
+  type StudioMdxData,
 } from "../model/studio-mdx.adapter"
 import type { StudioItem } from "../model/types"
 import {
@@ -78,7 +79,24 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
     return () => observer.disconnect()
   }, [item.slug])
 
-  const mdxData = useMemo(() => getStudioMdxData(item.slug), [item.slug])
+  const [mdxState, setMdxState] = useState<{
+    slug: string
+    data: StudioMdxData | null
+  }>({ slug: item.slug, data: null })
+
+  useEffect(() => {
+    let cancelled = false
+    void loadStudioMdxData(item.slug).then((data) => {
+      if (!cancelled) {
+        setMdxState({ slug: item.slug, data })
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [item.slug])
+
+  const mdxData = mdxState.slug === item.slug ? mdxState.data : null
   const { prev, next } = useMemo(() => getStudioAdjacentItems(item), [item])
 
   const headings = useDomToc(contentRef, item.slug)

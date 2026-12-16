@@ -5,7 +5,6 @@
 @import "@fontsource-variable/mulish";
 @import "@fontsource-variable/caveat";
 @plugin "tailwindcss-animate";
-@import "./maplibregl.css";
 @import "./scroll-fade-effect.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

@@ -1,3 +1,5 @@
+import "@/styles/maplibregl.css"
+
 import { Compass, Crosshair, Globe2, MapPin } from "lucide-react"
 import { useEffect, useState } from "react"
 

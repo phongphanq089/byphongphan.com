@@ -4,12 +4,12 @@ export const Route = createFileRoute("/api/auth/$")({
   server: {
     handlers: {
       GET: async ({ request }: { request: Request }) => {
-        const { auth } = await import("@/server/lib/auth")
-        return auth.handler(request)
+        const { handleAuthRequest } = await import("@/server/auth")
+        return handleAuthRequest(request)
       },
       POST: async ({ request }: { request: Request }) => {
-        const { auth } = await import("@/server/lib/auth")
-        return auth.handler(request)
+        const { handleAuthRequest } = await import("@/server/auth")
+        return handleAuthRequest(request)
       },
     },
   },
