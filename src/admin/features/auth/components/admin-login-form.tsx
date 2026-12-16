@@ -6,8 +6,8 @@ import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { AdminTransitionOverlay } from "@/admin/components"
 import { getAdminSessionFn } from "@/server/auth"
-import { authClient } from "@/shared/lib/auth-client"
-import { macToast } from "@/shared/ui"
+import { authClient } from "@/shared/lib/client/auth-client"
+import { macToast } from "@/shared/ui/animation/macos-toast"
 
 import {
   forgotPasswordSchema,

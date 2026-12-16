@@ -7,27 +7,31 @@ import {
   slugifyTitle,
   toLocalDateTimeInput,
 } from "@/admin/features/posts/components/editor/post-editor.utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
+} from "@/shared/ui/core/dialog"
+import { Input } from "@/shared/ui/core/input"
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Label,
+} from "@/shared/ui/core/input-group"
+import { Label } from "@/shared/ui/core/label"
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Switch,
-  Textarea,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
+import { Switch } from "@/shared/ui/core/switch"
+import { Textarea } from "@/shared/ui/core/textarea"
 
 import type {
   AdminResource,

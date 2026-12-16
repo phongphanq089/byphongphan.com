@@ -2,7 +2,11 @@ import { motion } from "motion/react"
 import { useEffect, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/core"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/core/tooltip"
 
 import { useMusicStore } from "../store/music-store"
 

@@ -2,7 +2,11 @@ import { Check, Copy } from "lucide-react"
 import { useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/core/tooltip"
 
 interface AdminSlugCopyButtonProps {
   slug: string

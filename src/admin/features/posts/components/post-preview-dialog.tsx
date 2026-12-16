@@ -13,16 +13,16 @@ import {
 import { useState } from "react"
 
 import { AdminMediaThumbnail } from "@/admin"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Badge,
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/ui"
+} from "@/shared/ui/core/dialog"
 
 import type { AdminPost, PostStatus } from "../types"
 import { PostStatusBadge } from "./post-status-badge"

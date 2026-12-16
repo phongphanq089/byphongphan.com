@@ -10,7 +10,7 @@ import React, { useMemo, useState } from "react"
 
 import { siteConfig } from "@/shared/config"
 import { cn } from "@/shared/lib/utils"
-import { Button } from "@/shared/ui/core"
+import { Button } from "@/shared/ui/core/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,11 +24,11 @@ import {
   ChatGptIcon,
   ClaudeIcon,
   CursorIcon,
-  GitHub,
   GrokIcon,
   MarkdownIcon,
   V0Icon,
-} from "@/shared/ui/icons"
+} from "@/shared/ui/icons/ai-icons"
+import { GitHub } from "@/shared/ui/icons/github"
 
 import type { StudioItem } from "../model/types"
 import { getStudioSourceFiles } from "../model/unified-registry.adapter"

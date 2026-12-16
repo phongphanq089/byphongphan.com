@@ -14,15 +14,11 @@ import {
 import { Controller, useFormContext, useWatch } from "react-hook-form"
 
 import { AdminContentCard } from "@/admin"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
-  Button,
-  Separator,
-  Switch,
-} from "@/shared/ui"
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/core/avatar"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
+import { Separator } from "@/shared/ui/core/separator"
+import { Switch } from "@/shared/ui/core/switch"
 
 import type { AdminProfileInput } from "../profile.validate"
 import type { ProfileAvailabilityStatus } from "../types"

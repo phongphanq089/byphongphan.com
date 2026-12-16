@@ -16,9 +16,13 @@ import {
   useRef,
 } from "react"
 
-import { getAudioContext, isSoundMuted } from "@/shared/lib/sound"
+import { getAudioContext, isSoundMuted } from "@/shared/lib/client/sound/sound"
 import { cn } from "@/shared/lib/utils"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/core/tooltip"
 
 /**
  * Calligraphic multi-stroke SVG paths spelling "Phong Phan" + drafting flourish

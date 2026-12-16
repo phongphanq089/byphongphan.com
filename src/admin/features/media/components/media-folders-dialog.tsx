@@ -1,22 +1,24 @@
 import { Check, Folder, FolderPlus, Pencil, Trash2, X } from "lucide-react"
 import { useState } from "react"
 
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Badge,
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
+} from "@/shared/ui/core/dialog"
+import { Input } from "@/shared/ui/core/input"
+import {
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
 
 import type { AdminMediaFolder, MediaFolder } from "../types"
 

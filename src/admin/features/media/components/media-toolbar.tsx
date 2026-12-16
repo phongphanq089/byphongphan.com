@@ -11,7 +11,10 @@ import {
 import { useState } from "react"
 
 import { AdminViewModeToggle } from "@/admin"
-import { Badge, Button, Checkbox, Input } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
+import { Checkbox } from "@/shared/ui/core/checkbox"
+import { Input } from "@/shared/ui/core/input"
 
 import type {
   AdminMediaFolder,

@@ -1,6 +1,6 @@
 import { Archive, CheckCircle2, FileEdit } from "lucide-react"
 
-import { Badge, BadgeDot } from "@/shared/ui"
+import { Badge, BadgeDot } from "@/shared/ui/core/badge"
 
 import type { PostStatus } from "../types"
 

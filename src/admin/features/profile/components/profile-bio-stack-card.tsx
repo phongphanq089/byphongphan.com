@@ -7,15 +7,11 @@ import {
 } from "react-hook-form"
 
 import { AdminContentCard } from "@/admin"
-import {
-  Button,
-  Field,
-  FieldError,
-  FieldLabel,
-  Input,
-  Separator,
-  Textarea,
-} from "@/shared/ui"
+import { Button } from "@/shared/ui/core/button"
+import { Field, FieldError, FieldLabel } from "@/shared/ui/core/field"
+import { Input } from "@/shared/ui/core/input"
+import { Separator } from "@/shared/ui/core/separator"
+import { Textarea } from "@/shared/ui/core/textarea"
 
 import type { AdminProfileInput } from "../profile.validate"
 

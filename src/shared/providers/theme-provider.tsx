@@ -6,7 +6,7 @@ import {
   type SweepFrom,
   sweepFrom,
   sweepPage,
-} from "@/shared/lib/liquid-glass-sweep/glass-sweep"
+} from "@/shared/lib/client/liquid-glass-sweep/glass-sweep"
 
 export type Theme = "dark" | "light" | "system"
 export type ResolvedTheme = "dark" | "light"

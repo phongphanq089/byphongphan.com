@@ -5,17 +5,16 @@ import { useFormContext, useWatch } from "react-hook-form"
 
 import { AdminContentCard } from "@/admin"
 import { getEmailConfigStatusFn, sendAdminTestEmailFn } from "@/server/email"
-import { authClient } from "@/shared/lib/auth-client"
+import { authClient } from "@/shared/lib/client/auth-client"
+import { macToast } from "@/shared/ui/animation/macos-toast"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
+import { Field, FieldLabel } from "@/shared/ui/core/field"
 import {
-  Badge,
-  Button,
-  Field,
-  FieldLabel,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  macToast,
-} from "@/shared/ui"
+} from "@/shared/ui/core/input-group"
 
 import type { AdminProfileInput } from "../profile.validate"
 

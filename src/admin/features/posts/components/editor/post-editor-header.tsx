@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router"
 import { ArrowLeft, Check, Eye, Save, Send } from "lucide-react"
 
 import { AdminPageHeader } from "@/admin"
-import { Badge, Button } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
 
 import type { PostStatus } from "../../types"
 import { PostStatusBadge } from "../post-status-badge"

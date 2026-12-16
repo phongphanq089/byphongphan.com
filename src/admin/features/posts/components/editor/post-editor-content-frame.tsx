@@ -8,16 +8,16 @@ import {
   uploadToImageKit,
 } from "@/admin/features/media/upload-imagekit"
 import { useCreateMediaAssetsMutation } from "@/admin/features/media/use-media-library"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Skeleton,
-} from "@/shared/ui"
+} from "@/shared/ui/core/dialog"
+import { Skeleton } from "@/shared/ui/core/skeleton"
 
 const LazyEditor = lazy(() =>
   import("@/admin/editor").then((mod) => ({ default: mod.Editor }))

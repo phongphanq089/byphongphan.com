@@ -1,15 +1,15 @@
 import { Layers } from "lucide-react"
 
 import { AdminContentCard } from "@/admin"
+import { Input } from "@/shared/ui/core/input"
+import { Label } from "@/shared/ui/core/label"
 import {
-  Input,
-  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
 
 import type { AdminPostGroup } from "../../types"
 

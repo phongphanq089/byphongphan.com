@@ -16,18 +16,18 @@ import {
 import { useEffect, useState } from "react"
 
 import { AdminTransitionOverlay, useAdminConfirm } from "@/admin/components"
-import { authClient } from "@/shared/lib/auth-client"
+import { authClient } from "@/shared/lib/client/auth-client"
+import { Avatar, AvatarFallback } from "@/shared/ui/core/avatar"
+import { Badge } from "@/shared/ui/core/badge"
 import {
-  Avatar,
-  AvatarFallback,
-  Badge,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  PPPixelMark,
+} from "@/shared/ui/core/dropdown-menu"
+import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -40,7 +40,8 @@ import {
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
-} from "@/shared/ui"
+} from "@/shared/ui/core/sidebar"
+import { PPPixelMark } from "@/shared/ui/icons/pp-pixel-mark"
 
 interface NavItem {
   title: string

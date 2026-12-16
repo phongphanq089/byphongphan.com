@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router"
 import { Activity, Database, FileText, Images, KeyRound } from "lucide-react"
 
 import { AdminContentCard } from "@/admin"
-import { Badge, Button } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
 
 interface DashboardPostHogCardProps {
   configured?: boolean

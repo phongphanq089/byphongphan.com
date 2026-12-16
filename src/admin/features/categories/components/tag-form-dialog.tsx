@@ -2,20 +2,22 @@ import { Lock, RefreshCw, Save, Unlock } from "lucide-react"
 import { useState } from "react"
 
 import { slugifyTitle } from "@/admin/features/posts/components/editor/post-editor.utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+} from "@/shared/ui/core/dialog"
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Label,
-  Textarea,
-} from "@/shared/ui"
+} from "@/shared/ui/core/input-group"
+import { Label } from "@/shared/ui/core/label"
+import { Textarea } from "@/shared/ui/core/textarea"
 
 import type { AdminTagWithCount, TagFormValues } from "../types"
 

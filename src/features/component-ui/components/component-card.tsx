@@ -3,17 +3,17 @@ import { ArrowUpRight, Check, Copy } from "lucide-react"
 import { usePostHog } from "posthog-js/react"
 import { useState } from "react"
 
-import { posthogInteractionLogger } from "@/shared/lib/posthog-logger"
+import { posthogInteractionLogger } from "@/shared/lib/client/posthog-logger"
 import { cn } from "@/shared/lib/utils"
+import { Badge } from "@/shared/ui/core/badge"
+import { BorderGlow } from "@/shared/ui/core/border-glow"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Badge,
-  BorderGlow,
-  Button,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
-import { SchematicWrapper } from "@/shared/ui/system"
+} from "@/shared/ui/core/tooltip"
+import { SchematicWrapper } from "@/shared/ui/system/schematic-wrapper"
 
 import type { ComponentItem } from "../types"
 import { RenderSchematic } from "./schematics"

@@ -24,7 +24,7 @@ import {
   DrawerTitle,
 } from "@/registry/ui/drawer"
 import { cn } from "@/shared/lib/utils"
-import { ScrollArea } from "@/shared/ui"
+import { ScrollArea } from "@/shared/ui/core/scroll-area"
 import { Tree, TreeItem, TreeItemLabel } from "@/shared/ui/core/tree"
 
 import {

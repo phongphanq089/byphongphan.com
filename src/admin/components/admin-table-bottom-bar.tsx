@@ -15,18 +15,20 @@ import {
 import type { ReactNode } from "react"
 
 import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Separator,
+} from "@/shared/ui/core/select"
+import { Separator } from "@/shared/ui/core/separator"
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui"
+} from "@/shared/ui/core/tooltip"
 
 export interface AdminTableBottomBarProps<
   TFeatures extends TableFeatures,

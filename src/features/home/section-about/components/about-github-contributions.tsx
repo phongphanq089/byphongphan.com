@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 
 import { siteConfig } from "@/shared/config"
-import { getCachedContributions } from "@/shared/lib"
+import { getCachedContributions } from "@/shared/lib/github/get-cached-contributions"
 import {
   GitHubContributions,
   GitHubContributionsFallback,

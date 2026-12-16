@@ -1,5 +1,6 @@
 import { AdminImageUploadField } from "@/admin"
-import { Input, Label } from "@/shared/ui"
+import { Input } from "@/shared/ui/core/input"
+import { Label } from "@/shared/ui/core/label"
 
 interface PostEditorCoverSectionProps {
   title: string

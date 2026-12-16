@@ -12,7 +12,7 @@ import {
 } from "@/registry/ui/code-block"
 import { VARIANTS_MAP } from "@/registry/variants"
 import { cn } from "@/shared/lib/utils"
-import { Skeleton } from "@/shared/ui/core"
+import { Skeleton } from "@/shared/ui/core/skeleton"
 import {
   Tabs,
   TabsContent as TabsContentPrimitive,

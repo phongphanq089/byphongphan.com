@@ -5,7 +5,7 @@ import { useState } from "react"
 
 import { siteConfig } from "@/shared/config"
 import { cn } from "@/shared/lib/utils"
-import { Button } from "@/shared/ui/core"
+import { Button } from "@/shared/ui/core/button"
 import {
   DropdownMenu,
   DropdownMenuContent,

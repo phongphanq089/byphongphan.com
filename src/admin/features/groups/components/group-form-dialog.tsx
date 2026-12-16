@@ -3,22 +3,24 @@ import { useState } from "react"
 
 import { AdminImageUploadField } from "@/admin"
 import { slugifyTitle } from "@/admin/features/posts/components/editor/post-editor.utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
+} from "@/shared/ui/core/dialog"
+import { Input } from "@/shared/ui/core/input"
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Label,
-  Switch,
-  Textarea,
-} from "@/shared/ui"
+} from "@/shared/ui/core/input-group"
+import { Label } from "@/shared/ui/core/label"
+import { Switch } from "@/shared/ui/core/switch"
+import { Textarea } from "@/shared/ui/core/textarea"
 
 import type { AdminGroupWithPosts, GroupFormValues } from "../types"
 

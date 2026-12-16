@@ -2,7 +2,8 @@ import { Compass, Crosshair, Globe2, MapPin } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
-import { Badge, Button } from "@/shared/ui/core"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
 import {
   Map,
   MapControls,

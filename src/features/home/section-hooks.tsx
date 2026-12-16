@@ -4,7 +4,7 @@ import React from "react"
 
 import { DraftingSectionRow } from "@/app/layouts/drafting-section-row"
 import { HOOKS_DATA } from "@/features/hooks"
-import { playClickSound, playHoverSound } from "@/shared/lib/sound"
+import { playClickSound, playHoverSound } from "@/shared/lib/client/sound/sound"
 import UnderlineToBackground from "@/shared/ui/animation/underline-to-background"
 
 export interface SectionHooksProps {

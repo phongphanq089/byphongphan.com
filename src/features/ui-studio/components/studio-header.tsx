@@ -8,14 +8,14 @@ import { play } from "cuelume"
 import { motion } from "motion/react"
 
 import { cn } from "@/shared/lib/utils"
+import { SidebarToggle } from "@/shared/ui/animation/sidebar-toggle"
+import { Kbd } from "@/shared/ui/core/kbd"
 import {
-  Kbd,
-  ModeToggle,
-  SidebarToggle,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui"
+} from "@/shared/ui/core/tooltip"
+import { ModeToggle } from "@/shared/ui/system/mode-toggle"
 import { openCommandMenu } from "@/widgets/command-menu/use-command-menu"
 import { GitHubStarButton } from "@/widgets/profile-header"
 

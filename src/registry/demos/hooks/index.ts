@@ -1,6 +1,6 @@
 import type { ComponentType } from "react"
 
-import { lazyWithRetry } from "@/shared/lib/lazy-with-retry"
+import { lazyWithRetry } from "@/shared/lib/client/lazy-with-retry"
 
 export const UseClickOutsideDemo = lazyWithRetry(() =>
   import("./use-click-outside-demo").then((m) => ({

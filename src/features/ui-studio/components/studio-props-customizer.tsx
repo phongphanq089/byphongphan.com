@@ -25,8 +25,12 @@ import {
 import { Switch } from "@/registry/ui/switch"
 import { useCopyToClipboard } from "@/shared/hooks/use-copy-to-clipboard"
 import { cn } from "@/shared/lib/utils"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui"
 import { Kbd } from "@/shared/ui/core/kbd"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/core/tooltip"
 
 import { formatSettingsAsJsx } from "../model/component-settings"
 import type {

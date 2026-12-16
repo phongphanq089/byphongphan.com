@@ -12,21 +12,23 @@ import {
 import { type ChangeEvent, useMemo, useRef, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
+import { macToast } from "@/shared/ui/animation/macos-toast"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Badge,
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
+} from "@/shared/ui/core/dialog"
+import { Input } from "@/shared/ui/core/input"
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  macToast,
-} from "@/shared/ui"
+} from "@/shared/ui/core/input-group"
 
 import type {
   AdminMediaAsset,

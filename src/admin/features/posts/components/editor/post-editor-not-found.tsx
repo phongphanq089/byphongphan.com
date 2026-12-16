@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowLeft, FileText } from "lucide-react"
 
 import { AdminContentCard, AdminPageHeader } from "@/admin"
-import { Button } from "@/shared/ui"
+import { Button } from "@/shared/ui/core/button"
 
 interface PostEditorNotFoundProps {
   postId?: string

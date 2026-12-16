@@ -2,7 +2,7 @@ import React from "react"
 
 import { GridContainer } from "@/app/layouts"
 import { cn } from "@/shared/lib/utils"
-import { Skeleton } from "@/shared/ui/core"
+import { Skeleton } from "@/shared/ui/core/skeleton"
 
 export interface DocDetailSkeletonProps {
   sidebarTitle?: string

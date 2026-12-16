@@ -2,8 +2,8 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
 import { cn } from "@/shared/lib/utils"
-import { SpotlightCard } from "@/shared/ui/core"
-import { StripedPattern } from "@/shared/ui/system"
+import { SpotlightCard } from "@/shared/ui/core/spotlight-card"
+import { StripedPattern } from "@/shared/ui/system/striped-pattern"
 
 export interface BlockCategoryViewAllCardProps {
   /** Total number of blocks published in the registry */

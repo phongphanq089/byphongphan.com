@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 async function resolveAdminSession() {
   const [{ getRequestHeaders }, { auth }] = await Promise.all([
     import("@tanstack/react-start/server"),
-    import("@/shared/lib/auth"),
+    import("@/server/lib/auth"),
   ])
   const headers = getRequestHeaders()
   const session = await auth.api.getSession({ headers })

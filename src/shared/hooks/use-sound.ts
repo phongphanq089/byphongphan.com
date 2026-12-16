@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import { decodeAudioData, getAudioContext } from "@/shared/lib/sound-engine"
+import {
+  decodeAudioData,
+  getAudioContext,
+} from "@/shared/lib/client/sound/sound-engine"
 import type {
   SoundAsset,
   UseSoundOptions,
   UseSoundReturn,
-} from "@/shared/lib/sound-types"
+} from "@/shared/lib/client/sound/sound-types"
 
 export function useSound(
   sound: SoundAsset,

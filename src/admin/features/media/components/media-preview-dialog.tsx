@@ -2,23 +2,25 @@ import { format } from "date-fns"
 import { Check, Copy, Download, Music, Save, Trash2 } from "lucide-react"
 import { useState } from "react"
 
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  Input,
-  Label,
+} from "@/shared/ui/core/dialog"
+import { Input } from "@/shared/ui/core/input"
+import { Label } from "@/shared/ui/core/label"
+import {
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
-  Separator,
-  Textarea,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
+import { Separator } from "@/shared/ui/core/separator"
+import { Textarea } from "@/shared/ui/core/textarea"
 
 import type { AdminMediaAsset, AdminMediaFolder, MediaFolder } from "../types"
 import { formatDuration, formatFileSize, getMediaFolderLabel } from "../utils"

@@ -4,7 +4,7 @@ import { Sticker } from "stick-it-up"
 
 const emptySubscribe = () => () => {}
 
-import { playClickSound, playHoverSound } from "@/shared/lib/sound"
+import { playClickSound, playHoverSound } from "@/shared/lib/client/sound/sound"
 import { cn } from "@/shared/lib/utils"
 
 export interface StickerItem {

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 
 import { cn } from "@/shared/lib/utils"
-import { StripedPattern } from "@/shared/ui/system"
+import { StripedPattern } from "@/shared/ui/system/striped-pattern"
 
 import { BLOCK_CATEGORIES } from "../blocks-data"
 import type { BlockCategoryIdWithAll } from "../types"

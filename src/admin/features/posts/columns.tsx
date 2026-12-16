@@ -2,7 +2,9 @@ import { format } from "date-fns"
 import { Clock, Layers, Star } from "lucide-react"
 
 import { AdminMediaThumbnail, AdminSlugCopyButton } from "@/admin"
-import { Badge, Checkbox, Switch } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
+import { Checkbox } from "@/shared/ui/core/checkbox"
+import { Switch } from "@/shared/ui/core/switch"
 
 import { PostActionsMenu } from "./components/post-actions-menu"
 import { PostStatusBadge } from "./components/post-status-badge"

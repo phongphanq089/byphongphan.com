@@ -3,7 +3,7 @@ import { usePostHog } from "posthog-js/react"
 import React, { useCallback, useEffect } from "react"
 
 import { useIsMobile } from "@/shared/hooks/use-media-query"
-import { posthogInteractionLogger } from "@/shared/lib/posthog-logger"
+import { posthogInteractionLogger } from "@/shared/lib/client/posthog-logger"
 import { useTheme } from "@/shared/providers/theme-provider"
 import { Card, CardFrame, CardFrameFooter } from "@/shared/ui/core/card"
 import {

@@ -1,7 +1,8 @@
 import { Outlet, useRouterState } from "@tanstack/react-router"
 import { useMemo } from "react"
 
-import { DraftingTimeReadout, FullWidthCaliperRuler } from "@/features/home"
+import { DraftingTimeReadout } from "@/features/home/components/drafting-time-readout"
+import { FullWidthCaliperRuler } from "@/features/home/components/full-width-caliper-ruler"
 import { ScrollIndicator } from "@/registry/animated/scroll-indicator"
 import { HOME_TOC_ITEMS } from "@/shared/config"
 import { useScrollToTop } from "@/shared/hooks/use-scroll-to-top"

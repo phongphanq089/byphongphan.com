@@ -13,14 +13,14 @@ import { play } from "cuelume"
 import { useEffect, useMemo, useRef, useState } from "react"
 
 import { useDomToc } from "@/shared/hooks/use-dom-toc"
+import { Button } from "@/shared/ui/core/button"
+import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+import { Kbd } from "@/shared/ui/core/kbd"
 import {
-  Button,
-  Kbd,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
-import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+} from "@/shared/ui/core/tooltip"
 import {
   scrollToHeading,
   type TOCItemType,

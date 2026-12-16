@@ -1,4 +1,4 @@
-import { Badge } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
 
 import type { AdminCategory, AdminTag } from "../types"
 

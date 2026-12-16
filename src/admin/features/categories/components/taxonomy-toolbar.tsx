@@ -1,15 +1,13 @@
 import { FolderTree, Hash, RotateCcw, Search, X } from "lucide-react"
 
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Badge,
-  Button,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from "@/shared/ui"
+} from "@/shared/ui/core/input-group"
+import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/core/tabs"
 
 import type { TaxonomyTab } from "../types"
 

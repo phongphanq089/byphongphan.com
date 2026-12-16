@@ -1,18 +1,6 @@
-import React from "react"
-
-export interface IconProps extends React.SVGProps<SVGSVGElement> {
-  size?: number | string
-}
+import type React from "react"
 
 import { ElevenTy } from "./11ty"
-import {
-  ChatGptIcon,
-  ClaudeIcon,
-  CursorIcon,
-  GrokIcon,
-  MarkdownIcon,
-  V0Icon,
-} from "./ai-icons"
 import { Code } from "./code"
 import { DrizzleORM } from "./dizzle"
 import { External } from "./external"
@@ -26,7 +14,6 @@ import { NestJS } from "./nestjs"
 import { NextJS } from "./nextjs"
 import { NodeJS } from "./node"
 import { PostgreSQL } from "./postgres"
-import { PPPixelMark } from "./pp-pixel-mark"
 import { ReactIcon } from "./react"
 import { ReactNavigation } from "./react-navigation"
 import { Refine } from "./refine"
@@ -37,40 +24,6 @@ import { Tanstack } from "./tanstack"
 import { TypeScript } from "./typescript"
 import { Vite } from "./vite"
 import { Zustand } from "./zustand"
-
-export {
-  ChatGptIcon,
-  ClaudeIcon,
-  Code,
-  CursorIcon,
-  DrizzleORM,
-  ElevenTy,
-  External,
-  Fastify,
-  GitHub,
-  GrokIcon,
-  JavaScript,
-  MarkdownIcon,
-  MaterialUI,
-  MongoDB,
-  Motion,
-  NestJS,
-  NextJS,
-  NodeJS,
-  PostgreSQL,
-  PPPixelMark,
-  ReactIcon,
-  ReactNavigation,
-  Refine,
-  Sanity,
-  ShadcnUI,
-  Tailwind,
-  Tanstack,
-  TypeScript,
-  V0Icon,
-  Vite,
-  Zustand,
-}
 
 export const iconComponents = {
   github: GitHub,

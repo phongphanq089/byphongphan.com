@@ -48,7 +48,7 @@ import {
 } from "react"
 import { motion, useReducedMotion } from "motion/react"
 
-import { playClickSound, playHoverSound } from "@/lib/sound"
+import { playClickSound, playHoverSound } from "@/lib/utils/client/sound/sound"
 import { cn } from "@/lib/utils"
 
 export interface ScrollIndicatorSection {
@@ -716,7 +716,7 @@ import {
 } from "react"
 import { motion, useReducedMotion } from "motion/react"
 
-import { playClickSound, playHoverSound } from "@/lib/sound"
+import { playClickSound, playHoverSound } from "@/lib/utils/client/sound/sound"
 import { cn } from "@/lib/utils"
 
 export interface ScrollIndicatorSection {

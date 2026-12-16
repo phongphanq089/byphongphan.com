@@ -3,19 +3,17 @@ import { type KeyboardEvent, useState } from "react"
 import { Controller, useFormContext } from "react-hook-form"
 
 import { AdminContentCard, AdminImageUploadField } from "@/admin"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
+import { Field, FieldError, FieldLabel } from "@/shared/ui/core/field"
+import { Input } from "@/shared/ui/core/input"
 import {
-  Badge,
-  Button,
-  Field,
-  FieldError,
-  FieldLabel,
-  Input,
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
 
 import type { SiteSettingsInput } from "../settings.validate"
 import type { TwitterCardType } from "../types"

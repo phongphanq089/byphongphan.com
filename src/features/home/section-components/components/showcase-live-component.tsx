@@ -15,21 +15,16 @@ import { SwooshText } from "@/registry/animated/swoosh-text"
 import { TimeScrubber } from "@/registry/animated/time-scrubber"
 import { TypingText } from "@/registry/animated/typing-text"
 import { cn } from "@/shared/lib/utils"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-} from "@/shared/ui"
-import {
-  CornerButton,
-  SpotlightText,
-  TextHoverEffect,
-} from "@/shared/ui/animation"
-import { BorderGlow, LineNav, MiddleTruncation } from "@/shared/ui/core"
+import { CornerButton } from "@/shared/ui/animation/corner-button"
+import { SpotlightText } from "@/shared/ui/animation/spotlight-text"
+import { TextHoverEffect } from "@/shared/ui/animation/text-hover-effect"
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/core/avatar"
+import { Badge } from "@/shared/ui/core/badge"
+import { BorderGlow } from "@/shared/ui/core/border-glow"
+import { Button } from "@/shared/ui/core/button"
+import { Card, CardContent } from "@/shared/ui/core/card"
+import { LineNav } from "@/shared/ui/core/line-nav"
+import { MiddleTruncation } from "@/shared/ui/core/middle-truncation"
 
 export interface ShowcaseLiveComponentProps {
   slug: string

@@ -1,6 +1,6 @@
 import { Film, Image as ImageIcon, Music } from "lucide-react"
 
-import { Badge } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
 
 import type { MediaKind } from "../types"
 

@@ -2,7 +2,8 @@ import { format } from "date-fns"
 import { Film, Music } from "lucide-react"
 
 import { AdminMediaThumbnail } from "@/admin"
-import { Badge, Checkbox } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
+import { Checkbox } from "@/shared/ui/core/checkbox"
 
 import { MediaActionsMenu } from "./components/media-actions-menu"
 import { MediaKindBadge } from "./components/media-kind-badge"

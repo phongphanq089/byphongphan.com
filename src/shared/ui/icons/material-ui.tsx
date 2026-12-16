@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/utils"
 
-import type { IconProps } from "./index"
+import type { IconProps } from "./types"
 
 export const MaterialUI = ({ size = 24, className, ...props }: IconProps) => (
   <svg

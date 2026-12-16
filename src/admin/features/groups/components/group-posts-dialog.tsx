@@ -2,17 +2,16 @@ import { Link } from "@tanstack/react-router"
 import { ArrowUpRight, Clock, FileText, Pencil } from "lucide-react"
 
 import { PostStatusBadge } from "@/admin/features/posts/components/post-status-badge"
+import { Badge, BadgeDot } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Badge,
-  BadgeDot,
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/ui"
+} from "@/shared/ui/core/dialog"
 
 import type { AdminGroupWithPosts } from "../types"
 

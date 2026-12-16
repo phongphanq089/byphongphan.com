@@ -11,7 +11,7 @@ import {
   CodeBlockWrapToggle,
 } from "@/registry/ui/code-block"
 import { cn } from "@/shared/lib/utils"
-import { ScrollArea } from "@/shared/ui"
+import { ScrollArea } from "@/shared/ui/core/scroll-area"
 
 import type { ResolvedBlockFile } from "../types"
 

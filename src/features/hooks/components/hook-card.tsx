@@ -10,12 +10,12 @@ import {
 
 import { RenderHookSchematic } from "@/registry/schematics"
 import { cn } from "@/shared/lib/utils"
+import { Badge } from "@/shared/ui/core/badge"
 import {
-  Badge,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
+} from "@/shared/ui/core/tooltip"
 
 import type { HookItem } from "../types"
 

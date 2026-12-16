@@ -19,23 +19,22 @@ import type { PanelImperativeHandle } from "react-resizable-panels"
 
 import { GridContainer } from "@/app/layouts"
 import { useKeyboardShortcuts } from "@/shared/hooks/use-keyboard-shortcuts"
-import { posthogInteractionLogger } from "@/shared/lib/posthog-logger"
+import { posthogInteractionLogger } from "@/shared/lib/client/posthog-logger"
 import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/core/button"
+import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+import { Kbd } from "@/shared/ui/core/kbd"
 import {
-  Button,
-  Kbd,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
+} from "@/shared/ui/core/resizable"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/core/tabs"
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
-import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+} from "@/shared/ui/core/tooltip"
 
 import { buildFileTree, resolveBlockFiles } from "../block-files"
 import { BLOCKS_DATA } from "../blocks-data"

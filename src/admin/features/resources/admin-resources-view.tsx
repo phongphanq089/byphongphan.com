@@ -24,13 +24,13 @@ import {
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
+import { macToast } from "@/shared/ui/animation/macos-toast"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
-  macToast,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui"
+} from "@/shared/ui/core/tooltip"
 
 import { createResourceCategoryColumns, createResourceColumns } from "./columns"
 import { ResourceCategoryFormDialog } from "./components/resource-category-form-dialog"

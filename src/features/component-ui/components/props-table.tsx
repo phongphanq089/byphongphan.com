@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react"
 import React, { useId, useMemo, useState } from "react"
 
 import { Table } from "@/registry/ui/table"
-import { extractTextFromNode } from "@/shared/lib"
+import { extractTextFromNode } from "@/shared/lib/toc"
 import { cn } from "@/shared/lib/utils"
 
 export interface PropDefinition {

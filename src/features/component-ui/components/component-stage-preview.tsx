@@ -3,13 +3,8 @@ import { Suspense } from "react"
 
 import { CodeBlock, CodeBlockCopyButton } from "@/registry/ui/code-block"
 import { cn } from "@/shared/lib/utils"
-import {
-  ScrollArea,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/shared/ui/core"
+import { ScrollArea } from "@/shared/ui/core/scroll-area"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/core/tabs"
 
 export interface ComponentStagePreviewProps {
   slug: string

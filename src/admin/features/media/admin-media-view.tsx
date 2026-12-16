@@ -24,14 +24,14 @@ import {
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
+import { macToast } from "@/shared/ui/animation/macos-toast"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  macToast,
-} from "@/shared/ui"
+} from "@/shared/ui/core/dropdown-menu"
 
 import { createMediaColumns } from "./columns"
 import { MediaFoldersDialog } from "./components/media-folders-dialog"

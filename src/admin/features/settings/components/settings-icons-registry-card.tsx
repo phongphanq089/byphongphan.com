@@ -2,7 +2,9 @@ import { Code2, Package } from "lucide-react"
 import { Controller, useFormContext } from "react-hook-form"
 
 import { AdminContentCard, AdminImageUploadField } from "@/admin"
-import { Field, FieldError, FieldLabel, Input, Separator } from "@/shared/ui"
+import { Field, FieldError, FieldLabel } from "@/shared/ui/core/field"
+import { Input } from "@/shared/ui/core/input"
+import { Separator } from "@/shared/ui/core/separator"
 
 import type { SiteSettingsInput } from "../settings.validate"
 

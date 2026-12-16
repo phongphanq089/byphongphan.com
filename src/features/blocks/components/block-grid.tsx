@@ -4,7 +4,7 @@ import { LayoutGrid } from "lucide-react"
 import { useMemo } from "react"
 
 import { GridContainer } from "@/app/layouts"
-import { PageHero } from "@/shared/ui"
+import { PageHero } from "@/shared/ui/system/page-hero"
 
 import { BLOCKS_DATA } from "../blocks-data"
 import type { BlockCategoryIdWithAll, BlockItem } from "../types"
