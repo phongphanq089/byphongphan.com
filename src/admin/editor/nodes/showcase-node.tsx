@@ -220,9 +220,9 @@ function ShowcaseBlockComponent({
             <ShowcaseStage key={`${demo.id}-${resetKey}`} demo={demo} />
           ) : (
             <div className="p-6 text-center text-xs text-muted-foreground">
-              Blog demo &ldquo;<code className="font-mono">{demoId}</code>
+              Blog demo &ldquo;<code className="">{demoId}</code>
               &rdquo; was not found in{" "}
-              <code className="font-mono">src/content/blog-demos</code>.
+              <code className="">src/content/blog-demos</code>.
             </div>
           )}
         </div>

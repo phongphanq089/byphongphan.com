@@ -122,18 +122,14 @@ export function AdminTableBottomBar<
         >
           <SelectTrigger
             size="sm"
-            className="h-7.5 w-[68px] min-w-0 font-mono text-xs text-foreground"
+            className="h-7.5 w-[68px] min-w-0 text-xs text-foreground"
             aria-label="Rows per page"
           >
             <SelectValue>{pageSize}</SelectValue>
           </SelectTrigger>
           <SelectContent align="start">
             {PAGE_SIZES.map((size) => (
-              <SelectItem
-                key={size}
-                value={String(size)}
-                className="font-mono text-xs"
-              >
+              <SelectItem key={size} value={String(size)} className="text-xs">
                 {size}
               </SelectItem>
             ))}
@@ -169,7 +165,7 @@ export function AdminTableBottomBar<
             <Separator orientation="vertical" className="h-4 bg-border/80" />
 
             <div className="flex items-center gap-1.5 px-1">
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-foreground px-1.5 font-mono text-[11px] font-semibold text-background tabular-nums">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-foreground px-1.5 text-[11px] font-semibold text-background tabular-nums">
                 {selectedCount}
               </span>
               <span className="font-medium text-foreground">
@@ -213,8 +209,8 @@ export function AdminTableBottomBar<
       {/* Right: Page indicator + Numbered Pagination */}
       <div className="ml-auto flex flex-wrap items-center gap-3">
         <span className="font-medium text-muted-foreground tabular-nums">
-          Page <span className="font-mono text-foreground">{currentPage}</span>{" "}
-          of <span className="font-mono text-foreground">{pageCount}</span>
+          Page <span className="text-foreground">{currentPage}</span> of{" "}
+          <span className="text-foreground">{pageCount}</span>
         </span>
 
         <div className="flex items-center gap-1">
@@ -247,7 +243,7 @@ export function AdminTableBottomBar<
                 return (
                   <span
                     key={item}
-                    className="px-1 font-mono text-xs text-muted-foreground"
+                    className="px-1 text-xs text-muted-foreground"
                   >
                     ...
                   </span>
@@ -265,7 +261,7 @@ export function AdminTableBottomBar<
                   aria-label={`Page ${item}`}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "size-7 rounded-md font-mono text-xs tabular-nums",
+                    "size-7 rounded-md text-xs tabular-nums",
                     !isActive && "text-muted-foreground hover:text-foreground"
                   )}
                 >

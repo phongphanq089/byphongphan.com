@@ -100,7 +100,7 @@ function CadVerticalRuler({
         {/* Readout badge: solid opaque background, crisp text, placed strictly outside the line without intersecting */}
         <div
           className={cn(
-            "rounded-[3px] border bg-background px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.15em] whitespace-nowrap shadow-xs transition-all duration-200",
+            "rounded-[3px] border bg-background px-2 py-0.5 text-[10px] font-medium tracking-[0.15em] whitespace-nowrap shadow-xs transition-all duration-200",
             // Strictly on the OUTSIDE of the vertical ruler line with clean clearance:
             side === "left" ? "right-full mr-3.5" : "left-full ml-3.5",
             active
@@ -144,7 +144,7 @@ function CadHorizontalRuler({
       />
       <span
         className={cn(
-          "shrink-0 rounded-[3px] border bg-background px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.15em] whitespace-nowrap shadow-xs transition-all duration-200",
+          "shrink-0 rounded-[3px] border bg-background px-2 py-0.5 text-[10px] font-medium tracking-[0.15em] whitespace-nowrap shadow-xs transition-all duration-200",
           active
             ? "border-sky-400 text-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.35)]"
             : "border-border/80 text-foreground"
@@ -715,7 +715,7 @@ export function ContainerLayout({
                 : "translate-y-3 opacity-0"
             )}
           >
-            <div className="flex items-center gap-2 rounded-full border border-sky-500/40 bg-background/95 px-3.5 py-1.5 font-mono text-xs text-sky-400 shadow-[0_0_16px_rgba(56,189,248,0.25)] backdrop-blur-md">
+            <div className="flex items-center gap-2 rounded-full border border-sky-500/40 bg-background/95 px-3.5 py-1.5 text-xs text-sky-400 shadow-[0_0_16px_rgba(56,189,248,0.25)] backdrop-blur-md">
               <span className="font-semibold tracking-wider whitespace-nowrap">
                 Width: {Math.round(width)}px
               </span>

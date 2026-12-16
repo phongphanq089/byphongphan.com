@@ -42,13 +42,13 @@ export default function NotFound04() {
       {/* ── 2. Foreground Message Overlay (sitting directly outside on canvas) ── */}
       <section className="pointer-events-none relative z-20 my-auto flex flex-col items-center justify-center px-4 text-center">
         {/* Terminal Status Pill */}
-        <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3.5 py-1 font-mono text-xs text-muted-foreground backdrop-blur-xs">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3.5 py-1  text-xs text-muted-foreground backdrop-blur-xs">
           <Terminal className="size-3.5 text-primary" />
           <span>ERROR 404 • SECTOR UNREACHABLE</span>
         </div>
 
         {/* Giant Monospace 404 */}
-        <h1 className="mt-3 font-mono text-8xl font-black tracking-tighter text-foreground sm:text-9xl lg:text-[11rem]">
+        <h1 className="mt-3  text-8xl font-black tracking-tighter text-foreground sm:text-9xl lg:text-[11rem]">
           404
         </h1>
 

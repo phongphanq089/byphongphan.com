@@ -87,10 +87,10 @@ export default function Footer() {
             {/* ─── COLUMN 1: 01 SITEMAP ─── */}
             <div className="flex flex-col pb-10 lg:pb-60">
               <div className="flex h-12 items-center justify-between px-6 pt-2">
-                <span className="font-mono text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
+                <span className="text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
                   01 SITEMAP
                 </span>
-                <span className="font-mono text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
+                <span className="text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
                   {String(footerNavigation.length).padStart(2, "0")} ROUTES
                 </span>
               </div>
@@ -120,8 +120,8 @@ export default function Footer() {
                             <span
                               className={
                                 isComingSoon
-                                  ? "inline-flex h-5 items-center justify-center rounded border border-border/50 bg-muted/30 px-1.5 font-mono text-[9px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground/70 uppercase"
-                                  : "inline-flex h-5 items-center justify-center rounded border border-border/80 bg-muted/50 px-1.5 font-mono text-[9px] font-bold tracking-wider whitespace-nowrap text-foreground uppercase"
+                                  ? "inline-flex h-5 items-center justify-center rounded border border-border/50 bg-muted/30 px-1.5 text-[9px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground/70 uppercase"
+                                  : "inline-flex h-5 items-center justify-center rounded border border-border/80 bg-muted/50 px-1.5 text-[9px] font-bold tracking-wider whitespace-nowrap text-foreground uppercase"
                               }
                             >
                               {item.badge}
@@ -139,10 +139,10 @@ export default function Footer() {
             {/* ─── COLUMN 2: 02 SYSTEM ─── */}
             <div className="flex flex-col pb-10 lg:pb-60">
               <div className="flex h-12 items-center justify-between px-6 pt-2">
-                <span className="font-mono text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
+                <span className="text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
                   02 SYSTEM
                 </span>
-                <span className="font-mono text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
+                <span className="text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
                   SPECS
                 </span>
               </div>
@@ -158,14 +158,14 @@ export default function Footer() {
                     </span>
                     <div className="flex shrink-0 items-center gap-2">
                       {"badge" in spec && spec.badge && (
-                        <span className="inline-flex h-5 items-center justify-center rounded border border-border/50 bg-muted/30 px-1.5 font-mono text-[9px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground/70 uppercase">
+                        <span className="inline-flex h-5 items-center justify-center rounded border border-border/50 bg-muted/30 px-1.5 text-[9px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground/70 uppercase">
                           {spec.badge}
                         </span>
                       )}
                       <span
                         className={
                           "badge" in spec
-                            ? "font-mono text-xs whitespace-nowrap text-muted-foreground"
+                            ? "text-xs whitespace-nowrap text-muted-foreground"
                             : "text-xs font-semibold whitespace-nowrap text-foreground/90"
                         }
                       >
@@ -180,10 +180,10 @@ export default function Footer() {
             {/* ─── COLUMN 3: 03 INSPIRED BY ─── */}
             <div className="flex flex-col pb-10 lg:pb-60">
               <div className="flex h-12 items-center justify-between px-6 pt-2">
-                <span className="font-mono text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
+                <span className="text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
                   03 INSPIRED BY
                 </span>
-                <span className="font-mono text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
+                <span className="text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
                   {String(siteConfig.inspirations.length).padStart(2, "0")}{" "}
                   LINKS
                 </span>
@@ -197,7 +197,7 @@ export default function Footer() {
                       className="group flex w-full items-center justify-between gap-2 text-sm whitespace-nowrap transition-colors"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="w-5 shrink-0 font-mono text-[11px] whitespace-nowrap text-muted-foreground/50">
+                        <span className="w-5 shrink-0 text-[11px] whitespace-nowrap text-muted-foreground/50">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <UnderlineToBackground
@@ -217,10 +217,10 @@ export default function Footer() {
             {/* ─── COLUMN 4: 04 STAY CONNECTED & TELEMETRY ─── */}
             <div className="flex flex-col pb-36 lg:pb-60">
               <div className="flex h-12 items-center justify-between px-6 pt-2">
-                <span className="font-mono text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
+                <span className="text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
                   04 STAY CONNECTED
                 </span>
-                <span className="font-mono text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
+                <span className="text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
                   CHANNELS
                 </span>
               </div>
@@ -229,7 +229,7 @@ export default function Footer() {
               <div className="flex flex-col gap-6 px-6 pt-6">
                 {/* 1. Social Channels Row: Rounded icon buttons */}
                 <div className="flex flex-col gap-2.5">
-                  <span className="font-mono text-[11px] tracking-widest text-muted-foreground/60 uppercase">
+                  <span className="text-[11px] tracking-widest text-muted-foreground/60 uppercase">
                     Connect
                   </span>
                   <div className="flex items-center gap-2">
@@ -251,7 +251,7 @@ export default function Footer() {
 
                 {/* 2. Machine-Readable & Agents */}
                 <div className="flex flex-col gap-2">
-                  <span className="font-mono text-[11px] tracking-widest text-muted-foreground/60 uppercase">
+                  <span className="text-[11px] tracking-widest text-muted-foreground/60 uppercase">
                     For Agents
                   </span>
                   <div className="flex items-center gap-2">
@@ -259,7 +259,7 @@ export default function Footer() {
                       href="/llms.txt"
                       target="_blank"
                       rel="noreferrer"
-                      className="group inline-flex h-7 items-center gap-1.5 rounded border border-border/80 bg-muted/20 px-2.5 font-mono text-[11px] whitespace-nowrap text-foreground/90 transition-colors hover:border-foreground/40 hover:bg-muted/60"
+                      className="group inline-flex h-7 items-center gap-1.5 rounded border border-border/80 bg-muted/20 px-2.5 text-[11px] whitespace-nowrap text-foreground/90 transition-colors hover:border-foreground/40 hover:bg-muted/60"
                     >
                       <span>llms.txt</span>
                       <ArrowUpRight className="size-3 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
@@ -268,7 +268,7 @@ export default function Footer() {
                       href="/index.md"
                       target="_blank"
                       rel="noreferrer"
-                      className="group inline-flex h-7 items-center gap-1.5 rounded border border-border/80 bg-muted/20 px-2.5 font-mono text-[11px] whitespace-nowrap text-foreground/90 transition-colors hover:border-foreground/40 hover:bg-muted/60"
+                      className="group inline-flex h-7 items-center gap-1.5 rounded border border-border/80 bg-muted/20 px-2.5 text-[11px] whitespace-nowrap text-foreground/90 transition-colors hover:border-foreground/40 hover:bg-muted/60"
                     >
                       <span>index.md</span>
                       <ArrowUpRight className="size-3 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
@@ -278,13 +278,13 @@ export default function Footer() {
 
                 {/* 3. Source Repository */}
                 <div className="flex flex-col gap-2">
-                  <span className="font-mono text-[11px] tracking-widest text-muted-foreground/60 uppercase">
+                  <span className="text-[11px] tracking-widest text-muted-foreground/60 uppercase">
                     Repository
                   </span>
                   <div>
                     <ExternalLink
                       href={siteConfig.repoUrl}
-                      className="group inline-flex h-7 items-center gap-1.5 rounded border border-border/80 bg-muted/20 px-2.5 font-mono text-[11px] whitespace-nowrap text-foreground/90 transition-colors hover:border-foreground/40 hover:bg-muted/60"
+                      className="group inline-flex h-7 items-center gap-1.5 rounded border border-border/80 bg-muted/20 px-2.5 text-[11px] whitespace-nowrap text-foreground/90 transition-colors hover:border-foreground/40 hover:bg-muted/60"
                     >
                       <span>Source Code</span>
                       <ArrowUpRight className="size-3 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
@@ -294,7 +294,7 @@ export default function Footer() {
               </div>
 
               {/* 4. Full-width Telemetry Section with border-t (No isolated card box, seamless with column) */}
-              <div className="mt-8 flex flex-col gap-2.5 border-t border-border px-6 pt-4 font-mono text-[11px] text-muted-foreground">
+              <div className="mt-8 flex flex-col gap-2.5 border-t border-border px-6 pt-4 text-[11px] text-muted-foreground">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-foreground/80 uppercase">
                     BUILD {TELEMETRY_CONFIG.commitHash}

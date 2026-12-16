@@ -49,7 +49,7 @@ export function EditorStatusBar({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 bg-muted/20 px-4 py-2 text-[11px] text-muted-foreground">
-        <div className="flex items-center gap-3 font-mono tabular-nums">
+        <div className="flex items-center gap-3 tabular-nums">
           <span>{wordCount} words</span>
           <span>·</span>
           <span>{charCount} chars</span>

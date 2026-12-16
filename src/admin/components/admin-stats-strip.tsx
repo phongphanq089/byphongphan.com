@@ -29,7 +29,7 @@ export function AdminStatsStrip({ items, className }: AdminStatsStripProps) {
               <p className="text-xs font-medium text-muted-foreground">
                 {item.label}
               </p>
-              <p className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-foreground tabular-nums">
+              <p className="mt-1.5 text-2xl font-bold tracking-tight text-foreground tabular-nums">
                 {item.value}
               </p>
               {item.hint && (

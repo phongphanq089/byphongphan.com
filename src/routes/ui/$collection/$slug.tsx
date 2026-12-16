@@ -48,7 +48,7 @@ function UiItemDetailPage() {
     // Loader guarantees presence; defensive branch for client-side navigations
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-center">
-        <p className="font-mono text-[10px] tracking-[0.25em] text-muted-foreground/60 uppercase">
+        <p className="text-[10px] tracking-[0.25em] text-muted-foreground/60 uppercase">
           Item not found
         </p>
         <p className="max-w-60 text-sm text-muted-foreground">

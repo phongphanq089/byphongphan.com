@@ -165,7 +165,7 @@ export function EditorOutputInspectorDialog({
             value="html"
             className="min-h-[300px] overflow-auto rounded-lg border border-border/70 bg-muted/30 p-4"
           >
-            <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground/90">
+            <pre className="text-xs leading-relaxed whitespace-pre-wrap text-foreground/90">
               {stats?.html || ""}
             </pre>
           </TabsContent>
@@ -174,7 +174,7 @@ export function EditorOutputInspectorDialog({
             value="markdown"
             className="min-h-[300px] overflow-auto rounded-lg border border-border/70 bg-muted/30 p-4"
           >
-            <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground/90">
+            <pre className="text-xs leading-relaxed whitespace-pre-wrap text-foreground/90">
               {stats?.markdown || ""}
             </pre>
           </TabsContent>
@@ -183,7 +183,7 @@ export function EditorOutputInspectorDialog({
             value="json"
             className="min-h-[300px] overflow-auto rounded-lg border border-border/70 bg-muted/30 p-4"
           >
-            <pre className="font-mono text-xs leading-relaxed text-foreground/90">
+            <pre className="text-xs leading-relaxed text-foreground/90">
               {formattedJson}
             </pre>
           </TabsContent>

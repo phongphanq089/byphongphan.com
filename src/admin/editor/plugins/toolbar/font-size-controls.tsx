@@ -64,7 +64,7 @@ export function FontSizeControls() {
       </ToolbarTooltipButton>
 
       <span
-        className="min-w-6 text-center font-mono text-xs font-medium text-foreground tabular-nums select-none"
+        className="min-w-6 text-center text-xs font-medium text-foreground tabular-nums select-none"
         aria-label={`Font size ${fontSize}px`}
       >
         {fontSize}

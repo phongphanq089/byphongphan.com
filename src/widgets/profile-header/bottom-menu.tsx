@@ -326,7 +326,7 @@ function DockTile({
       <TooltipContent side="top" sideOffset={10} className="text-[11px]">
         <span>{item.label}</span>
         {item.shortcut ? (
-          <Kbd className="ml-1.5 font-mono text-[10px]">{item.shortcut}</Kbd>
+          <Kbd className="ml-1.5 text-[10px]">{item.shortcut}</Kbd>
         ) : null}
       </TooltipContent>
     </Tooltip>

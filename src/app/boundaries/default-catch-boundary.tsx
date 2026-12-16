@@ -206,7 +206,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
           <div className="flex min-w-0 items-center gap-2.5">
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium",
+                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
                 isNetworkError
                   ? "border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400"
                   : "border-destructive/25 bg-destructive/10 text-destructive"
@@ -220,7 +220,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
               <span>{isNetworkError ? "Network Error" : errorName}</span>
             </span>
 
-            <span className="hidden truncate font-mono text-[11px] text-muted-foreground sm:inline">
+            <span className="hidden truncate text-[11px] text-muted-foreground sm:inline">
               {isDev ? "Development" : "Runtime"}
             </span>
           </div>
@@ -230,7 +230,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
             variant="ghost"
             size="xs"
             onClick={handleCopy}
-            className="gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground"
+            className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
             {copied ? (
               <>
@@ -258,7 +258,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
           </h1>
 
           {extractedSource ? (
-            <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span className="shrink-0 text-muted-foreground/70">Source</span>
               <code className="min-w-0 truncate rounded-md border border-border/70 bg-background px-2 py-0.5 text-[11px] text-foreground/85 select-text">
                 {extractedSource}
@@ -278,7 +278,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
         {/* Diagnostics (only rendered when stack/trace exists) */}
         {hasDiagnostics ? (
           <>
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-muted/10 px-5 py-2 font-mono text-xs">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-muted/10 px-5 py-2 text-xs">
               <div className="flex items-center gap-1">
                 <button
                   type="button"
@@ -330,7 +330,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
             <div className="max-h-72 min-h-0 flex-1 overflow-y-auto bg-background/50 p-4 select-text sm:p-5">
               {activeTab === "stack" ? (
                 visibleFrames.length > 0 ? (
-                  <div className="flex flex-col divide-y divide-border/50 font-mono text-xs">
+                  <div className="flex flex-col divide-y divide-border/50 text-xs">
                     {visibleFrames.map((frame, idx) => (
                       <div
                         key={idx}
@@ -353,14 +353,14 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
                     ))}
                   </div>
                 ) : (
-                  <p className="py-4 text-center font-mono text-xs text-muted-foreground">
+                  <p className="py-4 text-center text-xs text-muted-foreground">
                     {stackFrames.length === 0
                       ? "No structured call stack frames available."
                       : "All frames are internal framework calls."}
                   </p>
                 )
               ) : (
-                <pre className="overflow-x-auto rounded-lg border border-border/70 bg-muted/30 p-3.5 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/85">
+                <pre className="overflow-x-auto rounded-lg border border-border/70 bg-muted/30 p-3.5 text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/85">
                   {errorStack || errorMessage}
                 </pre>
               )}
@@ -370,7 +370,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
 
         {/* Footer Actions */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border/70 bg-muted/20 px-5 py-3">
-          <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">
+          <span className="hidden text-[11px] text-muted-foreground sm:inline">
             Press <Kbd>⌘R</Kbd> or retry below
           </span>
 

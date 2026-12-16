@@ -30,9 +30,9 @@ export function PPPixelMark({
   const { theme } = useTheme()
 
   const p1Path =
-    "M8,8 H34 V16 H44 V34 H34 V42 H18 V56 H8 Z M18,20 H34 V30 H18 Z"
+    "M6 6 H38 C42.5 6 46 9.5 46 14 V28 C46 32.5 42.5 36 38 36 H21 V58 H18.8 V32 H16.6 V58 H6 Z M19 16 H32 C34 16 35 17 35 19 V23 C35 25 34 26 32 26 H19 Z"
   const p2Path =
-    "M52,8 H78 V16 H88 V34 H78 V42 H62 V56 H52 Z M62,20 H78 V30 H62 Z"
+    "M50 6 H82 C86.5 6 90 9.5 90 14 V28 C90 32.5 86.5 36 82 36 H65 V58 H62.8 V32 H60.6 V58 H50 Z M63 16 H76 C78 16 79 17 79 19 V23 C79 25 78 26 76 26 H63 Z"
 
   const handleDownload = (e: React.MouseEvent) => {
     e.stopPropagation()
