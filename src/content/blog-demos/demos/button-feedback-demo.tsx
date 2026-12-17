@@ -23,8 +23,7 @@ export function BadButtonFeedbackDemo() {
         {saved ? "Saved!" : "Save changes"}
       </button>
       <p className="text-[11px] text-muted-foreground">
-        Requests fired:{" "}
-        <span className="font-mono text-rose-500">{clicks}</span>
+        Requests fired: <span className="text-rose-500">{clicks}</span>
       </p>
     </div>
   )
@@ -92,8 +91,7 @@ export function GoodButtonFeedbackDemo() {
         </AnimatePresence>
       </motion.button>
       <p className="text-[11px] text-muted-foreground">
-        Requests fired:{" "}
-        <span className="font-mono text-emerald-500">{clicks}</span>
+        Requests fired: <span className="text-emerald-500">{clicks}</span>
       </p>
     </div>
   )

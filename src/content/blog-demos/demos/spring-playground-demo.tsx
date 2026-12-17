@@ -24,7 +24,7 @@ export function SpringPlaygroundDemo() {
         <label className="flex flex-col gap-1 text-muted-foreground">
           <span className="flex justify-between">
             <span>Stiffness</span>
-            <span className="font-mono text-foreground">{stiffness}</span>
+            <span className="text-foreground">{stiffness}</span>
           </span>
           <input
             type="range"
@@ -40,7 +40,7 @@ export function SpringPlaygroundDemo() {
         <label className="flex flex-col gap-1 text-muted-foreground">
           <span className="flex justify-between">
             <span>Damping</span>
-            <span className="font-mono text-foreground">{damping}</span>
+            <span className="text-foreground">{damping}</span>
           </span>
           <input
             type="range"

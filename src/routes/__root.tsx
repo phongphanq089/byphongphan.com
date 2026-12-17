@@ -128,6 +128,9 @@ const themeScript = `
     }
 
     var root = document.documentElement;
+    var palette = localStorage.getItem('pp-editorial-palette') || 'dark';
+    root.setAttribute('data-editorial-palette', palette);
+
     if (resolvedTheme === 'light') {
       root.classList.add('light');
       root.classList.remove('dark');
@@ -189,7 +192,12 @@ function RootDocument({
   }, [])
 
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html
+      lang="en"
+      className="dark"
+      data-editorial-palette="dark"
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript as string }} />
         <HeadContent />

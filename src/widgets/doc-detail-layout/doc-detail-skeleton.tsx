@@ -42,7 +42,7 @@ export function DocDetailSkeleton({
           <div className="sticky top-12 hidden h-[calc(100vh-3rem)] w-64 shrink-0 flex-col border-r border-border/70 bg-background/50 p-4 lg:flex xl:w-70">
             <div className="flex h-11 items-center justify-between border-b border-border/60 pb-3">
               {sidebarTitle ? (
-                <span className="font-mono text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
+                <span className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
                   {sidebarTitle}
                 </span>
               ) : (

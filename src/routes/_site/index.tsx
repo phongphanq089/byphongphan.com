@@ -1,14 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { SectionAbout } from "@/features/home/section-about"
-import { SectionBlocks } from "@/features/home/section-blocks"
-import { SectionBlog } from "@/features/home/section-blog"
-import { SectionComponents } from "@/features/home/section-components"
-import { SectionHooks } from "@/features/home/section-hooks"
-import { SectionLocation } from "@/features/home/section-location"
-import { SectionResources } from "@/features/home/section-resources"
-import { SectionTechStack } from "@/features/home/section-tech-stack"
 import { createSeoMeta } from "@/shared/config"
+import PPPixelMark from "@/shared/ui/icons/pp-pixel-mark"
 
 export const Route = createFileRoute("/_site/")({
   head: () => ({
@@ -19,38 +12,64 @@ export const Route = createFileRoute("/_site/")({
 
 function HomePage() {
   return (
-    <div id="canvas" className="relative z-10 w-full select-none">
-      {/* ─── PART 1: 1024px ARCHITECTURAL BLUEPRINT SHEET (UPPER CONTAINER) ─── */}
-      <div className="mx-auto w-full max-w-[1024px] px-4 pt-4 sm:px-6">
-        {/* SECTION I: ABOUT / HERO */}
-        <SectionAbout />
+    <div id="canvas" className="relative z-10 w-full space-y-8 px-5 py-10">
+      <section className="editorial-border space-y-2 border-b pb-6">
+        <PPPixelMark size={300} variant="outline" />
+        <p className="editorial-muted text-[10px] tracking-[0.2em] uppercase">
+          Stage 1 • Editorial Resizable Shell
+        </p>
 
-        {/* SECTION II: TECH STACK */}
-        <SectionTechStack />
-      </div>
+        <p className="editorial-muted fluid-body">
+          Kéo 2 thanh nắm ở mép trái/phải cột để test thước đo blueprint, chữ co
+          giãn (cqi) và bố cục 1↔2 cột. Double-click để reset về 580px.
+        </p>
+      </section>
 
-      {/* ─── PART 2: FULL-WIDTH BREAKOUT — SECTION III: UI COMPONENTS SHOWCASE ─── */}
-      {/* Expands to 100% full viewport width with flush bottom baseline */}
-      <SectionComponents />
+      <section className="editorial-border space-y-3 border-b pb-6">
+        <div className="editorial-muted text-[10px] tracking-widest uppercase">
+          01 / Header &amp; About + Lotus Slot (Stage 2 &amp; 3)
+        </div>
+        <div className="editorial-border editorial-pill h-28 rounded-xl border border-dashed" />
+      </section>
 
-      {/* ─── PART 3: SECTION IV: PRODUCTION BLOCKS (HORIZONTAL SLIDE TO RIGHT) ─── */}
-      {/* Aligns with 1024px content column on the left and bleeds to the right edge */}
-      <SectionBlocks />
+      <section className="editorial-border space-y-3 border-b pb-6">
+        <div className="editorial-muted text-[10px] tracking-widest uppercase">
+          02 / Registry &amp; Craft 2×2 Grid (@container 470px reflow)
+        </div>
+        <div className="craft-grid gap-y-4">
+          <div className="editorial-border editorial-pill rounded-xl border p-4">
+            <div className="font-editorial fluid-card-h">/components</div>
+            <p className="editorial-muted fluid-card-p mt-1">
+              UI primitives &amp; motion
+            </p>
+          </div>
+          <div className="editorial-border editorial-pill rounded-xl border p-4">
+            <div className="font-editorial fluid-card-h">/blocks</div>
+            <p className="editorial-muted fluid-card-p mt-1">
+              Production page blocks
+            </p>
+          </div>
+          <div className="editorial-border editorial-pill rounded-xl border p-4">
+            <div className="font-editorial fluid-card-h">/hooks</div>
+            <p className="editorial-muted fluid-card-p mt-1">
+              Composable React hooks
+            </p>
+          </div>
+          <div className="editorial-border editorial-pill rounded-xl border p-4">
+            <div className="font-editorial fluid-card-h">/mcp</div>
+            <p className="editorial-muted fluid-card-p mt-1">
+              AI agent registry server
+            </p>
+          </div>
+        </div>
+      </section>
 
-      {/* ─── PART 4: 1024px ARCHITECTURAL BLUEPRINT SHEET (LOWER CONTAINER) ─── */}
-      <div className="mx-auto w-full max-w-[1024px] px-4 pt-14 sm:px-6">
-        {/* SECTION V: HOOKS */}
-        <SectionHooks className="pb-0!" />
-
-        {/* SECTION VI: BLOG / WRITING */}
-        <SectionBlog className="pb-0!" />
-
-        {/* SECTION VII: RESOURCES */}
-        <SectionResources className="pb-0!" />
-
-        {/* SECTION VIII: LOCATION & PHILOSOPHY */}
-        <SectionLocation />
-      </div>
+      <section className="space-y-3">
+        <div className="editorial-muted text-[10px] tracking-widest uppercase">
+          03 / Experience &amp; Writing Slot (Stage 3)
+        </div>
+        <div className="editorial-border editorial-pill h-24 rounded-xl border border-dashed" />
+      </section>
     </div>
   )
 }

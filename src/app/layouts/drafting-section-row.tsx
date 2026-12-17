@@ -15,7 +15,7 @@ export interface DraftingSectionRowProps {
   romanIndex: string
 
   /**
-   * Section title in uppercase font-mono (e.g. "ABOUT", "TECH STACK", "COMPONENTS")
+   * Section title in uppercase  (e.g. "ABOUT", "TECH STACK", "COMPONENTS")
    */
   title: string
 
@@ -77,7 +77,7 @@ export function DraftingSectionRow({
         {/* Desktop Section Header: Roman Numeral + Title + Hairline border */}
         <div
           className={cn(
-            "hidden w-full items-center gap-2 pl-6 font-mono text-xs select-none lg:flex",
+            "hidden w-full items-center gap-2 pl-6 text-xs select-none lg:flex",
             leftSlot ? "mt-10" : "mt-2"
           )}
         >
@@ -97,7 +97,7 @@ export function DraftingSectionRow({
       {/* ─── TRACK 3: MAIN CENTER CONTENT COLUMN (528px) ─── */}
       <div className={cn("w-full max-w-[528px] space-y-5", contentClassName)}>
         {/* Mobile Section Header (visible below lg) */}
-        <div className="mb-4 flex items-center gap-2 font-mono text-xs select-none lg:hidden">
+        <div className="mb-4 flex items-center gap-2 text-xs select-none lg:hidden">
           <span className="font-serif text-lg font-medium text-pp-secondary italic">
             {romanIndex}
           </span>

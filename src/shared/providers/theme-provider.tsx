@@ -1,6 +1,15 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { createContext, useContext, useEffect, useState } from "react"
 
+import {
+  DEFAULT_EDITORIAL_PALETTE,
+  EDITORIAL_PALETTE_STORAGE_KEY,
+  type EditorialPaletteId,
+  type EditorialTheme,
+  getEditorialTheme,
+  isEditorialPaletteId,
+} from "@/shared/config/editorial-themes"
+
 export type Theme = "dark" | "light" | "system"
 export type ResolvedTheme = "dark" | "light"
 
@@ -9,6 +18,10 @@ export type SetThemeOptions = {
   trigger?: Element | null
   /** Direction of the transition (kept for caller compatibility). */
   from?: string
+}
+
+export type SetEditorialPaletteOptions = {
+  instant?: boolean
 }
 
 export type ThemeProviderProps = {
@@ -22,6 +35,12 @@ export type ThemeProviderState = {
   resolvedTheme: ResolvedTheme
   isDark: boolean
   setTheme: (theme: Theme, options?: SetThemeOptions) => void
+  editorialPalette: EditorialPaletteId
+  activeEditorialTheme: EditorialTheme
+  setEditorialPalette: (
+    palette: EditorialPaletteId,
+    options?: SetEditorialPaletteOptions
+  ) => void
 }
 
 const initialState: ThemeProviderState = {
@@ -29,6 +48,9 @@ const initialState: ThemeProviderState = {
   resolvedTheme: "dark",
   isDark: true,
   setTheme: () => null,
+  editorialPalette: DEFAULT_EDITORIAL_PALETTE,
+  activeEditorialTheme: getEditorialTheme(DEFAULT_EDITORIAL_PALETTE),
+  setEditorialPalette: () => null,
 }
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
@@ -115,6 +137,24 @@ export function ThemeProvider({
     return theme
   })
 
+  const [editorialPalette, setEditorialPaletteState] =
+    useState<EditorialPaletteId>(() => {
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem(EDITORIAL_PALETTE_STORAGE_KEY)
+        if (isEditorialPaletteId(stored)) {
+          return stored
+        }
+      }
+      return DEFAULT_EDITORIAL_PALETTE
+    })
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      "data-editorial-palette",
+      editorialPalette
+    )
+  }, [editorialPalette])
+
   useEffect(() => {
     applyThemeToDOM(theme)
 
@@ -144,11 +184,50 @@ export function ThemeProvider({
     restoreTransitions()
   }
 
+  const setEditorialPalette = (
+    palette: EditorialPaletteId,
+    options?: SetEditorialPaletteOptions
+  ) => {
+    const nextEditorial = getEditorialTheme(palette)
+    const targetMode: ResolvedTheme = nextEditorial.isNight ? "dark" : "light"
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem(EDITORIAL_PALETTE_STORAGE_KEY, palette)
+      localStorage.setItem(storageKey, targetMode)
+    }
+
+    if (typeof document !== "undefined" && options?.instant) {
+      const root = document.documentElement
+      root.classList.add("no-theme-transition")
+      root.setAttribute("data-editorial-palette", palette)
+      applyThemeToDOM(targetMode)
+      setEditorialPaletteState(palette)
+      setTheme(targetMode)
+      setResolvedTheme(targetMode)
+      void root.offsetHeight
+      requestAnimationFrame(() => {
+        root.classList.remove("no-theme-transition")
+      })
+      return
+    }
+
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("data-editorial-palette", palette)
+    }
+    applyThemeToDOM(targetMode)
+    setEditorialPaletteState(palette)
+    setTheme(targetMode)
+    setResolvedTheme(targetMode)
+  }
+
   const value = {
     theme,
     resolvedTheme,
     isDark: resolvedTheme === "dark",
     setTheme: switchTheme,
+    editorialPalette,
+    activeEditorialTheme: getEditorialTheme(editorialPalette),
+    setEditorialPalette,
   }
 
   return (

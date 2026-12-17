@@ -43,18 +43,6 @@ export const siteConfig = {
       href: "mailto:phongphanq089@gmail.com",
     },
   },
-
-  inspirations: [
-    { name: "chanhdai.com", href: "https://chanhdai.com" },
-    { name: "shadcn/ui", href: "https://ui.shadcn.com" },
-    { name: "Tailwind CSS", href: "https://tailwindcss.com" },
-    { name: "Skiper UI", href: "https://skiper-ui.com" },
-    { name: "reUI", href: "https://reui.io" },
-    { name: "Better Auth", href: "https://www.better-auth.com" },
-    { name: "useLayouts", href: "https://uselayouts.com" },
-    { name: "Reactbits", href: "https://reactbits.dev/" },
-    { name: "Aceternity UI", href: "https://ui.aceternity.com" },
-  ],
 } as const
 
 export interface FooterSocial {
