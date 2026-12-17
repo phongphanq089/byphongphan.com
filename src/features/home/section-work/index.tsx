@@ -152,7 +152,7 @@ export function SectionWork({ className }: SectionWorkProps) {
         <h2 className="text-xs font-bold tracking-[0.2em] text-foreground uppercase">
           <TextBurnNeon>SELECTED WORK</TextBurnNeon>
         </h2>
-        <p className="fluid-lead max-w-xl font-medium tracking-[-0.01em] text-muted-foreground">
+        <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
           Products, open-source UI systems, and developer tools crafted for the
           modern web.
         </p>

@@ -27,15 +27,15 @@ function getTickRole(pixelX: number): TickRole {
 const BASE_TICK: Record<TickRole, { height: number; className: string }> = {
   main: {
     height: 14,
-    className: "bg-foreground/40 dark:bg-white/30",
+    className: "bg-foreground/35",
   },
   "sub-mid": {
     height: 9,
-    className: "bg-foreground/25 dark:bg-white/20",
+    className: "bg-foreground/22",
   },
   "sub-small": {
     height: 5,
-    className: "bg-foreground/15 dark:bg-white/10",
+    className: "bg-foreground/12",
   },
 }
 
@@ -46,28 +46,27 @@ const BASE_TICK: Record<TickRole, { height: number; className: string }> = {
 const WAVE: { height: number; className: string; glowClass: string }[] = [
   {
     height: 30,
-    className: "bg-pp-secondary",
-    glowClass:
-      "shadow-[0_0_10px_var(--pp-secondary-glow)] drop-shadow-[0_0_8px_var(--pp-secondary-glow)]",
+    className: "bg-primary",
+    glowClass: "shadow-xs",
   },
   {
     height: 24,
-    className: "bg-pp-secondary/75",
-    glowClass: "shadow-[0_0_6px_var(--pp-secondary-glow)]",
+    className: "bg-primary/75",
+    glowClass: "shadow-none",
   },
   {
     height: 19,
-    className: "bg-pp-secondary/50",
+    className: "bg-primary/50",
     glowClass: "shadow-none",
   },
   {
     height: 14,
-    className: "bg-pp-secondary/30",
+    className: "bg-primary/30",
     glowClass: "shadow-none",
   },
   {
     height: 10,
-    className: "bg-pp-secondary/20",
+    className: "bg-primary/20",
     glowClass: "shadow-none",
   },
 ]
@@ -123,14 +122,14 @@ export const FullWidthCaliperRuler = memo(function FullWidthCaliperRuler() {
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="group relative z-20 w-full overflow-hidden border-b border-border/40 bg-transparent pt-7 pb-2 select-none"
+      className="group relative z-20 w-full overflow-hidden border-b border-border bg-transparent pt-7 pb-2 select-none"
       aria-label="Full-Width Caliper Ruler"
     >
       {/* Dynamic Hover Vertical Crosshair line slicing all the way through the ruler */}
       {hoverX !== null && (
         <div
           style={{ left: `${hoverX}px` }}
-          className="pointer-events-none absolute inset-y-0 z-20 w-px bg-pp-secondary/50"
+          className="pointer-events-none absolute inset-y-0 z-20 w-px bg-primary/50"
         />
       )}
 
@@ -138,7 +137,7 @@ export const FullWidthCaliperRuler = memo(function FullWidthCaliperRuler() {
       {hoverX !== null && (
         <div
           style={{ left: `${hoverX}px` }}
-          className="pointer-events-none absolute top-1 z-40 -translate-x-1/2 rounded border border-pp-secondary/50 bg-background/95 px-1.5 py-0.5 font-mono text-[9px] font-semibold whitespace-nowrap text-pp-secondary shadow-[0_0_12px_var(--pp-secondary-glow)] backdrop-blur-md"
+          className="pointer-events-none absolute top-1 z-40 -translate-x-1/2 rounded border border-primary/50 bg-background/95 px-1.5 py-0.5 font-mono text-[9px] font-semibold whitespace-nowrap text-primary shadow-xs backdrop-blur-md"
         >
           {Math.round(hoverX)} px
         </div>
@@ -158,7 +157,7 @@ export const FullWidthCaliperRuler = memo(function FullWidthCaliperRuler() {
               className={cn(
                 "absolute top-0 font-mono text-[9px] tracking-wider whitespace-nowrap text-muted-foreground/60 tabular-nums transition-colors duration-150 select-none",
                 x === 0 && "pl-2",
-                isNearby && "font-semibold text-pp-secondary"
+                isNearby && "font-semibold text-primary"
               )}
             >
               {x}
