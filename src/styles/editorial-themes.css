@@ -237,3 +237,20 @@
 [data-show-rulers="true"] .editorial-corner-node {
   opacity: 0.9;
 }
+
+/* Immediate SSR poster mood grading before WebGL2 textures finish uploading */
+.editorial-footer-poster {
+  filter: brightness(0.95) contrast(1.02);
+}
+
+:where(
+    [data-editorial-palette="dark"],
+    [data-editorial-palette="amber"],
+    [data-editorial-palette="cobalt"],
+    [data-editorial-palette="burgundy"],
+    [data-editorial-palette="obsidian"],
+    .dark
+  )
+  .editorial-footer-poster {
+  filter: brightness(0.42) contrast(1.06) saturate(0.75);
+}

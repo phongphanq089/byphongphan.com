@@ -1,19 +1,20 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowUp, ArrowUpRight, Globe, Mail } from "lucide-react"
 
+import { BLOCK_CATEGORIES, BLOCKS_DATA } from "@/features/blocks/blocks-data"
+import { SHOWCASE_ITEMS } from "@/features/home/section-components/showcase-data"
+import { HOOKS_DATA } from "@/features/hooks"
 import { footerSocials, siteConfig, TELEMETRY_CONFIG } from "@/shared/config"
-import { SpotlightText } from "@/shared/ui/animation/spotlight-text"
+import { cn } from "@/shared/lib/utils"
 import UnderlineToBackground from "@/shared/ui/animation/underline-to-background"
 import { ExternalLink } from "@/shared/ui/system/external-link"
 
 import { footerNavigation } from "./setting-footer"
+import { VietnamHalftoneFooterCanvas } from "./vietnam-halftone"
 
-const SYSTEM_SPECS = [
-  { label: "Framework", value: "TanStack Start" },
-  { label: "UI Craft", value: "Base UI · Tailwind 4" },
-  { label: "Data Layer", value: "v0.2", badge: "COMING_SOON" },
-  { label: "Hosting & Stats", value: "Netlify · Posthog" },
-] as const
+export type FooterProps = {
+  variant?: "editorial" | "default"
+}
 
 function SocialIcon({ name }: { name: string }) {
   const key = name.toLowerCase()
@@ -57,285 +58,459 @@ function SocialIcon({ name }: { name: string }) {
   return <Globe className="size-3.5 shrink-0" />
 }
 
-export default function Footer() {
+const FEATURED_COMPONENTS = SHOWCASE_ITEMS.slice(0, 12)
+const FEATURED_BLOCKS = BLOCKS_DATA.slice(0, 10)
+const FEATURED_HOOKS = HOOKS_DATA.slice(0, 12)
+
+export default function Footer({ variant = "default" }: FooterProps) {
+  const isEditorial = variant === "editorial"
+  const borderClass = isEditorial ? "editorial-border" : "border-border"
+  const mutedClass = isEditorial ? "editorial-muted" : "text-muted-foreground"
+  const pillClass = isEditorial
+    ? "editorial-pill"
+    : "border-border/80 bg-muted/20 text-foreground/90 hover:border-foreground/40 hover:bg-muted/60"
+  const outlinePillClass = isEditorial
+    ? "editorial-pill-outline"
+    : "border-border/50 bg-muted/30 text-muted-foreground/70"
+  const underlineTargetBg = isEditorial ? "var(--p-bg)" : "var(--background)"
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   return (
-    <footer className="relative w-full overflow-hidden border-t border-border bg-background text-foreground select-none max-md:pb-[100px]">
-      {/* Full-width container with generous horizontal padding (No max-w constraint) */}
-      <div className="w-full px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
-        {/* Outer border wrapper providing the continuous outer border lines */}
-        <div className="relative border-x border-b border-border">
-          {/* ─── GIANT SPOTLIGHT WATERMARK TYPOGRAPHY ─── */}
-          {/* Positioned at the bottom of the container. The 4 column dividers pass directly over it. */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-0">
-            <SpotlightText
-              text="PhongPhan"
-              theme="dark"
-              spotlightRadius={560}
-              ambientOpacity={0.01}
-              centerIntensity={1.0}
-              bottomCropPercent={8}
-              showColumnDividers={false}
-            />
-          </div>
-
-          {/* ─── SINGLE UNIFIED 4-COLUMN GRID (Continuous from top to bottom) ─── */}
-          <div className="xm:divide-y-0 relative z-10 grid grid-cols-1 divide-y divide-border sm:divide-x md:grid-cols-2 xl:grid-cols-4">
-            {/* ─── COLUMN 1: 01 SITEMAP ─── */}
-            <div className="flex flex-col pb-10 lg:pb-60">
-              <div className="flex h-12 items-center justify-between px-6 pt-2">
-                <span className="text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
-                  01 SITEMAP
-                </span>
-                <span className="text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
-                  {String(footerNavigation.length).padStart(2, "0")} ROUTES
-                </span>
-              </div>
-
-              <ul className="flex flex-col gap-3.5 px-6 pt-6">
-                {footerNavigation.map((item) => {
-                  const isComingSoon = item.badge === "COMING_SOON"
-                  return (
-                    <li key={item.name} className="flex h-7 items-center">
-                      <Link
-                        to={item.href}
-                        className="group flex w-full items-center justify-between gap-3 text-sm transition-colors"
-                      >
-                        <UnderlineToBackground
-                          targetTextColor="var(--background)"
-                          className={
-                            isComingSoon
-                              ? "font-medium whitespace-nowrap text-muted-foreground transition-colors group-hover:text-foreground"
-                              : "font-semibold whitespace-nowrap text-foreground/90 transition-colors group-hover:text-foreground"
-                          }
-                        >
-                          {item.name}
-                        </UnderlineToBackground>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                          {item.badge && (
-                            <span
-                              className={
-                                isComingSoon
-                                  ? "inline-flex h-5 items-center justify-center rounded border border-border/50 bg-muted/30 px-1.5 text-[9px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground/70 uppercase"
-                                  : "inline-flex h-5 items-center justify-center rounded border border-border/80 bg-muted/50 px-1.5 text-[9px] font-bold tracking-wider whitespace-nowrap text-foreground uppercase"
-                              }
-                            >
-                              {item.badge}
-                            </span>
-                          )}
-                          <ArrowUpRight className="size-3 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
-                        </div>
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
+    <footer
+      className={cn(
+        "relative w-full overflow-hidden border-t select-none",
+        isEditorial
+          ? "editorial-surface editorial-border"
+          : "border-border bg-background text-foreground max-md:pb-[100px]"
+      )}
+    >
+      {/* Full-bleed seamless 4-Column Architectural Directory Grid */}
+      <div
+        className={cn(
+          "relative z-10 grid w-full grid-cols-1 divide-y md:grid-cols-2 md:divide-x xl:grid-cols-4 xl:divide-y-0",
+          borderClass
+        )}
+      >
+        {/* ─── COLUMN 1: 01 COMPONENTS ─── */}
+        <div className="flex flex-col justify-between pb-6">
+          <div>
+            <div
+              className={cn(
+                "flex h-12 items-center justify-between border-b px-6 pt-1",
+                borderClass
+              )}
+            >
+              <span
+                className={cn(
+                  "text-xs font-bold tracking-[0.2em] whitespace-nowrap uppercase",
+                  mutedClass
+                )}
+              >
+                01 COMPONENTS
+              </span>
+              <span
+                className={cn(
+                  "font-mono text-[10px] tracking-wider whitespace-nowrap uppercase opacity-75",
+                  mutedClass
+                )}
+              >
+                {SHOWCASE_ITEMS.length}+ ITEMS
+              </span>
             </div>
 
-            {/* ─── COLUMN 2: 02 SYSTEM ─── */}
-            <div className="flex flex-col pb-10 lg:pb-60">
-              <div className="flex h-12 items-center justify-between px-6 pt-2">
-                <span className="text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
-                  02 SYSTEM
-                </span>
-                <span className="text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
-                  SPECS
-                </span>
-              </div>
-
-              <ul className="flex flex-col gap-3.5 px-6 pt-6">
-                {SYSTEM_SPECS.map((spec) => (
-                  <li
-                    key={spec.label}
-                    className="flex h-7 items-center justify-between gap-3 text-sm"
+            <ul className="flex flex-col gap-2.5 px-6 pt-5">
+              {FEATURED_COMPONENTS.map((item) => (
+                <li key={item.slug} className="flex h-6 items-center">
+                  <Link
+                    to="/ui/$collection/$slug"
+                    params={{ collection: "components", slug: item.slug }}
+                    className="group flex w-full items-center justify-between gap-2 text-[13px] transition-colors"
                   >
-                    <span className="whitespace-nowrap text-muted-foreground">
-                      {spec.label}
-                    </span>
-                    <div className="flex shrink-0 items-center gap-2">
-                      {"badge" in spec && spec.badge && (
-                        <span className="inline-flex h-5 items-center justify-center rounded border border-border/50 bg-muted/30 px-1.5 text-[9px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground/70 uppercase">
-                          {spec.badge}
+                    <UnderlineToBackground
+                      targetTextColor={underlineTargetBg}
+                      className="font-medium whitespace-nowrap transition-opacity group-hover:opacity-100"
+                    >
+                      {item.title}
+                    </UnderlineToBackground>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {item.isNew && (
+                        <span
+                          className={cn(
+                            "inline-flex h-4 items-center justify-center rounded border px-1.5 font-mono text-[8.5px] font-semibold tracking-wider uppercase",
+                            pillClass
+                          )}
+                        >
+                          New
                         </span>
                       )}
-                      <span
-                        className={
-                          "badge" in spec
-                            ? "text-xs whitespace-nowrap text-muted-foreground"
-                            : "text-xs font-semibold whitespace-nowrap text-foreground/90"
-                        }
-                      >
-                        {spec.value}
-                      </span>
+                      <ArrowUpRight className="size-3 shrink-0 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                     </div>
-                  </li>
-                ))}
-              </ul>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="px-6 pt-5">
+            <Link
+              to="/ui/$collection"
+              params={{ collection: "components" }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold transition-opacity hover:underline"
+            >
+              <span>All components</span>
+              <ArrowUpRight className="size-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* ─── COLUMN 2: 02 BLOCKS ─── */}
+        <div className="flex flex-col justify-between pb-6">
+          <div>
+            <div
+              className={cn(
+                "flex h-12 items-center justify-between border-b px-6 pt-1",
+                borderClass
+              )}
+            >
+              <span
+                className={cn(
+                  "text-xs font-bold tracking-[0.2em] whitespace-nowrap uppercase",
+                  mutedClass
+                )}
+              >
+                02 BLOCKS
+              </span>
+              <span
+                className={cn(
+                  "font-mono text-[10px] tracking-wider whitespace-nowrap uppercase opacity-75",
+                  mutedClass
+                )}
+              >
+                {String(BLOCK_CATEGORIES.length).padStart(2, "0")} CATS
+              </span>
             </div>
 
-            {/* ─── COLUMN 3: 03 INSPIRED BY ─── */}
-            <div className="flex flex-col pb-10 lg:pb-60">
-              <div className="flex h-12 items-center justify-between px-6 pt-2">
-                <span className="text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
-                  03 INSPIRED BY
-                </span>
-                <span className="text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
-                  {String(siteConfig.inspirations.length).padStart(2, "0")}{" "}
-                  LINKS
-                </span>
-              </div>
-
-              <ul className="flex flex-col gap-3.5 px-6 pt-6">
-                {siteConfig.inspirations.map((item, index) => (
-                  <li key={item.name} className="flex h-7 items-center">
-                    <ExternalLink
-                      href={item.href}
-                      className="group flex w-full items-center justify-between gap-2 text-sm whitespace-nowrap transition-colors"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-5 shrink-0 text-[11px] whitespace-nowrap text-muted-foreground/50">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <UnderlineToBackground
-                          targetTextColor="var(--background)"
-                          className="font-medium whitespace-nowrap text-foreground/80 transition-colors group-hover:text-foreground"
-                        >
-                          {item.name}
-                        </UnderlineToBackground>
-                      </div>
-                      <ArrowUpRight className="size-3 shrink-0 text-muted-foreground/30 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
-                    </ExternalLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* ─── COLUMN 4: 04 STAY CONNECTED & TELEMETRY ─── */}
-            <div className="flex flex-col pb-36 lg:pb-60">
-              <div className="flex h-12 items-center justify-between px-6 pt-2">
-                <span className="text-xs font-bold tracking-[0.2em] whitespace-nowrap text-muted-foreground uppercase">
-                  04 STAY CONNECTED
-                </span>
-                <span className="text-[10px] tracking-wider whitespace-nowrap text-muted-foreground/60 uppercase">
-                  CHANNELS
-                </span>
-              </div>
-
-              {/* Top Action Items in Column 4 */}
-              <div className="flex flex-col gap-6 px-6 pt-6">
-                {/* 1. Social Channels Row: Rounded icon buttons */}
-                <div className="flex flex-col gap-2.5">
-                  <span className="text-[11px] tracking-widest text-muted-foreground/60 uppercase">
-                    Connect
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {footerSocials.map((social) => (
-                      <a
-                        key={social.name}
-                        href={social.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        title={`${social.name} (${social.handle})`}
-                        aria-label={social.name}
-                        className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border/80 bg-muted/20 text-muted-foreground transition-all hover:scale-105 hover:border-foreground/50 hover:bg-muted/60 hover:text-foreground"
-                      >
-                        <SocialIcon name={social.name} />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 2. Machine-Readable & Agents */}
-                <div className="flex flex-col gap-2">
-                  <span className="text-[11px] tracking-widest text-muted-foreground/60 uppercase">
-                    For Agents
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <a
-                      href="/llms.txt"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group inline-flex h-7 items-center gap-1.5 rounded border border-border/80 bg-muted/20 px-2.5 text-[11px] whitespace-nowrap text-foreground/90 transition-colors hover:border-foreground/40 hover:bg-muted/60"
-                    >
-                      <span>llms.txt</span>
-                      <ArrowUpRight className="size-3 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
-                    </a>
-                    <a
-                      href="/index.md"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group inline-flex h-7 items-center gap-1.5 rounded border border-border/80 bg-muted/20 px-2.5 text-[11px] whitespace-nowrap text-foreground/90 transition-colors hover:border-foreground/40 hover:bg-muted/60"
-                    >
-                      <span>index.md</span>
-                      <ArrowUpRight className="size-3 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
-                    </a>
-                  </div>
-                </div>
-
-                {/* 3. Source Repository */}
-                <div className="flex flex-col gap-2">
-                  <span className="text-[11px] tracking-widest text-muted-foreground/60 uppercase">
-                    Repository
-                  </span>
-                  <div>
-                    <ExternalLink
-                      href={siteConfig.repoUrl}
-                      className="group inline-flex h-7 items-center gap-1.5 rounded border border-border/80 bg-muted/20 px-2.5 text-[11px] whitespace-nowrap text-foreground/90 transition-colors hover:border-foreground/40 hover:bg-muted/60"
-                    >
-                      <span>Source Code</span>
-                      <ArrowUpRight className="size-3 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
-                    </ExternalLink>
-                  </div>
-                </div>
-              </div>
-
-              {/* 4. Full-width Telemetry Section with border-t (No isolated card box, seamless with column) */}
-              <div className="mt-8 flex flex-col gap-2.5 border-t border-border px-6 pt-4 text-[11px] text-muted-foreground">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-foreground/80 uppercase">
-                    BUILD {TELEMETRY_CONFIG.commitHash}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground/70 uppercase">
-                    {TELEMETRY_CONFIG.buildDate}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-2">
-                  <span className="uppercase">
-                    REGISTRY: {TELEMETRY_CONFIG.totalRegistryItems} ITEMS
-                  </span>
-                  <span className="text-foreground/70">@byphongphan</span>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 border-t border-border/40 pt-2">
-                  <ExternalLink
-                    href={siteConfig.githubLicense}
-                    className="transition-colors hover:text-foreground"
+            <ul className="flex flex-col gap-2.5 px-6 pt-5">
+              {FEATURED_BLOCKS.map((block) => (
+                <li key={block.slug} className="flex h-6 items-center">
+                  <Link
+                    to="/ui/$collection/$slug"
+                    params={{ collection: "blocks", slug: block.slug }}
+                    className="group flex w-full items-center justify-between gap-2 text-[13px] transition-colors"
                   >
-                    <UnderlineToBackground targetTextColor="var(--background)">
-                      MIT LICENSE
+                    <UnderlineToBackground
+                      targetTextColor={underlineTargetBg}
+                      className="font-medium whitespace-nowrap transition-opacity group-hover:opacity-100"
+                    >
+                      {block.title}
                     </UnderlineToBackground>
-                  </ExternalLink>
 
-                  <button
-                    type="button"
-                    onClick={scrollToTop}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded border border-border/60 bg-muted/40 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
-                    title="Scroll to top"
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {block.isNew && (
+                        <span
+                          className={cn(
+                            "inline-flex h-4 items-center justify-center rounded border px-1.5 font-mono text-[8.5px] font-semibold tracking-wider uppercase",
+                            pillClass
+                          )}
+                        >
+                          New
+                        </span>
+                      )}
+                      <ArrowUpRight className="size-3 shrink-0 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="px-6 pt-5">
+            <Link
+              to="/ui/$collection"
+              params={{ collection: "blocks" }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold transition-opacity hover:underline"
+            >
+              <span>All blocks</span>
+              <ArrowUpRight className="size-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* ─── COLUMN 3: 03 HOOKS ─── */}
+        <div className="flex flex-col justify-between pb-6">
+          <div>
+            <div
+              className={cn(
+                "flex h-12 items-center justify-between border-b px-6 pt-1",
+                borderClass
+              )}
+            >
+              <span
+                className={cn(
+                  "text-xs font-bold tracking-[0.2em] whitespace-nowrap uppercase",
+                  mutedClass
+                )}
+              >
+                03 HOOKS
+              </span>
+              <span
+                className={cn(
+                  "font-mono text-[10px] tracking-wider whitespace-nowrap uppercase opacity-75",
+                  mutedClass
+                )}
+              >
+                {HOOKS_DATA.length}+ HOOKS
+              </span>
+            </div>
+
+            <ul className="flex flex-col gap-2.5 px-6 pt-5">
+              {FEATURED_HOOKS.map((hook) => (
+                <li key={hook.slug} className="flex h-6 items-center">
+                  <Link
+                    to="/ui/$collection/$slug"
+                    params={{ collection: "hooks", slug: hook.slug }}
+                    className="group flex w-full items-center justify-between gap-2 font-mono text-[12px] transition-colors"
                   >
-                    <span>TOP</span>
-                    <ArrowUp className="size-2.5" />
-                  </button>
+                    <UnderlineToBackground
+                      targetTextColor={underlineTargetBg}
+                      className="font-medium whitespace-nowrap transition-opacity group-hover:opacity-100"
+                    >
+                      {hook.name}
+                    </UnderlineToBackground>
+                    <ArrowUpRight className="size-3 shrink-0 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="px-6 pt-5">
+            <Link
+              to="/ui/$collection"
+              params={{ collection: "hooks" }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold transition-opacity hover:underline"
+            >
+              <span>All hooks</span>
+              <ArrowUpRight className="size-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* ─── COLUMN 4: 04 SITEMAP, CONNECT & TELEMETRY ─── */}
+        <div className="flex flex-col justify-between pb-6">
+          <div>
+            <div
+              className={cn(
+                "flex h-12 items-center justify-between border-b px-6 pt-1",
+                borderClass
+              )}
+            >
+              <span
+                className={cn(
+                  "text-xs font-bold tracking-[0.2em] whitespace-nowrap uppercase",
+                  mutedClass
+                )}
+              >
+                04 SITEMAP &amp; CONNECT
+              </span>
+              <span
+                className={cn(
+                  "font-mono text-[10px] tracking-wider whitespace-nowrap uppercase opacity-75",
+                  mutedClass
+                )}
+              >
+                CHANNELS
+              </span>
+            </div>
+
+            {/* Sitemap routes */}
+            <ul className="flex flex-col gap-2.5 px-6 pt-5">
+              {footerNavigation.map((item) => {
+                const isComingSoon = item.badge === "COMING_SOON"
+                return (
+                  <li key={item.name} className="flex h-6 items-center">
+                    <Link
+                      to={item.href}
+                      className="group flex w-full items-center justify-between gap-3 text-[13px] transition-colors"
+                    >
+                      <UnderlineToBackground
+                        targetTextColor={underlineTargetBg}
+                        className={cn(
+                          "whitespace-nowrap",
+                          isComingSoon
+                            ? cn("font-medium", mutedClass)
+                            : "font-semibold"
+                        )}
+                      >
+                        {item.name}
+                      </UnderlineToBackground>
+
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {item.badge && (
+                          <span
+                            className={cn(
+                              "inline-flex h-4 items-center justify-center rounded border px-1.5 font-mono text-[8.5px] font-semibold tracking-wider whitespace-nowrap uppercase",
+                              isComingSoon ? outlinePillClass : pillClass
+                            )}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                        <ArrowUpRight className="size-3 shrink-0 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                      </div>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+
+            {/* Connect & Agent files */}
+            <div className="mt-5 flex flex-col gap-4 px-6">
+              <div className="flex flex-col gap-2">
+                <span
+                  className={cn(
+                    "font-mono text-[10px] tracking-widest uppercase opacity-75",
+                    mutedClass
+                  )}
+                >
+                  Connect
+                </span>
+                <div className="flex items-center gap-2">
+                  {footerSocials.map((social) => (
+                    <a
+                      key={social.name}
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={`${social.name} (${social.handle})`}
+                      aria-label={social.name}
+                      className={cn(
+                        "inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-all hover:scale-105",
+                        pillClass
+                      )}
+                    >
+                      <SocialIcon name={social.name} />
+                    </a>
+                  ))}
                 </div>
               </div>
+
+              <div className="flex flex-col gap-2">
+                <span
+                  className={cn(
+                    "font-mono text-[10px] tracking-widest uppercase opacity-75",
+                    mutedClass
+                  )}
+                >
+                  For Agents &amp; Repo
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <a
+                    href="/llms.txt"
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(
+                      "group inline-flex h-7 items-center gap-1 rounded border px-2 font-mono text-[10.5px] whitespace-nowrap transition-colors",
+                      pillClass
+                    )}
+                  >
+                    <span>llms.txt</span>
+                    <ArrowUpRight className="size-3 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                  </a>
+                  <a
+                    href="/index.md"
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(
+                      "group inline-flex h-7 items-center gap-1 rounded border px-2 font-mono text-[10.5px] whitespace-nowrap transition-colors",
+                      pillClass
+                    )}
+                  >
+                    <span>index.md</span>
+                    <ArrowUpRight className="size-3 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                  </a>
+                  <ExternalLink
+                    href={siteConfig.repoUrl}
+                    className={cn(
+                      "group inline-flex h-7 items-center gap-1 rounded border px-2 font-mono text-[10.5px] whitespace-nowrap transition-colors",
+                      pillClass
+                    )}
+                  >
+                    <span>Source Code</span>
+                    <ArrowUpRight className="size-3 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                  </ExternalLink>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Telemetry & License Strip */}
+          <div
+            className={cn(
+              "mt-6 flex flex-col gap-2 border-t px-6 pt-4 font-mono text-[10.5px]",
+              borderClass,
+              mutedClass
+            )}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold uppercase">
+                BUILD {TELEMETRY_CONFIG.commitHash}
+              </span>
+              <span className="text-[10px] uppercase opacity-75">
+                {TELEMETRY_CONFIG.buildDate}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="uppercase">
+                REGISTRY: {TELEMETRY_CONFIG.totalRegistryItems} ITEMS
+              </span>
+              <span>@byphongphan</span>
+            </div>
+
+            <div
+              className={cn(
+                "flex items-center justify-between gap-2 border-t pt-2",
+                borderClass
+              )}
+            >
+              <ExternalLink
+                href={siteConfig.githubLicense}
+                className="transition-opacity hover:opacity-100"
+              >
+                <UnderlineToBackground targetTextColor={underlineTargetBg}>
+                  MIT LICENSE
+                </UnderlineToBackground>
+              </ExternalLink>
+
+              <button
+                type="button"
+                onClick={scrollToTop}
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold transition-colors",
+                  pillClass
+                )}
+                title="Scroll to top"
+              >
+                <span>TOP</span>
+                <ArrowUp className="size-2.5" />
+              </button>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Full-Bleed Seamless WebGL2 Quê Hương VN Landscape Stage */}
+      <VietnamHalftoneFooterCanvas
+        useEditorialTheme={isEditorial}
+        dotSize={2}
+        wordmark={"Việt Nam"}
+        showControls
+      />
     </footer>
   )
 }

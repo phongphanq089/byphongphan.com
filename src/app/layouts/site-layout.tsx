@@ -78,11 +78,9 @@ export function SiteLayout({ children }: SiteLayoutProps) {
         {/* ─── FULL-WIDTH PRODUCTION FOOTER ─── */}
         <div
           id="site-footer"
-          className={`relative z-10 w-full border-t pt-12 ${
-            isHome ? "editorial-border editorial-surface" : "border-border"
-          }`}
+          className={`relative z-10 w-full ${isHome ? "editorial-surface" : ""}`}
         >
-          <Footer />
+          <Footer variant={isHome ? "editorial" : "default"} />
         </div>
       </div>
 
