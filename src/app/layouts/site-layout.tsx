@@ -1,6 +1,7 @@
 import { Outlet, useRouterState } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
 
+import { ThemePageCurl } from "@/features/theme-page-curl"
 import { useScrollToTop } from "@/shared/hooks/use-scroll-to-top"
 import { EdgeBlur } from "@/shared/ui/system/edge-blur"
 import ProgressWhileScroll from "@/shared/ui/system/progress-while-scroll"
@@ -50,6 +51,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
   return (
     <GridLayoutContext.Provider value={gridContextValue}>
       <div
+        id="site-editorial-root"
         className={`relative min-h-screen w-full overflow-x-clip antialiased selection:bg-pp-secondary/25 ${
           isHome ? "editorial-surface" : "bg-background text-foreground"
         }`}
@@ -99,6 +101,13 @@ export function SiteLayout({ children }: SiteLayoutProps) {
           />
         )}
       </div>
+
+      {isHome && (
+        <ThemePageCurl
+          sourceSelector="#site-editorial-root"
+          hidden={isThemeDrawerOpen}
+        />
+      )}
 
       {/* Mobile EdgeBlur — smaller height, visible below md */}
       <div className="md:hidden">

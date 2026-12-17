@@ -143,7 +143,8 @@
   --p-pill-hover: rgba(240, 226, 154, 0.2);
 }
 
-html[data-editorial-palette] {
+html[data-editorial-palette],
+[data-editorial-palette-scope][data-editorial-palette] {
   --background: var(--p-bg);
   --foreground: var(--p-fg);
   --card: color-mix(in srgb, var(--p-bg) 94%, var(--p-fg) 6%);
