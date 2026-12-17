@@ -1,11 +1,12 @@
 import { ArrowDownIcon } from "@phosphor-icons/react"
 import { Outlet, useNavigate, useParams } from "@tanstack/react-router"
 import { play } from "cuelume"
-import { useCallback, useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { useKeyboardShortcuts } from "@/shared/hooks/use-keyboard-shortcuts"
 import { cn } from "@/shared/lib/utils"
 import { Footer } from "@/widgets/profile-footer"
+import { EditorialThemeDrawer } from "@/widgets/profile-header"
 
 import { useStudioKeyboard } from "../hooks/use-studio-keyboard"
 import type { StudioItem } from "../model/types"
@@ -51,6 +52,7 @@ export function StudioShell() {
   const codeOpen = useStudioStore((state) => state.codeOpen)
   const setCodeOpen = useStudioStore((state) => state.setCodeOpen)
   const syncActiveItem = useStudioStore((state) => state.syncActiveItem)
+  const [isThemeDrawerOpen, setIsThemeDrawerOpen] = useState(false)
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
@@ -75,6 +77,10 @@ export function StudioShell() {
   }, [])
 
   const onEscape = () => {
+    if (isThemeDrawerOpen) {
+      setIsThemeDrawerOpen(false)
+      return
+    }
     const state = useStudioStore.getState()
     if (state.codeOpen) {
       state.setCodeOpen(false)
@@ -131,7 +137,11 @@ export function StudioShell() {
       )}
     >
       {/* Fixed, borderless floating top header */}
-      <StudioHeader activeItem={activeItem} />
+      <StudioHeader
+        activeItem={activeItem}
+        isThemeDrawerOpen={isThemeDrawerOpen}
+        onToggleThemeDrawer={() => setIsThemeDrawerOpen((prev) => !prev)}
+      />
 
       {/* Horizontal Push Track (Desktop): Sidebar pushes Stage + Docs column */}
       <div
@@ -156,7 +166,7 @@ export function StudioShell() {
           <section
             aria-label="Studio stage"
             className={cn(
-              "relative flex min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl border border-border/40 bg-muted dark:bg-muted/65",
+              "relative flex min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/60",
               activeItem && docsAvailable
                 ? "h-[calc(100dvh-4.25rem)] min-h-[500px]"
                 : activeItem
@@ -198,7 +208,7 @@ export function StudioShell() {
       </div>
 
       {/* Full-width site Footer, completely separate below Sidebar + Stage/Docs */}
-      {activeItem ? <Footer /> : null}
+      {activeItem ? <Footer variant="editorial" /> : null}
 
       {/* Inset Right Drawer for Source Code */}
       {activeItem ? (
@@ -208,6 +218,12 @@ export function StudioShell() {
           onOpenChange={setCodeOpen}
         />
       ) : null}
+
+      {/* Floating Editorial Theme & Sound Drawer */}
+      <EditorialThemeDrawer
+        open={isThemeDrawerOpen}
+        onClose={() => setIsThemeDrawerOpen(false)}
+      />
     </div>
   )
 }

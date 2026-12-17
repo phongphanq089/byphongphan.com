@@ -1,6 +1,6 @@
 export function BorderGlowSchematic() {
   return (
-    <div className="group relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-zinc-900/10 bg-zinc-900/[0.02] p-3 shadow-inner select-none dark:border-white/10 dark:bg-white/[0.03]">
+    <div className="group relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 shadow-inner select-none">
       {/* 1. Corner Spotlight Aura (Quầng sáng lan tỏa từ góc trên phải) */}
       <div className="pointer-events-none absolute -top-6 -right-6 size-24 rounded-full bg-purple-500/15 blur-xl transition-transform duration-500 group-hover:scale-125 dark:bg-purple-400/20" />
       <div className="pointer-events-none absolute -bottom-6 -left-6 size-20 rounded-full bg-sky-500/10 blur-xl dark:bg-sky-400/15" />
@@ -18,7 +18,7 @@ export function BorderGlowSchematic() {
       <div className="relative z-10 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <div className="size-2 rounded-full bg-purple-500/85 shadow-[0_0_6px_rgba(168,85,247,0.5)] dark:bg-purple-400 dark:shadow-[0_0_8px_rgba(192,132,252,0.8)]" />
-          <div className="h-1.5 w-12 rounded-full bg-zinc-900/40 dark:bg-white/40" />
+          <div className="h-1.5 w-12 rounded-full bg-foreground/45" />
         </div>
         {/* Điểm sáng mô phỏng vị trí con trỏ tạo Glow */}
         <div className="flex items-center gap-1 rounded-full border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 dark:border-purple-300/30 dark:bg-purple-400/15">
@@ -29,14 +29,14 @@ export function BorderGlowSchematic() {
 
       {/* 4. Center Content Lines */}
       <div className="relative z-10 flex flex-col gap-1.5 py-1">
-        <div className="h-2 w-2/3 rounded-xs bg-zinc-900/70 shadow-[0_0_6px_rgba(0,0,0,0.1)] dark:bg-white/80 dark:shadow-[0_0_6px_rgba(255,255,255,0.2)]" />
-        <div className="h-1 w-full rounded-xs bg-zinc-900/25 dark:bg-white/25" />
-        <div className="h-1 w-4/5 rounded-xs bg-zinc-900/15 dark:bg-white/15" />
+        <div className="h-2 w-2/3 rounded-xs bg-foreground/85" />
+        <div className="h-1 w-full rounded-xs bg-foreground/30" />
+        <div className="h-1 w-4/5 rounded-xs bg-foreground/20" />
       </div>
 
       {/* 5. Footer Bar */}
-      <div className="relative z-10 flex items-center justify-between border-t border-zinc-900/10 pt-1.5 dark:border-white/10">
-        <div className="h-1 w-10 rounded-full bg-zinc-900/20 dark:bg-white/20" />
+      <div className="relative z-10 flex items-center justify-between border-t border-border/60 pt-1.5">
+        <div className="h-1 w-10 rounded-full bg-foreground/20" />
         <div className="size-2 rounded-full bg-sky-500/75 shadow-[0_0_6px_rgba(14,165,233,0.45)] dark:bg-sky-400/70 dark:shadow-[0_0_6px_rgba(56,189,248,0.6)]" />
       </div>
     </div>

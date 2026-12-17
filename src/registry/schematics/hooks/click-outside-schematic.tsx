@@ -3,7 +3,7 @@ import { MousePointer2 } from "lucide-react"
 export function ClickOutsideSchematic() {
   return (
     <div className="relative flex h-32 w-full max-w-[260px] items-center justify-between px-2 select-none">
-      <div className="flex w-28 flex-col gap-1 rounded-lg border border-black/10 bg-card/90 p-1.5 shadow-sm backdrop-blur-xs dark:border-white/10 dark:bg-neutral-900/90">
+      <div className="flex w-28 flex-col gap-1 rounded-lg border border-border/75 bg-card/90 p-1.5 shadow-sm backdrop-blur-xs">
         <div className="rounded bg-accent/70 px-2 py-1 text-[10px] font-medium text-foreground">
           Option 1
         </div>

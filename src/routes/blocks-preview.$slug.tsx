@@ -10,6 +10,10 @@ import {
   resolveCanvasLayout,
 } from "@/features/ui-studio/model/unified-registry.adapter"
 import { REGISTRY_DEMOS } from "@/registry/demos"
+import {
+  EDITORIAL_PALETTE_STORAGE_KEY,
+  isEditorialPaletteId,
+} from "@/shared/config/editorial-themes"
 
 /**
  * Registry mapping block slugs to lazy-loaded root block components.
@@ -137,7 +141,7 @@ function BlockPreviewFrame() {
     }
   }, [slug, variantParam])
 
-  // Synchronize dark/light theme with parent window & localStorage
+  // Synchronize dark/light theme and editorial palette with parent window & localStorage
   useEffect(() => {
     const syncTheme = () => {
       try {
@@ -147,6 +151,16 @@ function BlockPreviewFrame() {
             parentDoc.documentElement.classList.contains("dark")
           document.documentElement.classList.toggle("dark", parentIsDark)
           document.documentElement.classList.toggle("light", !parentIsDark)
+
+          const parentPalette = parentDoc.documentElement.getAttribute(
+            "data-editorial-palette"
+          )
+          if (isEditorialPaletteId(parentPalette)) {
+            document.documentElement.setAttribute(
+              "data-editorial-palette",
+              parentPalette
+            )
+          }
           return
         }
       } catch {
@@ -160,6 +174,14 @@ function BlockPreviewFrame() {
           window.matchMedia("(prefers-color-scheme: dark)").matches)
       document.documentElement.classList.toggle("dark", isDark)
       document.documentElement.classList.toggle("light", !isDark)
+
+      const storedPalette = localStorage.getItem(EDITORIAL_PALETTE_STORAGE_KEY)
+      if (isEditorialPaletteId(storedPalette)) {
+        document.documentElement.setAttribute(
+          "data-editorial-palette",
+          storedPalette
+        )
+      }
     }
 
     syncTheme()
@@ -170,7 +192,7 @@ function BlockPreviewFrame() {
         observer = new MutationObserver(syncTheme)
         observer.observe(window.parent.document.documentElement, {
           attributes: true,
-          attributeFilter: ["class"],
+          attributeFilter: ["class", "data-editorial-palette"],
         })
       }
     } catch {
@@ -178,7 +200,10 @@ function BlockPreviewFrame() {
     }
 
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "vite-ui-theme") {
+      if (
+        e.key === "vite-ui-theme" ||
+        e.key === EDITORIAL_PALETTE_STORAGE_KEY
+      ) {
         syncTheme()
       }
     }

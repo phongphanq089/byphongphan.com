@@ -9,8 +9,8 @@ export function Letter3DSwapSchematic() {
   ]
 
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-white/15 bg-background p-3 select-none dark:bg-neutral-950/80">
-      <div className="flex items-center justify-between border-b border-white/10 pb-1">
+    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 select-none">
+      <div className="flex items-center justify-between border-b border-border/60 pb-1">
         <span className="font-mono text-[9px] text-muted-foreground/60">
           LETTER 3D SWAP
         </span>
@@ -24,7 +24,7 @@ export function Letter3DSwapSchematic() {
             className={`flex size-7 items-center justify-center rounded-md border font-mono text-xs font-bold transition-all ${
               cube.rotated
                 ? "-translate-y-0.5 border-primary/50 bg-primary/20 text-primary shadow-[0_0_10px_var(--primary)]"
-                : "border-white/20 bg-white/5 text-muted-foreground"
+                : "border-border/70 bg-muted/50 text-muted-foreground"
             }`}
           >
             {cube.char}
@@ -32,7 +32,7 @@ export function Letter3DSwapSchematic() {
         ))}
       </div>
 
-      <div className="flex items-center justify-between border-t border-white/10 pt-1 font-mono text-[9px] text-muted-foreground/60">
+      <div className="flex items-center justify-between border-t border-border/60 pt-1 font-mono text-[9px] text-muted-foreground/60">
         <span>Isometric Stagger</span>
         <span className="font-medium text-primary">Active</span>
       </div>

@@ -126,17 +126,17 @@ export default function ArtcraftScrollBlockPage() {
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border/70 pb-3">
             <div className="flex items-center gap-2">
-              <span className=" text-xs font-bold tracking-widest text-foreground uppercase">
+              <span className="font-mono text-xs font-bold tracking-widest text-foreground uppercase">
                 Rail Scrubber Block
               </span>
             </div>
-            <span className="rounded border border-primary/30 bg-primary/10 px-2 py-0.5  text-[11px] text-primary">
+            <span className="rounded border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
               {String(livePct).padStart(3, "0")}%
             </span>
           </div>
 
           <div className="space-y-1.5">
-            <span className="flex items-center gap-1.5  text-[10px] tracking-wider text-muted-foreground uppercase">
+            <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
               Iconic Rail States
             </span>
 
@@ -158,7 +158,7 @@ export default function ArtcraftScrollBlockPage() {
                   FEATURES active • 0–100 overview
                 </div>
               </div>
-              <span className=" text-xs text-primary">047%</span>
+              <span className="font-mono text-xs text-primary">047%</span>
             </button>
 
             <button
@@ -174,7 +174,7 @@ export default function ArtcraftScrollBlockPage() {
               <div>
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <span>067% Vertical Spine</span>
-                  <span className="rounded bg-primary/20 px-1 py-0.5  text-[9px] text-primary">
+                  <span className="rounded bg-primary/20 px-1 py-0.5 font-mono text-[9px] text-primary">
                     -90°
                   </span>
                 </div>
@@ -182,7 +182,7 @@ export default function ArtcraftScrollBlockPage() {
                   OWNERSHIP flush with ticks
                 </div>
               </div>
-              <span className=" text-xs text-primary">067%</span>
+              <span className="font-mono text-xs text-primary">067%</span>
             </button>
 
             <button
@@ -203,13 +203,13 @@ export default function ArtcraftScrollBlockPage() {
                   &quot;SHIP&quot; turns the corner
                 </div>
               </div>
-              <span className=" text-xs text-primary">068%</span>
+              <span className="font-mono text-xs text-primary">068%</span>
             </button>
           </div>
 
           {/* Physics Tuning Sliders */}
           <div className="space-y-3 border-t border-border/70 pt-2">
-            <span className="flex items-center gap-1.5  text-[10px] tracking-wider text-muted-foreground uppercase">
+            <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
               <Sliders className="size-3 text-primary" />
               Physics & Arc Sliders
             </span>
@@ -217,7 +217,7 @@ export default function ArtcraftScrollBlockPage() {
             <div className="space-y-1">
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">Zoom Scale</span>
-                <span className=" text-foreground">
+                <span className="font-mono text-foreground">
                   {zoomScale.toFixed(1)}x
                 </span>
               </div>
@@ -236,7 +236,7 @@ export default function ArtcraftScrollBlockPage() {
             <div className="space-y-1">
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">Arc Intensity</span>
-                <span className=" text-foreground">
+                <span className="font-mono text-foreground">
                   {Math.round(curveIntensity * 100)}%
                 </span>
               </div>
@@ -255,7 +255,7 @@ export default function ArtcraftScrollBlockPage() {
 
           {/* Section Menu Variant (2 Options) */}
           <div className="space-y-2 border-t border-border/70 pt-2">
-            <span className="flex items-center gap-1.5  text-[10px] tracking-wider text-muted-foreground uppercase">
+            <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
               <Sparkles className="size-3 text-primary" />
               Section Menu Variant
             </span>
@@ -335,11 +335,11 @@ export default function ArtcraftScrollBlockPage() {
         <div className="sticky top-3 z-30 mx-2 flex items-center justify-between gap-1.5 rounded-xl border border-border bg-card/95 px-2.5 py-1.5 shadow-lg backdrop-blur-md sm:mx-6 xl:hidden">
           <div className="flex items-center gap-2">
             <div className="size-2 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
-            <span className=" text-xs font-bold text-foreground">
+            <span className="font-mono text-xs font-bold text-foreground">
               {String(livePct).padStart(3, "0")}%
             </span>
           </div>
-          <div className="flex items-center gap-1.5  text-xs">
+          <div className="flex items-center gap-1.5 font-mono text-xs">
             <button
               type="button"
               onClick={() => animateScrollTo(0.47)}
@@ -408,7 +408,7 @@ export default function ArtcraftScrollBlockPage() {
             >
               {/* Section Header with Percentage Coordinate Badge */}
               <div className="mb-4 flex flex-wrap items-center gap-3 sm:mb-6">
-                <span className="rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1  text-xs text-primary">
+                <span className="rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 font-mono text-xs text-primary">
                   {String(Math.round(section.start * 100)).padStart(3, "0")}% —{" "}
                   {String(Math.round((section.end ?? 1) * 100)).padStart(
                     3,
@@ -417,13 +417,13 @@ export default function ArtcraftScrollBlockPage() {
                   %
                 </span>
                 <span className="h-[1px] w-8 bg-border sm:w-12" />
-                <span className=" text-xs tracking-widest text-muted-foreground uppercase">
+                <span className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
                   {section.subtitle}
                 </span>
               </div>
 
               {/* Display Title */}
-              <h2 className="mb-4  text-3xl font-extrabold tracking-tight text-foreground sm:mb-6 sm:text-5xl lg:text-6xl">
+              <h2 className="mb-4 font-mono text-3xl font-extrabold tracking-tight text-foreground sm:mb-6 sm:text-5xl lg:text-6xl">
                 {section.title}
               </h2>
 
@@ -1035,7 +1035,7 @@ const FlyingCharacter = React.memo(function FlyingCharacter({
         top: 0,
         transformOrigin: "center center",
       }}
-      className="pointer-events-none inline-block  text-[13px] leading-none font-extrabold tracking-wider will-change-transform select-none"
+      className="pointer-events-none inline-block font-mono text-[13px] leading-none font-extrabold tracking-wider will-change-transform select-none"
     >
       {char === " " ? "\u00A0" : char}
     </motion.span>
@@ -1096,7 +1096,7 @@ const RulerTick = React.memo(function RulerTick({
       {isMajor && (
         <span
           className={cn(
-            "mr-1 hidden  text-[8px] leading-none font-medium text-muted-foreground select-none sm:mr-1.5 sm:inline sm:text-[10px]",
+            "mr-1 hidden font-mono text-[8px] leading-none font-medium text-muted-foreground select-none sm:mr-1.5 sm:inline sm:text-[10px]",
             !isDecade && "sm:hidden md:inline"
           )}
         >
@@ -1205,7 +1205,7 @@ const PercentReadout = React.memo(function PercentReadout({
             e.stopPropagation()
             onToggleMenu?.()
           }}
-          className="pointer-events-auto absolute -top-3.5 right-6 z-40 flex cursor-pointer items-center rounded-md border border-border bg-card/95 px-2 py-0.5  text-[10px] font-bold text-primary shadow-lg backdrop-blur-md sm:hidden"
+          className="pointer-events-auto absolute -top-3.5 right-6 z-40 flex cursor-pointer items-center rounded-md border border-border bg-card/95 px-2 py-0.5 font-mono text-[10px] font-bold text-primary shadow-lg backdrop-blur-md sm:hidden"
           style={{ color: accentColor }}
         >
           {String(percent).padStart(3, "0")}%
@@ -1214,7 +1214,7 @@ const PercentReadout = React.memo(function PercentReadout({
 
       {/* Desktop & Tablet: Telemetry readout below the indicator line */}
       <div
-        className="mt-1 hidden pr-1 text-right  text-[8.5px] font-semibold tracking-wider select-none sm:block sm:pr-1.5 sm:text-[10px]"
+        className="mt-1 hidden pr-1 text-right font-mono text-[8.5px] font-semibold tracking-wider select-none sm:block sm:pr-1.5 sm:text-[10px]"
         style={{
           color: accentColor,
           textShadow: `0 0 6px ${accentColor}`,
@@ -1254,7 +1254,7 @@ const HoverCursorLine = React.memo(function HoverCursorLine({
       className="pointer-events-none absolute top-0 right-0 z-20 h-[2px] w-[18px] bg-primary shadow-[0_0_8px_var(--primary)] sm:w-[56px]"
     >
       {hoverPercent !== null && (
-        <span className="absolute -top-[7px] right-5 rounded border border-border bg-card/95 px-1.5 py-0.5  text-[9px] text-foreground shadow-xs select-none sm:right-[60px] sm:text-[10px]">
+        <span className="absolute -top-[7px] right-5 rounded border border-border bg-card/95 px-1.5 py-0.5 font-mono text-[9px] text-foreground shadow-xs select-none sm:right-[60px] sm:text-[10px]">
           {String(hoverPercent).padStart(3, "0")}%
         </span>
       )}
@@ -2152,10 +2152,10 @@ export function RailScrollScrubber({
               >
                 {/* Minimal Header */}
                 <div className="flex items-center justify-between border-b border-border/60 px-2 py-1.5 pb-2 text-xs">
-                  <span className=" text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  <span className="font-mono text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
                     Sections
                   </span>
-                  <span className=" text-[10px] text-muted-foreground">
+                  <span className="font-mono text-[10px] text-muted-foreground">
                     <strong className="text-foreground">
                       {activeSectionIdx + 1}
                     </strong>{" "}
@@ -2211,7 +2211,7 @@ export function RailScrollScrubber({
                         </div>
                         <span
                           className={cn(
-                            "ml-2 shrink-0  text-[10px]",
+                            "ml-2 shrink-0 font-mono text-[10px]",
                             isActive
                               ? "font-semibold text-primary"
                               : "text-muted-foreground/75"

@@ -3,7 +3,7 @@ import { Monitor, Smartphone, Tablet } from "lucide-react"
 export function MediaQuerySchematic() {
   return (
     <div className="flex h-32 w-full max-w-[280px] items-center justify-center gap-2 whitespace-nowrap select-none">
-      <div className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-sm border border-black/10 bg-card/50 p-2 text-muted-foreground dark:border-white/10 dark:bg-neutral-900/40">
+      <div className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-sm border border-border/75 bg-card/90 p-2 text-muted-foreground">
         <Smartphone className="size-4 opacity-70" />
         <span className="font-mono text-[8px] tracking-tight">&lt; 640px</span>
       </div>
@@ -15,7 +15,7 @@ export function MediaQuerySchematic() {
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-sm border border-black/10 bg-card/50 p-2 text-muted-foreground dark:border-white/10 dark:bg-neutral-900/40">
+      <div className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-sm border border-border/75 bg-card/90 p-2 text-muted-foreground">
         <Monitor className="size-4 opacity-70" />
         <span className="font-mono text-[8px] tracking-tight">&gt; 1024px</span>
       </div>

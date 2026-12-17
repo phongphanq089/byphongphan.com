@@ -1,6 +1,6 @@
 export function MiddleTruncationSchematic() {
   return (
-    <div className="flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-foreground/15 bg-muted/60 p-3 select-none dark:bg-neutral-950/80">
+    <div className="flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 select-none">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-foreground/10 pb-1 font-mono text-[9px] text-muted-foreground">
         <span>FILE PATH</span>

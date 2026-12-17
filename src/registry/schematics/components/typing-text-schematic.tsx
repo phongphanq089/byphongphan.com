@@ -1,7 +1,7 @@
 export function TypingTextSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-white/15 bg-background p-3 select-none dark:bg-neutral-950/80">
-      <div className="flex items-center justify-between border-b border-white/10 pb-1">
+    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 select-none">
+      <div className="flex items-center justify-between border-b border-border/60 pb-1">
         <span className="font-mono text-[9px] text-muted-foreground/60">
           TYPING TEXT
         </span>
@@ -18,12 +18,12 @@ export function TypingTextSchematic() {
 
         {/* Selection sweep preview indicator */}
         <div className="flex items-center gap-1">
-          <span className="h-1.5 w-8 rounded-sm bg-white/20" />
+          <span className="h-1.5 w-8 rounded-sm bg-foreground/20" />
           <span className="h-1.5 w-12 rounded-sm bg-primary/40" />
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-white/10 pt-1 font-mono text-[9px] text-muted-foreground/60">
+      <div className="flex items-center justify-between border-t border-border/60 pt-1 font-mono text-[9px] text-muted-foreground/60">
         <span>Organic Speed & Typos</span>
         <span className="font-medium text-primary">Active</span>
       </div>

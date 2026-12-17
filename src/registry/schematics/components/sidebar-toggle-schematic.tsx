@@ -1,7 +1,7 @@
 export function SidebarToggleSchematic() {
   return (
-    <div className="group relative flex h-34 w-54 items-center justify-center overflow-hidden rounded-xl border border-zinc-900/10 bg-zinc-900/[0.02] p-3 shadow-inner select-none dark:border-white/10 dark:bg-white/[0.03]">
-      <div className="relative flex size-14 items-center justify-center rounded-xl border border-zinc-900/15 bg-zinc-900/[0.04] transition-transform duration-300 group-hover:scale-105 dark:border-white/15 dark:bg-white/[0.05]">
+    <div className="group relative flex h-34 w-54 items-center justify-center overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 shadow-inner select-none">
+      <div className="relative flex size-14 items-center justify-center rounded-xl border border-border/70 bg-muted/50 transition-transform duration-300 group-hover:scale-105">
         {/* Outer SVG frame */}
         <div className="relative flex h-7 w-8 items-center rounded-md border-2 border-foreground/70 p-1">
           {/* Animated sidebar panel */}

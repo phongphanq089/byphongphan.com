@@ -151,7 +151,7 @@ Be ready to answer follow-up questions and help debug issues based on the docume
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.7, opacity: 0 }}
               transition={{ duration: 0.12 }}
-              className="inline-flex items-center gap-1.5 text-emerald-500"
+              className="inline-flex items-center gap-1.5 text-primary"
             >
               <CheckIcon size={14} aria-hidden="true" />
               <span>Copied</span>

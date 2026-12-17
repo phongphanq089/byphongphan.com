@@ -320,7 +320,7 @@ function CatalogFillerCards({ count }: { count: number }) {
         className={cn(
           visibilityClass,
           "h-full min-h-[210px] w-full flex-col items-center justify-center rounded-lg",
-          "border border-dashed border-black/10 bg-muted/20 select-none dark:border-white/10 dark:bg-muted/15"
+          "border border-dashed border-border/70 bg-card/30 select-none"
         )}
       >
         <span className="text-[11px] tracking-[0.2em] text-muted-foreground/45 uppercase">
@@ -383,7 +383,7 @@ function CatalogFilterPills({
                   layoutId={indicatorId}
                   transition={{ type: "spring", stiffness: 450, damping: 36 }}
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-[2px] bg-pp-secondary"
+                  className="absolute inset-x-0 bottom-0 h-[2px] bg-foreground"
                 />
               ) : null}
             </span>

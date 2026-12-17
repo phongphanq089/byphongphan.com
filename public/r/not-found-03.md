@@ -38,11 +38,11 @@ export default function NotFound03() {
 
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className=" text-[10px] font-bold tracking-widest text-primary uppercase">
+              <span className="font-mono text-[10px] font-bold tracking-widest text-primary uppercase">
                 ERROR 404
               </span>
               <span className="text-muted-foreground/40">•</span>
-              <span className=" text-xs text-muted-foreground">
+              <span className="font-mono text-xs text-muted-foreground">
                 PIXEL_TRAIL_GRID
               </span>
             </div>
@@ -80,7 +80,7 @@ export default function NotFound03() {
       {/* ── 3. Foreground Message Overlay (Click-through to Trail) ── */}
       <section className="pointer-events-none relative z-20 my-auto flex flex-col items-center justify-center px-4 text-center">
         {/* Giant Monospace 404 */}
-        <h1 className=" text-7xl font-black tracking-tighter text-foreground sm:text-9xl lg:text-[11rem]">
+        <h1 className="font-mono text-7xl font-black tracking-tighter text-foreground sm:text-9xl lg:text-[11rem]">
           404
         </h1>
 

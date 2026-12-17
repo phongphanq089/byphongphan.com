@@ -19,14 +19,14 @@ The **Time Scrubber** is a tactile physical time dial designed for precision tim
 
 ## Installation
 
-
+  
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/time-scrubber.json
 ```
 
-
-
+  
+    
       - Copy and paste the component into your project:
       ```tsx
 // animated/time-scrubber.tsx
@@ -704,7 +704,7 @@ export function TimeScrubber({
             <button
               type="button"
               onClick={handleResetNow}
-              className="rounded-full border border-border/80 bg-muted/60 px-2 py-0.5  text-[10px] font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              className="rounded-full border border-border/80 bg-muted/60 px-2 py-0.5 font-mono text-[10px] font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
               title="Reset to current time"
             >
               Now
@@ -1024,8 +1024,8 @@ export { TimeScrubber as FlipClock }
 
 ```
       - Update the import paths to match your project structure.
-
-
+    
+  
 
 ---
 

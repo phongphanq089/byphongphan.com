@@ -2,12 +2,12 @@ import { Copy, Terminal } from "lucide-react"
 
 export function CodeBlockSchematic() {
   return (
-    <div className="flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-white/15 bg-muted font-mono select-none dark:bg-neutral-950/90">
+    <div className="flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 font-mono select-none">
       {/* Header bar */}
-      <div className="flex h-6 items-center justify-between border-b border-white/10 bg-white/[0.02] px-2.5">
+      <div className="flex h-6 items-center justify-between border-b border-border/60 bg-muted/30 px-2.5">
         <div className="flex items-center gap-1.5">
           <Terminal className="size-2.5 text-muted-foreground" />
-          <div className="h-1.5 w-14 rounded-full bg-white/50" />
+          <div className="h-1.5 w-14 rounded-full bg-foreground/45" />
         </div>
         <Copy className="size-2.5 text-muted-foreground" />
       </div>
@@ -20,16 +20,16 @@ export function CodeBlockSchematic() {
         </div>
         <div className="flex items-center gap-2">
           <span className="w-2 text-right text-muted-foreground/40">2</span>
-          <div className="h-1.5 w-32 rounded-full bg-white/50" />
+          <div className="h-1.5 w-32 rounded-full bg-foreground/45" />
         </div>
         <div className="flex items-center gap-2">
           <span className="w-2 text-right text-muted-foreground/40">3</span>
-          <div className="h-1.5 w-20 rounded-full bg-white/30" />
+          <div className="h-1.5 w-20 rounded-full bg-foreground/30" />
         </div>
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between border-t border-white/10 px-2.5 py-1 text-[8px] text-muted-foreground/50">
+      <div className="flex items-center justify-between border-t border-border/60 px-2.5 py-1 text-[8px] text-muted-foreground/50">
         <span>TypeScript</span>
         <span>UTF-8</span>
       </div>

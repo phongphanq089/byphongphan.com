@@ -164,6 +164,23 @@ html[data-editorial-palette],
   --border: var(--p-border);
   --input: color-mix(in srgb, var(--p-bg) 84%, var(--p-fg) 16%);
   --ring: var(--p-fg);
+  --pp-primary-glow: color-mix(in srgb, var(--p-fg) 24%, transparent);
+  --pp-secondary: var(--p-fg);
+  --pp-secondary-foreground: var(--p-bg);
+  --pp-secondary-glow: color-mix(in srgb, var(--p-fg) 20%, transparent);
+  --sidebar: var(--p-bg);
+  --sidebar-foreground: var(--p-fg);
+  --sidebar-primary: var(--p-fg);
+  --sidebar-primary-foreground: var(--p-bg);
+  --sidebar-accent: color-mix(in srgb, var(--p-bg) 86%, var(--p-fg) 14%);
+  --sidebar-accent-foreground: var(--p-fg);
+  --sidebar-border: var(--p-border);
+  --sidebar-ring: var(--p-fg);
+  --border-glow: color-mix(in srgb, var(--p-fg) 24%, transparent);
+  --grid-dots: color-mix(in srgb, var(--p-fg) 8%, transparent);
+  --grid-dots-hover: color-mix(in srgb, var(--p-fg) 16%, transparent);
+  --scrollbar-thumb: color-mix(in srgb, var(--p-fg) 22%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--p-fg) 42%, transparent);
 }
 
 .no-theme-transition,
