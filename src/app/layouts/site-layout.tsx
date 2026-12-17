@@ -6,7 +6,7 @@ import { useScrollToTop } from "@/shared/hooks/use-scroll-to-top"
 import { EdgeBlur } from "@/shared/ui/system/edge-blur"
 import ProgressWhileScroll from "@/shared/ui/system/progress-while-scroll"
 import { Footer } from "@/widgets/profile-footer"
-import { EditorialHeader, EditorialThemeDrawer } from "@/widgets/profile-header"
+import { EditorialThemeDrawer, SiteHeader } from "@/widgets/profile-header"
 import BottomMenu from "@/widgets/profile-header/bottom-menu"
 
 import { EditorialResizableShell } from "./editorial-resizable-shell"
@@ -18,8 +18,9 @@ export interface SiteLayoutProps {
 
 /**
  * Unified Master Site Layout for `_site` routes.
- * - Home (`/`): wraps content in EditorialResizableShell with editorial palette surface.
- * - Subpages (`/blog`, `/resources`, `/mcp`, etc.): preserves standard layout + bottom dock.
+ * Wraps all `_site` pages (`/`, `/blog`, `/resources`, `/mcp`, etc.) in the
+ * shared EditorialResizableShell, EditorialHeader, editorial palette surface,
+ * EditorialThemeDrawer, ThemePageCurl, BottomMenu, and Footer.
  */
 export function SiteLayout({ children }: SiteLayoutProps) {
   useScrollToTop()
@@ -29,10 +30,6 @@ export function SiteLayout({ children }: SiteLayoutProps) {
   const currentPath = useRouterState({
     select: (s) => s.resolvedLocation?.pathname ?? s.location.pathname,
   })
-  const isHome =
-    currentPath === "/" ||
-    currentPath === "" ||
-    currentPath.replace(/\/+$/, "") === ""
   const isBlocks =
     currentPath === "/ui/blocks" || currentPath.startsWith("/ui/blocks/")
   const isDocsDetail = /^\/ui\/[^/]+\/[^/]+/.test(currentPath)
@@ -52,62 +49,45 @@ export function SiteLayout({ children }: SiteLayoutProps) {
     <GridLayoutContext.Provider value={gridContextValue}>
       <div
         id="site-editorial-root"
-        className={`relative min-h-screen w-full overflow-x-clip antialiased selection:bg-pp-secondary/25 ${
-          isHome ? "editorial-surface" : "bg-background text-foreground"
-        }`}
+        className="relative min-h-screen w-full overflow-x-clip bg-background text-foreground antialiased selection:bg-pp-secondary/25"
       >
         {/* ─── MAIN CONTENT VIEWPORT ─── */}
         <main className="relative z-10 flex w-full flex-1 flex-col overflow-x-clip">
-          {isHome ? (
-            <EditorialResizableShell>
-              <EditorialHeader
-                isThemeDrawerOpen={isThemeDrawerOpen}
-                onToggleThemeDrawer={() =>
-                  setIsThemeDrawerOpen((prev) => !prev)
-                }
-              />
-              {children ?? <Outlet />}
-            </EditorialResizableShell>
-          ) : (
-            (children ?? <Outlet />)
-          )}
+          <EditorialResizableShell>
+            <SiteHeader
+              isThemeDrawerOpen={isThemeDrawerOpen}
+              onToggleThemeDrawer={() => setIsThemeDrawerOpen((prev) => !prev)}
+            />
+            {children ?? <Outlet />}
+          </EditorialResizableShell>
         </main>
 
-        {/* ─── BOTTOM FLOATING DOCK (SUBPAGES ONLY) ─── */}
-        {!isHome && (
-          <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 select-none sm:bottom-6">
-            <div className="flex items-end gap-2.5 sm:gap-3">
-              <BottomMenu />
-              <div className="mb-[3px] shrink-0 lg:mb-1">
-                <ProgressWhileScroll />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ─── FULL-WIDTH PRODUCTION FOOTER ─── */}
-        <div
-          id="site-footer"
-          className={`relative z-10 w-full ${isHome ? "editorial-surface" : ""}`}
-        >
-          <Footer variant={isHome ? "editorial" : "default"} />
+        {/* ─── BOTTOM FLOATING MENU (MOBILE / TABLET ONLY) ─── */}
+        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 select-none sm:bottom-6 lg:hidden">
+          <BottomMenu />
         </div>
 
-        {/* ─── FLOATING EDITORIAL THEME & SOUND DRAWER (HOME ONLY) ─── */}
-        {isHome && (
-          <EditorialThemeDrawer
-            open={isThemeDrawerOpen}
-            onClose={() => setIsThemeDrawerOpen(false)}
-          />
-        )}
+        {/* ─── SCROLL TO TOP (BOTTOM RIGHT) ─── */}
+        <div className="fixed right-5 bottom-24 z-50 select-none sm:right-6">
+          <ProgressWhileScroll />
+        </div>
+
+        {/* ─── FULL-WIDTH PRODUCTION FOOTER ─── */}
+        <div id="site-footer" className="relative z-10 w-full">
+          <Footer variant="editorial" />
+        </div>
+
+        {/* ─── FLOATING EDITORIAL THEME & SOUND DRAWER ─── */}
+        <EditorialThemeDrawer
+          open={isThemeDrawerOpen}
+          onClose={() => setIsThemeDrawerOpen(false)}
+        />
       </div>
 
-      {isHome && (
-        <ThemePageCurl
-          sourceSelector="#site-editorial-root"
-          hidden={isThemeDrawerOpen}
-        />
-      )}
+      <ThemePageCurl
+        sourceSelector="#site-editorial-root"
+        hidden={isThemeDrawerOpen}
+      />
 
       {/* Mobile EdgeBlur — smaller height, visible below md */}
       <div className="md:hidden">

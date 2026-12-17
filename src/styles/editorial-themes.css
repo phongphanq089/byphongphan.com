@@ -323,27 +323,6 @@ html[data-editorial-palette],
   filter: brightness(0.42) contrast(1.06) saturate(0.75);
 }
 
-/* ─── Editorial Header Responsive Helpers ────────────────────────────── */
-.editorial-nav-links {
-  display: none;
-}
-
-@container (min-width: 540px) {
-  .editorial-nav-links {
-    display: inline-flex;
-  }
-}
-
-.editorial-search-kbd {
-  display: none;
-}
-
-@container (min-width: 440px) {
-  .editorial-search-kbd {
-    display: inline-flex;
-  }
-}
-
 /* ─── Organic SVG Lotus Animations (About Section) ───────────────────── */
 @keyframes swayTallLotus {
   0%,

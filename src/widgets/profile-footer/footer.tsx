@@ -84,7 +84,7 @@ export default function Footer({ variant = "default" }: FooterProps) {
         "relative w-full overflow-hidden border-t select-none",
         isEditorial
           ? "editorial-surface editorial-border"
-          : "border-border bg-background text-foreground max-md:pb-[100px]"
+          : "border-border bg-background text-foreground"
       )}
     >
       {/* Full-bleed seamless 4-Column Architectural Directory Grid */}

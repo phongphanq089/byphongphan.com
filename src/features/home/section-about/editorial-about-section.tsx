@@ -19,9 +19,7 @@ export function EditorialAboutSection({
     >
       <div className="relative z-10 space-y-4">
         <div className="editorial-muted flex items-center justify-between text-[11px] tracking-[0.12em] uppercase">
-          <span className="font-semibold" style={{ color: "var(--p-fg)" }}>
-            About
-          </span>
+          <span className="font-semibold text-foreground">About</span>
           <span>Ninh Hoà, Khánh Hoà • 12.49°N, 109.13°E</span>
         </div>
 
@@ -50,7 +48,7 @@ export function EditorialAboutSection({
 
           <p className="editorial-muted">
             Lately I’ve been building{" "}
-            <strong className="font-medium" style={{ color: "var(--p-fg)" }}>
+            <strong className="font-medium text-foreground">
               @byphongphan
             </strong>{" "}
             — an open-source collection of clean components, production blocks,
@@ -61,7 +59,7 @@ export function EditorialAboutSection({
           <p className="editorial-muted">
             I believe software is one of the quiet levers shaping how people
             feel every day, so I try to earn every pixel.{" "}
-            <span style={{ color: "var(--p-fg)" }}>
+            <span className="text-foreground">
               Find the craft, cut the noise, protect the feeling.
             </span>
           </p>
