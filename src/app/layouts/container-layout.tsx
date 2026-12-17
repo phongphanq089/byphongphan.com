@@ -715,7 +715,7 @@ export function ContainerLayout({
                 : "translate-y-3 opacity-0"
             )}
           >
-            <div className="flex items-center gap-2 rounded-full border border-sky-500/40 bg-background/95 px-3.5 py-1.5 text-xs text-sky-400 shadow-[0_0_16px_rgba(56,189,248,0.25)] backdrop-blur-md">
+            <div className="flex items-center gap-2 rounded-xl border border-sky-500/40 bg-background/95 px-3.5 py-1.5 text-xs text-sky-400 shadow-[0_0_16px_rgba(56,189,248,0.25)] backdrop-blur-md">
               <span className="font-semibold tracking-wider whitespace-nowrap">
                 Width: {Math.round(width)}px
               </span>

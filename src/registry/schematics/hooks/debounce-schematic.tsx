@@ -4,7 +4,7 @@ export function DebounceSchematic() {
   return (
     <div className="flex h-32 w-full max-w-[260px] items-center justify-between gap-3 px-2 select-none">
       {/* Search Bar Input */}
-      <div className="flex flex-1 items-center gap-2 rounded-sm border border-black/10 bg-card/80 px-2.5 py-2 shadow-xs dark:border-white/10 dark:bg-neutral-900/60">
+      <div className="flex flex-1 items-center gap-2 rounded-sm border border-border/75 bg-card/90 px-2.5 py-2 shadow-xs">
         <Search className="size-3.5 text-muted-foreground/70" />
         <span className="text-[11px] text-muted-foreground">Search...</span>
       </div>

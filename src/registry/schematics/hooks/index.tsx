@@ -47,9 +47,9 @@ export * from "./disclosure-schematic"
 
 export function DefaultHookSchematic() {
   return (
-    <div className="flex h-20 w-32 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-white/15 bg-white/[0.02] p-2 text-center select-none">
-      <div className="size-4 rounded-full border border-white/20 bg-white/5" />
-      <div className="h-1.5 w-12 rounded-full bg-white/20" />
+    <div className="flex h-20 w-32 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/70 bg-muted/30 p-2 text-center select-none">
+      <div className="size-4 rounded-full border border-border/60 bg-muted/50" />
+      <div className="h-1.5 w-12 rounded-full bg-foreground/20" />
     </div>
   )
 }

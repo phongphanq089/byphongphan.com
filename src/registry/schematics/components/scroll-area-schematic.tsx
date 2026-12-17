@@ -2,7 +2,7 @@ import { ChevronsUpDown } from "lucide-react"
 
 export function ScrollAreaSchematic() {
   return (
-    <div className="relative flex h-34 w-54 overflow-hidden rounded-xl border border-foreground/15 bg-muted/60 p-3 select-none dark:bg-neutral-950/80">
+    <div className="relative flex h-34 w-54 overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 select-none">
       {/* Inner simulated content area */}
       <div className="flex flex-1 flex-col justify-between pr-3">
         {/* Header bar */}

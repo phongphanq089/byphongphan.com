@@ -574,12 +574,12 @@ const ProgressWhileScroll = () => {
       >
         <InteractiveHint
           text={isScrolled ? "pull to top!" : "pull me!"}
-          direction="down-left"
-          arrowSide="left"
+          direction="down-right"
+          arrowSide="right"
           arrowWidth={28}
           arrowHeight={32}
           visible={showHint}
-          className="pointer-events-none absolute -top-11 left-3 z-20 hidden whitespace-nowrap sm:flex"
+          className="pointer-events-none absolute -top-11 right-3 z-20 hidden whitespace-nowrap sm:flex"
           textClassName="text-sm text-muted-foreground"
         />
 
@@ -596,7 +596,7 @@ const ProgressWhileScroll = () => {
           }}
           aria-label={isScrolled ? "Scroll to top" : "Scroll to explore"}
           className={cn(
-            "group relative flex size-[42px] cursor-grab touch-none items-center justify-center rounded-full border border-border/70 bg-neutral-200 text-neutral-800 shadow-sm transition-transform duration-150 select-none hover:scale-105 active:cursor-grabbing dark:border-white/10 dark:bg-neutral-800 dark:text-zinc-100",
+            "group relative flex size-[42px] cursor-grab touch-none items-center justify-center rounded-full border border-border bg-popover/95 text-foreground shadow-sm backdrop-blur-md transition-transform duration-150 select-none hover:scale-105 active:cursor-grabbing",
             showOverlay && "opacity-25"
           )}
         >
@@ -611,7 +611,7 @@ const ProgressWhileScroll = () => {
               r={svgRadius}
               stroke="currentColor"
               strokeWidth="2.5"
-              className="text-muted-foreground/20 dark:text-white/10"
+              className="text-border"
               fill="none"
             />
             <motion.circle
@@ -658,10 +658,7 @@ const ProgressWhileScroll = () => {
               className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
             >
               <svg ref={overlaySvgRef} className="absolute inset-0 size-full">
-                <path
-                  ref={bandRef}
-                  className="fill-neutral-400/35 dark:fill-neutral-700/45"
-                />
+                <path ref={bandRef} className="fill-muted-foreground/35" />
                 <g
                   ref={dustRef}
                   className="stroke-foreground/80"
@@ -676,7 +673,7 @@ const ProgressWhileScroll = () => {
               <span
                 ref={ballRef}
                 style={{ width: R * 2, height: R * 2 }}
-                className="absolute top-0 left-0 flex items-center justify-center rounded-full border border-border/80 bg-foreground text-background shadow-xl"
+                className="absolute top-0 left-0 flex items-center justify-center rounded-full border border-border bg-primary text-primary-foreground shadow-xl"
               >
                 <ArrowUp ref={arrowRef} size={20} strokeWidth={2.2} />
               </span>

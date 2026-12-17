@@ -20,16 +20,16 @@ As the user scrolls, a glowing laser indicator line glides smoothly across calib
 
 ## Installation
 
+  
 
-
-
+  
     ```bash
 npx shadcn@latest add https://byphongphan.com/r/scroll-indicator.json
 ```
+  
 
-
-
-
+  
+    
       - Install dependencies:
       ```bash
 npm install motion
@@ -667,7 +667,7 @@ export const ScrollIndicator = forwardRef<HTMLDivElement, ScrollIndicatorProps>(
                         handleClickSection(index)
                       }}
                       className={cn(
-                        "group/btn relative flex cursor-pointer items-center gap-2 py-1  text-xs tracking-wider whitespace-nowrap uppercase transition-all duration-150 outline-none select-none",
+                        "group/btn relative flex cursor-pointer items-center gap-2 py-1 font-mono text-xs tracking-wider whitespace-nowrap uppercase transition-all duration-150 outline-none select-none",
                         "focus-visible:rounded-xs focus-visible:ring-1 focus-visible:ring-primary",
                         isActive
                           ? "font-semibold text-primary drop-shadow-[0_0_8px_var(--primary)]"
@@ -678,7 +678,7 @@ export const ScrollIndicator = forwardRef<HTMLDivElement, ScrollIndicatorProps>(
                     >
                       <span
                         className={cn(
-                          " text-[10px] tabular-nums transition-colors",
+                          "font-mono text-[10px] tabular-nums transition-colors",
                           isActive
                             ? "font-semibold text-primary"
                             : isSectionHovered
@@ -1335,7 +1335,7 @@ export const ScrollIndicator = forwardRef<HTMLDivElement, ScrollIndicatorProps>(
                         handleClickSection(index)
                       }}
                       className={cn(
-                        "group/btn relative flex cursor-pointer items-center gap-2 py-1  text-xs tracking-wider whitespace-nowrap uppercase transition-all duration-150 outline-none select-none",
+                        "group/btn relative flex cursor-pointer items-center gap-2 py-1 font-mono text-xs tracking-wider whitespace-nowrap uppercase transition-all duration-150 outline-none select-none",
                         "focus-visible:rounded-xs focus-visible:ring-1 focus-visible:ring-primary",
                         isActive
                           ? "font-semibold text-primary drop-shadow-[0_0_8px_var(--primary)]"
@@ -1346,7 +1346,7 @@ export const ScrollIndicator = forwardRef<HTMLDivElement, ScrollIndicatorProps>(
                     >
                       <span
                         className={cn(
-                          " text-[10px] tabular-nums transition-colors",
+                          "font-mono text-[10px] tabular-nums transition-colors",
                           isActive
                             ? "font-semibold text-primary"
                             : isSectionHovered
@@ -1371,8 +1371,8 @@ export const ScrollIndicator = forwardRef<HTMLDivElement, ScrollIndicatorProps>(
 
 ```
       - Update import paths to match your project structure.
-
-
+    
+  
 
 ---
 

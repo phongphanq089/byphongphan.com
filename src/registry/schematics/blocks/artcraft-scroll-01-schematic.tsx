@@ -4,13 +4,13 @@ export function ArtcraftScroll01Schematic() {
   return (
     <div className="flex flex-col items-center gap-2">
       {/* Top Header Badge */}
-      <div className="flex items-center gap-1.5 font-mono text-[8px] text-zinc-900/50 dark:text-white/40">
+      <div className="flex items-center gap-1.5 font-mono text-[8px] text-muted-foreground">
         <Sliders className="size-3 text-primary" />
         <span>KINETIC SCROLL SCRUBBER • BLOCK</span>
       </div>
 
       {/* Minimalist Skeleton Wireframe Box */}
-      <div className="relative flex h-28 w-56 items-center justify-between overflow-hidden rounded-md border border-zinc-900/10 bg-zinc-100/60 p-3 shadow-2xs transition-colors dark:border-white/10 dark:bg-zinc-950">
+      <div className="relative flex h-28 w-56 items-center justify-between overflow-hidden rounded-md border border-border/75 bg-card/90 p-3 shadow-2xs transition-colors">
         {/* Left: Skeleton Page Content */}
         <div className="flex flex-1 flex-col gap-1.5 opacity-60">
           <div className="flex items-center gap-1">

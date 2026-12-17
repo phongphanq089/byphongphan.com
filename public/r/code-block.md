@@ -4,14 +4,14 @@
 
 ## Installation
 
-
+  
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/code-block.json
 ```
 
-
-
+  
+    
       - Install the required dependencies:
       ```bash
 npm install shiki lucide-react class-variance-authority clsx tailwind-merge
@@ -1653,7 +1653,7 @@ function CodeBlockSurface({
           onPointerLeave={clearActive}
           onFocus={trackActive}
           className={cn(
-            "w-max min-w-full py-0  text-(length:--code-block-font-size)",
+            "w-max min-w-full py-0 font-mono text-(length:--code-block-font-size)",
             TOKEN_COLOR_CLASS,
             TOKEN_MOTION_CLASS,
             /* `min-w-0` must beat the `min-w-full` above, or the pre keeps
@@ -1738,7 +1738,7 @@ function CodeBlockTitle({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="code-block-title"
       className={cn(
-        "min-w-0 truncate  text-xs text-muted-foreground",
+        "min-w-0 truncate font-mono text-xs text-muted-foreground",
         className
       )}
       {...props}
@@ -1766,7 +1766,7 @@ function CodeBlockLanguage({
       data-slot="code-block-language"
       data-unsupported={!resolvedLanguage || undefined}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-md border border-border bg-muted/60 px-1.5 py-0.5  text-[0.6875rem] leading-none text-muted-foreground uppercase",
+        "inline-flex shrink-0 items-center rounded-md border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none text-muted-foreground uppercase",
         className
       )}
       {...props}
@@ -3904,7 +3904,7 @@ function CodeBlockSurface({
           onPointerLeave={clearActive}
           onFocus={trackActive}
           className={cn(
-            "w-max min-w-full py-0  text-(length:--code-block-font-size)",
+            "w-max min-w-full py-0 font-mono text-(length:--code-block-font-size)",
             TOKEN_COLOR_CLASS,
             TOKEN_MOTION_CLASS,
             /* `min-w-0` must beat the `min-w-full` above, or the pre keeps
@@ -3989,7 +3989,7 @@ function CodeBlockTitle({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="code-block-title"
       className={cn(
-        "min-w-0 truncate  text-xs text-muted-foreground",
+        "min-w-0 truncate font-mono text-xs text-muted-foreground",
         className
       )}
       {...props}
@@ -4017,7 +4017,7 @@ function CodeBlockLanguage({
       data-slot="code-block-language"
       data-unsupported={!resolvedLanguage || undefined}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-md border border-border bg-muted/60 px-1.5 py-0.5  text-[0.6875rem] leading-none text-muted-foreground uppercase",
+        "inline-flex shrink-0 items-center rounded-md border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none text-muted-foreground uppercase",
         className
       )}
       {...props}
@@ -6155,7 +6155,7 @@ function CodeBlockSurface({
           onPointerLeave={clearActive}
           onFocus={trackActive}
           className={cn(
-            "w-max min-w-full py-0  text-(length:--code-block-font-size)",
+            "w-max min-w-full py-0 font-mono text-(length:--code-block-font-size)",
             TOKEN_COLOR_CLASS,
             TOKEN_MOTION_CLASS,
             /* `min-w-0` must beat the `min-w-full` above, or the pre keeps
@@ -6240,7 +6240,7 @@ function CodeBlockTitle({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="code-block-title"
       className={cn(
-        "min-w-0 truncate  text-xs text-muted-foreground",
+        "min-w-0 truncate font-mono text-xs text-muted-foreground",
         className
       )}
       {...props}
@@ -6268,7 +6268,7 @@ function CodeBlockLanguage({
       data-slot="code-block-language"
       data-unsupported={!resolvedLanguage || undefined}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-md border border-border bg-muted/60 px-1.5 py-0.5  text-[0.6875rem] leading-none text-muted-foreground uppercase",
+        "inline-flex shrink-0 items-center rounded-md border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none text-muted-foreground uppercase",
         className
       )}
       {...props}
@@ -6773,9 +6773,9 @@ export {
 ```
 
       - Update your import paths to match your project directory alias.
+    
 
-
-
+  
 
 ---
 

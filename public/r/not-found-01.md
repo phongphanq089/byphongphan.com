@@ -32,7 +32,7 @@ export default function NotFound() {
 
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className=" text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+              <span className="font-mono text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                 404
               </span>
               <span className="text-muted-foreground/40">•</span>
@@ -494,19 +494,19 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
         {/* Score & High Score */}
         <div className="pointer-events-auto flex items-center gap-6">
           <div className="flex flex-col">
-            <span className=" text-[10px] tracking-widest text-muted-foreground uppercase">
+            <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
               Score
             </span>
-            <span className=" text-sm font-semibold tracking-tight text-foreground sm:text-base">
+            <span className="font-mono text-sm font-semibold tracking-tight text-foreground sm:text-base">
               {score.toString().padStart(4, "0")}
             </span>
           </div>
 
           <div className="flex flex-col">
-            <span className=" text-[10px] tracking-widest text-muted-foreground uppercase">
+            <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
               High
             </span>
-            <span className=" text-sm font-semibold tracking-tight text-foreground/80 sm:text-base">
+            <span className="font-mono text-sm font-semibold tracking-tight text-foreground/80 sm:text-base">
               {highScore.toString().padStart(4, "0")}
             </span>
           </div>
@@ -515,7 +515,7 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
         {/* Lives & Audio Toggle */}
         <div className="pointer-events-auto flex items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <span className="mr-1 hidden  text-[10px] tracking-widest text-muted-foreground uppercase sm:inline-block">
+            <span className="mr-1 hidden font-mono text-[10px] tracking-widest text-muted-foreground uppercase sm:inline-block">
               Lives
             </span>
             {Array.from({ length: 3 }).map((_, i) => (
@@ -554,7 +554,7 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
         className="h-full w-full cursor-pointer touch-none"
       />
 
-      <div className="pointer-events-none absolute inset-x-4 bottom-3 z-20 flex flex-wrap items-center justify-between  text-[10px] tracking-wider text-muted-foreground/50 max-sm:hidden max-sm:justify-center sm:inset-x-8 sm:bottom-4">
+      <div className="pointer-events-none absolute inset-x-4 bottom-3 z-20 flex flex-wrap items-center justify-between font-mono text-[10px] tracking-wider text-muted-foreground/50 max-sm:hidden max-sm:justify-center sm:inset-x-8 sm:bottom-4">
         <span>Move mouse or [A / D / ← / →] to steer</span>
         <span>Click / Space / Enter to launch</span>
       </div>
@@ -566,7 +566,7 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
             variant="default"
             size="default"
             onClick={startGame}
-            className="h-9 gap-2 rounded-xl px-5  text-xs font-semibold shadow-xl transition-all duration-200 hover:scale-105 active:scale-95"
+            className="h-9 gap-2 rounded-xl px-5 font-mono text-xs font-semibold shadow-xl transition-all duration-200 hover:scale-105 active:scale-95"
           >
             <Play className="size-3.5 fill-current" />
             <span>START GAME</span>
@@ -574,7 +574,7 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
               ↵ Enter
             </span>
           </Button>
-          <span className=" text-[10px] text-muted-foreground/70">
+          <span className="font-mono text-[10px] text-muted-foreground/70">
             or press [Space] to launch
           </span>
         </div>
@@ -586,7 +586,7 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
           <div className="flex flex-col items-center rounded-2xl border border-border bg-background/95 p-6 shadow-2xl backdrop-blur-md">
             {status === "game_over" && (
               <>
-                <span className=" text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+                <span className="font-mono text-xs font-semibold tracking-widest text-muted-foreground uppercase">
                   Game Over
                 </span>
                 <h3 className="mt-2 text-xl font-bold tracking-tight text-foreground sm:text-3xl">
@@ -607,7 +607,7 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
 
             {status === "victory" && (
               <>
-                <span className=" text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+                <span className="font-mono text-xs font-semibold tracking-widest text-muted-foreground uppercase">
                   Victory
                 </span>
                 <h3 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">

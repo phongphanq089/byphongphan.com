@@ -4,14 +4,14 @@
 
 ## Installation
 
-
+  
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/typing-text.json
 ```
 
-
-
+  
+    
       - Install the required motion dependency:
       ```bash
 npm install motion
@@ -389,7 +389,7 @@ export function TypingText({
   return (
     <Component
       className={cn(
-        "flex w-full items-center justify-center  tracking-tight text-foreground",
+        "flex w-full items-center justify-center font-mono tracking-tight text-foreground",
         className
       )}
     >
@@ -446,9 +446,9 @@ export default TypingText
 ```
 
       - Update the import paths to match your project directory structure.
+    
 
-
-
+  
 
 ---
 

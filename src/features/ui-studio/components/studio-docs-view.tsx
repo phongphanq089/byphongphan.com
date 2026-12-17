@@ -247,9 +247,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
               {item.isNew || item.isUpdated ? (
                 <span
                   className={`inline-block -rotate-6 font-handwriting text-xl leading-none font-semibold tracking-wide select-none sm:text-2xl ${
-                    item.isNew
-                      ? "text-primary"
-                      : "text-emerald-600 dark:text-emerald-400"
+                    item.isNew ? "text-primary" : "text-foreground/75"
                   }`}
                 >
                   {item.isNew ? "new!" : "updated"}

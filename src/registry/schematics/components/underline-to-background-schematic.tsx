@@ -1,6 +1,6 @@
 export function UnderlineToBackgroundSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-foreground/15 bg-background p-3 select-none dark:bg-neutral-950/80">
+    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 select-none">
       <div className="flex items-center justify-between border-b border-foreground/10 pb-1">
         <span className="font-mono text-[9px] text-muted-foreground">
           UNDERLINE TO BG

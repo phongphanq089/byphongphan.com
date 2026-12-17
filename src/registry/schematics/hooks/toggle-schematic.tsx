@@ -2,7 +2,7 @@ export function ToggleSchematic() {
   return (
     <div className="flex h-32 w-full max-w-[240px] items-center justify-center gap-3 select-none">
       {/* Dual state pill indicator */}
-      <div className="flex items-center rounded-lg border border-black/10 bg-card/80 p-1 shadow-xs dark:border-white/10 dark:bg-neutral-900/60">
+      <div className="flex items-center rounded-lg border border-border/75 bg-card/90 p-1 shadow-xs">
         <span className="rounded px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
           False
         </span>

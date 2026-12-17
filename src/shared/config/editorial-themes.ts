@@ -7,6 +7,11 @@ export type EditorialPaletteId =
   | "burgundy"
   | "matcha"
   | "obsidian"
+  | "terracotta"
+  | "ice"
+  | "vermilion"
+  | "moss"
+  | "plum"
 
 export type EditorialTheme = {
   id: EditorialPaletteId
@@ -148,6 +153,81 @@ export const EDITORIAL_THEMES: readonly EditorialTheme[] = [
     isNight: true,
     tint: [0.8, 0.9, 1.0],
     tintAmt: 0.12,
+  },
+  {
+    id: "terracotta",
+    name: "terracotta",
+    bg: "#f4efe8",
+    headerBg: "rgba(244, 239, 232, 0.86)",
+    drawerBg: "rgba(244, 239, 232, 0.96)",
+    fg: "#9e4722",
+    muted: "rgba(158, 71, 34, 0.65)",
+    border: "rgba(158, 71, 34, 0.16)",
+    pill: "rgba(158, 71, 34, 0.08)",
+    pillHover: "rgba(158, 71, 34, 0.15)",
+    isNight: false,
+    tint: [1.0, 0.88, 0.78],
+    tintAmt: 0.18,
+  },
+  {
+    id: "ice",
+    name: "ice",
+    bg: "#dce6f2",
+    headerBg: "rgba(220, 230, 242, 0.86)",
+    drawerBg: "rgba(220, 230, 242, 0.96)",
+    fg: "#173a8a",
+    muted: "rgba(23, 58, 138, 0.64)",
+    border: "rgba(23, 58, 138, 0.16)",
+    pill: "rgba(23, 58, 138, 0.08)",
+    pillHover: "rgba(23, 58, 138, 0.15)",
+    isNight: false,
+    tint: [0.82, 0.9, 1.0],
+    tintAmt: 0.2,
+  },
+  {
+    id: "vermilion",
+    name: "vermilion",
+    bg: "#d96b38",
+    headerBg: "rgba(217, 107, 56, 0.88)",
+    drawerBg: "rgba(217, 107, 56, 0.96)",
+    fg: "#16100c",
+    muted: "rgba(22, 16, 12, 0.66)",
+    border: "rgba(22, 16, 12, 0.16)",
+    pill: "rgba(22, 16, 12, 0.09)",
+    pillHover: "rgba(22, 16, 12, 0.16)",
+    isNight: false,
+    tint: [0.92, 0.64, 0.48],
+    tintAmt: 0.22,
+  },
+  {
+    id: "moss",
+    name: "moss",
+    bg: "#2b3022",
+    headerBg: "rgba(43, 48, 34, 0.86)",
+    drawerBg: "rgba(43, 48, 34, 0.95)",
+    fg: "#d4f800",
+    muted: "rgba(212, 248, 0, 0.62)",
+    border: "rgba(212, 248, 0, 0.16)",
+    pill: "rgba(212, 248, 0, 0.11)",
+    pillHover: "rgba(212, 248, 0, 0.2)",
+    isNight: true,
+    tint: [0.84, 0.96, 0.28],
+    tintAmt: 0.34,
+  },
+  {
+    id: "plum",
+    name: "plum",
+    bg: "#241428",
+    headerBg: "rgba(36, 20, 40, 0.86)",
+    drawerBg: "rgba(36, 20, 40, 0.95)",
+    fg: "#f0e29a",
+    muted: "rgba(240, 226, 154, 0.62)",
+    border: "rgba(240, 226, 154, 0.16)",
+    pill: "rgba(240, 226, 154, 0.11)",
+    pillHover: "rgba(240, 226, 154, 0.2)",
+    isNight: true,
+    tint: [0.94, 0.86, 0.56],
+    tintAmt: 0.34,
   },
 ] as const
 

@@ -14,8 +14,8 @@ export function dockPillClassName(active: boolean, className?: string) {
   return cn(
     "relative flex h-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
     active
-      ? "border-border bg-muted px-3 text-[#161618] shadow-xs dark:border-white/[0.12] dark:bg-[#29292C] dark:text-[#F3F3F4]"
-      : "min-w-9 border-border/60 bg-muted/70 px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground dark:border-white/[0.06] dark:bg-[#202023] dark:hover:bg-[#262629]",
+      ? "border-foreground/25 bg-[var(--p-pill-hover)] px-3 text-foreground shadow-xs"
+      : "min-w-9 border-border/60 bg-[var(--p-pill)] px-2.5 text-muted-foreground hover:bg-[var(--p-pill-hover)] hover:text-foreground",
     className
   )
 }
@@ -70,7 +70,7 @@ export function DockActionPill({
       {dot ? (
         <span
           aria-hidden="true"
-          className="ml-1.5 size-1.5 shrink-0 rounded-full bg-pp-secondary"
+          className="ml-1.5 size-1.5 shrink-0 rounded-full bg-primary"
         />
       ) : null}
     </motion.button>

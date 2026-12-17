@@ -174,19 +174,19 @@ export function StudioPropsCustomizer({
                 whileTap={{ scale: 0.94 }}
                 transition={SPRING}
                 className={cn(
-                  "relative flex h-9 shrink-0 cursor-pointer items-center justify-start overflow-hidden rounded-md border pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border-white/5",
+                  "relative flex h-9 shrink-0 cursor-pointer items-center justify-start overflow-hidden rounded-md border pl-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                   open
-                    ? "gap-2 bg-muted pr-3.5 shadow-[0_7px_18px_rgba(32,32,36,0.14),0_1px_2px_rgba(32,32,36,0.08),inset_0_2px_0_rgba(255,255,255,0.98)] dark:bg-[#29292C] dark:shadow-[0_7px_18px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_2px_0_rgba(255,255,255,0.18)]"
-                    : "gap-1.5 bg-muted pr-3 shadow-[0_3px_9px_rgba(32,32,36,0.09),0_1px_1px_rgba(32,32,36,0.06),inset_0_2px_0_rgba(255,255,255,0.92)] dark:bg-[#202023] dark:shadow-[0_3px_9px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.035),inset_0_2px_0_rgba(255,255,255,0.15)]"
+                    ? "gap-2 border-foreground/25 bg-[var(--p-pill-hover)] pr-3.5 text-foreground shadow-xs"
+                    : "gap-1.5 border-border/60 bg-[var(--p-pill)] pr-3 text-foreground hover:bg-[var(--p-pill-hover)]"
                 )}
               >
-                <span className="flex shrink-0 items-center justify-center text-[#161618] dark:text-[#F3F3F4]">
+                <span className="flex shrink-0 items-center justify-center text-foreground">
                   <SlidersHorizontalIcon size={15} aria-hidden="true" />
                 </span>
                 <AnimatePresence initial={false}>
                   <motion.span
                     layout
-                    className="hidden text-xs font-semibold whitespace-nowrap text-[#161618] sm:inline dark:text-[#F3F3F4]"
+                    className="hidden text-xs font-semibold whitespace-nowrap text-foreground sm:inline"
                   >
                     Customize
                   </motion.span>
@@ -194,7 +194,7 @@ export function StudioPropsCustomizer({
                 {hasModifiedValues && (
                   <span
                     aria-hidden="true"
-                    className="size-1.5 shrink-0 rounded-full bg-pp-secondary"
+                    className="size-1.5 shrink-0 rounded-full bg-primary"
                   />
                 )}
               </motion.button>
@@ -296,7 +296,7 @@ export function StudioPropsCustomizer({
                   {isCopied ? (
                     <CheckIcon
                       size={11}
-                      className="text-emerald-500"
+                      className="text-primary"
                       aria-hidden="true"
                     />
                   ) : (

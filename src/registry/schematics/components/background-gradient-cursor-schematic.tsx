@@ -2,7 +2,7 @@ import { MousePointer2 } from "lucide-react"
 
 export function BackgroundGradientCursorSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-muted/60 p-3 select-none dark:bg-neutral-950/80">
+    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 select-none">
       {/* Background grid canvas */}
       <div
         className="pointer-events-none absolute inset-0 opacity-25"
@@ -29,23 +29,23 @@ export function BackgroundGradientCursorSchematic() {
         <span className="font-mono text-[9px] text-muted-foreground/60">
           MESH CURSOR
         </span>
-        <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
+        <span className="size-1.5 animate-pulse rounded-full bg-primary" />
       </div>
 
       {/* Interactive Cursor Pointer & Coordinate Tag */}
       <div className="relative z-10 flex items-center justify-center">
         <div className="flex items-center gap-1.5">
-          <MousePointer2 className="size-4 fill-emerald-400 text-emerald-300 drop-shadow-[0_2px_8px_rgba(16,185,129,0.7)]" />
-          <span className="rounded border border-emerald-500/30 bg-emerald-950/80 px-1.5 py-0.5 font-mono text-[9px] text-emerald-300 backdrop-blur-xs">
+          <MousePointer2 className="size-4 fill-primary text-primary drop-shadow-[0_2px_8px_rgba(16,185,129,0.7)]" />
+          <span className="rounded border border-primary/30 bg-primary/15 px-1.5 py-0.5 font-mono text-[9px] text-primary backdrop-blur-xs">
             x: 128 y: 46
           </span>
         </div>
       </div>
 
       {/* Footer */}
-      <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-1 font-mono text-[9px] text-muted-foreground/60">
+      <div className="relative z-10 flex items-center justify-between border-t border-border/60 pt-1 font-mono text-[9px] text-muted-foreground/60">
         <span>Dual-Tone</span>
-        <span className="text-emerald-400">Spring Tracking</span>
+        <span className="text-primary">Spring Tracking</span>
       </div>
     </div>
   )

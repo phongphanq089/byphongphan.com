@@ -4,14 +4,14 @@
 
 ## Installation
 
-
+  
 
   ```bash
 npx shadcn@latest add https://byphongphan.com/r/elastic-slider.json
 ```
 
-
-
+  
+    
       - Install the following animation dependencies:
       ```bash
 npm install motion
@@ -595,7 +595,7 @@ export function ElasticSlider({
           ref={valueRef}
           data-slot="elastic-slider-value"
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2  leading-none font-medium text-muted-foreground transition-colors group-data-[active=true]/slider:text-foreground"
+          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 font-mono leading-none font-medium text-muted-foreground transition-colors group-data-[active=true]/slider:text-foreground"
         >
           {displayValue}
         </span>
@@ -1190,7 +1190,7 @@ export function ElasticSlider({
           ref={valueRef}
           data-slot="elastic-slider-value"
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2  leading-none font-medium text-muted-foreground transition-colors group-data-[active=true]/slider:text-foreground"
+          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 font-mono leading-none font-medium text-muted-foreground transition-colors group-data-[active=true]/slider:text-foreground"
         >
           {displayValue}
         </span>
@@ -1208,9 +1208,9 @@ export default ElasticSlider
 ```
 
       - Update the import paths to match your project directory structure.
+    
 
-
-
+  
 
 ---
 

@@ -1,11 +1,11 @@
 export function BreadcrumbSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/80 bg-card/90 p-3 shadow-xs select-none dark:bg-neutral-950/80">
+    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 shadow-xs select-none">
       <div className="flex items-center justify-between border-b border-border/60 pb-1">
         <span className="font-mono text-[9px] text-muted-foreground/80">
           BREADCRUMB
         </span>
-        <span className="size-1.5 rounded-full bg-emerald-500" />
+        <span className="size-1.5 rounded-full bg-primary" />
       </div>
 
       <div className="flex flex-1 items-center justify-center py-2">
