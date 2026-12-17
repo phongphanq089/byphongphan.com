@@ -343,3 +343,173 @@ html[data-editorial-palette],
     display: inline-flex;
   }
 }
+
+/* ─── Organic SVG Lotus Animations (About Section) ───────────────────── */
+@keyframes swayTallLotus {
+  0%,
+  100% {
+    transform: rotate(-1.5deg) translateX(0px);
+  }
+  45% {
+    transform: rotate(2deg) translateX(1.4px);
+  }
+  75% {
+    transform: rotate(-0.5deg) translateX(-0.5px);
+  }
+}
+
+@keyframes swayHighLeaf {
+  0%,
+  100% {
+    transform: rotate(1.7deg);
+  }
+  50% {
+    transform: rotate(-2.1deg);
+  }
+}
+
+@keyframes floatPadA {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate(2.2px, 1.2px) rotate(0.6deg);
+  }
+}
+
+@keyframes floatPadB {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate(-2px, 1.1px) rotate(-0.7deg);
+  }
+}
+
+@keyframes floatMiniFlower {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(1.5px) rotate(1.3deg);
+  }
+}
+
+@keyframes petalBreath {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.018, 0.992);
+  }
+}
+
+@keyframes rippleExpand {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes fireflyDrift {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+    opacity: 0.25;
+  }
+  35% {
+    transform: translate(7px, -9px);
+    opacity: 0.95;
+  }
+  70% {
+    transform: translate(-4px, -15px);
+    opacity: 0.5;
+  }
+}
+
+.anim-tall-lotus {
+  transform-origin: 318px 258px;
+  animation: swayTallLotus 7.2s ease-in-out infinite;
+}
+
+.anim-high-leaf {
+  transform-origin: 274px 212px;
+  animation: swayHighLeaf 8.6s ease-in-out infinite;
+}
+
+.anim-pad-a {
+  transform-origin: 235px 216px;
+  animation: floatPadA 6.4s ease-in-out infinite;
+}
+
+.anim-pad-b {
+  transform-origin: 332px 264px;
+  animation: floatPadB 7.8s ease-in-out infinite;
+}
+
+.anim-mini-pink {
+  transform-origin: 330px 248px;
+  animation: floatMiniFlower 5.8s ease-in-out infinite;
+}
+
+.anim-mini-violet {
+  transform-origin: 186px 262px;
+  animation: floatMiniFlower 6.9s ease-in-out infinite -1.8s;
+}
+
+.anim-petal-breath {
+  transform-origin: 318px 136px;
+  animation: petalBreath 6.2s ease-in-out infinite;
+}
+
+.ripple-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rippleExpand 5.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+.ripple-delay-1 {
+  animation-delay: -1.8s;
+}
+
+.ripple-delay-2 {
+  animation-delay: -3.6s;
+}
+
+.lotus-firefly {
+  animation: fireflyDrift 6.5s ease-in-out infinite;
+}
+
+.lotus-petal {
+  transition: opacity 420ms ease;
+}
+
+.lotus-petal.shed {
+  opacity: 0;
+  transition: opacity 60ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-tall-lotus,
+  .anim-high-leaf,
+  .anim-pad-a,
+  .anim-pad-b,
+  .anim-mini-pink,
+  .anim-mini-violet,
+  .anim-petal-breath,
+  .ripple-ring,
+  .lotus-firefly {
+    animation: none;
+  }
+}

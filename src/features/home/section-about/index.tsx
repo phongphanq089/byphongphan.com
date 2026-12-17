@@ -45,4 +45,9 @@ export function SectionAbout({ className }: SectionAboutV2Props) {
   )
 }
 
+export {
+  EditorialAboutSection,
+  type EditorialAboutSectionProps,
+} from "./editorial-about-section"
+
 export default SectionAbout

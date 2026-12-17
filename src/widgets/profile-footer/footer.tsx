@@ -509,7 +509,7 @@ export default function Footer({ variant = "default" }: FooterProps) {
         useEditorialTheme={isEditorial}
         dotSize={2}
         wordmark={"Việt Nam"}
-        showControls
+        showControls={false}
       />
     </footer>
   )
