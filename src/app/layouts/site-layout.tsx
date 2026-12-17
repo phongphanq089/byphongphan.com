@@ -49,7 +49,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
     <GridLayoutContext.Provider value={gridContextValue}>
       <div
         id="site-editorial-root"
-        className="relative min-h-screen w-full overflow-x-clip bg-background text-foreground antialiased selection:bg-pp-secondary/25"
+        className="relative min-h-screen w-full overflow-x-clip bg-background text-foreground antialiased"
       >
         {/* ─── MAIN CONTENT VIEWPORT ─── */}
         <main className="relative z-10 flex w-full flex-1 flex-col overflow-x-clip">

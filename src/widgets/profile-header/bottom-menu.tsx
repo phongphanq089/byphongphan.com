@@ -19,7 +19,7 @@ const BottomMenu = () => {
   return (
     <nav
       aria-label="Mobile quick actions"
-      className="inline-flex h-10 items-center rounded-xl border border-border bg-popover/95 text-popover-foreground shadow-lg backdrop-blur-md @[540px]:hidden"
+      className="inline-flex h-10 items-center rounded-lg border border-border bg-popover/95 text-popover-foreground shadow-lg backdrop-blur-md @[540px]:hidden"
     >
       <button
         type="button"

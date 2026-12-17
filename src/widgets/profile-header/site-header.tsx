@@ -42,7 +42,7 @@ export function SiteHeader({
             aria-label="Scroll to top"
             className="inline-flex shrink-0 cursor-pointer items-center transition-opacity hover:opacity-80"
           >
-            <PPPixelMark size={30} />
+            <PPPixelMark size={40} variant="glow" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>

@@ -565,7 +565,7 @@ export function EditorialResizableShell({
 
       {/* Live Width Pill while dragging */}
       {isDragging && (
-        <div className="editorial-pill pointer-events-none fixed top-16 left-1/2 z-50 -translate-x-1/2 rounded-full border px-3 py-1 text-[11px] shadow-lg backdrop-blur-md">
+        <div className="editorial-pill pointer-events-none fixed top-16 left-1/2 z-50 -translate-x-1/2 rounded-sm border px-3 py-1 text-[11px] backdrop-blur-md">
           {colWidth}px • double-click handle to reset
         </div>
       )}

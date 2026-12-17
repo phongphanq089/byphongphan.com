@@ -8,6 +8,7 @@ export interface DraftingTimeReadoutProps {
   coordinates?: string
   showCoordinates?: boolean
   showCornerMarks?: boolean
+  showStatusDot?: boolean
   variant?: "card" | "compact"
 }
 
@@ -88,6 +89,7 @@ export const DraftingTimeReadout = memo(function DraftingTimeReadout({
   location = "vietnamese",
   coordinates = "12°30'N 109°08'E",
   showCoordinates = true,
+  showStatusDot = true,
   variant = "compact",
 }: DraftingTimeReadoutProps) {
   const [snapshot, setSnapshot] = useState<TimeSnapshot>(() =>
@@ -115,10 +117,12 @@ export const DraftingTimeReadout = memo(function DraftingTimeReadout({
       >
         {/* Status dot + Origin */}
         <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-muted-foreground">
-          <span className="relative flex size-1.5 shrink-0">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pp-secondary opacity-75" />
-            <span className="relative inline-flex size-1.5 rounded-full bg-pp-secondary" />
-          </span>
+          {showStatusDot && (
+            <span className="relative flex size-1.5 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pp-secondary opacity-75" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-pp-secondary" />
+            </span>
+          )}
           <span className="text-[10px] font-semibold tracking-wider text-foreground/90 uppercase">
             {location}
           </span>

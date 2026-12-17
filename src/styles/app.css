@@ -233,6 +233,9 @@
   body {
     @apply bg-background font-base text-foreground;
   }
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
 }
 
 /* ─── Section Typography Utilities ─── */

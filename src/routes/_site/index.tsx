@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { EditorialAboutSection } from "@/features/home/section-about"
+import { SectionAbout } from "@/features/home/section-about"
+import { HeroBanner } from "@/features/home/section-hero"
 import { createSeoMeta } from "@/shared/config"
 
 export const Route = createFileRoute("/_site/")({
@@ -13,7 +14,8 @@ export const Route = createFileRoute("/_site/")({
 function HomePage() {
   return (
     <div id="canvas" className="relative z-10 w-full">
-      <EditorialAboutSection />
+      <HeroBanner />
+      <SectionAbout />
 
       <div className="space-y-8 px-5 py-8">
         <section className="editorial-border space-y-3 border-b pb-6">

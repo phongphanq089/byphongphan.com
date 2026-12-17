@@ -4,6 +4,10 @@ import { ArrowUp, ArrowUpRight, Globe, Mail } from "lucide-react"
 import { BLOCK_CATEGORIES, BLOCKS_DATA } from "@/features/blocks/blocks-data"
 import { SHOWCASE_ITEMS } from "@/features/home/section-components/showcase-data"
 import { HOOKS_DATA } from "@/features/hooks"
+import {
+  getRecordByItem,
+  getStudioItemHref,
+} from "@/features/ui-studio/model/unified-registry.adapter"
 import { footerSocials, siteConfig, TELEMETRY_CONFIG } from "@/shared/config"
 import { cn } from "@/shared/lib/utils"
 import UnderlineToBackground from "@/shared/ui/animation/underline-to-background"
@@ -58,7 +62,13 @@ function SocialIcon({ name }: { name: string }) {
   return <Globe className="size-3.5 shrink-0" />
 }
 
-const FEATURED_COMPONENTS = SHOWCASE_ITEMS.slice(0, 12)
+const FEATURED_COMPONENTS = SHOWCASE_ITEMS.slice(0, 12).map((item) => {
+  const record = getRecordByItem(item.slug)
+  return {
+    ...item,
+    href: record ? getStudioItemHref(record.item) : `/ui/craft/${item.slug}`,
+  }
+})
 const FEATURED_BLOCKS = BLOCKS_DATA.slice(0, 10)
 const FEATURED_HOOKS = HOOKS_DATA.slice(0, 12)
 
@@ -125,8 +135,7 @@ export default function Footer({ variant = "default" }: FooterProps) {
               {FEATURED_COMPONENTS.map((item) => (
                 <li key={item.slug} className="flex h-6 items-center">
                   <Link
-                    to="/ui/$collection/$slug"
-                    params={{ collection: "components", slug: item.slug }}
+                    to={item.href}
                     className="group flex w-full items-center justify-between gap-2 text-[13px] transition-colors"
                   >
                     <UnderlineToBackground
@@ -158,7 +167,7 @@ export default function Footer({ variant = "default" }: FooterProps) {
           <div className="px-6 pt-5">
             <Link
               to="/ui/$collection"
-              params={{ collection: "components" }}
+              params={{ collection: "craft" }}
               className="inline-flex items-center gap-1.5 text-xs font-semibold transition-opacity hover:underline"
             >
               <span>All components</span>
