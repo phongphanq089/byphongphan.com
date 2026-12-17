@@ -184,10 +184,7 @@ export function ThemeProvider({
     restoreTransitions()
   }
 
-  const setEditorialPalette = (
-    palette: EditorialPaletteId,
-    options?: SetEditorialPaletteOptions
-  ) => {
+  const setEditorialPalette = (palette: EditorialPaletteId) => {
     const nextEditorial = getEditorialTheme(palette)
     const targetMode: ResolvedTheme = nextEditorial.isNight ? "dark" : "light"
 
@@ -196,28 +193,18 @@ export function ThemeProvider({
       localStorage.setItem(storageKey, targetMode)
     }
 
-    if (typeof document !== "undefined" && options?.instant) {
-      const root = document.documentElement
-      root.classList.add("no-theme-transition")
-      root.setAttribute("data-editorial-palette", palette)
-      applyThemeToDOM(targetMode)
-      setEditorialPaletteState(palette)
-      setTheme(targetMode)
-      setResolvedTheme(targetMode)
-      void root.offsetHeight
-      requestAnimationFrame(() => {
-        root.classList.remove("no-theme-transition")
-      })
-      return
-    }
-
+    const restoreTransitions = disableTransitionsTemporarily()
     if (typeof document !== "undefined") {
       document.documentElement.setAttribute("data-editorial-palette", palette)
     }
     applyThemeToDOM(targetMode)
+    if (typeof document !== "undefined") {
+      void document.documentElement.offsetHeight
+    }
     setEditorialPaletteState(palette)
     setTheme(targetMode)
     setResolvedTheme(targetMode)
+    restoreTransitions()
   }
 
   const value = {

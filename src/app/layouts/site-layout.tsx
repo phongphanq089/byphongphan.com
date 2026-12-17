@@ -1,10 +1,11 @@
 import { Outlet, useRouterState } from "@tanstack/react-router"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 
 import { useScrollToTop } from "@/shared/hooks/use-scroll-to-top"
 import { EdgeBlur } from "@/shared/ui/system/edge-blur"
 import ProgressWhileScroll from "@/shared/ui/system/progress-while-scroll"
 import { Footer } from "@/widgets/profile-footer"
+import { EditorialHeader, EditorialThemeDrawer } from "@/widgets/profile-header"
 import BottomMenu from "@/widgets/profile-header/bottom-menu"
 
 import { EditorialResizableShell } from "./editorial-resizable-shell"
@@ -21,6 +22,7 @@ export interface SiteLayoutProps {
  */
 export function SiteLayout({ children }: SiteLayoutProps) {
   useScrollToTop()
+  const [isThemeDrawerOpen, setIsThemeDrawerOpen] = useState(false)
 
   // Use resolvedLocation so layout chrome stays synced with the actually rendered <Outlet /> during async transitions
   const currentPath = useRouterState({
@@ -56,6 +58,12 @@ export function SiteLayout({ children }: SiteLayoutProps) {
         <main className="relative z-10 flex w-full flex-1 flex-col overflow-x-clip">
           {isHome ? (
             <EditorialResizableShell>
+              <EditorialHeader
+                isThemeDrawerOpen={isThemeDrawerOpen}
+                onToggleThemeDrawer={() =>
+                  setIsThemeDrawerOpen((prev) => !prev)
+                }
+              />
               {children ?? <Outlet />}
             </EditorialResizableShell>
           ) : (
@@ -82,6 +90,14 @@ export function SiteLayout({ children }: SiteLayoutProps) {
         >
           <Footer variant={isHome ? "editorial" : "default"} />
         </div>
+
+        {/* ─── FLOATING EDITORIAL THEME & SOUND DRAWER (HOME ONLY) ─── */}
+        {isHome && (
+          <EditorialThemeDrawer
+            open={isThemeDrawerOpen}
+            onClose={() => setIsThemeDrawerOpen(false)}
+          />
+        )}
       </div>
 
       {/* Mobile EdgeBlur — smaller height, visible below md */}

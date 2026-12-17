@@ -1,4 +1,6 @@
 export * from "./desktop-navbar"
+export * from "./editorial-header"
+export * from "./editorial-theme-drawer"
 export * from "./github-star-button"
 export * from "./gooey-navbar"
 export * from "./menu-public-desktop"

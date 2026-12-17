@@ -88,6 +88,83 @@
   --p-pill-hover: rgba(226, 232, 240, 0.16);
 }
 
+[data-editorial-palette="terracotta"] {
+  --p-bg: #f4efe8;
+  --p-header-bg: rgba(244, 239, 232, 0.86);
+  --p-drawer-bg: rgba(244, 239, 232, 0.96);
+  --p-fg: #9e4722;
+  --p-muted: rgba(158, 71, 34, 0.65);
+  --p-border: rgba(158, 71, 34, 0.16);
+  --p-pill: rgba(158, 71, 34, 0.08);
+  --p-pill-hover: rgba(158, 71, 34, 0.15);
+}
+
+[data-editorial-palette="ice"] {
+  --p-bg: #dce6f2;
+  --p-header-bg: rgba(220, 230, 242, 0.86);
+  --p-drawer-bg: rgba(220, 230, 242, 0.96);
+  --p-fg: #173a8a;
+  --p-muted: rgba(23, 58, 138, 0.64);
+  --p-border: rgba(23, 58, 138, 0.16);
+  --p-pill: rgba(23, 58, 138, 0.08);
+  --p-pill-hover: rgba(23, 58, 138, 0.15);
+}
+
+[data-editorial-palette="vermilion"] {
+  --p-bg: #d96b38;
+  --p-header-bg: rgba(217, 107, 56, 0.88);
+  --p-drawer-bg: rgba(217, 107, 56, 0.96);
+  --p-fg: #16100c;
+  --p-muted: rgba(22, 16, 12, 0.66);
+  --p-border: rgba(22, 16, 12, 0.16);
+  --p-pill: rgba(22, 16, 12, 0.09);
+  --p-pill-hover: rgba(22, 16, 12, 0.16);
+}
+
+[data-editorial-palette="moss"] {
+  --p-bg: #2b3022;
+  --p-header-bg: rgba(43, 48, 34, 0.86);
+  --p-drawer-bg: rgba(43, 48, 34, 0.95);
+  --p-fg: #d4f800;
+  --p-muted: rgba(212, 248, 0, 0.62);
+  --p-border: rgba(212, 248, 0, 0.16);
+  --p-pill: rgba(212, 248, 0, 0.11);
+  --p-pill-hover: rgba(212, 248, 0, 0.2);
+}
+
+[data-editorial-palette="plum"] {
+  --p-bg: #241428;
+  --p-header-bg: rgba(36, 20, 40, 0.86);
+  --p-drawer-bg: rgba(36, 20, 40, 0.95);
+  --p-fg: #f0e29a;
+  --p-muted: rgba(240, 226, 154, 0.62);
+  --p-border: rgba(240, 226, 154, 0.16);
+  --p-pill: rgba(240, 226, 154, 0.11);
+  --p-pill-hover: rgba(240, 226, 154, 0.2);
+}
+
+html[data-editorial-palette] {
+  --background: var(--p-bg);
+  --foreground: var(--p-fg);
+  --card: color-mix(in srgb, var(--p-bg) 94%, var(--p-fg) 6%);
+  --card-foreground: var(--p-fg);
+  --popover: color-mix(in srgb, var(--p-bg) 96%, var(--p-fg) 4%);
+  --popover-foreground: var(--p-fg);
+  --primary: var(--p-fg);
+  --primary-foreground: var(--p-bg);
+  --pp-primary: var(--p-fg);
+  --pp-primary-foreground: var(--p-bg);
+  --secondary: color-mix(in srgb, var(--p-bg) 88%, var(--p-fg) 12%);
+  --secondary-foreground: var(--p-fg);
+  --muted: color-mix(in srgb, var(--p-bg) 90%, var(--p-fg) 10%);
+  --muted-foreground: var(--p-muted);
+  --accent: color-mix(in srgb, var(--p-bg) 86%, var(--p-fg) 14%);
+  --accent-foreground: var(--p-fg);
+  --border: var(--p-border);
+  --input: color-mix(in srgb, var(--p-bg) 84%, var(--p-fg) 16%);
+  --ring: var(--p-fg);
+}
+
 .no-theme-transition,
 .no-theme-transition * {
   transition: none !important;
@@ -100,30 +177,21 @@
 .editorial-surface {
   background-color: var(--p-bg);
   color: var(--p-fg);
-  transition:
-    background-color 450ms ease,
-    color 450ms ease;
 }
 
 .editorial-border {
   border-color: var(--p-border);
-  transition: border-color 450ms ease;
 }
 
 .editorial-muted {
   color: var(--p-muted);
-  transition: color 450ms ease;
 }
 
 .editorial-pill {
   background-color: var(--p-pill);
   border-color: var(--p-border);
   color: var(--p-fg);
-  transition:
-    background-color 250ms ease,
-    border-color 250ms ease,
-    color 250ms ease,
-    transform 200ms ease;
+  transition: transform 200ms ease;
 }
 
 .editorial-pill:hover {
@@ -134,9 +202,6 @@
   background-color: transparent;
   border-color: var(--p-border);
   color: var(--p-muted);
-  transition:
-    border-color 250ms ease,
-    color 250ms ease;
 }
 
 .editorial-col {
@@ -249,8 +314,31 @@
     [data-editorial-palette="cobalt"],
     [data-editorial-palette="burgundy"],
     [data-editorial-palette="obsidian"],
+    [data-editorial-palette="moss"],
+    [data-editorial-palette="plum"],
     .dark
   )
   .editorial-footer-poster {
   filter: brightness(0.42) contrast(1.06) saturate(0.75);
+}
+
+/* ─── Editorial Header Responsive Helpers ────────────────────────────── */
+.editorial-nav-links {
+  display: none;
+}
+
+@container (min-width: 540px) {
+  .editorial-nav-links {
+    display: inline-flex;
+  }
+}
+
+.editorial-search-kbd {
+  display: none;
+}
+
+@container (min-width: 440px) {
+  .editorial-search-kbd {
+    display: inline-flex;
+  }
 }

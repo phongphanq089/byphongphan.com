@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import { createSeoMeta } from "@/shared/config"
-import PPPixelMark from "@/shared/ui/icons/pp-pixel-mark"
+// import PPPixelMark from "@/shared/ui/icons/pp-pixel-mark"
 
 export const Route = createFileRoute("/_site/")({
   head: () => ({
@@ -14,7 +14,7 @@ function HomePage() {
   return (
     <div id="canvas" className="relative z-10 w-full space-y-8 px-5 py-10">
       <section className="editorial-border space-y-2 border-b pb-6">
-        <PPPixelMark size={300} variant="outline" />
+        {/* <PPPixelMark size={300} variant="outline" /> */}
         <p className="editorial-muted text-[10px] tracking-[0.2em] uppercase">
           Stage 1 • Editorial Resizable Shell
         </p>
