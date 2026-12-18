@@ -78,7 +78,7 @@ function WorkCard({ item, className }: { item: WorkItem; className?: string }) {
           {item.icon}
         </span>
 
-        <div className="flex items-center gap-1.5 font-mono text-[10px] tracking-widest text-muted-foreground">
+        <div className="flex items-center gap-1.5 font-mono text-[11px] tracking-widest text-foreground/70">
           <span>{item.index}</span>
           <ArrowUpRightIcon
             className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
@@ -89,12 +89,8 @@ function WorkCard({ item, className }: { item: WorkItem; className?: string }) {
 
       {/* Middle: Title & Description */}
       <div className="space-y-1.5">
-        <h3 className="text-xl tracking-tight text-foreground sm:text-2xl">
-          {item.title}
-        </h3>
-        <p className="text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
-          {item.description}
-        </p>
+        <h3 className="home-card-title text-foreground">{item.title}</h3>
+        <p className="home-body text-foreground/78">{item.description}</p>
       </div>
 
       {/* Bottom: Metadata Tags */}
@@ -103,10 +99,10 @@ function WorkCard({ item, className }: { item: WorkItem; className?: string }) {
           <span
             key={tag}
             className={cn(
-              "inline-flex h-5 items-center rounded-md border border-border px-2 font-mono text-[9.5px] font-medium tracking-wider uppercase",
+              "inline-flex h-5 items-center rounded-md border border-border px-2 font-mono text-[10.5px] font-medium tracking-wider uppercase",
               tagIdx === 0
-                ? "bg-muted/50 text-foreground/85"
-                : "bg-transparent text-muted-foreground"
+                ? "bg-muted/50 text-foreground/90"
+                : "bg-transparent text-foreground/75"
             )}
           >
             {tag}
@@ -149,10 +145,10 @@ export function SectionWork({ className }: SectionWorkProps) {
     >
       {/* Band 1: Section Header (flush to container edges) */}
       <div className="space-y-2 border-b border-border px-5 py-5">
-        <h2 className="text-xs font-bold tracking-[0.2em] text-foreground uppercase">
+        <h2 className="home-section-title text-foreground">
           <TextBurnNeon>SELECTED WORK</TextBurnNeon>
         </h2>
-        <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+        <p className="home-section-desc max-w-xl">
           Products, open-source UI systems, and developer tools crafted for the
           modern web.
         </p>

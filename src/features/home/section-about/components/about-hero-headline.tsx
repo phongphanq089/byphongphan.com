@@ -19,13 +19,11 @@ export function AboutHeroHeadline({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted-foreground select-none",
+        "flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-foreground/85 select-none sm:text-[13px]",
         className
       )}
     >
-      <span className="font-semibold tracking-wider text-foreground/90 uppercase">
-        {role}
-      </span>
+      <span className="font-semibold tracking-wider uppercase">{role}</span>
     </div>
   )
 }

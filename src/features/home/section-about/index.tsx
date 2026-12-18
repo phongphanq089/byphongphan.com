@@ -25,7 +25,7 @@ function InfoRow({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex items-center gap-2.5 font-mono text-xs text-foreground/90">
+    <div className="flex items-center gap-2.5 font-mono text-[13px] text-foreground/90">
       <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-muted-foreground">
         {icon}
       </span>
@@ -47,7 +47,7 @@ export function SectionAbout({ className }: SectionAboutProps) {
     >
       {/* Band 1: Header (flush to container edges) */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
-        <h2 className="text-xs font-bold tracking-[0.2em] text-foreground uppercase">
+        <h2 className="home-section-title text-foreground">
           <TextBurnNeon>ABOUT</TextBurnNeon>
         </h2>
         <DraftingTimeReadout
@@ -61,7 +61,7 @@ export function SectionAbout({ className }: SectionAboutProps) {
       {/* Band 2: Role & Intro Statement */}
       <div className="space-y-2.5 border-b border-border px-5 py-5">
         <AboutHeroHeadline role="Frontend Engineer · Fullstack Capable" />
-        <p className="fluid-lead font-medium tracking-[-0.01em] text-foreground">
+        <p className="text-base leading-snug font-medium tracking-[-0.01em] text-foreground sm:text-lg">
           Crafting fluid interfaces, micro-interactions &amp; high-craft web
           systems with obsessive attention to detail.
         </p>
@@ -134,7 +134,7 @@ export function SectionAbout({ className }: SectionAboutProps) {
             <span className="font-editorial text-2xl leading-none italic opacity-75">
               “
             </span>
-            <p className="font-editorial fluid-quote italic opacity-90">
+            <p className="font-editorial text-[15px] leading-relaxed text-foreground/85 italic sm:text-base">
               Before you can be great, you must first be good. Before being
               good, you must accept being bad. And before being bad, you must
               allow yourself to start.

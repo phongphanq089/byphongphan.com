@@ -32,7 +32,7 @@ export function AboutHeroStory({
         showDimensions={true}
       >
         <div className="flex flex-col gap-4">
-          <div className="text-base leading-relaxed font-normal text-muted-foreground sm:text-lg sm:leading-relaxed md:text-xl md:leading-relaxed">
+          <div className="text-[15px] leading-[1.7] font-normal text-foreground/80 sm:text-base sm:leading-[1.72] md:text-[17px]">
             <span>Hi, I'm </span>
             <NameWithAvatarPopover />
             <span>. Reimagining how we craft and ship — </span>
@@ -97,7 +97,7 @@ export function AboutHeroStory({
           </div>
 
           {/* Exploration invitation */}
-          <div className="text-base leading-relaxed font-normal text-muted-foreground sm:text-lg sm:leading-relaxed md:text-xl md:leading-relaxed">
+          <div className="text-[15px] leading-[1.7] font-normal text-foreground/80 sm:text-base sm:leading-[1.72] md:text-[17px]">
             <span>Explore the </span>
             <HighlightWord
               id="components"
