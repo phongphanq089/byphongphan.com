@@ -4,7 +4,12 @@ import * as React from "react"
 import { useKeyboardShortcuts } from "@/shared/hooks/use-keyboard-shortcuts"
 import { cn } from "@/shared/lib/utils"
 import { useTheme } from "@/shared/providers/theme-provider"
-import { Kbd, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/core"
+import { Kbd } from "@/shared/ui/core/kbd"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/core/tooltip"
 
 export function ThemeContrastIcon({
   isDark = false,
@@ -43,11 +48,23 @@ export function ThemeContrastIcon({
 export interface ModeToggleProps {
   className?: string
   enableShortcut?: boolean
+  /** Optional custom click handler (e.g. opening EditorialThemeDrawer instead of toggling light/dark). */
+  onClick?: () => void
+  /** Optional tooltip label override. */
+  tooltipLabel?: string
+  /** Optional aria-expanded state when controlling a drawer or popover. */
+  ariaExpanded?: boolean
+  /** Optional aria-controls target ID. */
+  ariaControls?: string
 }
 
 export function ModeToggle({
   className = "",
   enableShortcut = true,
+  onClick,
+  tooltipLabel,
+  ariaExpanded,
+  ariaControls,
 }: ModeToggleProps) {
   const { setTheme, isDark, resolvedTheme } = useTheme()
   const buttonRef = React.useRef<HTMLButtonElement>(null)
@@ -62,15 +79,26 @@ export function ModeToggle({
       // Audio cue fallback
     }
 
+    if (onClick) {
+      onClick()
+      return
+    }
+
     const nextTheme = resolvedTheme === "dark" ? "light" : "dark"
     setTheme(nextTheme, { trigger: buttonRef.current, from: "top" })
-  }, [isDark, resolvedTheme, setTheme])
+  }, [isDark, onClick, resolvedTheme, setTheme])
 
   useKeyboardShortcuts("d", handleToggle, {
     enabled: enableShortcut,
     enableOnFormTags: false,
     preventDefault: true,
   })
+
+  const accessibleLabel =
+    tooltipLabel ??
+    (isDark
+      ? "Switch to light mode (Press D)"
+      : "Switch to dark mode (Press D)")
 
   return (
     <Tooltip>
@@ -79,11 +107,9 @@ export function ModeToggle({
           ref={buttonRef}
           type="button"
           onClick={handleToggle}
-          aria-label={
-            isDark
-              ? "Switch to light mode (Press D)"
-              : "Switch to dark mode (Press D)"
-          }
+          aria-expanded={ariaExpanded}
+          aria-controls={ariaControls}
+          aria-label={accessibleLabel}
           className={cn(
             "group relative flex size-9 shrink-0 items-center justify-center",
             "rounded-lg",
@@ -103,8 +129,8 @@ export function ModeToggle({
         sideOffset={6}
         className="flex items-center gap-1.5 text-xs font-medium"
       >
-        <span>Toggle Mode</span>
-        <Kbd>D</Kbd>
+        <span>{tooltipLabel ?? "Toggle Mode"}</span>
+        {enableShortcut ? <Kbd>D</Kbd> : null}
       </TooltipContent>
     </Tooltip>
   )

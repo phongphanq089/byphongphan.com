@@ -3,21 +3,23 @@ import { useState } from "react"
 
 import { slugifyTitle } from "@/admin/features/posts/components/editor/post-editor.utils"
 import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
+} from "@/shared/ui/core/dialog"
+import { Input } from "@/shared/ui/core/input"
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Label,
-  Textarea,
-} from "@/shared/ui"
+} from "@/shared/ui/core/input-group"
+import { Label } from "@/shared/ui/core/label"
+import { Textarea } from "@/shared/ui/core/textarea"
 
 import type { AdminCategoryWithCount, CategoryFormValues } from "../types"
 
@@ -25,7 +27,7 @@ interface CategoryFormDialogProps {
   open: boolean
   initialCategory: AdminCategoryWithCount | null
   onOpenChange: (open: boolean) => void
-  onSubmit: (values: CategoryFormValues) => void
+  onSubmit: (values: CategoryFormValues) => Promise<boolean> | boolean | void
 }
 
 const PRESET_COLORS = [
@@ -70,6 +72,7 @@ export function CategoryFormDialog({
     getInitialValues(initialCategory)
   )
   const [isSlugLocked, setIsSlugLocked] = useState(isEdit)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleTitleChange = (nextTitle: string) => {
     setValues((prev) => ({
@@ -80,19 +83,25 @@ export function CategoryFormDialog({
   }
 
   const canSubmit =
-    values.title.trim().length > 0 && values.slug.trim().length > 0
+    !isSubmitting &&
+    values.title.trim().length > 0 &&
+    values.slug.trim().length > 0
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!canSubmit) return
-    onSubmit({
+    setIsSubmitting(true)
+    const ok = await onSubmit({
       ...values,
       title: values.title.trim(),
       slug: values.slug.trim(),
       description: values.description.trim(),
       color: values.color.trim() || "#3b82f6",
     })
-    onOpenChange(false)
+    setIsSubmitting(false)
+    if (ok !== false) {
+      onOpenChange(false)
+    }
   }
 
   return (
@@ -111,7 +120,7 @@ export function CategoryFormDialog({
 
         <form
           id="category-form"
-          onSubmit={handleSubmit}
+          onSubmit={(e) => void handleSubmit(e)}
           className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5"
         >
           {/* Title */}
@@ -285,7 +294,13 @@ export function CategoryFormDialog({
             className="gap-1.5 text-xs"
           >
             <Save className="size-3.5" />
-            <span>{isEdit ? "Save Changes" : "Create Category"}</span>
+            <span>
+              {isSubmitting
+                ? "Saving..."
+                : isEdit
+                  ? "Save Changes"
+                  : "Create Category"}
+            </span>
           </Button>
         </DialogFooter>
       </DialogContent>

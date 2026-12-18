@@ -9,11 +9,11 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-  Button,
-  Separator,
-  SidebarTrigger,
-} from "@/shared/ui"
-import { openCommandMenu } from "@/widgets/command-menu"
+} from "@/shared/ui/core/breadcrumb"
+import { Button } from "@/shared/ui/core/button"
+import { Separator } from "@/shared/ui/core/separator"
+import { SidebarTrigger } from "@/shared/ui/core/sidebar"
+import { openCommandMenu } from "@/widgets/command-menu/use-command-menu"
 
 const ROUTE_CONFIG: Record<string, { group?: string; title: string }> = {
   "/admin": { title: "Overview" },

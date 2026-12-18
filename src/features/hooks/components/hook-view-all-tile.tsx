@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
 import { cn } from "@/shared/lib/utils"
-import { StripedPattern } from "@/shared/ui/system"
+import { StripedPattern } from "@/shared/ui/system/striped-pattern"
 
 export interface HookViewAllTileProps {
   /** Total number of hooks published in the registry */

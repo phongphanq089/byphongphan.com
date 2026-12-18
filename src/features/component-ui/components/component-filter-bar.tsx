@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 
 import { cn } from "@/shared/lib/utils"
-import { StripedPattern } from "@/shared/ui/system"
+import { StripedPattern } from "@/shared/ui/system/striped-pattern"
 
 import { COMPONENT_CATEGORIES } from "../components-data"
 import type { ComponentCategoryIdWithAll } from "../types"

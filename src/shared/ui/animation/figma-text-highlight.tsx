@@ -24,7 +24,7 @@ export interface FigmaHighlightContextType {
   setActiveKey: (key: string | null) => void
   pinnedKey: string | null
   setPinnedKey: React.Dispatch<React.SetStateAction<string | null>>
-  color: string
+  color?: string
   showDimensions: boolean
 }
 
@@ -285,25 +285,40 @@ export function HighlightWord({
             damping: 28,
             bounce: 0.25,
           }}
-          style={{ borderColor: color }}
-          className="pointer-events-none absolute inset-0 z-30 border-[1.5px]"
+          style={color ? { borderColor: color } : undefined}
+          className={cn(
+            "pointer-events-none absolute inset-0 z-30 border-[1.5px]",
+            !color && "border-primary"
+          )}
         >
           {/* 4 Corner Resize Handles */}
           <span
-            style={{ borderColor: color }}
-            className="absolute -top-[4px] -left-[4px] size-2 border-[1.5px] bg-background shadow-xs"
+            style={color ? { borderColor: color } : undefined}
+            className={cn(
+              "absolute -top-[4px] -left-[4px] size-2 border-[1.5px] bg-background shadow-xs",
+              !color && "border-primary"
+            )}
           />
           <span
-            style={{ borderColor: color }}
-            className="absolute -top-[4px] -right-[4px] size-2 border-[1.5px] bg-background shadow-xs"
+            style={color ? { borderColor: color } : undefined}
+            className={cn(
+              "absolute -top-[4px] -right-[4px] size-2 border-[1.5px] bg-background shadow-xs",
+              !color && "border-primary"
+            )}
           />
           <span
-            style={{ borderColor: color }}
-            className="absolute -bottom-[4px] -left-[4px] size-2 border-[1.5px] bg-background shadow-xs"
+            style={color ? { borderColor: color } : undefined}
+            className={cn(
+              "absolute -bottom-[4px] -left-[4px] size-2 border-[1.5px] bg-background shadow-xs",
+              !color && "border-primary"
+            )}
           />
           <span
-            style={{ borderColor: color }}
-            className="absolute -right-[4px] -bottom-[4px] size-2 border-[1.5px] bg-background shadow-xs"
+            style={color ? { borderColor: color } : undefined}
+            className={cn(
+              "absolute -right-[4px] -bottom-[4px] size-2 border-[1.5px] bg-background shadow-xs",
+              !color && "border-primary"
+            )}
           />
 
           {/* Dimension Pill Badge with Link Indicator */}
@@ -313,8 +328,11 @@ export function HighlightWord({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.85, y: -2 }}
               transition={{ duration: 0.15 }}
-              style={{ backgroundColor: color }}
-              className="absolute -bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-mono text-[10px] leading-tight font-semibold tracking-tight whitespace-nowrap text-white shadow-md select-none sm:text-[11px]"
+              style={color ? { backgroundColor: color } : undefined}
+              className={cn(
+                "absolute -bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-mono text-[10px] leading-tight font-semibold tracking-tight whitespace-nowrap shadow-md select-none sm:text-[11px]",
+                color ? "text-white" : "bg-primary text-primary-foreground"
+              )}
             >
               <span>
                 {dim.width} × {dim.height}
@@ -350,7 +368,7 @@ export interface FigmaTextHighlightProps {
 
 export function FigmaTextHighlight({
   className,
-  color = "#0D99FF",
+  color,
   showDimensions = true,
   children,
 }: FigmaTextHighlightProps) {

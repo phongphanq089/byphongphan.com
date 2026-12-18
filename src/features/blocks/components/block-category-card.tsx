@@ -4,8 +4,8 @@ import type { ReactNode } from "react"
 
 import type { BlockCategoryId } from "@/shared/config"
 import { cn } from "@/shared/lib/utils"
-import { SpotlightCard } from "@/shared/ui/core"
-import { SchematicWrapper } from "@/shared/ui/system"
+import { SpotlightCard } from "@/shared/ui/core/spotlight-card"
+import { SchematicWrapper } from "@/shared/ui/system/schematic-wrapper"
 
 export interface BlockCategoryCardProps {
   /** Block category id — resolves the route param for `/ui/$collection`. */

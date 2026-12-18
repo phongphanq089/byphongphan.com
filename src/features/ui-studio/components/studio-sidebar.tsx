@@ -70,7 +70,7 @@ const toNavItem = (item: StudioItem, index: number): LineNavItem => ({
       new!
     </span>
   ) : item.isUpdated ? (
-    <span className="inline-block shrink-0 -rotate-6 font-handwriting text-sm leading-none font-semibold tracking-wide text-emerald-600 select-none dark:text-emerald-400">
+    <span className="inline-block shrink-0 -rotate-6 font-handwriting text-sm leading-none font-semibold tracking-wide text-foreground/75 select-none">
       updated
     </span>
   ) : undefined,

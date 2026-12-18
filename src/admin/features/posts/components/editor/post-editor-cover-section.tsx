@@ -1,7 +1,6 @@
-import { X } from "lucide-react"
-
-import { AdminMediaThumbnail } from "@/admin"
-import { Button, Input, Label } from "@/shared/ui"
+import { AdminImageUploadField } from "@/admin"
+import { Input } from "@/shared/ui/core/input"
+import { Label } from "@/shared/ui/core/label"
 
 interface PostEditorCoverSectionProps {
   title: string
@@ -12,7 +11,6 @@ interface PostEditorCoverSectionProps {
 }
 
 export function PostEditorCoverSection({
-  title,
   coverImage,
   coverImageAlt,
   onCoverImageChange,
@@ -20,47 +18,16 @@ export function PostEditorCoverSection({
 }: PostEditorCoverSectionProps) {
   return (
     <div className="space-y-3.5 rounded-xl border border-border/70 bg-muted/20 p-4">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-foreground">Cover Image</span>
-        <span className="font-mono text-[10px] text-muted-foreground">
-          16:9 · posts.coverImage
-        </span>
-      </div>
-
-      <AdminMediaThumbnail
-        src={coverImage || null}
-        alt={coverImageAlt || null}
-        title={title || "Article cover preview"}
-        className="aspect-[16/9] w-full rounded-lg"
-        iconClassName="size-8"
+      <AdminImageUploadField
+        id="post-cover-image"
+        label="Cover Image"
+        value={coverImage}
+        onChange={onCoverImageChange}
+        variant="og"
+        accept="image/png,image/jpeg,image/webp"
+        mediaFolder="blog"
+        hint="16:9 · PNG, JPG or WebP"
       />
-
-      <div className="space-y-1.5">
-        <Label htmlFor="post-cover-url" className="text-xs">
-          ImageKit URL
-        </Label>
-        <div className="flex items-center gap-1.5">
-          <Input
-            id="post-cover-url"
-            value={coverImage}
-            onChange={(e) => onCoverImageChange(e.target.value)}
-            placeholder="https://ik.imagekit.io/... or /og-image.png"
-            className="font-mono text-xs"
-          />
-          {coverImage && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => onCoverImageChange("")}
-              aria-label="Clear cover image"
-              className="shrink-0"
-            >
-              <X className="size-3.5" />
-            </Button>
-          )}
-        </div>
-      </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="post-cover-alt" className="text-xs">

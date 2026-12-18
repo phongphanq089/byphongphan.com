@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/registry/ui/table"
 import { siteConfig } from "@/shared/config"
-import { extractTextFromNode, slugify } from "@/shared/lib"
+import { extractTextFromNode, slugify } from "@/shared/lib/toc"
 import { cn } from "@/shared/lib/utils"
 import { CodeBlockCommand } from "@/shared/ui/core/code-block"
 

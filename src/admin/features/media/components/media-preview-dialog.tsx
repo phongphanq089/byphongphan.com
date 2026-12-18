@@ -2,30 +2,33 @@ import { format } from "date-fns"
 import { Check, Copy, Download, Music, Save, Trash2 } from "lucide-react"
 import { useState } from "react"
 
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  Input,
-  Label,
+} from "@/shared/ui/core/dialog"
+import { Input } from "@/shared/ui/core/input"
+import { Label } from "@/shared/ui/core/label"
+import {
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
-  Separator,
-  Textarea,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
+import { Separator } from "@/shared/ui/core/separator"
+import { Textarea } from "@/shared/ui/core/textarea"
 
-import type { AdminMediaAsset, MediaFolder } from "../types"
-import { formatDuration, formatFileSize, MEDIA_FOLDER_LABELS } from "../utils"
+import type { AdminMediaAsset, AdminMediaFolder, MediaFolder } from "../types"
+import { formatDuration, formatFileSize, getMediaFolderLabel } from "../utils"
 import { MediaKindBadge } from "./media-kind-badge"
 
 interface MediaPreviewDialogProps {
   asset: AdminMediaAsset | null
+  folders: AdminMediaFolder[]
   onOpenChange: (open: boolean) => void
   onSaveMetadata: (
     id: string,
@@ -36,6 +39,7 @@ interface MediaPreviewDialogProps {
 
 export function MediaPreviewDialog({
   asset,
+  folders,
   onOpenChange,
   onSaveMetadata,
   onDelete,
@@ -46,6 +50,7 @@ export function MediaPreviewDialog({
         <MediaPreviewDialogContent
           key={asset.id}
           asset={asset}
+          folders={folders}
           onOpenChange={onOpenChange}
           onSaveMetadata={onSaveMetadata}
           onDelete={onDelete}
@@ -57,6 +62,7 @@ export function MediaPreviewDialog({
 
 function MediaPreviewDialogContent({
   asset,
+  folders,
   onOpenChange,
   onSaveMetadata,
   onDelete,
@@ -185,23 +191,23 @@ function MediaPreviewDialogContent({
             <div className="space-y-1.5">
               <Label className="text-xs">Folder</Label>
               <Select
-                value={folder}
+                value={folder || "__none__"}
                 onValueChange={(val) => {
-                  if (val) setFolder(val as MediaFolder)
+                  setFolder(val === "__none__" || !val ? "" : val)
                 }}
               >
                 <SelectTrigger className="h-9 w-full text-xs">
-                  <SelectValue>{MEDIA_FOLDER_LABELS[folder]}</SelectValue>
+                  <SelectValue>
+                    {folder
+                      ? getMediaFolderLabel(folders, folder)
+                      : "No folder"}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectPopup>
-                  {(
-                    Object.entries(MEDIA_FOLDER_LABELS) as [
-                      MediaFolder,
-                      string,
-                    ][]
-                  ).map(([key, label]) => (
-                    <SelectItem key={key} value={key}>
-                      {label}
+                  <SelectItem value="__none__">No folder</SelectItem>
+                  {folders.map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.name}
                     </SelectItem>
                   ))}
                 </SelectPopup>

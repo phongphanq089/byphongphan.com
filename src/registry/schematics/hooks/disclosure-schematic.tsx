@@ -11,7 +11,7 @@ export function DisclosureSchematic() {
       </div>
 
       {/* Dimmed backdrop overlay */}
-      <div className="absolute inset-0 rounded-lg bg-black/25 backdrop-blur-[1px] dark:bg-black/50" />
+      <div className="absolute inset-0 rounded-lg bg-muted/60 backdrop-blur-[1px]" />
 
       {/* Modal Dialog Card (Elevated Popover) */}
       <div className="relative z-10 flex w-44 flex-col gap-2 rounded-xl border border-primary/30 bg-card/95 p-2.5 shadow-[0_8px_20px_-4px_rgba(0,0,0,0.3),0_0_12px_var(--pp-primary-glow)] backdrop-blur-md">
@@ -46,9 +46,9 @@ export function DisclosureSchematic() {
       </div>
 
       {/* Floating State Badge */}
-      <div className="absolute top-2 right-2 z-20 flex items-center gap-1 rounded-full border border-emerald-500/40 bg-background/95 px-2 py-0.5 shadow-sm">
-        <Eye className="size-2.5 text-emerald-500" />
-        <span className="font-mono text-[9px] font-semibold text-emerald-500">
+      <div className="absolute top-2 right-2 z-20 flex items-center gap-1 rounded-full border border-primary/30 bg-background/95 px-2 py-0.5 shadow-sm">
+        <Eye className="size-2.5 text-primary" />
+        <span className="font-mono text-[9px] font-semibold text-primary">
           isOpen: true
         </span>
       </div>

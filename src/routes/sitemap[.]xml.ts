@@ -1,8 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { BLOCKS_DATA } from "@/features/blocks"
-import { COMPONENTS_DATA } from "@/features/component-ui"
-import { HOOKS_DATA } from "@/features/hooks"
 import {
   siteConfig,
   VALID_BLOCK_CATEGORY_IDS,
@@ -26,6 +23,12 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
+        const [{ BLOCKS_DATA }, { COMPONENTS_DATA }, { HOOKS_DATA }] =
+          await Promise.all([
+            import("@/features/blocks"),
+            import("@/features/component-ui"),
+            import("@/features/hooks"),
+          ])
         const now = new Date().toISOString()
 
         const staticRoutes: SitemapRoute[] = [

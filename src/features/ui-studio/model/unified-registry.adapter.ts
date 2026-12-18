@@ -51,15 +51,16 @@ export interface StudioItemRecord {
  */
 const rawRegistryModules = import.meta.glob<string>(
   "../../../registry/**/*.{ts,tsx,css}",
-  { query: "?raw", import: "default", eager: true }
+  { query: "?raw", import: "default" }
 )
 
-const RAW_SOURCES_BY_PATH = new Map<string, string>()
-for (const [filePath, code] of Object.entries(rawRegistryModules)) {
+const RAW_LOADERS_BY_PATH = new Map<string, () => Promise<string>>()
+const RAW_SOURCE_CACHE = new Map<string, string>()
+for (const [filePath, loader] of Object.entries(rawRegistryModules)) {
   const marker = filePath.indexOf("/registry/")
   if (marker === -1) continue
   const relative = filePath.slice(marker + "/registry/".length)
-  RAW_SOURCES_BY_PATH.set(relative, code)
+  RAW_LOADERS_BY_PATH.set(relative, loader)
 }
 
 function buildVariants(item: RegistryItem): StudioVariant[] | undefined {
@@ -165,22 +166,42 @@ export function getLiveDemo(item: StudioItem): ComponentType | undefined {
   return COMPONENT_DEMOS[item.slug]
 }
 
-export function getStudioSourceFiles(item: StudioItem): StudioSourceFile[] {
+export function getStudioSourcePaths(item: StudioItem): string[] {
+  const record = RECORDS_BY_ID.get(item.id)
+  if (!record) return []
+  return record.source.files.map((file) => file.path)
+}
+
+export async function loadStudioSourceFiles(
+  item: StudioItem
+): Promise<StudioSourceFile[]> {
   const record = RECORDS_BY_ID.get(item.id)
   if (!record) return []
 
-  return record.source.files.map((file) => ({
-    path: file.path,
-    name: file.path.split("/").pop() ?? file.path,
-    code:
-      RAW_SOURCES_BY_PATH.get(file.path) ??
-      `// Source for "${file.path}" is not available in the registry.\n`,
-  }))
+  return Promise.all(
+    record.source.files.map(async (file) => ({
+      path: file.path,
+      name: file.path.split("/").pop() ?? file.path,
+      code:
+        (await getRawRegistrySource(file.path)) ??
+        `// Source for "${file.path}" is not available in the registry.\n`,
+    }))
+  )
 }
 
-/** Look up a raw source file from the workspace glob, keyed relative to `src/registry/`. */
-export function getRawRegistrySource(path: string): string | undefined {
-  return RAW_SOURCES_BY_PATH.get(path)
+/** Lazily load a raw source file from the workspace glob, keyed relative to `src/registry/`. */
+export async function getRawRegistrySource(
+  path: string
+): Promise<string | undefined> {
+  const cached = RAW_SOURCE_CACHE.get(path)
+  if (cached !== undefined) return cached
+
+  const loader = RAW_LOADERS_BY_PATH.get(path)
+  if (!loader) return undefined
+
+  const code = await loader()
+  RAW_SOURCE_CACHE.set(path, code)
+  return code
 }
 
 export function getStudioCliCommand(item: StudioItem): string {

@@ -1,19 +1,19 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowUpRight, Check, Copy } from "lucide-react"
-import { usePostHog } from "posthog-js/react"
 import { useState } from "react"
 
-import { posthogInteractionLogger } from "@/shared/lib/posthog-logger"
+import { posthogInteractionLogger } from "@/shared/lib/client/posthog-logger"
 import { cn } from "@/shared/lib/utils"
+import { usePostHog } from "@/shared/providers/posthog-provider"
+import { Badge } from "@/shared/ui/core/badge"
+import { BorderGlow } from "@/shared/ui/core/border-glow"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Badge,
-  BorderGlow,
-  Button,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
-import { SchematicWrapper } from "@/shared/ui/system"
+} from "@/shared/ui/core/tooltip"
+import { SchematicWrapper } from "@/shared/ui/system/schematic-wrapper"
 
 import type { ComponentItem } from "../types"
 import { RenderSchematic } from "./schematics"
@@ -31,7 +31,7 @@ export function ComponentCard({ component }: ComponentCardProps) {
     e.preventDefault()
     if (navigator.clipboard) {
       navigator.clipboard.writeText(component.name)
-      posthog.capture("component_name_copied", {
+      posthog?.capture("component_name_copied", {
         component_category: component.category,
         component_slug: component.slug,
       })
@@ -49,10 +49,15 @@ export function ComponentCard({ component }: ComponentCardProps) {
       borderRadius={10}
       edgeSensitivity={20}
       glowRadius={28}
-      glowIntensity={0.8}
+      glowIntensity={0}
+      colors={[
+        "color-mix(in srgb, var(--p-fg) 42%, transparent)",
+        "color-mix(in srgb, var(--p-fg) 22%, transparent)",
+        "color-mix(in srgb, var(--p-fg) 32%, transparent)",
+      ]}
       className={cn(
         "group relative flex h-full w-full flex-col overflow-hidden rounded-lg p-0 transition-all duration-300",
-        "border border-black/10 bg-muted/80 backdrop-blur-xl dark:border-white/10 dark:bg-muted/40",
+        "border border-border/80 bg-card/90 backdrop-blur-xl hover:border-foreground/25",
         "shadow-xs hover:shadow-lg",
         "focus-within:ring-2 focus-within:ring-primary/50"
       )}
@@ -66,7 +71,7 @@ export function ComponentCard({ component }: ComponentCardProps) {
         <div className="flex items-center justify-between gap-2 pb-3">
           <div className="flex items-center gap-2">
             {component.count !== undefined && (
-              <span className="flex size-5 items-center justify-center rounded-md bg-white/10 text-[10px] font-bold text-white">
+              <span className="flex size-5 items-center justify-center rounded-md bg-secondary text-[10px] font-bold text-secondary-foreground">
                 {component.count}
               </span>
             )}
@@ -91,7 +96,7 @@ export function ComponentCard({ component }: ComponentCardProps) {
             ) : component.isUpdated ? (
               <Badge
                 variant="outline"
-                className="h-4.5 gap-1 rounded border-emerald-500/30 bg-emerald-500/10 px-1.5 text-[9px] font-semibold tracking-wider text-emerald-600 uppercase shadow-[0_0_8px_rgba(16,185,129,0.3)] dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-400"
+                className="h-4.5 gap-1 rounded border-border bg-secondary/80 px-1.5 text-[9px] font-semibold tracking-wider text-foreground/85 uppercase"
               >
                 Updated
               </Badge>
@@ -123,8 +128,8 @@ export function ComponentCard({ component }: ComponentCardProps) {
             <ArrowUpRight className="size-4 shrink-0 text-muted-foreground/50 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-pp-primary" />
           </div>
         </div>
-        <div className="relative flex min-h-[200px] w-full items-center justify-center overflow-hidden rounded-sm border border-black/5 bg-background p-2 transition-colors group-hover:border-white/10 sm:min-h-[220px] dark:border-white/5 dark:bg-black/60">
-          <div className="pointer-events-none absolute inset-0 bg-radial from-white/[0.04] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        <div className="relative flex min-h-[200px] w-full items-center justify-center overflow-hidden rounded-sm border border-border/60 bg-background/80 p-2 transition-colors group-hover:border-border sm:min-h-[220px]">
+          <div className="pointer-events-none absolute inset-0 bg-radial from-foreground/[0.04] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           <div className="relative z-10 flex w-full items-center justify-center transition-transform duration-300 will-change-transform group-hover:scale-[1.02]">
             <SchematicWrapper
               specsLabel={`p16 - r4 - ${component.category}`}

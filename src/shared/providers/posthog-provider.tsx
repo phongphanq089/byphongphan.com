@@ -1,37 +1,75 @@
-import { PostHogProvider } from "posthog-js/react"
+import type { PostHog } from "posthog-js"
+import { createContext, useContext, useEffect, useState } from "react"
+
+const PostHogContext = createContext<PostHog | undefined>(undefined)
+
+let isPostHogInitialized = false
+
+export function usePostHog(): PostHog | undefined {
+  return useContext(PostHogContext)
+}
 
 export function PostHogRootProvider({
   children,
 }: {
   children: React.ReactNode
 }) {
-  if (import.meta.env.DEV) {
-    return <>{children}</>
-  }
+  const [client, setClient] = useState<PostHog | undefined>(undefined)
 
-  const apiKey = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN
-  const apiHost = import.meta.env.VITE_PUBLIC_POSTHOG_HOST
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      return
+    }
 
-  if (!apiKey || !apiHost) {
-    return <>{children}</>
-  }
+    const apiKey = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN
+    const apiHost = import.meta.env.VITE_PUBLIC_POSTHOG_HOST
+
+    if (!apiKey || !apiHost) {
+      return
+    }
+
+    let cancelled = false
+
+    void import("posthog-js").then(({ default: posthog }) => {
+      if (cancelled) return
+
+      if (!isPostHogInitialized) {
+        posthog.init(apiKey, {
+          api_host: apiHost,
+          autocapture: false,
+          capture_pageview: "history_change",
+          capture_pageleave: false,
+          disable_session_recording: true,
+          person_profiles: "identified_only",
+          capture_exceptions: true,
+          debug: false,
+          defaults: "2025-05-24",
+          before_send: (event) => {
+            if (!event) return null
+            const pathname =
+              typeof event.properties?.$pathname === "string"
+                ? event.properties.$pathname
+                : typeof window !== "undefined"
+                  ? window.location.pathname
+                  : ""
+            if (pathname.startsWith("/admin")) {
+              return null
+            }
+            return event
+          },
+        })
+        isPostHogInitialized = true
+      }
+
+      setClient(posthog)
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   return (
-    <PostHogProvider
-      apiKey={apiKey}
-      options={{
-        api_host: apiHost,
-        autocapture: false,
-        capture_pageview: true,
-        capture_pageleave: false,
-        disable_session_recording: true,
-        person_profiles: "identified_only",
-        capture_exceptions: true,
-        debug: false,
-        defaults: "2025-05-24",
-      }}
-    >
-      {children}
-    </PostHogProvider>
+    <PostHogContext.Provider value={client}>{children}</PostHogContext.Provider>
   )
 }

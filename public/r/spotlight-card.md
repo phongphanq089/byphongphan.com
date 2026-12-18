@@ -132,7 +132,7 @@ export function SpotlightCard({
         "[--mb-glow-alpha:0.45] [--mb-glow-rgb:24,24,27] [--mb-spot-alpha:0.04]",
         "dark:[--mb-glow-alpha:0.85] dark:[--mb-glow-rgb:244,244,245] dark:[--mb-spot-alpha:0.07]",
         // Theme surface & borders
-        "border border-black/10 bg-gradient-to-b from-white to-zinc-50/90 dark:border-white/10 dark:from-[#18181b]/90 dark:to-[#121215]",
+        "border border-border/80 bg-card/90",
         "shadow-xs",
         // Smooth 3D tilt perspective
         enableTilt &&
@@ -160,7 +160,7 @@ export function SpotlightCard({
       {/* 3. Rim Highlight Layer (Subtle static inner bevel edge) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-3 rounded-[inherit] shadow-[inset_0_0_0_1px_rgba(24,24,27,0.06),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06),inset_0_1px_0_rgba(255,255,255,0.05)]"
+        className="pointer-events-none absolute inset-0 z-3 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--p-border)]"
       />
 
       {/* 4. Border Glow Layer (1px cursor-tracking edge highlight via mask) */}

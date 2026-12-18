@@ -1,9 +1,9 @@
 import { ArrowUpRight } from "lucide-react"
-import { usePostHog } from "posthog-js/react"
 import type * as React from "react"
 
 import { siteConfig } from "@/shared/config"
 import { cn } from "@/shared/lib/utils"
+import { usePostHog } from "@/shared/providers/posthog-provider"
 
 export interface UtmParams {
   source?: string
@@ -155,7 +155,7 @@ export function ExternalLink({
     <a
       href={resolvedHref}
       onClick={(event) => {
-        posthog.capture("external_link_opened", { link_type: linkType })
+        posthog?.capture("external_link_opened", { link_type: linkType })
         onClick?.(event)
       }}
       target={target}

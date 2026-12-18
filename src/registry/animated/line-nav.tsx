@@ -76,43 +76,42 @@ const STUDIO_BASE_TICK: Record<TickRole, { width: number; className: string }> =
   {
     main: {
       width: 14,
-      className: "bg-foreground/30 dark:bg-white/25",
+      className: "bg-foreground/30",
     },
     "sub-mid": {
       width: 10,
-      className: "bg-foreground/40 dark:bg-white/30",
+      className: "bg-foreground/35",
     },
     "sub-small": {
       width: 6,
-      className: "bg-foreground/22 dark:bg-white/15",
+      className: "bg-foreground/20",
     },
   }
 
 const STUDIO_WAVE: { width: number; className: string; glowClass: string }[] = [
   {
     width: 42,
-    className: "bg-blue-600 dark:bg-sky-400",
-    glowClass:
-      "shadow-[0_0_8px_rgba(37,99,235,0.35)] dark:shadow-[0_0_8px_rgba(56,189,248,0.6)]",
+    className: "bg-primary",
+    glowClass: "shadow-[0_0_8px_var(--pp-primary-glow)]",
   },
   {
     width: 34,
-    className: "bg-blue-600/55 dark:bg-sky-400/50",
+    className: "bg-primary/55",
     glowClass: "shadow-none",
   },
   {
     width: 27,
-    className: "bg-blue-600/35 dark:bg-sky-400/30",
+    className: "bg-primary/35",
     glowClass: "shadow-none",
   },
   {
     width: 21,
-    className: "bg-blue-600/25 dark:bg-sky-400/25",
+    className: "bg-primary/25",
     glowClass: "shadow-none",
   },
   {
     width: 16,
-    className: "bg-blue-600/15 dark:bg-sky-400/15",
+    className: "bg-primary/15",
     glowClass: "shadow-none",
   },
 ]

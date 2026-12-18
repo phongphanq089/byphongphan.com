@@ -7,8 +7,8 @@ export function SwooshTextSchematic() {
   ]
 
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-white/15 bg-background p-3 select-none dark:bg-neutral-950/80">
-      <div className="flex items-center justify-between border-b border-white/10 pb-1">
+    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 select-none">
+      <div className="flex items-center justify-between border-b border-border/60 pb-1">
         <span className="font-mono text-[9px] text-muted-foreground/60">
           SWOOSH TEXT
         </span>
@@ -29,7 +29,7 @@ export function SwooshTextSchematic() {
         ))}
       </div>
 
-      <div className="flex items-center justify-between border-t border-white/10 pt-1 font-mono text-[9px] text-muted-foreground/60">
+      <div className="flex items-center justify-between border-t border-border/60 pt-1 font-mono text-[9px] text-muted-foreground/60">
         <span>Dynamic 3D Light</span>
         <span className="font-medium text-primary">Interactive</span>
       </div>

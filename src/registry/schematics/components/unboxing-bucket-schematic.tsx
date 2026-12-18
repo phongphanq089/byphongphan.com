@@ -1,6 +1,6 @@
 export function UnboxingBucketSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col items-center justify-between overflow-hidden rounded-xl border border-foreground/15 bg-muted/60 p-3 select-none dark:bg-neutral-950/80">
+    <div className="relative flex h-34 w-54 flex-col items-center justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 select-none">
       <div className="pointer-events-none absolute top-1/2 left-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-xl" />
 
       {/* Floating item header */}

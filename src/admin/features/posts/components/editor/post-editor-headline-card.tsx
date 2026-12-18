@@ -1,15 +1,15 @@
 import { Lock, RefreshCw, Type, Unlock } from "lucide-react"
 
 import { AdminContentCard } from "@/admin"
+import { Button } from "@/shared/ui/core/button"
+import { Input } from "@/shared/ui/core/input"
 import {
-  Button,
-  Input,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Label,
-  Textarea,
-} from "@/shared/ui"
+} from "@/shared/ui/core/input-group"
+import { Label } from "@/shared/ui/core/label"
+import { Textarea } from "@/shared/ui/core/textarea"
 
 import { type PostEditorFormValues, slugifyTitle } from "./post-editor.utils"
 import { PostEditorCoverSection } from "./post-editor-cover-section"

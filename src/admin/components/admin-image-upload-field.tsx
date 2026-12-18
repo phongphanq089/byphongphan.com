@@ -1,8 +1,26 @@
-import { ImageIcon, Upload, X } from "lucide-react"
+import { ImageIcon, Images, Loader2, Upload, X } from "lucide-react"
 import { type ChangeEvent, type DragEvent, useRef, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
-import { Button, Label } from "@/shared/ui"
+import { FileUpload } from "@/shared/ui/animation/file-upload"
+import { macToast } from "@/shared/ui/animation/macos-toast"
+import { Button } from "@/shared/ui/core/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/ui/core/dialog"
+import { Label } from "@/shared/ui/core/label"
+
+import type { MediaFolder } from "../features/media/types"
+import {
+  uploadedResultToMediaAsset,
+  uploadToImageKit,
+} from "../features/media/upload-imagekit"
+import { useCreateMediaAssetsMutation } from "../features/media/use-media-library"
+import { AdminMediaPickerDialog } from "./admin-media-picker-dialog"
 
 export interface AdminImageUploadFieldProps {
   id: string
@@ -13,6 +31,8 @@ export interface AdminImageUploadFieldProps {
   accept?: string
   variant?: "og" | "compact"
   previewTheme?: "default" | "dark"
+  enableMediaPicker?: boolean
+  mediaFolder?: MediaFolder
   className?: string
 }
 
@@ -33,30 +53,71 @@ export function AdminImageUploadField({
   accept = "image/*",
   variant = "compact",
   previewTheme = "default",
+  enableMediaPicker = true,
+  mediaFolder,
   className,
 }: AdminImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const createAssetsMutation = useCreateMediaAssetsMutation()
   const [isDragging, setIsDragging] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
+  const [uploadDialogOpen, setUploadDialogOpen] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
   const [fileName, setFileName] = useState<string | null>(null)
   const [hasImageError, setHasImageError] = useState(false)
 
-  const handleFile = (file: File | undefined) => {
-    if (!file) return
-    const previewUrl = URL.createObjectURL(file)
-    setFileName(file.name)
+  const handleFile = async (file: File | undefined) => {
+    if (!file || isUploading) return
+
+    setIsUploading(true)
+    const uploaded = await macToast.promise(
+      uploadToImageKit(file, mediaFolder),
+      {
+        loading: {
+          title: "Uploading to ImageKit...",
+          subtitle: file.name,
+          description: "Securing upload signature and transferring file.",
+        },
+        success: (res) => ({
+          title: "Upload Completed",
+          subtitle: res.name,
+          description: "Image uploaded to ImageKit CDN.",
+        }),
+        error: (err) => ({
+          title: "Upload Failed",
+          subtitle: file.name,
+          description:
+            err instanceof Error
+              ? err.message
+              : "Could not upload file to ImageKit.",
+        }),
+      }
+    )
+
+    setIsUploading(false)
+    if (!uploaded) return
+
+    const asset = uploadedResultToMediaAsset(
+      uploaded,
+      file,
+      mediaFolder ?? "blog"
+    )
+    await createAssetsMutation.mutateAsync([asset]).catch(() => undefined)
+
+    setFileName(uploaded.name)
     setHasImageError(false)
-    onChange(previewUrl)
+    onChange(uploaded.url)
   }
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    handleFile(e.target.files?.[0])
+    void handleFile(e.target.files?.[0])
     e.target.value = ""
   }
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault()
     setIsDragging(false)
-    handleFile(e.dataTransfer.files?.[0])
+    void handleFile(e.dataTransfer.files?.[0])
   }
 
   const handleClear = () => {
@@ -125,15 +186,32 @@ export function AdminImageUploadField({
                   {displayName}
                 </span>
                 <div className="flex items-center gap-1.5">
+                  {enableMediaPicker && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 gap-1.5 px-2.5 text-xs"
+                      onClick={() => setPickerOpen(true)}
+                    >
+                      <Images className="size-3" />
+                      <span>From Media</span>
+                    </Button>
+                  )}
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
+                    disabled={isUploading}
                     className="h-7 gap-1.5 px-2.5 text-xs"
-                    onClick={() => inputRef.current?.click()}
+                    onClick={() => setUploadDialogOpen(true)}
                   >
-                    <Upload className="size-3" />
-                    <span>Replace File</span>
+                    {isUploading ? (
+                      <Loader2 className="size-3 animate-spin" />
+                    ) : (
+                      <Upload className="size-3" />
+                    )}
+                    <span>{isUploading ? "Uploading..." : "Replace File"}</span>
                   </Button>
                   <Button
                     type="button"
@@ -149,21 +227,46 @@ export function AdminImageUploadField({
               </div>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 border-dashed px-4 py-8 text-center transition-colors hover:bg-muted/40"
-            >
+            <div className="flex w-full flex-col items-center justify-center gap-3 border-dashed px-4 py-7 text-center">
               <div className="flex size-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-xs">
                 <Upload className="size-4" />
               </div>
               <div className="space-y-0.5">
                 <p className="text-xs font-medium text-foreground">
-                  Click to upload or drag &amp; drop
+                  Upload a new file or reuse from Media Library
                 </p>
                 <p className="text-[11px] text-muted-foreground">{hint}</p>
               </div>
-            </button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {enableMediaPicker && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="h-8 gap-1.5 px-3 text-xs"
+                    onClick={() => setPickerOpen(true)}
+                  >
+                    <Images className="size-3.5" />
+                    <span>Choose from Media</span>
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isUploading}
+                  className="h-8 gap-1.5 px-3 text-xs"
+                  onClick={() => setUploadDialogOpen(true)}
+                >
+                  {isUploading ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="size-3.5" />
+                  )}
+                  <span>{isUploading ? "Uploading..." : "Upload File"}</span>
+                </Button>
+              </div>
+            </div>
           )}
         </div>
       ) : (
@@ -223,15 +326,35 @@ export function AdminImageUploadField({
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
+            {enableMediaPicker && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 px-2.5 text-xs"
+                onClick={() => setPickerOpen(true)}
+                title="Choose from Media Library"
+              >
+                <Images className="size-3" />
+                <span className="hidden sm:inline">Media</span>
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"
               size="sm"
+              disabled={isUploading}
               className="h-8 gap-1.5 px-2.5 text-xs"
-              onClick={() => inputRef.current?.click()}
+              onClick={() => setUploadDialogOpen(true)}
             >
-              <Upload className="size-3" />
-              <span>{value ? "Change" : "Upload"}</span>
+              {isUploading ? (
+                <Loader2 className="size-3 animate-spin" />
+              ) : (
+                <Upload className="size-3" />
+              )}
+              <span>
+                {isUploading ? "Uploading..." : value ? "Change" : "Upload"}
+              </span>
             </Button>
             {value && (
               <Button
@@ -247,6 +370,68 @@ export function AdminImageUploadField({
             )}
           </div>
         </div>
+      )}
+
+      <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
+        <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-2xl">
+          <DialogHeader className="shrink-0">
+            <DialogTitle>Upload {label}</DialogTitle>
+            <DialogDescription>
+              Upload an image directly to ImageKit CDN.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto py-1">
+            <FileUpload
+              className="w-full min-w-0"
+              storageKey={null}
+              maxFiles={1}
+              maxSizeMB={10}
+              allowedMimes={accept
+                .split(",")
+                .map((part) => part.trim())
+                .filter(Boolean)}
+              dropzoneTitle="Drop image here or click to browse"
+              onUpload={async ({ item, signal, onProgress }) => {
+                if (!item.rawFile) {
+                  throw new Error("Missing file payload")
+                }
+                const uploaded = await uploadToImageKit(item.rawFile, {
+                  folder: mediaFolder,
+                  signal,
+                  onProgress,
+                })
+                onProgress(100, item.speedMBs || 1)
+                const asset = uploadedResultToMediaAsset(
+                  uploaded,
+                  item.rawFile,
+                  mediaFolder ?? "blog"
+                )
+                await createAssetsMutation.mutateAsync([asset])
+                setFileName(uploaded.name)
+                setHasImageError(false)
+                onChange(uploaded.url)
+                setUploadDialogOpen(false)
+                return { serverId: uploaded.fileId }
+              }}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {enableMediaPicker && (
+        <AdminMediaPickerDialog
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          value={value}
+          allowedKinds={["image"]}
+          defaultFolder={mediaFolder}
+          onSelect={(asset) => {
+            setFileName(asset.fileName)
+            setHasImageError(false)
+            onChange(asset.url)
+          }}
+        />
       )}
     </div>
   )

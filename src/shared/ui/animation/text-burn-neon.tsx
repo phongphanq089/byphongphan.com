@@ -45,31 +45,50 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
   }
 }
 
-function useIsDark(): boolean {
-  const [isDark, setIsDark] = useState(() => {
-    if (typeof document === "undefined") return true
-    return document.documentElement.classList.contains("dark")
+/** Parses a computed CSS rgb/rgba string into { r, g, b }, or returns null. */
+function parseComputedRgb(
+  cssColor: string
+): { r: number; g: number; b: number } | null {
+  const match = cssColor.match(
+    /rgba?\(\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)/i
+  )
+  if (!match) return null
+  return {
+    r: Math.round(Number(match[1])),
+    g: Math.round(Number(match[2])),
+    b: Math.round(Number(match[3])),
+  }
+}
+
+function useThemeState(): { isDark: boolean; palette: string | null } {
+  const [state, setState] = useState(() => {
+    if (typeof document === "undefined") {
+      return { isDark: true, palette: null as string | null }
+    }
+    return {
+      isDark: document.documentElement.classList.contains("dark"),
+      palette: document.documentElement.getAttribute("data-editorial-palette"),
+    }
   })
 
   useEffect(() => {
     const update = () => {
-      setIsDark(document.documentElement.classList.contains("dark"))
+      setState({
+        isDark: document.documentElement.classList.contains("dark"),
+        palette: document.documentElement.getAttribute(
+          "data-editorial-palette"
+        ),
+      })
     }
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.attributeName === "class") {
-          update()
-        }
-      }
-    })
+    const observer = new MutationObserver(update)
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class"],
+      attributeFilter: ["class", "data-editorial-palette"],
     })
     return () => observer.disconnect()
   }, [])
 
-  return isDark
+  return state
 }
 
 export default function TextBurnNeon({
@@ -84,17 +103,19 @@ export default function TextBurnNeon({
 }: TextBurnNeonProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLSpanElement>(null)
-  const isDark = useIsDark()
+  const { isDark, palette } = useThemeState()
 
   useGSAP(
     () => {
       if (!textRef.current || !containerRef.current) return
 
-      const activeHex = color || (isDark ? darkColor : lightColor)
-      const activeGlowHex = glowColor || activeHex
-
-      const { r, g, b } = hexToRgb(activeHex)
-      const glow = hexToRgb(activeGlowHex)
+      const fallbackHex = color || (isDark ? darkColor : lightColor)
+      const fallbackRgb = hexToRgb(fallbackHex)
+      const computedRgb = color
+        ? null
+        : parseComputedRgb(getComputedStyle(containerRef.current).color)
+      const { r, g, b } = computedRgb ?? fallbackRgb
+      const glow = glowColor ? hexToRgb(glowColor) : { r, g, b }
 
       const primaryColor = `rgb(${r}, ${g}, ${b})`
       const dimColor = `rgba(${r}, ${g}, ${b}, 0.3)`
@@ -185,6 +206,7 @@ export default function TextBurnNeon({
         duration,
         repeat,
         isDark,
+        palette,
         color,
         darkColor,
         lightColor,

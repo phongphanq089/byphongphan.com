@@ -115,7 +115,7 @@ export function SchematicWrapper({
         <div
           className={cn(
             "pointer-events-none absolute -top-6 right-0 left-0 flex flex-col items-center sm:-top-7",
-            "font-mono text-[9.5px] tracking-tight text-zinc-400 sm:text-[11px] dark:text-zinc-400",
+            "font-mono text-[9.5px] tracking-tight text-muted-foreground/75 sm:text-[11px]",
             "transition-all duration-200 ease-out",
             effectiveActive
               ? "translate-y-0 opacity-100"
@@ -123,13 +123,13 @@ export function SchematicWrapper({
             groupHover && "group-hover:translate-y-1 group-hover:opacity-0"
           )}
         >
-          <span className="mb-1 text-[9px] leading-none text-zinc-400 sm:text-[10.5px]">
+          <span className="mb-1 text-[9px] leading-none text-muted-foreground/75 sm:text-[10.5px]">
             {widthLabel || `w-full - max ${dimensions.width}`}
           </span>
           <div className="flex w-full items-center">
-            <span className="h-2 w-[1px] bg-zinc-600 sm:h-2.5" />
-            <span className="h-[1px] flex-1 bg-zinc-700" />
-            <span className="h-2 w-[1px] bg-zinc-600 sm:h-2.5" />
+            <span className="h-2 w-[1px] bg-foreground/35 sm:h-2.5" />
+            <span className="h-[1px] flex-1 bg-border" />
+            <span className="h-2 w-[1px] bg-foreground/35 sm:h-2.5" />
           </div>
         </div>
 
@@ -137,7 +137,7 @@ export function SchematicWrapper({
         <div
           className={cn(
             "pointer-events-none absolute top-0 bottom-0 -left-8 flex items-center sm:-left-10",
-            "font-mono text-[9.5px] text-zinc-400 sm:text-[11px] dark:text-zinc-400",
+            "font-mono text-[9.5px] text-muted-foreground/75 sm:text-[11px]",
             "transition-all duration-200 ease-out",
             effectiveActive
               ? "translate-x-0 opacity-100"
@@ -145,13 +145,13 @@ export function SchematicWrapper({
             groupHover && "group-hover:translate-x-1 group-hover:opacity-0"
           )}
         >
-          <span className="mr-1.5 text-[9px] leading-none text-zinc-400 sm:mr-2 sm:text-[10.5px]">
+          <span className="mr-1.5 text-[9px] leading-none text-muted-foreground/75 sm:mr-2 sm:text-[10.5px]">
             {heightLabel || dimensions.height || defaultHeight}
           </span>
           <div className="flex h-full flex-col items-center">
-            <span className="h-[1px] w-2 bg-zinc-600 sm:w-2.5" />
-            <span className="w-[1px] flex-1 bg-zinc-700" />
-            <span className="h-[1px] w-2 bg-zinc-600 sm:w-2.5" />
+            <span className="h-[1px] w-2 bg-foreground/35 sm:w-2.5" />
+            <span className="w-[1px] flex-1 bg-border" />
+            <span className="h-[1px] w-2 bg-foreground/35 sm:w-2.5" />
           </div>
         </div>
 
@@ -170,31 +170,31 @@ export function SchematicWrapper({
           >
             {/* Viền khung blueprint */}
             <div
-              className="absolute inset-0 border border-[#688ce8]/60 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]"
+              className="absolute inset-0 border border-foreground/35 shadow-[inset_0_0_0_1px_var(--p-border)]"
               style={{ borderRadius: `${borderRadius}px` }}
             />
 
-            {/* 4 Điểm neo hình vuông màu xanh ở 4 góc */}
-            <span className="absolute -top-[3.5px] -left-[3.5px] size-[7px] border border-[#5b8bf7] bg-[#141824]" />
-            <span className="absolute -top-[3.5px] -right-[3.5px] size-[7px] border border-[#5b8bf7] bg-[#141824]" />
-            <span className="absolute -bottom-[3.5px] -left-[3.5px] size-[7px] border border-[#5b8bf7] bg-[#141824]" />
-            <span className="absolute -right-[3.5px] -bottom-[3.5px] size-[7px] border border-[#5b8bf7] bg-[#141824]" />
+            {/* 4 Điểm neo hình vuông ở 4 góc */}
+            <span className="absolute -top-[3.5px] -left-[3.5px] size-[7px] border border-foreground/65 bg-background" />
+            <span className="absolute -top-[3.5px] -right-[3.5px] size-[7px] border border-foreground/65 bg-background" />
+            <span className="absolute -bottom-[3.5px] -left-[3.5px] size-[7px] border border-foreground/65 bg-background" />
+            <span className="absolute -right-[3.5px] -bottom-[3.5px] size-[7px] border border-foreground/65 bg-background" />
 
             {/* 4 Đường gióng nét đứt (9-slice padding guidelines) */}
             <div
-              className="absolute right-0 left-0 border-t border-dashed border-[#5b8bf7]/35"
+              className="absolute right-0 left-0 border-t border-dashed border-foreground/20"
               style={{ top: `${paddingPx}px` }}
             />
             <div
-              className="absolute right-0 left-0 border-b border-dashed border-[#5b8bf7]/35"
+              className="absolute right-0 left-0 border-b border-dashed border-foreground/20"
               style={{ bottom: `${paddingPx}px` }}
             />
             <div
-              className="absolute top-0 bottom-0 border-l border-dashed border-[#5b8bf7]/35"
+              className="absolute top-0 bottom-0 border-l border-dashed border-foreground/20"
               style={{ left: `${paddingPx}px` }}
             />
             <div
-              className="absolute top-0 bottom-0 border-r border-dashed border-[#5b8bf7]/35"
+              className="absolute top-0 bottom-0 border-r border-dashed border-foreground/20"
               style={{ right: `${paddingPx}px` }}
             />
           </div>
@@ -205,7 +205,7 @@ export function SchematicWrapper({
           <div
             className={cn(
               "pointer-events-none absolute right-0 -bottom-6 left-0 text-left",
-              "font-mono text-[10.5px] tracking-tight text-zinc-400 dark:text-zinc-400",
+              "font-mono text-[10.5px] tracking-tight text-muted-foreground/70",
               "transition-all duration-200 ease-out",
               effectiveActive
                 ? "-translate-y-0 opacity-100"
@@ -245,7 +245,7 @@ export function SchematicStripedButton({
         "relative flex h-9 items-center justify-center rounded px-4 font-mono text-xs font-medium transition-all duration-200 select-none",
         active
           ? "bg-primary text-primary-foreground shadow-xs"
-          : "border border-[#5b8bf7]/50 bg-[repeating-linear-gradient(45deg,rgba(91,139,247,0.18)_0,rgba(91,139,247,0.18)_2px,transparent_2px,transparent_6px)] text-zinc-300",
+          : "border-foreground/35 bg-[repeating-linear-gradient(45deg,color-mix(in_srgb,var(--p-fg)_12%,transparent)_0,color-mix(in_srgb,var(--p-fg)_12%,transparent)_2px,transparent_2px,transparent_6px)] text-foreground/80",
         className
       )}
       {...props}

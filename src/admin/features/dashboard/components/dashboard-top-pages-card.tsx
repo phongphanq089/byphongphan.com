@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowUpRight, Globe } from "lucide-react"
 
 import { AdminContentCard } from "@/admin"
-import { Button } from "@/shared/ui"
+import { Button } from "@/shared/ui/core/button"
 
 import type { TopPageItem } from "../types"
 

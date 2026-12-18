@@ -4,22 +4,22 @@ import { ArrowUpDown, RotateCcw, Search } from "lucide-react"
 
 import { AdminViewModeToggle } from "@/admin"
 import { cn } from "@/shared/lib/utils"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
+import { Checkbox } from "@/shared/ui/core/checkbox"
 import {
-  Badge,
-  Button,
-  Checkbox,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
+} from "@/shared/ui/core/input-group"
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from "@/shared/ui"
+} from "@/shared/ui/core/select"
+import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/core/tabs"
 
 import type {
   AdminCategory,

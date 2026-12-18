@@ -8,15 +8,15 @@ import {
 import * as React from "react"
 
 import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-  Input,
-} from "@/shared/ui"
+} from "@/shared/ui/core/dialog"
+import { Input } from "@/shared/ui/core/input"
 
 export type AdminConfirmVariant = "destructive" | "warning" | "default" | "info"
 

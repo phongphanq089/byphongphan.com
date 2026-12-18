@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 
 import { cn } from "@/shared/lib/utils"
-import { StripedPattern } from "@/shared/ui/system"
+import { StripedPattern } from "@/shared/ui/system/striped-pattern"
 
 import { HOOK_CATEGORIES } from "../hooks-data"
 import type { HookCategoryIdWithAll } from "../types"

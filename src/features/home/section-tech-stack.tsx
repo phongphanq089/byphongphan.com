@@ -1,11 +1,11 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react"
 
-import { DraftingSectionRow } from "@/app/layouts/drafting-section-row"
 import { TECH_STACK, type TechStackItem } from "@/content"
-import { playClickSound, playHoverSound } from "@/shared/lib/sound"
+import { playClickSound, playHoverSound } from "@/shared/lib/client/sound/sound"
 import { cn } from "@/shared/lib/utils"
-import { iconComponents } from "@/shared/ui/icons"
-import { ExternalLink } from "@/shared/ui/system"
+import TextBurnNeon from "@/shared/ui/animation/text-burn-neon"
+import { iconComponents } from "@/shared/ui/icons/render-icon"
+import { ExternalLink } from "@/shared/ui/system/external-link"
 
 export interface SectionTechStackProps {
   className?: string
@@ -35,37 +35,40 @@ const CATEGORIES: CategoryGroup[] = [
  */
 export function SectionTechStack({ className }: SectionTechStackProps) {
   return (
-    <DraftingSectionRow
+    <section
       id="tech-stack"
-      romanIndex="II"
-      title="TECH STACK"
-      className={className}
+      className={cn("relative border-b border-border", className)}
     >
-      {/* ─── Description ─── */}
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        Curated collection of languages, frameworks, styling engines, and
-        backend runtimes I leverage to design, architect, and ship
-        high-performance digital products.
-      </p>
+      {/* Band 1: Section Header (flush to container edges) */}
+      <div className="space-y-2 border-b border-border px-5 py-5">
+        <h2 className="home-section-title text-foreground">
+          <TextBurnNeon>TECH STACK</TextBurnNeon>
+        </h2>
+        <p className="home-section-desc max-w-xl">
+          Curated collection of languages, frameworks, styling engines, and
+          backend runtimes I leverage to design, architect, and ship
+          high-performance digital products.
+        </p>
+      </div>
 
-      {/* ─── Categorized Tech Badges ─── */}
-      <div className="space-y-6 pt-2">
+      {/* Band 2: Categorized Tech Badges */}
+      <div className="space-y-6 px-5 py-5">
         {CATEGORIES.map(({ category, label, index }) => {
           const items = TECH_STACK.filter((item) => item.category === category)
           return (
             <div key={category} className="space-y-2.5">
               {/* Category Hairline Subhead */}
-              <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground select-none">
+              <div className="flex items-center justify-between gap-2 font-mono text-xs text-foreground/75 select-none">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-serif text-xs text-pp-secondary italic">
+                  <span className="font-serif text-xs text-foreground/75 italic">
                     {index}
                   </span>
-                  <span className="font-semibold tracking-wider text-foreground/85 uppercase">
+                  <span className="font-semibold tracking-wider text-foreground/90 uppercase">
                     {label}
                   </span>
                 </div>
                 <div className="flex-1 border-b border-dashed border-border/70" />
-                <span className="text-[10px] text-muted-foreground/60">
+                <span className="text-[11px] text-foreground/70">
                   [{items.length}]
                 </span>
               </div>
@@ -80,7 +83,7 @@ export function SectionTechStack({ className }: SectionTechStackProps) {
           )
         })}
       </div>
-    </DraftingSectionRow>
+    </section>
   )
 }
 
@@ -112,7 +115,7 @@ function TechBadge({ item }: { item: TechStackItem }) {
       </span>
 
       {/* Tech Label */}
-      <span className="font-mono text-xs font-medium tracking-tight text-foreground/90 transition-colors group-hover:text-foreground">
+      <span className="font-mono text-[13px] font-medium tracking-tight text-foreground/90 transition-colors group-hover:text-foreground">
         {item.label}
       </span>
 

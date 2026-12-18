@@ -1,11 +1,11 @@
 export function GlassPopoverSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-foreground/15 bg-muted/60 p-2.5 select-none dark:bg-neutral-950/80">
+    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-2.5 select-none">
       <div className="pointer-events-none absolute -top-4 -right-4 size-20 rounded-full bg-amber-400/25 blur-xl" />
       <div className="pointer-events-none absolute -bottom-4 -left-4 size-20 rounded-full bg-sky-400/25 blur-xl" />
 
       {/* Frosted Morphing Popover Surface */}
-      <div className="relative z-10 flex flex-col gap-1.5 rounded-2xl border border-foreground/15 bg-background/80 p-2 shadow-md backdrop-blur-xl dark:border-white/20 dark:bg-white/10">
+      <div className="relative z-10 flex flex-col gap-1.5 rounded-2xl border border-border/70 bg-background/80 p-2 shadow-md backdrop-blur-xl">
         <div className="flex items-center justify-between">
           <div className="h-1.5 w-14 rounded-full bg-foreground/80" />
           <div className="size-2 rounded-full bg-foreground/25" />

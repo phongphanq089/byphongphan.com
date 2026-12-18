@@ -5,7 +5,7 @@ import {
   ScrollIndicator,
   type ScrollIndicatorSection,
 } from "@/registry/animated/scroll-indicator"
-import { playClickSound, playHoverSound } from "@/shared/lib/sound"
+import { playClickSound, playHoverSound } from "@/shared/lib/client/sound/sound"
 
 const DEMO_SECTIONS: ScrollIndicatorSection[] = [
   {

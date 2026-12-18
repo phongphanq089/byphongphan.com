@@ -1,6 +1,6 @@
 export function ScrollIndicatorSchematic() {
   return (
-    <div className="relative flex h-34 w-54 items-center justify-between overflow-hidden rounded-xl border border-white/10 bg-accent/70 p-3 font-mono shadow-md select-none dark:bg-neutral-950/70">
+    <div className="relative flex h-34 w-54 items-center justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 font-mono shadow-md select-none">
       {/* Left Skeleton section badges */}
       <div className="flex flex-col gap-1.5 opacity-70">
         <div className="h-3 w-20 rounded border border-primary/40 bg-primary/20" />
@@ -12,7 +12,7 @@ export function ScrollIndicatorSchematic() {
       {/* Right Ruler Track & Laser Indicator */}
       <div className="relative flex h-full w-14 items-center justify-end">
         {/* Vertical Rail Spine */}
-        <div className="absolute top-0 right-0 bottom-0 w-px bg-white/20" />
+        <div className="absolute top-0 right-0 bottom-0 w-px bg-foreground/20" />
 
         {/* Laser Indicator Line */}
         <div className="absolute top-[38%] right-0 z-10 flex items-center">

@@ -1,15 +1,15 @@
 import { Check, Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/shared/ui"
+} from "@/shared/ui/core/dropdown-menu"
 
 interface TaxonomyActionsMenuProps {
   title: string

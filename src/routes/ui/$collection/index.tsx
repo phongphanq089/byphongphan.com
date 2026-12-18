@@ -1,18 +1,22 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 
-import { resolveStudioSegment, StudioCatalogGrid } from "@/features/ui-studio"
+import { StudioCatalogGrid } from "@/features/ui-studio"
 
 export const Route = createFileRoute("/ui/$collection/")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
+    const { resolveStudioSegment } = await import("@/features/ui-studio")
     const resolved = resolveStudioSegment(params.collection)
     if (!resolved) {
       throw notFound()
     }
-    return { segment: params.collection, kind: resolved.kind }
+    return {
+      segment: params.collection,
+      kind: resolved.kind,
+      label: resolved.label,
+    }
   },
-  head: ({ params }) => {
-    const resolved = resolveStudioSegment(params.collection)
-    const label = resolved?.label ?? "UI Studio"
+  head: ({ loaderData }) => {
+    const label = loaderData?.label ?? "UI Studio"
     return {
       meta: [
         { title: `${label} • UI Studio` },

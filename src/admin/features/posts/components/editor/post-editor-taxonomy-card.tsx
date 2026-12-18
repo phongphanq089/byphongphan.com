@@ -3,7 +3,10 @@ import { useState } from "react"
 
 import { AdminContentCard } from "@/admin"
 import { cn } from "@/shared/lib/utils"
-import { Badge, Button, Input, Label } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
+import { Button } from "@/shared/ui/core/button"
+import { Input } from "@/shared/ui/core/input"
+import { Label } from "@/shared/ui/core/label"
 
 import type { AdminCategory, AdminTag } from "../../types"
 

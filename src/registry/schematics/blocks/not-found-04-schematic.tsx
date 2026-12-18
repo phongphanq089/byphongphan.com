@@ -4,12 +4,12 @@ export function NotFound04Schematic() {
   return (
     <div className="flex flex-col items-center gap-2">
       {/* Top Header Badge */}
-      <div className="flex items-center gap-2 font-mono text-[8px] text-zinc-900/50 dark:text-white/40">
+      <div className="flex items-center gap-2 font-mono text-[8px] text-muted-foreground">
         <Terminal className="size-3 text-primary" />
         <span>ASCII SKYLINE • 404 MATRIX</span>
       </div>
 
-      <div className="relative flex h-30 w-52 flex-col items-center justify-center overflow-hidden rounded-md border border-zinc-900/10 bg-background p-2 shadow-xs dark:border-white/10 dark:bg-zinc-950">
+      <div className="relative flex h-30 w-52 flex-col items-center justify-center overflow-hidden rounded-md border border-border/75 bg-card/90 p-2 shadow-xs">
         {/* Background ASCII building columns skeleton */}
         <div className="absolute inset-0 flex items-end justify-between px-3 pb-1 opacity-25">
           <div className="h-16 w-4 rounded-t bg-foreground/60" />

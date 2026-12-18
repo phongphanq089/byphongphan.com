@@ -13,14 +13,14 @@ import { play } from "cuelume"
 import { useEffect, useMemo, useRef, useState } from "react"
 
 import { useDomToc } from "@/shared/hooks/use-dom-toc"
+import { Button } from "@/shared/ui/core/button"
+import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+import { Kbd } from "@/shared/ui/core/kbd"
 import {
-  Button,
-  Kbd,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
-import { CodeBlockCommand } from "@/shared/ui/core/code-block"
+} from "@/shared/ui/core/tooltip"
 import {
   scrollToHeading,
   type TOCItemType,
@@ -29,8 +29,9 @@ import {
 } from "@/shared/ui/system/toc-minimap"
 
 import {
-  getStudioMdxData,
+  loadStudioMdxData,
   studioMdxComponents,
+  type StudioMdxData,
 } from "../model/studio-mdx.adapter"
 import type { StudioItem } from "../model/types"
 import {
@@ -78,7 +79,24 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
     return () => observer.disconnect()
   }, [item.slug])
 
-  const mdxData = useMemo(() => getStudioMdxData(item.slug), [item.slug])
+  const [mdxState, setMdxState] = useState<{
+    slug: string
+    data: StudioMdxData | null
+  }>({ slug: item.slug, data: null })
+
+  useEffect(() => {
+    let cancelled = false
+    void loadStudioMdxData(item.slug).then((data) => {
+      if (!cancelled) {
+        setMdxState({ slug: item.slug, data })
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [item.slug])
+
+  const mdxData = mdxState.slug === item.slug ? mdxState.data : null
   const { prev, next } = useMemo(() => getStudioAdjacentItems(item), [item])
 
   const headings = useDomToc(contentRef, item.slug)
@@ -229,9 +247,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
               {item.isNew || item.isUpdated ? (
                 <span
                   className={`inline-block -rotate-6 font-handwriting text-xl leading-none font-semibold tracking-wide select-none sm:text-2xl ${
-                    item.isNew
-                      ? "text-primary"
-                      : "text-emerald-600 dark:text-emerald-400"
+                    item.isNew ? "text-primary" : "text-foreground/75"
                   }`}
                 >
                   {item.isNew ? "new!" : "updated"}

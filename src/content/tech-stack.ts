@@ -1,4 +1,4 @@
-import type { IconName } from "@/shared/ui/icons"
+import type { IconName } from "@/shared/ui/icons/render-icon"
 
 export type TechStackItem = {
   label: string

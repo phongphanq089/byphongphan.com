@@ -1,12 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist-mono";
 @import "@fontsource-variable/mulish";
 @import "@fontsource-variable/caveat";
 @plugin "tailwindcss-animate";
-@import "./maplibregl.css";
 @import "./scroll-fade-effect.css";
+@import "./editorial-themes.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -220,9 +219,6 @@
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono:
-    "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, monospace;
   --font-serif: "Playfair Display", Georgia, serif;
 }
 
@@ -237,11 +233,14 @@
   body {
     @apply bg-background font-base text-foreground;
   }
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
 }
 
 /* ─── Section Typography Utilities ─── */
 .section-label {
-  font-family: var(--font-mono);
+  font-family: var(--);
   font-size: var(--text-section-label);
   letter-spacing: var(--tracking-section-label);
   text-transform: uppercase;
@@ -264,7 +263,7 @@
 }
 
 .section-count {
-  font-family: var(--font-mono);
+  font-family: var(--);
   font-size: var(--text-section-count);
   font-weight: 400;
   color: color-mix(in oklch, var(--muted-foreground) 40%, transparent);
@@ -345,6 +344,10 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* Fallback for standard browsers like Firefox that do not support ::-webkit-scrollbar */

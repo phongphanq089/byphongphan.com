@@ -8,14 +8,14 @@ import { play } from "cuelume"
 import { motion } from "motion/react"
 
 import { cn } from "@/shared/lib/utils"
+import { SidebarToggle } from "@/shared/ui/animation/sidebar-toggle"
+import { Kbd } from "@/shared/ui/core/kbd"
 import {
-  Kbd,
-  ModeToggle,
-  SidebarToggle,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui"
+} from "@/shared/ui/core/tooltip"
+import { ModeToggle } from "@/shared/ui/system/mode-toggle"
 import { openCommandMenu } from "@/widgets/command-menu/use-command-menu"
 import { GitHubStarButton } from "@/widgets/profile-header"
 
@@ -24,6 +24,8 @@ import { useStudioStore } from "../store/studio-store"
 
 interface StudioHeaderProps {
   activeItem: StudioItem | null
+  isThemeDrawerOpen: boolean
+  onToggleThemeDrawer: () => void
 }
 
 const HEADER_SPRING = {
@@ -34,24 +36,28 @@ const HEADER_SPRING = {
 }
 
 const PILL_TRACK =
-  "flex items-center gap-1.5 rounded-lg border border-black/[0.06] bg-background/90 p-1.5 shadow-sm backdrop-blur-md dark:border-white/[0.08] dark:bg-background/90"
+  "flex items-center gap-1.5 rounded-lg border border-border/80 bg-[var(--p-header-bg)] p-1.5 shadow-sm backdrop-blur-md"
 
 const PILL_ITEM_BASE =
-  "relative flex h-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md text-[#161618] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-[#F3F3F4]"
+  "relative flex h-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
 const PILL_ITEM_IDLE =
-  "border border-border/60 bg-muted/70 hover:bg-muted dark:border-white/[0.06] dark:bg-[#202023] dark:hover:bg-[#262629]"
+  "border border-border/60 bg-[var(--p-pill)] text-foreground/85 hover:bg-[var(--p-pill-hover)] hover:text-foreground"
 
 const PILL_ITEM_ACTIVE =
-  "border border-border bg-muted shadow-xs dark:border-white/[0.12] dark:bg-[#29292C]"
+  "border border-foreground/25 bg-[var(--p-pill-hover)] text-foreground shadow-xs"
 
 /**
  * Fixed, borderless floating studio header:
  * - Left: standalone `rounded-lg` Sidebar Toggle + Home + `All Items` shortcut
- * - Right: global studio utilities (`Search Ctrl+K`, `GitHub`, `Theme Toggle`).
+ * - Right: global studio utilities (`Search Ctrl+K`, `GitHub`, `Theme & Sound`).
  *   Item-specific actions live in the Bottom Floating Dock (`StudioDock`).
  */
-export function StudioHeader({ activeItem }: StudioHeaderProps) {
+export function StudioHeader({
+  activeItem,
+  isThemeDrawerOpen,
+  onToggleThemeDrawer,
+}: StudioHeaderProps) {
   const sidebarOpen = useStudioStore((state) => state.sidebarOpen)
   const toggleSidebar = useStudioStore((state) => state.toggleSidebar)
 
@@ -70,7 +76,7 @@ export function StudioHeader({ activeItem }: StudioHeaderProps) {
                 toggleSidebar()
               }}
               aria-label="Toggle sidebar (Ctrl+B)"
-              className="rounded-xl border border-black/[0.06] bg-background/90 text-[#161618] shadow-sm backdrop-blur-md hover:bg-muted dark:border-white/[0.08] dark:bg-background/90 dark:text-[#F3F3F4] dark:hover:bg-[#262629]"
+              className="rounded-xl border border-border/80 bg-[var(--p-header-bg)] text-foreground shadow-sm backdrop-blur-md hover:bg-[var(--p-pill-hover)]"
             />
           </TooltipTrigger>
           <TooltipContent side="bottom" className="text-[11px]">
@@ -158,7 +164,15 @@ export function StudioHeader({ activeItem }: StudioHeaderProps) {
             className={cn(PILL_ITEM_BASE, "size-9", PILL_ITEM_IDLE)}
           />
           <ModeToggle
-            className={cn(PILL_ITEM_BASE, "size-9", PILL_ITEM_IDLE)}
+            onClick={onToggleThemeDrawer}
+            tooltipLabel="Theme & Sound"
+            ariaExpanded={isThemeDrawerOpen}
+            ariaControls="editorial-theme-drawer"
+            className={cn(
+              PILL_ITEM_BASE,
+              "size-9 hover:scale-[1.045] active:scale-[0.94]",
+              isThemeDrawerOpen ? PILL_ITEM_ACTIVE : PILL_ITEM_IDLE
+            )}
           />
         </div>
       </div>

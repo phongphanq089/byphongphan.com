@@ -9,7 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/shared/ui"
+} from "@/shared/ui/core/table"
 
 export interface AdminColumnMeta {
   headerClassName?: string

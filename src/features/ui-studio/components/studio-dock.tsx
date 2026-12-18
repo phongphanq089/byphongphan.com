@@ -27,11 +27,13 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Kbd,
+} from "@/shared/ui/core/dropdown-menu"
+import { Kbd } from "@/shared/ui/core/kbd"
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui"
+} from "@/shared/ui/core/tooltip"
 
 import type { StudioItem } from "../model/types"
 import {
@@ -49,7 +51,7 @@ interface StudioDockProps {
 }
 
 const DOCK_CAPSULE =
-  "pointer-events-auto flex max-w-full items-center gap-1.5 rounded-lg border border-black/[0.06] bg-background/90 p-1.5 shadow-sm backdrop-blur-md dark:border-white/[0.08] dark:bg-background/90"
+  "pointer-events-auto flex max-w-full items-center gap-1.5 rounded-lg border border-border/80 bg-[var(--p-header-bg)] p-1.5 shadow-sm backdrop-blur-md"
 
 /**
  * Floating action dock at the bottom-center of the preview stage.
@@ -169,7 +171,7 @@ export function StudioVariantBar({ item, onScrollToDocs }: StudioDockProps) {
             <SelectTrigger
               size="sm"
               aria-label="Component variants"
-              className="h-9 min-h-9 w-auto max-w-36 min-w-28 rounded-md border border-border/60 bg-muted/70 px-3 text-xs font-medium shadow-none before:hidden hover:bg-muted sm:min-h-9 sm:max-w-44 sm:text-xs dark:border-white/[0.06] dark:bg-[#202023] dark:hover:bg-[#262629]"
+              className="h-9 min-h-9 w-auto max-w-36 min-w-28 rounded-md border border-border/60 bg-[var(--p-pill)] px-3 text-xs font-medium text-foreground shadow-none before:hidden hover:bg-[var(--p-pill-hover)] sm:min-h-9 sm:max-w-44 sm:text-xs"
             >
               <SelectValue placeholder="Variant" />
             </SelectTrigger>
@@ -349,7 +351,7 @@ export function StudioVariantBar({ item, onScrollToDocs }: StudioDockProps) {
                 {codeOpen ? (
                   <CheckIcon
                     size={14}
-                    className="ml-auto text-pp-secondary"
+                    className="ml-auto text-primary"
                     aria-hidden="true"
                   />
                 ) : null}

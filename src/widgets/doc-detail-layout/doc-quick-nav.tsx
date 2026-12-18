@@ -4,15 +4,15 @@ import { LayoutGrid, type LucideIcon, PanelLeft } from "lucide-react"
 import { useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Drawer,
   DrawerDescription,
   DrawerHeader,
   DrawerPopup,
   DrawerTitle,
   DrawerTrigger,
-} from "@/shared/ui/core"
+} from "@/shared/ui/core/drawer"
 import {
   LineNav,
   type LineNavGroup,
@@ -68,7 +68,7 @@ export function DocQuickNav({
       <div className="flex h-11 shrink-0 items-center justify-between border-b border-border/60 px-4">
         <div className="flex items-center gap-2">
           <Icon className="size-3.5 text-primary" />
-          <span className="font-mono text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+          <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
             {entityTitle} ({totalCount})
           </span>
         </div>
@@ -105,7 +105,7 @@ export function DocQuickNav({
           <span className="truncate font-semibold text-foreground">
             {displayTitle}
           </span>
-          <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase">
+          <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground uppercase">
             {currentCategory}
           </span>
         </div>

@@ -1,7 +1,8 @@
 import { Outlet } from "@tanstack/react-router"
 
 import { AdminHeader } from "@/admin/widgets/admin-header"
-import { ScrollArea, SidebarInset } from "@/shared/ui"
+import { ScrollArea } from "@/shared/ui/core/scroll-area"
+import { SidebarInset } from "@/shared/ui/core/sidebar"
 
 export function MainContent() {
   return (

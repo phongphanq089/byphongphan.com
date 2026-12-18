@@ -1,41 +1,28 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { createContext, useContext, useEffect, useState } from "react"
-import { flushSync } from "react-dom"
 
 import {
-  type SweepFrom,
-  sweepFrom,
-  sweepPage,
-} from "@/shared/lib/liquid-glass-sweep/glass-sweep"
+  DEFAULT_EDITORIAL_PALETTE,
+  EDITORIAL_PALETTE_STORAGE_KEY,
+  type EditorialPaletteId,
+  type EditorialTheme,
+  getEditorialTheme,
+  isEditorialPaletteId,
+} from "@/shared/config/editorial-themes"
 
 export type Theme = "dark" | "light" | "system"
 export type ResolvedTheme = "dark" | "light"
 
 export type SetThemeOptions = {
-  /** Element that triggered the theme change; plays the liquid-glass sweep from it when supported. */
+  /** Element that triggered the theme change (kept for caller compatibility). */
   trigger?: Element | null
-  /** Direction of the sweep wave (defaults to "center"). */
-  from?: SweepFrom
+  /** Direction of the transition (kept for caller compatibility). */
+  from?: string
 }
 
-// Tuned for light <-> dark transitions: snappy lean, narrow color band, soft edge.
-const THEME_SWEEP_TUNE = {
-  gather: 180,
-  hold: 1,
-  strike: 1,
-  snap: 180,
-  release: 160,
-  run: 1400,
-  tight: 24,
-  curve: 0.12,
-  alpha: 1.1,
-  brightness: 1.15,
-  dim: 1.15,
-  swell: 0.15,
-  tones: 0,
-  soft: 1.2,
-  dusk: 0.06,
-} as const
+export type SetEditorialPaletteOptions = {
+  instant?: boolean
+}
 
 export type ThemeProviderProps = {
   children: React.ReactNode
@@ -48,6 +35,12 @@ export type ThemeProviderState = {
   resolvedTheme: ResolvedTheme
   isDark: boolean
   setTheme: (theme: Theme, options?: SetThemeOptions) => void
+  editorialPalette: EditorialPaletteId
+  activeEditorialTheme: EditorialTheme
+  setEditorialPalette: (
+    palette: EditorialPaletteId,
+    options?: SetEditorialPaletteOptions
+  ) => void
 }
 
 const initialState: ThemeProviderState = {
@@ -55,6 +48,9 @@ const initialState: ThemeProviderState = {
   resolvedTheme: "dark",
   isDark: true,
   setTheme: () => null,
+  editorialPalette: DEFAULT_EDITORIAL_PALETTE,
+  activeEditorialTheme: getEditorialTheme(DEFAULT_EDITORIAL_PALETTE),
+  setEditorialPalette: () => null,
 }
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
@@ -141,6 +137,24 @@ export function ThemeProvider({
     return theme
   })
 
+  const [editorialPalette, setEditorialPaletteState] =
+    useState<EditorialPaletteId>(() => {
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem(EDITORIAL_PALETTE_STORAGE_KEY)
+        if (isEditorialPaletteId(stored)) {
+          return stored
+        }
+      }
+      return DEFAULT_EDITORIAL_PALETTE
+    })
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      "data-editorial-palette",
+      editorialPalette
+    )
+  }, [editorialPalette])
+
   useEffect(() => {
     applyThemeToDOM(theme)
 
@@ -158,44 +172,38 @@ export function ThemeProvider({
     }
   }, [theme])
 
-  const switchTheme = (newTheme: Theme, options?: SetThemeOptions) => {
+  const switchTheme = (newTheme: Theme) => {
     if (typeof window !== "undefined") {
       localStorage.setItem(storageKey, newTheme)
     }
 
-    const updateStateAndDOM = () => {
-      applyThemeToDOM(newTheme)
-      setTheme(newTheme)
-      setResolvedTheme(newTheme === "system" ? getSystemTheme() : newTheme)
-    }
-
-    if (options?.trigger) {
-      const swept = sweepPage({
-        ...sweepFrom(options.trigger, options.from ?? "center"),
-        look: "band",
-        tune: THEME_SWEEP_TUNE,
-        work: Promise.resolve(),
-        change: () => {
-          flushSync(updateStateAndDOM)
-        },
-      })
-      if (swept) return
-    }
-
-    const hasViewTransition =
-      typeof document !== "undefined" &&
-      "startViewTransition" in document &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      !options?.trigger
-
-    if (hasViewTransition) {
-      document.startViewTransition(updateStateAndDOM)
-      return
-    }
-
-    // Fallback for browsers without View Transitions API or when sweep did not play
     const restoreTransitions = disableTransitionsTemporarily()
-    updateStateAndDOM()
+    applyThemeToDOM(newTheme)
+    setTheme(newTheme)
+    setResolvedTheme(newTheme === "system" ? getSystemTheme() : newTheme)
+    restoreTransitions()
+  }
+
+  const setEditorialPalette = (palette: EditorialPaletteId) => {
+    const nextEditorial = getEditorialTheme(palette)
+    const targetMode: ResolvedTheme = nextEditorial.isNight ? "dark" : "light"
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem(EDITORIAL_PALETTE_STORAGE_KEY, palette)
+      localStorage.setItem(storageKey, targetMode)
+    }
+
+    const restoreTransitions = disableTransitionsTemporarily()
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("data-editorial-palette", palette)
+    }
+    applyThemeToDOM(targetMode)
+    if (typeof document !== "undefined") {
+      void document.documentElement.offsetHeight
+    }
+    setEditorialPaletteState(palette)
+    setTheme(targetMode)
+    setResolvedTheme(targetMode)
     restoreTransitions()
   }
 
@@ -204,6 +212,9 @@ export function ThemeProvider({
     resolvedTheme,
     isDark: resolvedTheme === "dark",
     setTheme: switchTheme,
+    editorialPalette,
+    activeEditorialTheme: getEditorialTheme(editorialPalette),
+    setEditorialPalette,
   }
 
   return (

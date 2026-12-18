@@ -4,7 +4,7 @@ import { TrendingUp } from "lucide-react"
 import { useMemo } from "react"
 
 import { AdminContentCard } from "@/admin"
-import { Badge } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
 
 import type { TrafficSeriesPoint } from "../types"
 import { EvilEChart } from "./evil-echarts"

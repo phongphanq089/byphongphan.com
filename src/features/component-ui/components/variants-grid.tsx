@@ -2,12 +2,12 @@
 import { useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/core/button"
 import {
-  Button,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/ui/core"
+} from "@/shared/ui/core/tooltip"
 
 import type { ComponentVariant } from "../types"
 import { VariantModal } from "./variant-modal"

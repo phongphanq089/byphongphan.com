@@ -4,7 +4,9 @@ import { Clock, Layers, Star } from "lucide-react"
 
 import { AdminMediaThumbnail } from "@/admin"
 import { cn } from "@/shared/lib/utils"
-import { Badge, Checkbox, Switch } from "@/shared/ui"
+import { Badge } from "@/shared/ui/core/badge"
+import { Checkbox } from "@/shared/ui/core/checkbox"
+import { Switch } from "@/shared/ui/core/switch"
 
 import type { postsTableFeatures } from "../table-config"
 import type { AdminPost, PostStatus } from "../types"

@@ -6,6 +6,7 @@ import {
   Outlet,
   // redirect,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router"
 import { Suspense, useEffect } from "react"
 import type { JSX } from "react/jsx-runtime"
@@ -17,15 +18,16 @@ import {
   createSeoMeta,
   createSiteLinks,
 } from "@/shared/config"
-import { lazyWithRetry } from "@/shared/lib/lazy-with-retry"
+import { lazyWithRetry } from "@/shared/lib/client/lazy-with-retry"
 import { ThemeProvider } from "@/shared/providers/theme-provider"
 import { TooltipProvider } from "@/shared/ui/core/tooltip"
+import { NavigationProgressBar } from "@/shared/ui/system/navigation-progress-bar"
 const LazyCommandMenu = lazyWithRetry(() =>
   import("@/widgets/command-menu").then((m) => ({ default: m.CommandMenu }))
 )
 
 import { PostHogRootProvider } from "@/shared/providers/posthog-provider"
-import { MacOSToaster } from "@/shared/ui"
+import { MacOSToaster } from "@/shared/ui/animation/macos-toast"
 
 import appCss from "../styles/app.css?url"
 
@@ -126,6 +128,9 @@ const themeScript = `
     }
 
     var root = document.documentElement;
+    var palette = localStorage.getItem('pp-editorial-palette') || 'dark';
+    root.setAttribute('data-editorial-palette', palette);
+
     if (resolvedTheme === 'light') {
       root.classList.add('light');
       root.classList.remove('dark');
@@ -187,7 +192,12 @@ function RootDocument({
   }, [])
 
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html
+      lang="en"
+      className="dark"
+      data-editorial-palette="dark"
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript as string }} />
         <HeadContent />
@@ -206,6 +216,7 @@ function RootDocument({
               blogCategories={blogCategories}
               blogGroups={blogGroups}
             >
+              <NavigationProgressBar />
               {children}
               <MacOSToaster />
             </RootLayoutBody>
@@ -228,12 +239,18 @@ function RootLayoutBody({
   blogCategories?: unknown
   blogGroups?: unknown
 }) {
+  const isAdminRoute = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/admin"),
+  })
+
   return (
     <TooltipProvider>
       {children}
-      <Suspense fallback={null}>
-        <LazyCommandMenu />
-      </Suspense>
+      {!isAdminRoute && (
+        <Suspense fallback={null}>
+          <LazyCommandMenu />
+        </Suspense>
+      )}
     </TooltipProvider>
   )
 }
