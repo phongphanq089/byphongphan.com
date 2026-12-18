@@ -12,12 +12,12 @@ function MapPlaceholder() {
   return (
     <div aria-label="Loading Vietnam map" className="w-full bg-transparent">
       <div className="flex items-center justify-between border-b border-border px-5 py-2.5">
-        <span className="font-mono text-[10px] text-muted-foreground">
+        <span className="font-mono text-[11px] text-foreground/75">
           Ninh Hoà, Vietnam • 12.49°N, 109.13°E
         </span>
       </div>
       <div className="relative flex h-[280px] w-full flex-col items-center justify-center gap-2 sm:h-[320px]">
-        <span className="font-mono text-[10px] tracking-wider text-muted-foreground/60 uppercase">
+        <span className="font-mono text-[11px] tracking-wider text-foreground/75 uppercase">
           Initializing spatial canvas...
         </span>
       </div>
@@ -41,15 +41,15 @@ export function SectionLocation({ className }: SectionLocationProps) {
       {/* Band 1: Section Header (flush to container edges) */}
       <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border px-5 py-5">
         <div className="space-y-1.5">
-          <h2 className="text-xs font-bold tracking-[0.2em] text-foreground uppercase">
+          <h2 className="home-section-title text-foreground">
             <TextBurnNeon>LOCATION</TextBurnNeon>
           </h2>
-          <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+          <p className="home-section-desc max-w-xl">
             Based in Ninh Hoà, Khánh Hoà — working remotely across timezones.
           </p>
         </div>
 
-        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+        <span className="font-mono text-xs text-foreground/75 tabular-nums">
           12.49°N, 109.13°E
         </span>
       </div>
@@ -67,7 +67,7 @@ export function SectionLocation({ className }: SectionLocationProps) {
 
       {/* Band 3: SIGNED Flourish */}
       <div className="flex items-center justify-end gap-5 border-t border-border px-5 py-8 select-none sm:py-10">
-        <span className="font-mono text-[9px] tracking-widest whitespace-nowrap text-muted-foreground uppercase">
+        <span className="font-mono text-[10px] tracking-widest whitespace-nowrap text-foreground/70 uppercase">
           SIGNED
         </span>
         <div className="w-16 border-b border-border sm:w-20" />

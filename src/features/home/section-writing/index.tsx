@@ -37,10 +37,10 @@ export function SectionWriting({ className }: SectionWritingProps) {
     >
       {/* Band 1: Section Header (flush to container edges) */}
       <div className="space-y-2 border-b border-border px-5 py-5">
-        <h2 className="text-xs font-bold tracking-[0.2em] text-foreground uppercase">
+        <h2 className="home-section-title text-foreground">
           <TextBurnNeon>WRITING / RESOURCES</TextBurnNeon>
         </h2>
-        <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+        <p className="home-section-desc max-w-xl">
           Notes on frontend craft, shaders, and hand-picked libraries.
         </p>
       </div>
@@ -52,15 +52,15 @@ export function SectionWriting({ className }: SectionWritingProps) {
             <Link
               key={item.href}
               to={item.href}
-              className="group flex flex-wrap items-center gap-2.5 text-sm font-medium text-foreground/90 transition-colors hover:text-foreground sm:text-base"
+              className="group flex flex-wrap items-center gap-2.5 text-[15px] font-medium text-foreground/90 transition-colors hover:text-foreground sm:text-base"
             >
-              <span className="inline-flex h-5 items-center rounded-full border border-border bg-muted/40 px-2 font-mono text-[9.5px] font-semibold tracking-wider text-muted-foreground uppercase">
+              <span className="inline-flex h-5 items-center rounded-full border border-border bg-muted/40 px-2 font-mono text-[10.5px] font-semibold tracking-wider text-foreground/80 uppercase">
                 {item.badge}
               </span>
               <span className="underline-offset-4 group-hover:underline">
                 {item.title}
               </span>
-              <sup className="font-mono text-[10px] text-muted-foreground tabular-nums">
+              <sup className="font-mono text-[11px] text-foreground/70 tabular-nums">
                 {item.index}
               </sup>
             </Link>

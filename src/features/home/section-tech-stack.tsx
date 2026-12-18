@@ -41,10 +41,10 @@ export function SectionTechStack({ className }: SectionTechStackProps) {
     >
       {/* Band 1: Section Header (flush to container edges) */}
       <div className="space-y-2 border-b border-border px-5 py-5">
-        <h2 className="text-xs font-bold tracking-[0.2em] text-foreground uppercase">
+        <h2 className="home-section-title text-foreground">
           <TextBurnNeon>TECH STACK</TextBurnNeon>
         </h2>
-        <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+        <p className="home-section-desc max-w-xl">
           Curated collection of languages, frameworks, styling engines, and
           backend runtimes I leverage to design, architect, and ship
           high-performance digital products.
@@ -58,17 +58,17 @@ export function SectionTechStack({ className }: SectionTechStackProps) {
           return (
             <div key={category} className="space-y-2.5">
               {/* Category Hairline Subhead */}
-              <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground select-none">
+              <div className="flex items-center justify-between gap-2 font-mono text-xs text-foreground/75 select-none">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-serif text-xs text-muted-foreground italic">
+                  <span className="font-serif text-xs text-foreground/75 italic">
                     {index}
                   </span>
-                  <span className="font-semibold tracking-wider text-foreground/85 uppercase">
+                  <span className="font-semibold tracking-wider text-foreground/90 uppercase">
                     {label}
                   </span>
                 </div>
                 <div className="flex-1 border-b border-dashed border-border/70" />
-                <span className="text-[10px] text-muted-foreground/70">
+                <span className="text-[11px] text-foreground/70">
                   [{items.length}]
                 </span>
               </div>
@@ -115,7 +115,7 @@ function TechBadge({ item }: { item: TechStackItem }) {
       </span>
 
       {/* Tech Label */}
-      <span className="font-mono text-xs font-medium tracking-tight text-foreground/90 transition-colors group-hover:text-foreground">
+      <span className="font-mono text-[13px] font-medium tracking-tight text-foreground/90 transition-colors group-hover:text-foreground">
         {item.label}
       </span>
 

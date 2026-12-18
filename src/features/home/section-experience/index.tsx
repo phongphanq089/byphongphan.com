@@ -155,11 +155,11 @@ export function SectionExperience({ className }: SectionExperienceProps) {
     >
       {/* Band 1: Section Header (flush to container edges) */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-        <h2 className="text-xs font-bold tracking-[0.2em] text-foreground uppercase">
+        <h2 className="home-section-title text-foreground">
           <TextBurnNeon>EXPERIENCE</TextBurnNeon>
         </h2>
 
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+        <span className="font-mono text-xs text-foreground/75 tabular-nums">
           2023 — ∞
         </span>
       </div>
@@ -172,12 +172,12 @@ export function SectionExperience({ className }: SectionExperienceProps) {
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
               <div className="flex items-center gap-2.5">
                 {company.logo}
-                <h3 className="text-sm font-semibold tracking-tight text-foreground sm:text-[15px]">
+                <h3 className="home-card-title text-foreground">
                   {company.name}
                 </h3>
               </div>
 
-              <span className="font-mono text-[11px] text-muted-foreground">
+              <span className="font-mono text-xs text-foreground/75">
                 {company.location}
               </span>
             </div>
@@ -205,7 +205,7 @@ export function SectionExperience({ className }: SectionExperienceProps) {
                           <div className="text-[15px] font-semibold text-foreground sm:text-base">
                             {role.title}
                           </div>
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-muted-foreground">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-foreground/75">
                             <span>{role.employmentType}</span>
                             <span aria-hidden="true" className="opacity-40">
                               |
@@ -244,7 +244,7 @@ export function SectionExperience({ className }: SectionExperienceProps) {
                         >
                           <div className="mt-3.5 ml-3.5 space-y-4 border-l border-border pl-6">
                             {/* Highlights */}
-                            <ul className="space-y-2.5 text-sm leading-relaxed text-foreground/95 sm:text-[15px]">
+                            <ul className="home-body space-y-2.5 text-foreground/85">
                               {role.highlights.map((point) => (
                                 <li
                                   key={point}
@@ -257,7 +257,7 @@ export function SectionExperience({ className }: SectionExperienceProps) {
 
                             {/* Projects */}
                             <div className="space-y-2">
-                              <div className="font-mono text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
+                              <div className="font-mono text-[11px] font-semibold tracking-widest text-foreground/75 uppercase">
                                 {role.projectsLabel}
                               </div>
                               <div className="flex flex-wrap gap-1.5">
@@ -291,7 +291,7 @@ export function SectionExperience({ className }: SectionExperienceProps) {
                               {role.skills.map((skill) => (
                                 <span
                                   key={skill}
-                                  className="inline-flex h-6 items-center rounded-[4px] border border-border bg-transparent px-2.5 font-mono text-[11px] text-foreground/80"
+                                  className="inline-flex h-6 items-center rounded-[4px] border border-border bg-transparent px-2.5 font-mono text-xs text-foreground/85"
                                 >
                                   {skill}
                                 </span>
