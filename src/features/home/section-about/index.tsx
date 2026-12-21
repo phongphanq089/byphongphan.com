@@ -1,4 +1,4 @@
-import { Code2, Globe, Mail, MapPin, Phone } from "lucide-react"
+import { Code2, Globe, Mail, MapPin } from "lucide-react"
 import { useRef } from "react"
 
 import { siteConfig } from "@/shared/config"
@@ -77,23 +77,15 @@ export function SectionAbout({ className }: SectionAboutProps) {
             <InfoRow icon={<MapPin className="size-3.5" />}>
               Ninh Hoà, Khánh Hoà, {siteConfig.author.location}
             </InfoRow>
+          </div>
+
+          <div className="space-y-2.5 px-5 py-4">
             <InfoRow icon={<Mail className="size-3.5" />}>
               <a
                 href={siteConfig.social.email.href}
                 className="transition-colors hover:text-foreground hover:underline"
               >
                 {siteConfig.author.email}
-              </a>
-            </InfoRow>
-          </div>
-
-          <div className="space-y-2.5 px-5 py-4">
-            <InfoRow icon={<Phone className="size-3.5" />}>
-              <a
-                href={`tel:${siteConfig.author.phone}`}
-                className="transition-colors hover:text-foreground hover:underline"
-              >
-                {siteConfig.author.phone}
               </a>
             </InfoRow>
             <InfoRow icon={<Globe className="size-3.5" />}>

@@ -21,7 +21,7 @@ export const siteConfig = {
     avatar: "/avatar.gif",
     bio: "Frontend Engineer · Fullstack Capable · Viet Nam",
     email: "phongphanq089@gmail.com",
-    phone: "0706113210",
+    phone: "",
   },
 
   social: {
