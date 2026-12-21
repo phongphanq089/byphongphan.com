@@ -150,31 +150,23 @@ const THEME_ACTION_ITEMS: CommandMenuItem[] = [
 function buildSocialMenuItems(): CommandMenuItem[] {
   return Object.entries(siteConfig.social).map(([key, item]) => {
     const isEmail = key === "email"
-    const isPhone = key === "phone"
     const href =
       item.href.startsWith("http://") ||
       item.href.startsWith("https://") ||
-      item.href.startsWith("mailto:") ||
-      item.href.startsWith("tel:")
+      item.href.startsWith("mailto:")
         ? item.href
         : `https://${item.href}`
 
     let description = `Open ${item.name}`
     if (isEmail) {
       description = `Get in touch: ${siteConfig.author.email}`
-    } else if (isPhone) {
-      description = `Direct phone contact: ${siteConfig.author.phone}`
     } else if ("username" in item && item.username) {
       description = `Check profile @${item.username}`
     }
 
     return {
       id: `social-${key}`,
-      title: isEmail
-        ? "Send Email"
-        : isPhone
-          ? "Call Phone"
-          : `${item.name} Profile`,
+      title: isEmail ? "Send Email" : `${item.name} Profile`,
       description,
       keywords: [key, item.name.toLowerCase(), "social", "contact", "lien he"],
       group: "social",
