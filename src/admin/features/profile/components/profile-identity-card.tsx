@@ -275,7 +275,7 @@ export function ProfileIdentityCard() {
                   type="tel"
                   {...field}
                   aria-invalid={fieldState.invalid || undefined}
-                  placeholder="0706113210"
+                  placeholder="+84 xxx xxx xxx"
                   className="h-9 font-mono text-xs"
                 />
                 <FieldError
