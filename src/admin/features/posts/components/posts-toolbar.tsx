@@ -33,6 +33,7 @@ import type {
 
 interface PostsToolbarProps {
   posts: AdminPost[]
+  statusCounts?: Record<"all" | PostStatus, number>
   categories: AdminCategory[]
   groups: AdminPostGroup[]
   filters: PostsFilterState
@@ -66,6 +67,7 @@ function getSortPresetFromState(sorting: SortingState): PostsSortOption {
 
 export function PostsToolbar({
   posts,
+  statusCounts: serverStatusCounts,
   categories,
   groups,
   filters,
@@ -80,12 +82,13 @@ export function PostsToolbar({
   onViewModeChange,
   onResetFilters,
 }: PostsToolbarProps) {
-  const statusCounts: Record<"all" | PostStatus, number> = {
-    all: posts.length,
-    published: posts.filter((p) => p.status === "published").length,
-    draft: posts.filter((p) => p.status === "draft").length,
-    archived: posts.filter((p) => p.status === "archived").length,
-  }
+  const statusCounts: Record<"all" | PostStatus, number> =
+    serverStatusCounts ?? {
+      all: posts.length,
+      published: posts.filter((p) => p.status === "published").length,
+      draft: posts.filter((p) => p.status === "draft").length,
+      archived: posts.filter((p) => p.status === "archived").length,
+    }
 
   const selectedCategory = categories.find((c) => c.id === filters.categoryId)
   const selectedGroupLabel =

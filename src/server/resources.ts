@@ -4,6 +4,7 @@ import {
   bulkSetResourcesFeaturedSchema,
   deleteResourceCategoriesSchema,
   deleteResourcesSchema,
+  listResourcesPageSchema,
   resourceCategoryFormSchema,
   resourceFormSchema,
   toggleResourceFeaturedSchema,
@@ -13,14 +14,34 @@ import {
 import type {
   AdminResource,
   AdminResourceCategory,
+  AdminResourceCategoryWithCount,
 } from "@/admin/features/resources/types"
 import type { resourceCategories, resources } from "@/db/schema"
+import {
+  buildPaginationMeta,
+  computePaginationOffset,
+  type PaginationMeta,
+} from "@/shared/lib/pagination"
 
 import { requireAdminSessionFn } from "./auth"
 
 export interface ResourcesCatalogData {
   resources: AdminResource[]
   categories: AdminResourceCategory[]
+}
+
+export interface ResourcesPageStats {
+  total: number
+  categoriesCount: number
+  freeOrMit: number
+  featured: number
+}
+
+export interface ResourcesPageData {
+  items: AdminResource[]
+  categories: AdminResourceCategoryWithCount[]
+  pagination: PaginationMeta
+  stats: ResourcesPageStats
 }
 
 function mapCategoryRow(
@@ -108,6 +129,149 @@ export const getResourcesCatalogFn = createServerFn({ method: "GET" }).handler(
     return readResourcesCatalogFromDb()
   }
 )
+
+export const getResourcesPageFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) => listResourcesPageSchema.parse(data ?? {}))
+  .handler(async ({ data }): Promise<ResourcesPageData> => {
+    await requireAdminSessionFn()
+
+    const [
+      { and, asc, desc, eq, ilike, inArray, or, sql },
+      { db },
+      { resourceCategories, resources },
+    ] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+    const { safePage, safePageSize, offset } = computePaginationOffset(
+      data.page,
+      data.pageSize
+    )
+
+    const conditions = []
+    if (data.featuredOnly) {
+      conditions.push(eq(resources.isFeatured, true))
+    }
+    if (data.categoryId !== "all") {
+      conditions.push(eq(resources.categoryId, data.categoryId))
+    }
+    if (data.pricing !== "all") {
+      conditions.push(eq(resources.pricing, data.pricing))
+    }
+
+    const search = data.search.trim()
+    if (search) {
+      const pattern = `%${search.replace(/[%_\\]/g, "\\$&")}%`
+      conditions.push(
+        or(
+          ilike(resources.title, pattern),
+          ilike(resources.slug, pattern),
+          ilike(resources.url, pattern),
+          ilike(resources.description, pattern),
+          inArray(
+            resources.categoryId,
+            db
+              .select({ id: resourceCategories.id })
+              .from(resourceCategories)
+              .where(ilike(resourceCategories.title, pattern))
+          )
+        )
+      )
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    const sortCol =
+      data.sortBy === "title"
+        ? resources.title
+        : data.sortBy === "pricing"
+          ? resources.pricing
+          : data.sortBy === "updatedAt"
+            ? resources.updatedAt
+            : resources.publishedAt
+    const orderExpr =
+      data.sortDir === "asc"
+        ? [asc(sortCol), desc(resources.createdAt)]
+        : [desc(sortCol), desc(resources.createdAt)]
+
+    const [
+      filteredCountRows,
+      statsRows,
+      categoryRows,
+      catCountsRows,
+      pageRows,
+    ] = await Promise.all([
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(resources)
+        .where(whereClause),
+      db
+        .select({
+          total: sql<number>`count(*)::int`,
+          freeOrMit: sql<number>`count(*) filter (where ${resources.pricing} in ('Free', 'MIT'))::int`,
+          featured: sql<number>`count(*) filter (where ${resources.isFeatured} = true)::int`,
+        })
+        .from(resources),
+      db
+        .select()
+        .from(resourceCategories)
+        .orderBy(
+          asc(resourceCategories.order),
+          asc(resourceCategories.createdAt)
+        ),
+      db
+        .select({
+          categoryId: resources.categoryId,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(resources)
+        .groupBy(resources.categoryId),
+      db
+        .select()
+        .from(resources)
+        .where(whereClause)
+        .orderBy(...orderExpr)
+        .limit(safePageSize)
+        .offset(offset),
+    ])
+
+    const countMap = new Map(
+      catCountsRows.map((row) => [row.categoryId, row.count])
+    )
+    const mappedCategories: AdminResourceCategoryWithCount[] = categoryRows.map(
+      (row) => ({
+        ...mapCategoryRow(row),
+        resourcesCount: countMap.get(row.id) ?? 0,
+      })
+    )
+    const categoryMap = new Map(mappedCategories.map((cat) => [cat.id, cat]))
+
+    const mappedResources: AdminResource[] = []
+    for (const row of pageRows) {
+      const category = categoryMap.get(row.categoryId)
+      if (!category) continue
+      mappedResources.push(mapResourceRow(row, category))
+    }
+
+    const statsRow = statsRows[0]
+    return {
+      items: mappedResources,
+      categories: mappedCategories,
+      pagination: buildPaginationMeta(
+        safePage,
+        safePageSize,
+        filteredCountRows[0]?.count ?? 0
+      ),
+      stats: {
+        total: statsRow?.total ?? 0,
+        categoriesCount: mappedCategories.length,
+        freeOrMit: statsRow?.freeOrMit ?? 0,
+        featured: statsRow?.featured ?? 0,
+      },
+    }
+  })
 
 export const createResourceFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => resourceFormSchema.parse(data))

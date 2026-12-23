@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   queryOptions,
   useMutation,
   useQuery,
@@ -10,24 +11,36 @@ import {
   createGroupFn,
   deleteGroupsFn,
   getGroupsFn,
+  getGroupsPageFn,
+  type GroupsPageStats,
   toggleGroupCompletedFn,
   updateGroupFn,
 } from "@/server/groups"
+import type { PaginationMeta } from "@/shared/lib/pagination"
 
 import {
   bulkSetGroupsCompletedSchema,
   deleteGroupsSchema,
   groupFormSchema,
   type GroupFormSchemaInput,
+  type ListGroupsPageSchemaInput,
   toggleGroupCompletedSchema,
   updateGroupSchema,
   type UpdateGroupSchemaInput,
 } from "./groups.validate"
 import type { AdminGroupWithPosts } from "./types"
 
+export interface ClientGroupsPageData {
+  items: AdminGroupWithPosts[]
+  pagination: PaginationMeta
+  stats: GroupsPageStats
+}
+
 export const groupsQueryKeys = {
   all: ["admin", "groups"] as const,
   list: () => [...groupsQueryKeys.all, "list"] as const,
+  page: (params: ListGroupsPageSchemaInput) =>
+    [...groupsQueryKeys.all, "page", params] as const,
 }
 
 export function groupsQueryOptions() {
@@ -39,6 +52,17 @@ export function groupsQueryOptions() {
 
 export function useGroupsQuery() {
   return useQuery(groupsQueryOptions())
+}
+
+export function useGroupsPageQuery(params: ListGroupsPageSchemaInput) {
+  return useQuery({
+    queryKey: groupsQueryKeys.page(params),
+    queryFn: async () =>
+      (await getGroupsPageFn({
+        data: params,
+      })) as unknown as ClientGroupsPageData,
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useCreateGroupMutation() {
@@ -54,6 +78,7 @@ export function useCreateGroupMutation() {
         groupsQueryKeys.list(),
         (prev) => (prev ? [created, ...prev] : [created])
       )
+      void queryClient.invalidateQueries({ queryKey: groupsQueryKeys.all })
     },
   })
 }
@@ -74,6 +99,7 @@ export function useUpdateGroupMutation() {
             ? prev.map((group) => (group.id === updated.id ? updated : group))
             : prev
       )
+      void queryClient.invalidateQueries({ queryKey: groupsQueryKeys.all })
     },
   })
 }
@@ -96,6 +122,7 @@ export function useToggleGroupCompletedMutation() {
             ? prev.map((group) => (group.id === updated.id ? updated : group))
             : prev
       )
+      void queryClient.invalidateQueries({ queryKey: groupsQueryKeys.all })
     },
   })
 }
@@ -123,6 +150,7 @@ export function useBulkSetGroupsCompletedMutation() {
               )
             : prev
       )
+      void queryClient.invalidateQueries({ queryKey: groupsQueryKeys.all })
     },
   })
 }
@@ -142,6 +170,7 @@ export function useDeleteGroupsMutation() {
         groupsQueryKeys.list(),
         (prev) => (prev ? prev.filter((group) => !idSet.has(group.id)) : prev)
       )
+      void queryClient.invalidateQueries({ queryKey: groupsQueryKeys.all })
     },
   })
 }

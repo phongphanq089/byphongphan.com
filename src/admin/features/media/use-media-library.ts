@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   queryOptions,
   useMutation,
   useQuery,
@@ -11,6 +12,7 @@ import {
   deleteMediaAssetsFn,
   deleteMediaFolderFn,
   getMediaLibraryFn,
+  getMediaPageFn,
   type MediaLibraryData,
   moveMediaAssetsFn,
   renameMediaFolderFn,
@@ -27,6 +29,7 @@ import {
   deleteMediaAssetsSchema,
   type DeleteMediaFolderInput,
   deleteMediaFolderSchema,
+  type ListMediaPageSchemaInput,
   type MoveMediaAssetsInput,
   moveMediaAssetsSchema,
   type RenameMediaFolderInput,
@@ -38,6 +41,8 @@ import {
 export const mediaLibraryQueryKeys = {
   all: ["admin", "media"] as const,
   list: () => [...mediaLibraryQueryKeys.all, "list"] as const,
+  page: (params: ListMediaPageSchemaInput) =>
+    [...mediaLibraryQueryKeys.all, "page", params] as const,
 }
 
 export function mediaLibraryQueryOptions() {
@@ -49,6 +54,14 @@ export function mediaLibraryQueryOptions() {
 
 export function useMediaLibraryQuery() {
   return useQuery(mediaLibraryQueryOptions())
+}
+
+export function useMediaPageQuery(params: ListMediaPageSchemaInput) {
+  return useQuery({
+    queryKey: mediaLibraryQueryKeys.page(params),
+    queryFn: () => getMediaPageFn({ data: params }),
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useCreateMediaAssetsMutation() {
@@ -73,7 +86,7 @@ export function useCreateMediaAssetsMutation() {
         }
       )
       void queryClient.invalidateQueries({
-        queryKey: mediaLibraryQueryKeys.list(),
+        queryKey: mediaLibraryQueryKeys.all,
       })
     },
   })
@@ -100,6 +113,9 @@ export function useUpdateMediaAssetMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({
+        queryKey: mediaLibraryQueryKeys.all,
+      })
     },
   })
 }
@@ -127,6 +143,9 @@ export function useMoveMediaAssetsMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({
+        queryKey: mediaLibraryQueryKeys.all,
+      })
     },
   })
 }
@@ -152,6 +171,9 @@ export function useDeleteMediaAssetsMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({
+        queryKey: mediaLibraryQueryKeys.all,
+      })
     },
   })
 }
@@ -176,6 +198,9 @@ export function useCreateMediaFolderMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({
+        queryKey: mediaLibraryQueryKeys.all,
+      })
     },
   })
 }
@@ -201,6 +226,9 @@ export function useRenameMediaFolderMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({
+        queryKey: mediaLibraryQueryKeys.all,
+      })
     },
   })
 }
@@ -229,6 +257,9 @@ export function useDeleteMediaFolderMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({
+        queryKey: mediaLibraryQueryKeys.all,
+      })
     },
   })
 }
@@ -244,7 +275,7 @@ export function useSyncMediaFromImageKitMutation() {
         result.library
       )
       void queryClient.invalidateQueries({
-        queryKey: mediaLibraryQueryKeys.list(),
+        queryKey: mediaLibraryQueryKeys.all,
       })
     },
   })

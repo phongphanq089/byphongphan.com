@@ -5,6 +5,7 @@ import {
   createMediaFolderSchema,
   deleteMediaAssetsSchema,
   deleteMediaFolderSchema,
+  listMediaPageSchema,
   moveMediaAssetsSchema,
   renameMediaFolderSchema,
   updateMediaAssetSchema,
@@ -15,6 +16,11 @@ import type {
 } from "@/admin/features/media/types"
 import { createUniqueFolderSlug } from "@/admin/features/media/utils"
 import type { mediaAssets, mediaFolders } from "@/db/schema"
+import {
+  buildPaginationMeta,
+  computePaginationOffset,
+  type PaginationMeta,
+} from "@/shared/lib/pagination"
 
 import { requireAdminSessionFn } from "./auth"
 import {
@@ -26,6 +32,22 @@ import {
 export interface MediaLibraryData {
   assets: AdminMediaAsset[]
   folders: AdminMediaFolder[]
+}
+
+export interface MediaPageStats {
+  total: number
+  image: number
+  video: number
+  audio: number
+  totalBytes: number
+}
+
+export interface MediaPageData {
+  items: AdminMediaAsset[]
+  folders: AdminMediaFolder[]
+  folderCounts: Record<string, number>
+  pagination: PaginationMeta
+  stats: MediaPageStats
 }
 
 function mapAssetRow(row: typeof mediaAssets.$inferSelect): AdminMediaAsset {
@@ -80,6 +102,127 @@ export const getMediaLibraryFn = createServerFn({ method: "GET" }).handler(
     return readMediaLibraryFromDb()
   }
 )
+
+export const getMediaPageFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) => listMediaPageSchema.parse(data ?? {}))
+  .handler(async ({ data }): Promise<MediaPageData> => {
+    await requireAdminSessionFn()
+
+    const [
+      { and, asc, desc, eq, ilike, isNull, or, sql },
+      { db },
+      { mediaAssets, mediaFolders },
+    ] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+    const { safePage, safePageSize, offset } = computePaginationOffset(
+      data.page,
+      data.pageSize
+    )
+
+    const conditions = []
+    if (data.kind !== "all") {
+      conditions.push(eq(mediaAssets.kind, data.kind))
+    }
+    if (data.folder === "") {
+      conditions.push(isNull(mediaAssets.folderId))
+    } else if (data.folder !== "all") {
+      conditions.push(eq(mediaAssets.folderId, data.folder))
+    }
+
+    const search = data.search.trim()
+    if (search) {
+      const pattern = `%${search.replace(/[%_\\]/g, "\\$&")}%`
+      conditions.push(
+        or(
+          ilike(mediaAssets.name, pattern),
+          ilike(mediaAssets.fileName, pattern),
+          ilike(mediaAssets.mimeType, pattern),
+          ilike(mediaAssets.altText, pattern)
+        )
+      )
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    const sortCol =
+      data.sortBy === "name"
+        ? mediaAssets.name
+        : data.sortBy === "sizeBytes"
+          ? mediaAssets.sizeBytes
+          : data.sortBy === "kind"
+            ? mediaAssets.kind
+            : mediaAssets.createdAt
+    const orderExpr =
+      data.sortDir === "asc"
+        ? [asc(sortCol), desc(mediaAssets.createdAt)]
+        : [desc(sortCol), desc(mediaAssets.createdAt)]
+
+    const [
+      filteredCountRows,
+      statsRows,
+      folderRows,
+      folderCountRows,
+      pageRows,
+    ] = await Promise.all([
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(mediaAssets)
+        .where(whereClause),
+      db
+        .select({
+          total: sql<number>`count(*)::int`,
+          image: sql<number>`count(*) filter (where ${mediaAssets.kind} = 'image')::int`,
+          video: sql<number>`count(*) filter (where ${mediaAssets.kind} = 'video')::int`,
+          audio: sql<number>`count(*) filter (where ${mediaAssets.kind} = 'audio')::int`,
+          totalBytes: sql<number>`coalesce(sum(${mediaAssets.sizeBytes}), 0)::bigint`,
+        })
+        .from(mediaAssets),
+      db.select().from(mediaFolders).orderBy(asc(mediaFolders.createdAt)),
+      db
+        .select({
+          folderId: mediaAssets.folderId,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(mediaAssets)
+        .groupBy(mediaAssets.folderId),
+      db
+        .select()
+        .from(mediaAssets)
+        .where(whereClause)
+        .orderBy(...orderExpr)
+        .limit(safePageSize)
+        .offset(offset),
+    ])
+
+    const folderCounts: Record<string, number> = {}
+    for (const row of folderCountRows) {
+      const key = row.folderId ?? ""
+      folderCounts[key] = row.count
+    }
+
+    const statsRow = statsRows[0]
+    return {
+      items: pageRows.map(mapAssetRow),
+      folders: folderRows.map(mapFolderRow),
+      folderCounts,
+      pagination: buildPaginationMeta(
+        safePage,
+        safePageSize,
+        filteredCountRows[0]?.count ?? 0
+      ),
+      stats: {
+        total: statsRow?.total ?? 0,
+        image: statsRow?.image ?? 0,
+        video: statsRow?.video ?? 0,
+        audio: statsRow?.audio ?? 0,
+        totalBytes: Number(statsRow?.totalBytes ?? 0),
+      },
+    }
+  })
 
 export interface SyncImageKitResult {
   syncedFolders: number

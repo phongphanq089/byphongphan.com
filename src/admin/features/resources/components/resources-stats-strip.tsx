@@ -1,23 +1,28 @@
 import { BookmarkCheck, FolderTree, Gift, Star } from "lucide-react"
 
 import { type AdminStatItem, AdminStatsStrip } from "@/admin"
+import type { ResourcesPageStats } from "@/server/resources"
 
 import type { AdminResource, AdminResourceCategory } from "../types"
 
 interface ResourcesStatsStripProps {
   resources: AdminResource[]
   categories: AdminResourceCategory[]
+  stats?: ResourcesPageStats
 }
 
 export function ResourcesStatsStrip({
   resources,
   categories,
+  stats: serverStats,
 }: ResourcesStatsStripProps) {
-  const totalCount = resources.length
-  const freeOrMitCount = resources.filter(
-    (r) => r.pricing === "Free" || r.pricing === "MIT"
-  ).length
-  const featuredCount = resources.filter((r) => r.isFeatured).length
+  const totalCount = serverStats?.total ?? resources.length
+  const categoriesCount = serverStats?.categoriesCount ?? categories.length
+  const freeOrMitCount =
+    serverStats?.freeOrMit ??
+    resources.filter((r) => r.pricing === "Free" || r.pricing === "MIT").length
+  const featuredCount =
+    serverStats?.featured ?? resources.filter((r) => r.isFeatured).length
 
   const stats: AdminStatItem[] = [
     {
@@ -29,7 +34,7 @@ export function ResourcesStatsStrip({
     },
     {
       label: "Categories",
-      value: categories.length,
+      value: categoriesCount,
       hint: "Ordered resource tabs",
       icon: FolderTree,
       tone: "text-sky-600 dark:text-sky-400",

@@ -24,6 +24,8 @@ import {
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
+import { useDebounce } from "@/shared/hooks/use-debounce"
+import { DEFAULT_ADMIN_PAGE_SIZE } from "@/shared/lib/pagination"
 import { macToast } from "@/shared/ui/animation/macos-toast"
 import { Button } from "@/shared/ui/core/button"
 import {
@@ -50,7 +52,7 @@ import {
   useBulkSetGroupsCompletedMutation,
   useCreateGroupMutation,
   useDeleteGroupsMutation,
-  useGroupsQuery,
+  useGroupsPageQuery,
   useToggleGroupCompletedMutation,
   useUpdateGroupMutation,
 } from "./use-groups"
@@ -62,31 +64,60 @@ const INITIAL_FILTERS: GroupsFilterState = {
 
 const INITIAL_SORTING: SortingState = [{ id: "updatedAt", desc: true }]
 
+function mapGroupsSort(sorting: SortingState): {
+  sortBy: "title" | "updatedAt" | "createdAt" | "isCompleted"
+  sortDir: "asc" | "desc"
+} {
+  const first = sorting[0]
+  if (!first) return { sortBy: "updatedAt", sortDir: "desc" }
+  const sortDir = first.desc ? "desc" : "asc"
+  if (first.id === "title") return { sortBy: "title", sortDir }
+  if (first.id === "createdAt") return { sortBy: "createdAt", sortDir }
+  if (first.id === "isCompleted") return { sortBy: "isCompleted", sortDir }
+  return { sortBy: "updatedAt", sortDir }
+}
+
 export function AdminGroupsView() {
+  const [filters, setFilters] = useState<GroupsFilterState>(INITIAL_FILTERS)
+  const [viewMode, setViewMode] = useState<GroupsViewMode>("table")
+  const [sorting, setSorting] = useState<SortingState>(INITIAL_SORTING)
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: DEFAULT_ADMIN_PAGE_SIZE,
+  })
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+
+  const debouncedSearch = useDebounce(filters.search, 300)
+  const serverSort = useMemo(() => mapGroupsSort(sorting), [sorting])
+
   const {
-    data: groupsData,
+    data: groupsPageData,
     isPending,
     isFetching,
     isError,
     error,
     refetch,
-  } = useGroupsQuery()
+  } = useGroupsPageQuery({
+    page: pagination.pageIndex + 1,
+    pageSize: pagination.pageSize,
+    search: debouncedSearch.trim(),
+    completion: filters.completion,
+    sortBy: serverSort.sortBy,
+    sortDir: serverSort.sortDir,
+  })
   const createGroupMutation = useCreateGroupMutation()
   const updateGroupMutation = useUpdateGroupMutation()
   const toggleCompletedMutation = useToggleGroupCompletedMutation()
   const bulkCompletedMutation = useBulkSetGroupsCompletedMutation()
   const deleteGroupsMutation = useDeleteGroupsMutation()
 
-  const groups = useMemo(() => groupsData ?? [], [groupsData])
-
-  const [filters, setFilters] = useState<GroupsFilterState>(INITIAL_FILTERS)
-  const [viewMode, setViewMode] = useState<GroupsViewMode>("table")
-  const [sorting, setSorting] = useState<SortingState>(INITIAL_SORTING)
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 8,
-  })
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  const groups = useMemo(
+    () => groupsPageData?.items ?? [],
+    [groupsPageData?.items]
+  )
+  const stats = groupsPageData?.stats
+  const totalFiltered = groupsPageData?.pagination.total ?? 0
+  const totalUnfiltered = stats?.total ?? 0
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingGroup, setEditingGroup] = useState<AdminGroupWithPosts | null>(
@@ -98,31 +129,6 @@ export function AdminGroupsView() {
 
   const hasActiveFilters =
     filters.search.trim() !== "" || filters.completion !== "all"
-
-  const filteredGroups = useMemo(() => {
-    const query = filters.search.trim().toLowerCase()
-
-    return groups.filter((group) => {
-      if (filters.completion === "completed" && !group.isCompleted) {
-        return false
-      }
-      if (filters.completion === "ongoing" && group.isCompleted) {
-        return false
-      }
-
-      if (query) {
-        const haystack = [group.title, group.slug, group.description ?? ""]
-          .join(" ")
-          .toLowerCase()
-
-        if (!haystack.includes(query)) {
-          return false
-        }
-      }
-
-      return true
-    })
-  }, [groups, filters])
 
   const handleOpenCreate = () => {
     setEditingGroup(null)
@@ -284,7 +290,10 @@ export function AdminGroupsView() {
   const table = useTable({
     features: groupsTableFeatures,
     columns,
-    data: filteredGroups,
+    data: groups,
+    rowCount: totalFiltered,
+    manualPagination: true,
+    manualSorting: true,
     getRowId: (row) => row.id,
     enableRowSelection: true,
     state: {
@@ -292,7 +301,10 @@ export function AdminGroupsView() {
       pagination,
       rowSelection,
     },
-    onSortingChange: setSorting,
+    onSortingChange: (updater) => {
+      setSorting(updater)
+      setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    },
     onPaginationChange: setPagination,
     onRowSelectionChange: setRowSelection,
   })
@@ -447,11 +459,20 @@ export function AdminGroupsView() {
         }
       />
 
-      <GroupsStatsStrip groups={groups} />
+      <GroupsStatsStrip groups={groups} stats={stats} />
 
       <AdminContentCard padding="none" minHeight="min-h-0" className="flex-1">
         <GroupsToolbar
           groups={groups}
+          counts={
+            stats
+              ? {
+                  all: stats.total,
+                  ongoing: stats.ongoing,
+                  completed: stats.completed,
+                }
+              : undefined
+          }
           filters={filters}
           viewMode={viewMode}
           hasActiveFilters={hasActiveFilters}
@@ -464,7 +485,7 @@ export function AdminGroupsView() {
         />
 
         <div className="flex flex-1 flex-col px-5 py-4">
-          {groups.length === 0 ? (
+          {totalUnfiltered === 0 ? (
             <AdminEmptyState
               icon={<Library className="size-6" />}
               title="No series or groups created"
@@ -480,7 +501,7 @@ export function AdminGroupsView() {
                 </Button>
               }
             />
-          ) : filteredGroups.length === 0 ? (
+          ) : totalFiltered === 0 ? (
             <AdminEmptyState
               icon={<SearchX className="size-6" />}
               title="No matching series"
@@ -511,11 +532,11 @@ export function AdminGroupsView() {
           )}
         </div>
 
-        {filteredGroups.length > 0 && (
+        {totalFiltered > 0 && (
           <AdminTableBottomBar
             table={table}
             selectedCount={selectedIds.length}
-            totalRows={filteredGroups.length}
+            totalRows={totalFiltered}
             singularLabel="series"
             pluralLabel="series"
             bulkActions={

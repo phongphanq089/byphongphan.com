@@ -6,6 +6,7 @@ import {
   deletePostsSchema,
   duplicatePostSchema,
   getPostEditorSchema,
+  listPostsSchema,
   postFormSchema,
   togglePostFeaturedSchema,
   updatePostSchema,
@@ -17,6 +18,11 @@ import type {
   AdminTag,
 } from "@/admin/features/posts/types"
 import type { categories, postGroups, posts, tags } from "@/db/schema"
+import {
+  buildPaginationMeta,
+  computePaginationOffset,
+  type PaginationMeta,
+} from "@/shared/lib/pagination"
 
 import { requireAdminSessionFn } from "./auth"
 
@@ -29,6 +35,24 @@ export interface PostsCatalogData {
   categories: AdminCategory[]
   tags: AdminTag[]
   groups: AdminPostGroup[]
+}
+
+export interface PostsPageStats {
+  total: number
+  published: number
+  draft: number
+  archived: number
+  featured: number
+  inSeries: number
+}
+
+export interface PostsPageData {
+  posts: SerializablePost[]
+  categories: AdminCategory[]
+  tags: AdminTag[]
+  groups: AdminPostGroup[]
+  stats: PostsPageStats
+  pagination: PaginationMeta
 }
 
 export interface PostEditorData {
@@ -247,6 +271,197 @@ export const getPostsCatalogFn = createServerFn({ method: "GET" }).handler(
     return readPostsCatalogFromDb()
   }
 )
+
+export const getPostsPageFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) => listPostsSchema.parse(data ?? {}))
+  .handler(async ({ data }): Promise<PostsPageData> => {
+    await requireAdminSessionFn()
+
+    const [
+      { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql },
+      { db },
+      { categories, postCategories, postGroups, posts, postTags, tags },
+    ] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+    const { safePage, safePageSize, offset } = computePaginationOffset(
+      data.page,
+      data.pageSize
+    )
+
+    const conditions = []
+    if (data.status !== "all") {
+      conditions.push(eq(posts.status, data.status))
+    }
+    if (data.featuredOnly) {
+      conditions.push(eq(posts.isFeatured, true))
+    }
+    if (data.groupId === "none") {
+      conditions.push(isNull(posts.groupId))
+    } else if (data.groupId !== "all") {
+      conditions.push(eq(posts.groupId, data.groupId))
+    }
+    if (data.categoryId !== "all") {
+      conditions.push(
+        inArray(
+          posts.id,
+          db
+            .select({ postId: postCategories.postId })
+            .from(postCategories)
+            .where(eq(postCategories.categoryId, data.categoryId))
+        )
+      )
+    }
+
+    const search = data.search.trim()
+    if (search) {
+      const pattern = `%${search.replace(/[%_\\]/g, "\\$&")}%`
+      conditions.push(
+        or(
+          ilike(posts.title, pattern),
+          ilike(posts.slug, pattern),
+          ilike(posts.excerpt, pattern),
+          inArray(
+            posts.id,
+            db
+              .select({ postId: postCategories.postId })
+              .from(postCategories)
+              .innerJoin(
+                categories,
+                eq(postCategories.categoryId, categories.id)
+              )
+              .where(ilike(categories.title, pattern))
+          ),
+          inArray(
+            posts.id,
+            db
+              .select({ postId: postTags.postId })
+              .from(postTags)
+              .innerJoin(tags, eq(postTags.tagId, tags.id))
+              .where(ilike(tags.title, pattern))
+          ),
+          inArray(
+            posts.groupId,
+            db
+              .select({ id: postGroups.id })
+              .from(postGroups)
+              .where(ilike(postGroups.title, pattern))
+          )
+        )
+      )
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    const sortCol =
+      data.sortBy === "updatedAt"
+        ? posts.updatedAt
+        : data.sortBy === "title"
+          ? posts.title
+          : data.sortBy === "readTime"
+            ? posts.readTime
+            : posts.publishedAt
+    const orderExpr =
+      data.sortDir === "asc"
+        ? [asc(sortCol), asc(posts.createdAt)]
+        : [desc(sortCol), desc(posts.createdAt)]
+
+    const [countRows, statsRows, pageRows, categoryRows, tagRows, groupRows] =
+      await Promise.all([
+        db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(posts)
+          .where(whereClause),
+        db
+          .select({
+            total: sql<number>`count(*)::int`,
+            published: sql<number>`count(*) filter (where ${posts.status} = 'published')::int`,
+            draft: sql<number>`count(*) filter (where ${posts.status} = 'draft')::int`,
+            archived: sql<number>`count(*) filter (where ${posts.status} = 'archived')::int`,
+            featured: sql<number>`count(*) filter (where ${posts.isFeatured} = true)::int`,
+            inSeries: sql<number>`count(*) filter (where ${isNotNull(posts.groupId)})::int`,
+          })
+          .from(posts),
+        db
+          .select()
+          .from(posts)
+          .where(whereClause)
+          .orderBy(...orderExpr)
+          .limit(safePageSize)
+          .offset(offset),
+        db.select().from(categories).orderBy(asc(categories.title)),
+        db.select().from(tags).orderBy(asc(tags.title)),
+        db.select().from(postGroups).orderBy(asc(postGroups.title)),
+      ])
+
+    const totalFiltered = countRows[0]?.count ?? 0
+    const statsRow = statsRows[0]
+    const stats: PostsPageStats = {
+      total: statsRow?.total ?? 0,
+      published: statsRow?.published ?? 0,
+      draft: statsRow?.draft ?? 0,
+      archived: statsRow?.archived ?? 0,
+      featured: statsRow?.featured ?? 0,
+      inSeries: statsRow?.inSeries ?? 0,
+    }
+
+    const mappedCategories = categoryRows.map(mapCategoryRow)
+    const mappedTags = tagRows.map(mapTagRow)
+    const mappedGroups = groupRows.map(mapGroupRow)
+
+    const pageIds = pageRows.map((row) => row.id)
+    const [postCatRows, postTagRows] =
+      pageIds.length > 0
+        ? await Promise.all([
+            db
+              .select()
+              .from(postCategories)
+              .where(inArray(postCategories.postId, pageIds)),
+            db.select().from(postTags).where(inArray(postTags.postId, pageIds)),
+          ])
+        : [[], []]
+
+    const catMap = new Map(mappedCategories.map((c) => [c.id, c]))
+    const tagMap = new Map(mappedTags.map((t) => [t.id, t]))
+    const groupMap = new Map(mappedGroups.map((g) => [g.id, g]))
+
+    const catsByPost = new Map<string, AdminCategory[]>()
+    for (const link of postCatRows) {
+      const cat = catMap.get(link.categoryId)
+      if (!cat) continue
+      const list = catsByPost.get(link.postId) ?? []
+      list.push(cat)
+      catsByPost.set(link.postId, list)
+    }
+
+    const tagsByPost = new Map<string, AdminTag[]>()
+    for (const link of postTagRows) {
+      const tag = tagMap.get(link.tagId)
+      if (!tag) continue
+      const list = tagsByPost.get(link.postId) ?? []
+      list.push(tag)
+      tagsByPost.set(link.postId, list)
+    }
+
+    return {
+      posts: pageRows.map((row) =>
+        mapPostRow(
+          row,
+          row.groupId ? (groupMap.get(row.groupId) ?? null) : null,
+          catsByPost.get(row.id) ?? [],
+          tagsByPost.get(row.id) ?? []
+        )
+      ),
+      categories: mappedCategories,
+      tags: mappedTags,
+      groups: mappedGroups,
+      stats,
+      pagination: buildPaginationMeta(safePage, safePageSize, totalFiltered),
+    }
+  })
 
 export const getPostEditorDataFn = createServerFn({ method: "GET" })
   .validator((data: unknown) => getPostEditorSchema.parse(data ?? {}))

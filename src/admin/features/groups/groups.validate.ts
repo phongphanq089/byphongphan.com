@@ -1,5 +1,19 @@
 import { z } from "zod"
 
+import { paginationInputSchema } from "@/shared/lib/pagination"
+
+export const listGroupsPageSchema = paginationInputSchema.extend({
+  search: z.string().trim().optional().default(""),
+  completion: z.enum(["all", "ongoing", "completed"]).optional().default("all"),
+  sortBy: z
+    .enum(["title", "updatedAt", "createdAt", "isCompleted"])
+    .optional()
+    .default("updatedAt"),
+  sortDir: z.enum(["asc", "desc"]).optional().default("desc"),
+})
+
+export type ListGroupsPageSchemaInput = z.infer<typeof listGroupsPageSchema>
+
 export const groupFormSchema = z.object({
   title: z.string().trim().min(1, "Series title is required"),
   slug: z.string().trim().min(1, "Series slug is required"),
