@@ -3,16 +3,21 @@ import { createFileRoute } from "@tanstack/react-router"
 export const Route = createFileRoute("/api/groups")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }: { request: Request }) => {
         try {
+          const { enforcePublicApiRateLimit, PUBLIC_API_CACHE_HEADERS } =
+            await import("@/server/lib/public-api-guard")
+          const rateLimited = enforcePublicApiRateLimit(request, {
+            bucket: "api-groups",
+          })
+          if (rateLimited) return rateLimited
+
           const { readGroupsFromDb } = await import("@/server/groups")
           const data = await readGroupsFromDb()
 
           return Response.json(data, {
             status: 200,
-            headers: {
-              "Cache-Control": "public, max-age=60, s-maxage=300",
-            },
+            headers: PUBLIC_API_CACHE_HEADERS,
           })
         } catch {
           return Response.json(

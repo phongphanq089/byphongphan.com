@@ -56,9 +56,8 @@ export function ComponentCard({ component }: ComponentCardProps) {
         "color-mix(in srgb, var(--p-fg) 32%, transparent)",
       ]}
       className={cn(
-        "group relative flex h-full w-full flex-col overflow-hidden rounded-lg p-0 transition-all duration-300",
-        "border border-border/80 bg-card/90 backdrop-blur-xl hover:border-foreground/25",
-        "shadow-xs hover:shadow-lg",
+        "group relative flex h-full w-full flex-col overflow-hidden rounded-lg p-0 transition-colors duration-200",
+        "border border-border bg-background hover:border-foreground/30",
         "focus-within:ring-2 focus-within:ring-primary/50"
       )}
       contentClassName="h-full flex-col justify-between"
@@ -89,7 +88,7 @@ export function ComponentCard({ component }: ComponentCardProps) {
                 variant="default"
                 size="xs"
                 shape="rounded"
-                className="h-4.5 border-transparent bg-primary px-1.5 text-[9px] font-semibold tracking-wider text-primary-foreground uppercase shadow-[0_0_8px_var(--pp-primary-glow)]"
+                className="h-4.5 border-transparent bg-primary px-1.5 text-[9px] font-semibold tracking-wider text-primary-foreground uppercase"
               >
                 New
               </Badge>

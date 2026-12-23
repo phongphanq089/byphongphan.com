@@ -277,7 +277,7 @@ export function MacOSToastCard({
         <div className={contentVisibilityClass}>
           <div className="relative flex items-stretch">
             {/* Left Content Area */}
-            <div className="relative z-10 flex flex-1 items-center gap-3.5 px-3.5 py-3">
+            <div className="relative z-10 flex min-w-0 flex-1 items-center gap-3.5 px-3.5 py-3">
               {/* Tactile 3D App Squircle Icon */}
               <div
                 aria-hidden="true"
@@ -296,15 +296,19 @@ export function MacOSToastCard({
 
               {/* Text & Metadata */}
               <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <p className="truncate text-[13.5px] font-semibold tracking-[-0.015em]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <p
+                      title={typeof title === "string" ? title : undefined}
+                      className="min-w-0 truncate text-[13.5px] font-semibold tracking-[-0.015em]"
+                    >
                       {title}
                     </p>
                     {subtitle && (
                       <span
+                        title={subtitle}
                         className={cn(
-                          "shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] leading-none font-medium",
+                          "max-w-[45%] min-w-0 shrink truncate rounded-full border px-1.5 py-0.5 text-[10px] leading-none font-medium",
                           subtitleBadgeClasses
                         )}
                       >
@@ -314,7 +318,7 @@ export function MacOSToastCard({
                   </div>
 
                   {!hasSplitActions && (
-                    <span className="shrink-0 text-[11px] font-medium text-zinc-400">
+                    <span className="shrink-0 text-[11px] font-medium whitespace-nowrap text-zinc-400">
                       {timestamp}
                     </span>
                   )}
@@ -323,7 +327,7 @@ export function MacOSToastCard({
                 {description && (
                   <p
                     className={cn(
-                      "mt-0.5 line-clamp-2 text-[12.5px] leading-[1.35]",
+                      "mt-0.5 line-clamp-2 text-[12.5px] leading-[1.35] [overflow-wrap:anywhere] break-words",
                       subtextClass
                     )}
                   >
@@ -416,7 +420,7 @@ export function MacOSToastCard({
                     aria-expanded={replyOpen}
                     onClick={() => setReplyOpen((prev) => !prev)}
                     className={cn(
-                      "flex flex-1 cursor-pointer items-center justify-center px-2.5 text-[12.5px] font-semibold transition-colors",
+                      "flex flex-1 cursor-pointer items-center justify-center px-2.5 text-center text-[12.5px] leading-tight font-semibold break-words transition-colors",
                       primaryActionTone
                     )}
                   >
@@ -431,7 +435,7 @@ export function MacOSToastCard({
                       if (!action.keepOpen) dismissToast(toastId)
                     }}
                     className={cn(
-                      "flex flex-1 cursor-pointer items-center justify-center px-2.5 text-[12.5px] font-semibold transition-colors",
+                      "flex flex-1 cursor-pointer items-center justify-center px-2.5 text-center text-[12.5px] leading-tight font-semibold break-words transition-colors",
                       primaryActionTone
                     )}
                   >
@@ -446,7 +450,7 @@ export function MacOSToastCard({
                       dismissToast(toastId)
                     }}
                     className={cn(
-                      "flex flex-1 cursor-pointer items-center justify-center px-2.5 text-[12px] font-medium transition-colors",
+                      "flex flex-1 cursor-pointer items-center justify-center px-2.5 text-center text-[12px] leading-tight font-medium break-words transition-colors",
                       secondaryActionTone
                     )}
                   >
@@ -480,7 +484,7 @@ export function MacOSToastCard({
                 placeholder={replyConfig.placeholder || "Write a reply..."}
                 aria-label={replyConfig.placeholder || "Quick reply"}
                 className={cn(
-                  "flex-1 rounded-full border px-3 py-1 text-xs outline-none",
+                  "min-w-0 flex-1 rounded-full border px-3 py-1 text-xs outline-none",
                   selectTone(
                     theme,
                     "border-black/15 bg-white text-zinc-900 focus:border-blue-500",
@@ -504,7 +508,7 @@ export function MacOSToastCard({
             <div
               onClick={(e) => e.stopPropagation()}
               className={cn(
-                "border-t px-3.5 py-2.5 font-mono text-[11.5px] leading-relaxed",
+                "overflow-x-auto border-t px-3.5 py-2.5 font-mono text-[11.5px] leading-relaxed [overflow-wrap:anywhere] break-words",
                 selectTone(
                   theme,
                   "border-black/[0.08] bg-black/[0.04] text-zinc-700",

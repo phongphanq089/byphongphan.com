@@ -3,7 +3,6 @@ import { useRef } from "react"
 
 import { siteConfig } from "@/shared/config"
 import { cn } from "@/shared/lib/utils"
-import TextBurnNeon from "@/shared/ui/animation/text-burn-neon"
 
 import { DraftingTimeReadout } from "../components/drafting-time-readout"
 import { PhongPhanSignature } from "../components/phong-phan-signature"
@@ -47,9 +46,7 @@ export function SectionAbout({ className }: SectionAboutProps) {
     >
       {/* Band 1: Header (flush to container edges) */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
-        <h2 className="home-section-title text-foreground">
-          <TextBurnNeon>ABOUT</TextBurnNeon>
-        </h2>
+        <h2 className="home-section-title text-foreground">About</h2>
         <DraftingTimeReadout
           location="Ninh Hoà, Khánh Hoà"
           variant="compact"
@@ -61,10 +58,10 @@ export function SectionAbout({ className }: SectionAboutProps) {
       {/* Band 2: Role & Intro Statement */}
       <div className="space-y-2.5 border-b border-border px-5 py-5">
         <AboutHeroHeadline role="Frontend Engineer · Fullstack Capable" />
-        <p className="text-base leading-snug font-medium tracking-[-0.01em] text-foreground sm:text-lg">
+        <h1 className="text-xl leading-[1.3] font-semibold tracking-[-0.02em] text-foreground sm:text-2xl">
           Crafting fluid interfaces, micro-interactions &amp; high-craft web
           systems with obsessive attention to detail.
-        </p>
+        </h1>
       </div>
 
       {/* Band 3: Flush 2-Column Info Grid & Socials */}

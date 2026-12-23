@@ -1,18 +1,26 @@
 import { CheckCircle2, Clock, FileText, Library } from "lucide-react"
 
 import { type AdminStatItem, AdminStatsStrip } from "@/admin"
+import type { GroupsPageStats } from "@/server/groups"
 
 import type { AdminGroupWithPosts } from "../types"
 
 interface GroupsStatsStripProps {
   groups: AdminGroupWithPosts[]
+  stats?: GroupsPageStats
 }
 
-export function GroupsStatsStrip({ groups }: GroupsStatsStripProps) {
-  const totalCount = groups.length
-  const completedCount = groups.filter((g) => g.isCompleted).length
-  const ongoingCount = totalCount - completedCount
-  const totalArticles = groups.reduce((sum, g) => sum + g.posts.length, 0)
+export function GroupsStatsStrip({
+  groups,
+  stats: serverStats,
+}: GroupsStatsStripProps) {
+  const totalCount = serverStats?.total ?? groups.length
+  const completedCount =
+    serverStats?.completed ?? groups.filter((g) => g.isCompleted).length
+  const ongoingCount = serverStats?.ongoing ?? totalCount - completedCount
+  const totalArticles =
+    serverStats?.groupedArticles ??
+    groups.reduce((sum, g) => sum + g.posts.length, 0)
 
   const stats: AdminStatItem[] = [
     {

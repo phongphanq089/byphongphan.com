@@ -287,7 +287,7 @@ export function StudioCodeDrawer({
 
             <ScrollArea className="min-h-0 flex-1">
               <StudioFileTree
-                key={item.id}
+                key={`${item.id}:${resolvedFiles.map((f) => f.path).join("|")}`}
                 files={resolvedFiles}
                 activePath={currentFile?.path ?? null}
                 onSelectPath={handleSelectPath}

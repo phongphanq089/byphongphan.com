@@ -20,6 +20,7 @@ import type {
 
 interface GroupsToolbarProps {
   groups: AdminGroupWithPosts[]
+  counts?: Record<GroupCompletionFilter, number>
   filters: GroupsFilterState
   viewMode: GroupsViewMode
   hasActiveFilters: boolean
@@ -33,6 +34,7 @@ interface GroupsToolbarProps {
 
 export function GroupsToolbar({
   groups,
+  counts: serverCounts,
   filters,
   viewMode,
   hasActiveFilters,
@@ -43,7 +45,7 @@ export function GroupsToolbar({
   onViewModeChange,
   onResetFilters,
 }: GroupsToolbarProps) {
-  const counts: Record<GroupCompletionFilter, number> = {
+  const counts: Record<GroupCompletionFilter, number> = serverCounts ?? {
     all: groups.length,
     ongoing: groups.filter((g) => !g.isCompleted).length,
     completed: groups.filter((g) => g.isCompleted).length,

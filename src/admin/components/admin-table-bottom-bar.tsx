@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 import type { ReactNode } from "react"
 
+import { ADMIN_PAGE_SIZES } from "@/shared/lib/pagination"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/core/button"
 import {
@@ -41,8 +42,6 @@ export interface AdminTableBottomBarProps<
   pluralLabel?: string
   bulkActions?: ReactNode
 }
-
-const PAGE_SIZES = [5, 8, 10, 20, 50]
 
 function getVisiblePages(
   currentPage: number,
@@ -128,7 +127,7 @@ export function AdminTableBottomBar<
             <SelectValue>{pageSize}</SelectValue>
           </SelectTrigger>
           <SelectContent align="start">
-            {PAGE_SIZES.map((size) => (
+            {ADMIN_PAGE_SIZES.map((size) => (
               <SelectItem key={size} value={String(size)} className="text-xs">
                 {size}
               </SelectItem>

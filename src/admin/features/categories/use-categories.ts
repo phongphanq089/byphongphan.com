@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   queryOptions,
   useMutation,
   useQuery,
@@ -10,6 +11,8 @@ import {
   createTagFn,
   deleteCategoriesFn,
   deleteTagsFn,
+  getCategoriesPageFn,
+  getTagsPageFn,
   getTaxonomyFn,
   type TaxonomyData,
   updateCategoryFn,
@@ -21,6 +24,7 @@ import {
   type CategoryFormSchemaInput,
   deleteCategoriesSchema,
   deleteTagsSchema,
+  type ListTaxonomyPageSchemaInput,
   tagFormSchema,
   type TagFormSchemaInput,
   updateCategorySchema,
@@ -32,6 +36,10 @@ import {
 export const taxonomyQueryKeys = {
   all: ["admin", "categories"] as const,
   list: () => [...taxonomyQueryKeys.all, "list"] as const,
+  categoriesPage: (params: ListTaxonomyPageSchemaInput) =>
+    [...taxonomyQueryKeys.all, "categories-page", params] as const,
+  tagsPage: (params: ListTaxonomyPageSchemaInput) =>
+    [...taxonomyQueryKeys.all, "tags-page", params] as const,
 }
 
 export function taxonomyQueryOptions() {
@@ -43,6 +51,22 @@ export function taxonomyQueryOptions() {
 
 export function useTaxonomyQuery() {
   return useQuery(taxonomyQueryOptions())
+}
+
+export function useCategoriesPageQuery(params: ListTaxonomyPageSchemaInput) {
+  return useQuery({
+    queryKey: taxonomyQueryKeys.categoriesPage(params),
+    queryFn: () => getCategoriesPageFn({ data: params }),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useTagsPageQuery(params: ListTaxonomyPageSchemaInput) {
+  return useQuery({
+    queryKey: taxonomyQueryKeys.tagsPage(params),
+    queryFn: () => getTagsPageFn({ data: params }),
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useCreateCategoryMutation() {
@@ -64,6 +88,7 @@ export function useCreateCategoryMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: taxonomyQueryKeys.all })
     },
   })
 }
@@ -89,6 +114,7 @@ export function useUpdateCategoryMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: taxonomyQueryKeys.all })
     },
   })
 }
@@ -114,6 +140,7 @@ export function useDeleteCategoriesMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: taxonomyQueryKeys.all })
     },
   })
 }
@@ -137,6 +164,7 @@ export function useCreateTagMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: taxonomyQueryKeys.all })
     },
   })
 }
@@ -162,6 +190,7 @@ export function useUpdateTagMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: taxonomyQueryKeys.all })
     },
   })
 }
@@ -187,6 +216,7 @@ export function useDeleteTagsMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: taxonomyQueryKeys.all })
     },
   })
 }

@@ -26,6 +26,8 @@ import {
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
+import { useDebounce } from "@/shared/hooks/use-debounce"
+import { DEFAULT_ADMIN_PAGE_SIZE } from "@/shared/lib/pagination"
 import { macToast } from "@/shared/ui/animation/macos-toast"
 import { Button } from "@/shared/ui/core/button"
 import {
@@ -53,7 +55,7 @@ import {
   useChangePostStatusMutation,
   useDeletePostsMutation,
   useDuplicatePostMutation,
-  usePostsCatalogQuery,
+  usePostsPageQuery,
   useTogglePostFeaturedMutation,
 } from "./use-posts"
 
@@ -86,9 +88,60 @@ function getSortingFromPreset(preset: PostsSortOption): SortingState {
   }
 }
 
+function mapSortToServer(sorting: SortingState): {
+  sortBy: "publishedAt" | "updatedAt" | "title" | "readTime"
+  sortDir: "asc" | "desc"
+} {
+  const first = sorting[0]
+  if (!first) return { sortBy: "publishedAt", sortDir: "desc" }
+  const sortDir = first.desc ? "desc" : "asc"
+  if (first.id === "updatedAt") return { sortBy: "updatedAt", sortDir }
+  if (first.id === "title") return { sortBy: "title", sortDir }
+  if (first.id === "readTime") return { sortBy: "readTime", sortDir }
+  return { sortBy: "publishedAt", sortDir }
+}
+
 export function AdminPostsView() {
+  const [filters, setFilters] = useState<PostsFilterState>(INITIAL_FILTERS)
+  const [viewMode, setViewMode] = useState<PostsViewMode>("table")
+  const [sorting, setSorting] = useState<SortingState>(INITIAL_SORTING)
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: DEFAULT_ADMIN_PAGE_SIZE,
+  })
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  const [previewPostId, setPreviewPostId] = useState<string | null>(null)
+
+  const debouncedSearch = useDebounce(filters.search, 300)
+  const serverSort = useMemo(() => mapSortToServer(sorting), [sorting])
+
+  const queryParams = useMemo(
+    () => ({
+      page: pagination.pageIndex + 1,
+      pageSize: pagination.pageSize,
+      search: debouncedSearch.trim(),
+      status: filters.status,
+      categoryId: filters.categoryId,
+      groupId: filters.groupId,
+      featuredOnly: filters.featuredOnly,
+      sortBy: serverSort.sortBy,
+      sortDir: serverSort.sortDir,
+    }),
+    [
+      pagination.pageIndex,
+      pagination.pageSize,
+      debouncedSearch,
+      filters.status,
+      filters.categoryId,
+      filters.groupId,
+      filters.featuredOnly,
+      serverSort.sortBy,
+      serverSort.sortDir,
+    ]
+  )
+
   const { data, isPending, isFetching, isError, error, refetch } =
-    usePostsCatalogQuery()
+    usePostsPageQuery(queryParams)
   const changeStatusMutation = useChangePostStatusMutation()
   const toggleFeaturedMutation = useTogglePostFeaturedMutation()
   const duplicateMutation = useDuplicatePostMutation()
@@ -98,16 +151,9 @@ export function AdminPostsView() {
   const posts = useMemo(() => data?.posts ?? [], [data?.posts])
   const categories = useMemo(() => data?.categories ?? [], [data?.categories])
   const groups = useMemo(() => data?.groups ?? [], [data?.groups])
-
-  const [filters, setFilters] = useState<PostsFilterState>(INITIAL_FILTERS)
-  const [viewMode, setViewMode] = useState<PostsViewMode>("table")
-  const [sorting, setSorting] = useState<SortingState>(INITIAL_SORTING)
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 8,
-  })
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
-  const [previewPostId, setPreviewPostId] = useState<string | null>(null)
+  const stats = data?.stats
+  const totalFiltered = data?.pagination.total ?? 0
+  const totalUnfiltered = stats?.total ?? 0
 
   const navigate = useNavigate()
   const { confirm, ConfirmDialog } = useAdminConfirm()
@@ -118,54 +164,6 @@ export function AdminPostsView() {
     filters.categoryId !== "all" ||
     filters.groupId !== "all" ||
     filters.featuredOnly
-
-  const filteredPosts = useMemo(() => {
-    const query = filters.search.trim().toLowerCase()
-
-    return posts.filter((post) => {
-      if (filters.status !== "all" && post.status !== filters.status) {
-        return false
-      }
-      if (filters.featuredOnly && !post.isFeatured) {
-        return false
-      }
-      if (
-        filters.categoryId !== "all" &&
-        !post.categories.some((cat) => cat.id === filters.categoryId)
-      ) {
-        return false
-      }
-      if (filters.groupId === "none" && post.groupId !== null) {
-        return false
-      }
-      if (
-        filters.groupId !== "all" &&
-        filters.groupId !== "none" &&
-        post.groupId !== filters.groupId
-      ) {
-        return false
-      }
-
-      if (query) {
-        const haystack = [
-          post.title,
-          post.slug,
-          post.excerpt ?? "",
-          post.group?.title ?? "",
-          ...post.categories.map((c) => c.title),
-          ...post.tags.map((t) => `#${t.title}`),
-        ]
-          .join(" ")
-          .toLowerCase()
-
-        if (!haystack.includes(query)) {
-          return false
-        }
-      }
-
-      return true
-    })
-  }, [posts, filters])
 
   const handleChangeStatus = useCallback(
     (postId: string, status: PostStatus) => {
@@ -326,7 +324,10 @@ export function AdminPostsView() {
   const table = useTable({
     features: postsTableFeatures,
     columns,
-    data: filteredPosts,
+    data: posts,
+    rowCount: totalFiltered,
+    manualPagination: true,
+    manualSorting: true,
     getRowId: (row) => row.id,
     enableRowSelection: true,
     initialState: {
@@ -337,7 +338,10 @@ export function AdminPostsView() {
       pagination,
       rowSelection,
     },
-    onSortingChange: setSorting,
+    onSortingChange: (updater) => {
+      setSorting(updater)
+      setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    },
     onPaginationChange: setPagination,
     onRowSelectionChange: setRowSelection,
   })
@@ -492,11 +496,21 @@ export function AdminPostsView() {
         }
       />
 
-      <PostsStatsStrip posts={posts} />
+      <PostsStatsStrip posts={posts} stats={stats} />
 
       <AdminContentCard padding="none" minHeight="min-h-0" className="flex-1">
         <PostsToolbar
           posts={posts}
+          statusCounts={
+            stats
+              ? {
+                  all: stats.total,
+                  published: stats.published,
+                  draft: stats.draft,
+                  archived: stats.archived,
+                }
+              : undefined
+          }
           categories={categories}
           groups={groups}
           filters={filters}
@@ -516,7 +530,7 @@ export function AdminPostsView() {
         />
 
         <div className="flex flex-1 flex-col px-5 py-4">
-          {posts.length === 0 ? (
+          {totalUnfiltered === 0 ? (
             <AdminEmptyState
               icon={<FileText className="size-6" />}
               title="No articles in this workspace"
@@ -530,7 +544,7 @@ export function AdminPostsView() {
                 </Button>
               }
             />
-          ) : filteredPosts.length === 0 ? (
+          ) : totalFiltered === 0 ? (
             <AdminEmptyState
               icon={<SearchX className="size-6" />}
               title="No matching articles"
@@ -563,11 +577,11 @@ export function AdminPostsView() {
           )}
         </div>
 
-        {filteredPosts.length > 0 && (
+        {totalFiltered > 0 && (
           <AdminTableBottomBar
             table={table}
             selectedCount={selectedIds.length}
-            totalRows={filteredPosts.length}
+            totalRows={totalFiltered}
             singularLabel="post"
             pluralLabel="posts"
             bulkActions={

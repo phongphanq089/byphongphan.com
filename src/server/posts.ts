@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start"
+import { z } from "zod"
 
 import {
   bulkSetPostsStatusSchema,
@@ -6,6 +7,7 @@ import {
   deletePostsSchema,
   duplicatePostSchema,
   getPostEditorSchema,
+  listPostsSchema,
   postFormSchema,
   togglePostFeaturedSchema,
   updatePostSchema,
@@ -17,6 +19,11 @@ import type {
   AdminTag,
 } from "@/admin/features/posts/types"
 import type { categories, postGroups, posts, tags } from "@/db/schema"
+import {
+  buildPaginationMeta,
+  computePaginationOffset,
+  type PaginationMeta,
+} from "@/shared/lib/pagination"
 
 import { requireAdminSessionFn } from "./auth"
 
@@ -29,6 +36,24 @@ export interface PostsCatalogData {
   categories: AdminCategory[]
   tags: AdminTag[]
   groups: AdminPostGroup[]
+}
+
+export interface PostsPageStats {
+  total: number
+  published: number
+  draft: number
+  archived: number
+  featured: number
+  inSeries: number
+}
+
+export interface PostsPageData {
+  posts: SerializablePost[]
+  categories: AdminCategory[]
+  tags: AdminTag[]
+  groups: AdminPostGroup[]
+  stats: PostsPageStats
+  pagination: PaginationMeta
 }
 
 export interface PostEditorData {
@@ -247,6 +272,197 @@ export const getPostsCatalogFn = createServerFn({ method: "GET" }).handler(
     return readPostsCatalogFromDb()
   }
 )
+
+export const getPostsPageFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) => listPostsSchema.parse(data ?? {}))
+  .handler(async ({ data }): Promise<PostsPageData> => {
+    await requireAdminSessionFn()
+
+    const [
+      { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql },
+      { db },
+      { categories, postCategories, postGroups, posts, postTags, tags },
+    ] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+    const { safePage, safePageSize, offset } = computePaginationOffset(
+      data.page,
+      data.pageSize
+    )
+
+    const conditions = []
+    if (data.status !== "all") {
+      conditions.push(eq(posts.status, data.status))
+    }
+    if (data.featuredOnly) {
+      conditions.push(eq(posts.isFeatured, true))
+    }
+    if (data.groupId === "none") {
+      conditions.push(isNull(posts.groupId))
+    } else if (data.groupId !== "all") {
+      conditions.push(eq(posts.groupId, data.groupId))
+    }
+    if (data.categoryId !== "all") {
+      conditions.push(
+        inArray(
+          posts.id,
+          db
+            .select({ postId: postCategories.postId })
+            .from(postCategories)
+            .where(eq(postCategories.categoryId, data.categoryId))
+        )
+      )
+    }
+
+    const search = data.search.trim()
+    if (search) {
+      const pattern = `%${search.replace(/[%_\\]/g, "\\$&")}%`
+      conditions.push(
+        or(
+          ilike(posts.title, pattern),
+          ilike(posts.slug, pattern),
+          ilike(posts.excerpt, pattern),
+          inArray(
+            posts.id,
+            db
+              .select({ postId: postCategories.postId })
+              .from(postCategories)
+              .innerJoin(
+                categories,
+                eq(postCategories.categoryId, categories.id)
+              )
+              .where(ilike(categories.title, pattern))
+          ),
+          inArray(
+            posts.id,
+            db
+              .select({ postId: postTags.postId })
+              .from(postTags)
+              .innerJoin(tags, eq(postTags.tagId, tags.id))
+              .where(ilike(tags.title, pattern))
+          ),
+          inArray(
+            posts.groupId,
+            db
+              .select({ id: postGroups.id })
+              .from(postGroups)
+              .where(ilike(postGroups.title, pattern))
+          )
+        )
+      )
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    const sortCol =
+      data.sortBy === "updatedAt"
+        ? posts.updatedAt
+        : data.sortBy === "title"
+          ? posts.title
+          : data.sortBy === "readTime"
+            ? posts.readTime
+            : posts.publishedAt
+    const orderExpr =
+      data.sortDir === "asc"
+        ? [asc(sortCol), asc(posts.createdAt)]
+        : [desc(sortCol), desc(posts.createdAt)]
+
+    const [countRows, statsRows, pageRows, categoryRows, tagRows, groupRows] =
+      await Promise.all([
+        db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(posts)
+          .where(whereClause),
+        db
+          .select({
+            total: sql<number>`count(*)::int`,
+            published: sql<number>`count(*) filter (where ${posts.status} = 'published')::int`,
+            draft: sql<number>`count(*) filter (where ${posts.status} = 'draft')::int`,
+            archived: sql<number>`count(*) filter (where ${posts.status} = 'archived')::int`,
+            featured: sql<number>`count(*) filter (where ${posts.isFeatured} = true)::int`,
+            inSeries: sql<number>`count(*) filter (where ${isNotNull(posts.groupId)})::int`,
+          })
+          .from(posts),
+        db
+          .select()
+          .from(posts)
+          .where(whereClause)
+          .orderBy(...orderExpr)
+          .limit(safePageSize)
+          .offset(offset),
+        db.select().from(categories).orderBy(asc(categories.title)),
+        db.select().from(tags).orderBy(asc(tags.title)),
+        db.select().from(postGroups).orderBy(asc(postGroups.title)),
+      ])
+
+    const totalFiltered = countRows[0]?.count ?? 0
+    const statsRow = statsRows[0]
+    const stats: PostsPageStats = {
+      total: statsRow?.total ?? 0,
+      published: statsRow?.published ?? 0,
+      draft: statsRow?.draft ?? 0,
+      archived: statsRow?.archived ?? 0,
+      featured: statsRow?.featured ?? 0,
+      inSeries: statsRow?.inSeries ?? 0,
+    }
+
+    const mappedCategories = categoryRows.map(mapCategoryRow)
+    const mappedTags = tagRows.map(mapTagRow)
+    const mappedGroups = groupRows.map(mapGroupRow)
+
+    const pageIds = pageRows.map((row) => row.id)
+    const [postCatRows, postTagRows] =
+      pageIds.length > 0
+        ? await Promise.all([
+            db
+              .select()
+              .from(postCategories)
+              .where(inArray(postCategories.postId, pageIds)),
+            db.select().from(postTags).where(inArray(postTags.postId, pageIds)),
+          ])
+        : [[], []]
+
+    const catMap = new Map(mappedCategories.map((c) => [c.id, c]))
+    const tagMap = new Map(mappedTags.map((t) => [t.id, t]))
+    const groupMap = new Map(mappedGroups.map((g) => [g.id, g]))
+
+    const catsByPost = new Map<string, AdminCategory[]>()
+    for (const link of postCatRows) {
+      const cat = catMap.get(link.categoryId)
+      if (!cat) continue
+      const list = catsByPost.get(link.postId) ?? []
+      list.push(cat)
+      catsByPost.set(link.postId, list)
+    }
+
+    const tagsByPost = new Map<string, AdminTag[]>()
+    for (const link of postTagRows) {
+      const tag = tagMap.get(link.tagId)
+      if (!tag) continue
+      const list = tagsByPost.get(link.postId) ?? []
+      list.push(tag)
+      tagsByPost.set(link.postId, list)
+    }
+
+    return {
+      posts: pageRows.map((row) =>
+        mapPostRow(
+          row,
+          row.groupId ? (groupMap.get(row.groupId) ?? null) : null,
+          catsByPost.get(row.id) ?? [],
+          tagsByPost.get(row.id) ?? []
+        )
+      ),
+      categories: mappedCategories,
+      tags: mappedTags,
+      groups: mappedGroups,
+      stats,
+      pagination: buildPaginationMeta(safePage, safePageSize, totalFiltered),
+    }
+  })
 
 export const getPostEditorDataFn = createServerFn({ method: "GET" })
   .validator((data: unknown) => getPostEditorSchema.parse(data ?? {}))
@@ -605,4 +821,433 @@ export const deletePostsFn = createServerFn({ method: "POST" })
     ])
 
     await db.delete(posts).where(inArray(posts.id, data.ids))
+  })
+
+// ── Public Blog & Home Preview Server Functions ─────────────────────────
+
+export interface PublicSeriesPostItem {
+  id: string
+  title: string
+  slug: string
+  groupOrder: number | null
+  readTime: number
+  publishedAt: string
+}
+
+export interface PublicBlogPostDetailData {
+  post: SerializablePost
+  seriesPosts: PublicSeriesPostItem[]
+  relatedPosts: SerializablePost[]
+}
+
+export interface HomeWritingPreviewPost {
+  id: string
+  title: string
+  slug: string
+  publishedAt: string
+  readTime: number
+}
+
+export interface HomeWritingPreviewData {
+  recentPosts: HomeWritingPreviewPost[]
+  postsCount: number
+  resourcesCount: number
+}
+
+export const getPublicBlogCatalogFn = createServerFn({ method: "GET" }).handler(
+  async (): Promise<PostsCatalogData> => {
+    const catalog = await readPostsCatalogFromDb({ publishedOnly: true })
+
+    const usedCatIds = new Set<string>()
+    const usedTagIds = new Set<string>()
+    const usedGroupIds = new Set<string>()
+
+    const strippedPosts: SerializablePost[] = catalog.posts.map((post) => {
+      for (const cat of post.categories) usedCatIds.add(cat.id)
+      for (const tag of post.tags) usedTagIds.add(tag.id)
+      if (post.groupId) usedGroupIds.add(post.groupId)
+
+      return {
+        ...post,
+        content: {} as Record<string, never>,
+      }
+    })
+
+    return {
+      posts: strippedPosts,
+      categories: catalog.categories.filter((c) => usedCatIds.has(c.id)),
+      tags: catalog.tags.filter((t) => usedTagIds.has(t.id)),
+      groups: catalog.groups.filter((g) => usedGroupIds.has(g.id)),
+    }
+  }
+)
+
+export const getPublicBlogPostBySlugFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) => {
+    const raw =
+      typeof data === "object" && data !== null && "slug" in data
+        ? String((data as { slug: unknown }).slug ?? "")
+        : ""
+    const slug = raw.trim()
+    if (!slug) {
+      throw new Error("Article slug is required.")
+    }
+    return { slug }
+  })
+  .handler(async ({ data }): Promise<PublicBlogPostDetailData | null> => {
+    const post = await readPublishedPostBySlugFromDb(data.slug)
+    if (!post) return null
+
+    const [{ and, asc, desc, eq, ne }, { db }, { posts }] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+    const [seriesRows, publishedCatalog] = await Promise.all([
+      post.groupId
+        ? db
+            .select({
+              id: posts.id,
+              title: posts.title,
+              slug: posts.slug,
+              groupOrder: posts.groupOrder,
+              readTime: posts.readTime,
+              publishedAt: posts.publishedAt,
+              createdAt: posts.createdAt,
+            })
+            .from(posts)
+            .where(
+              and(
+                eq(posts.groupId, post.groupId),
+                eq(posts.status, "published")
+              )
+            )
+            .orderBy(
+              asc(posts.groupOrder),
+              asc(posts.publishedAt),
+              asc(posts.createdAt)
+            )
+        : Promise.resolve([]),
+      db
+        .select()
+        .from(posts)
+        .where(and(eq(posts.status, "published"), ne(posts.id, post.id)))
+        .orderBy(desc(posts.publishedAt), desc(posts.createdAt))
+        .limit(12),
+    ])
+
+    const seriesPosts: PublicSeriesPostItem[] = seriesRows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      slug: row.slug,
+      groupOrder: row.groupOrder,
+      readTime: row.readTime,
+      publishedAt: (row.publishedAt ?? row.createdAt).toISOString(),
+    }))
+
+    // Hydrate candidate related posts & prioritize shared categories
+    const hydratedCandidates = await Promise.all(
+      publishedCatalog.map(async (row) => {
+        const hydrated = await hydrateSinglePost(row)
+        return {
+          ...hydrated,
+          content: {} as Record<string, never>,
+        }
+      })
+    )
+
+    const currentCatIds = new Set(post.categories.map((c) => c.id))
+    const sortedRelated = hydratedCandidates.sort((a, b) => {
+      const aOverlap = a.categories.filter((c) =>
+        currentCatIds.has(c.id)
+      ).length
+      const bOverlap = b.categories.filter((c) =>
+        currentCatIds.has(c.id)
+      ).length
+      if (bOverlap !== aOverlap) return bOverlap - aOverlap
+      return (
+        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+      )
+    })
+
+    return {
+      post,
+      seriesPosts,
+      relatedPosts: sortedRelated.slice(0, 3),
+    }
+  })
+
+export const getHomeWritingPreviewFn = createServerFn({
+  method: "GET",
+}).handler(async (): Promise<HomeWritingPreviewData> => {
+  const [{ desc, eq, sql }, { db }, { posts, resources }] = await Promise.all([
+    import("drizzle-orm"),
+    import("@/db"),
+    import("@/db/schema"),
+  ])
+
+  const [recentRows, postsCountRows, resourcesCountRows] = await Promise.all([
+    db
+      .select({
+        id: posts.id,
+        title: posts.title,
+        slug: posts.slug,
+        publishedAt: posts.publishedAt,
+        createdAt: posts.createdAt,
+        readTime: posts.readTime,
+      })
+      .from(posts)
+      .where(eq(posts.status, "published"))
+      .orderBy(desc(posts.publishedAt), desc(posts.createdAt))
+      .limit(3),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(posts)
+      .where(eq(posts.status, "published")),
+    db.select({ count: sql<number>`count(*)::int` }).from(resources),
+  ])
+
+  return {
+    recentPosts: recentRows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      slug: row.slug,
+      publishedAt: (row.publishedAt ?? row.createdAt).toISOString(),
+      readTime: row.readTime,
+    })),
+    postsCount: postsCountRows[0]?.count ?? 0,
+    resourcesCount: resourcesCountRows[0]?.count ?? 0,
+  }
+})
+
+export const publicBlogQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(48).default(10),
+  search: z.string().trim().max(80).default(""),
+  category: z.string().trim().max(80).default("all"),
+  series: z.string().trim().max(80).default("all"),
+})
+
+export type PublicBlogQueryInput = z.input<typeof publicBlogQuerySchema>
+
+export interface PublicBlogPageData {
+  posts: SerializablePost[]
+  featuredPost: SerializablePost | null
+  categories: AdminCategory[]
+  groups: AdminPostGroup[]
+  totalPosts: number
+  pagination: PaginationMeta
+}
+
+export async function readPublicBlogPageFromDb(
+  rawInput?: PublicBlogQueryInput
+): Promise<PublicBlogPageData> {
+  const input = publicBlogQuerySchema.parse(rawInput ?? {})
+
+  const [
+    { and, asc, desc, eq, ilike, inArray, ne, or, sql },
+    { db },
+    { categories, postCategories, postGroups, posts, postTags, tags },
+  ] = await Promise.all([
+    import("drizzle-orm"),
+    import("@/db"),
+    import("@/db/schema"),
+  ])
+
+  const search = input.search.trim()
+  const hasFilters =
+    search.length > 0 ||
+    (input.category && input.category !== "all") ||
+    (input.series && input.series !== "all")
+
+  // Determine featured spotlight only when unfiltered
+  let featuredRow: typeof posts.$inferSelect | null = null
+  if (!hasFilters) {
+    const [row] = await db
+      .select()
+      .from(posts)
+      .where(and(eq(posts.status, "published"), eq(posts.isFeatured, true)))
+      .orderBy(desc(posts.publishedAt), desc(posts.createdAt))
+      .limit(1)
+    featuredRow = row ?? null
+  }
+
+  const conditions = [eq(posts.status, "published")]
+  if (featuredRow) {
+    conditions.push(ne(posts.id, featuredRow.id))
+  }
+  if (input.category && input.category !== "all") {
+    conditions.push(
+      inArray(
+        posts.id,
+        db
+          .select({ postId: postCategories.postId })
+          .from(postCategories)
+          .innerJoin(categories, eq(postCategories.categoryId, categories.id))
+          .where(eq(categories.slug, input.category))
+      )
+    )
+  }
+  if (input.series && input.series !== "all") {
+    conditions.push(
+      inArray(
+        posts.groupId,
+        db
+          .select({ id: postGroups.id })
+          .from(postGroups)
+          .where(eq(postGroups.slug, input.series))
+      )
+    )
+  }
+  if (search) {
+    const pattern = `%${search.replace(/[%_\\]/g, "\\$&")}%`
+    const searchFilter = or(
+      ilike(posts.title, pattern),
+      ilike(posts.excerpt, pattern),
+      inArray(
+        posts.id,
+        db
+          .select({ postId: postCategories.postId })
+          .from(postCategories)
+          .innerJoin(categories, eq(postCategories.categoryId, categories.id))
+          .where(ilike(categories.title, pattern))
+      ),
+      inArray(
+        posts.id,
+        db
+          .select({ postId: postTags.postId })
+          .from(postTags)
+          .innerJoin(tags, eq(postTags.tagId, tags.id))
+          .where(ilike(tags.title, pattern))
+      ),
+      inArray(
+        posts.groupId,
+        db
+          .select({ id: postGroups.id })
+          .from(postGroups)
+          .where(ilike(postGroups.title, pattern))
+      )
+    )
+    if (searchFilter) {
+      conditions.push(searchFilter)
+    }
+  }
+
+  const whereClause = and(...conditions)
+
+  const [filteredCountRows, totalCountRows, usedCategoryRows, usedGroupRows] =
+    await Promise.all([
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(posts)
+        .where(whereClause),
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(posts)
+        .where(eq(posts.status, "published")),
+      db
+        .selectDistinct({ category: categories })
+        .from(categories)
+        .innerJoin(postCategories, eq(postCategories.categoryId, categories.id))
+        .innerJoin(posts, eq(postCategories.postId, posts.id))
+        .where(eq(posts.status, "published"))
+        .orderBy(asc(categories.title)),
+      db
+        .selectDistinct({ group: postGroups })
+        .from(postGroups)
+        .innerJoin(posts, eq(posts.groupId, postGroups.id))
+        .where(eq(posts.status, "published"))
+        .orderBy(asc(postGroups.title)),
+    ])
+
+  const filteredTotal = filteredCountRows[0]?.count ?? 0
+  const totalPosts = totalCountRows[0]?.count ?? 0
+  const pagination = buildPaginationMeta(
+    input.page,
+    input.pageSize,
+    filteredTotal
+  )
+  const { safePageSize, offset } = computePaginationOffset(
+    pagination.page,
+    pagination.pageSize
+  )
+
+  const pageRows =
+    filteredTotal > 0
+      ? await db
+          .select()
+          .from(posts)
+          .where(whereClause)
+          .orderBy(desc(posts.publishedAt), desc(posts.createdAt))
+          .limit(safePageSize)
+          .offset(offset)
+      : []
+
+  const hydrateList = async (
+    rows: Array<typeof posts.$inferSelect>
+  ): Promise<SerializablePost[]> => {
+    if (rows.length === 0) return []
+    const ids = rows.map((r) => r.id)
+    const [catLinks, tagLinks] = await Promise.all([
+      db
+        .select({ postId: postCategories.postId, category: categories })
+        .from(postCategories)
+        .innerJoin(categories, eq(postCategories.categoryId, categories.id))
+        .where(inArray(postCategories.postId, ids)),
+      db
+        .select({ postId: postTags.postId, tag: tags })
+        .from(postTags)
+        .innerJoin(tags, eq(postTags.tagId, tags.id))
+        .where(inArray(postTags.postId, ids)),
+    ])
+
+    const groupMap = new Map(
+      usedGroupRows.map((g) => [g.group.id, mapGroupRow(g.group)])
+    )
+    const catsByPost = new Map<string, AdminCategory[]>()
+    for (const link of catLinks) {
+      const list = catsByPost.get(link.postId) ?? []
+      list.push(mapCategoryRow(link.category))
+      catsByPost.set(link.postId, list)
+    }
+    const tagsByPost = new Map<string, AdminTag[]>()
+    for (const link of tagLinks) {
+      const list = tagsByPost.get(link.postId) ?? []
+      list.push(mapTagRow(link.tag))
+      tagsByPost.set(link.postId, list)
+    }
+
+    return rows.map((row) => ({
+      ...mapPostRow(
+        row,
+        row.groupId ? (groupMap.get(row.groupId) ?? null) : null,
+        catsByPost.get(row.id) ?? [],
+        tagsByPost.get(row.id) ?? []
+      ),
+      content: {} as Record<string, never>,
+    }))
+  }
+
+  const [hydratedPosts, hydratedFeaturedList] = await Promise.all([
+    hydrateList(pageRows),
+    featuredRow && pagination.page === 1
+      ? hydrateList([featuredRow])
+      : Promise.resolve([]),
+  ])
+
+  return {
+    posts: hydratedPosts,
+    featuredPost: hydratedFeaturedList[0] ?? null,
+    categories: usedCategoryRows.map((r) => mapCategoryRow(r.category)),
+    groups: usedGroupRows.map((r) => mapGroupRow(r.group)),
+    totalPosts,
+    pagination,
+  }
+}
+
+export const getPublicBlogPageFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) => publicBlogQuerySchema.parse(data ?? {}))
+  .handler(async ({ data }): Promise<PublicBlogPageData> => {
+    return readPublicBlogPageFromDb(data)
   })

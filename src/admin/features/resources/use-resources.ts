@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   queryOptions,
   useMutation,
   useQuery,
@@ -12,6 +13,7 @@ import {
   deleteResourceCategoriesFn,
   deleteResourcesFn,
   getResourcesCatalogFn,
+  getResourcesPageFn,
   type ResourcesCatalogData,
   toggleResourceFeaturedFn,
   updateResourceCategoryFn,
@@ -22,6 +24,7 @@ import {
   bulkSetResourcesFeaturedSchema,
   deleteResourceCategoriesSchema,
   deleteResourcesSchema,
+  type ListResourcesPageSchemaInput,
   resourceCategoryFormSchema,
   type ResourceCategoryFormSchemaInput,
   resourceFormSchema,
@@ -36,6 +39,8 @@ import {
 export const resourcesQueryKeys = {
   all: ["admin", "resources"] as const,
   catalog: () => [...resourcesQueryKeys.all, "catalog"] as const,
+  page: (params: ListResourcesPageSchemaInput) =>
+    [...resourcesQueryKeys.all, "page", params] as const,
 }
 
 export function resourcesCatalogQueryOptions() {
@@ -47,6 +52,14 @@ export function resourcesCatalogQueryOptions() {
 
 export function useResourcesCatalogQuery() {
   return useQuery(resourcesCatalogQueryOptions())
+}
+
+export function useResourcesPageQuery(params: ListResourcesPageSchemaInput) {
+  return useQuery({
+    queryKey: resourcesQueryKeys.page(params),
+    queryFn: () => getResourcesPageFn({ data: params }),
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useCreateResourceMutation() {
@@ -68,6 +81,7 @@ export function useCreateResourceMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: resourcesQueryKeys.all })
     },
   })
 }
@@ -93,6 +107,7 @@ export function useUpdateResourceMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: resourcesQueryKeys.all })
     },
   })
 }
@@ -118,6 +133,7 @@ export function useToggleResourceFeaturedMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: resourcesQueryKeys.all })
     },
   })
 }
@@ -148,6 +164,7 @@ export function useBulkSetResourcesFeaturedMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: resourcesQueryKeys.all })
     },
   })
 }
@@ -173,6 +190,7 @@ export function useDeleteResourcesMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: resourcesQueryKeys.all })
     },
   })
 }
@@ -199,6 +217,7 @@ export function useCreateResourceCategoryMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: resourcesQueryKeys.all })
     },
   })
 }
@@ -229,6 +248,7 @@ export function useUpdateResourceCategoryMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: resourcesQueryKeys.all })
     },
   })
 }
@@ -254,6 +274,7 @@ export function useDeleteResourceCategoriesMutation() {
           }
         }
       )
+      void queryClient.invalidateQueries({ queryKey: resourcesQueryKeys.all })
     },
   })
 }

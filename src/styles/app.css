@@ -28,10 +28,10 @@
   --tracking-section-label: 0.3em;
 
   /* Section heading — main h2 of every section */
-  --text-section-heading: 2.25rem; /* 36px  ≈ text-4xl */
-  --text-section-heading-sm: 1.75rem; /* 28px on mobile */
-  --leading-section-heading: 1.15;
-  --tracking-section-heading: -0.02em;
+  --text-section-heading: 2rem; /* 32px */
+  --text-section-heading-sm: 1.5rem; /* 24px on mobile */
+  --leading-section-heading: 1.25;
+  --tracking-section-heading: -0.04em;
 
   /* Section count badge — (6) / (37) next to heading */
   --text-section-count: 1.25rem; /* 20px ≈ text-xl */
@@ -46,35 +46,35 @@
   color-scheme: dark;
 
   /* ─── Brand Base Tokens (PP Identity) ─── */
-  --pp-primary: oklch(0.985 0 0);
-  --pp-primary-foreground: oklch(0.15 0 0);
-  --pp-primary-glow: rgba(255, 255, 255, 0.25);
-  --pp-secondary: oklch(0.62 0.21 260);
-  --pp-secondary-foreground: oklch(0.985 0 0);
-  --pp-secondary-glow: rgba(59, 130, 246, 0.35);
+  --pp-primary: #ededed;
+  --pp-primary-foreground: #000000;
+  --pp-primary-glow: transparent;
+  --pp-secondary: #171717;
+  --pp-secondary-foreground: #ededed;
+  --pp-secondary-glow: transparent;
 
   /* ─── Semantic Surface & Content Tokens ─── */
-  --background: oklch(0.12 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.16 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.15 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --background: #000000;
+  --foreground: #ededed;
+  --card: #171717;
+  --card-foreground: #ededed;
+  --popover: #171717;
+  --popover-foreground: #ededed;
   --primary: var(--pp-primary);
   --primary-foreground: var(--pp-primary-foreground);
-  --secondary: oklch(0.25 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.2 0 0);
-  --muted-foreground: oklch(0.7 0 0);
+  --secondary: #171717;
+  --secondary-foreground: #ededed;
+  --muted: #171717;
+  --muted-foreground: #a1a1a1;
   --accent: oklch(0.25 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --accent-foreground: #ededed;
   --destructive: oklch(52.641% 0.20823 28.037);
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive-foreground: #ededed;
   --success: oklch(0.65 0.2 142);
   --warning: oklch(0.75 0.15 75);
   --info: oklch(0.6 0.18 245);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
+  --border: #2e2e2e;
+  --input: #2e2e2e;
   --ring: var(--pp-primary);
   --chart-1: var(--pp-primary);
   --chart-2: oklch(0.556 0 0);
@@ -83,15 +83,15 @@
   --chart-5: oklch(0.269 0 0);
   --radius: 0.75rem;
   --sidebar: oklch(0.13 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-foreground: #ededed;
   --sidebar-primary: var(--pp-primary);
   --sidebar-primary-foreground: var(--pp-primary-foreground);
   --sidebar-accent: oklch(0.27 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-accent-foreground: #ededed;
+  --sidebar-border: #2e2e2e;
   --sidebar-ring: var(--pp-primary);
   /* Technical Blueprint Theme Variables */
-  --border-glow: rgba(255, 255, 255, 0.22);
+  --border-glow: #2e2e2e;
   --grid-dots: rgba(255, 255, 255, 0.06);
   --grid-dots-hover: rgba(255, 255, 255, 0.12);
   --code-token-keyword: var(--color-rose-600);
@@ -112,48 +112,46 @@
   color-scheme: light;
 
   /* ─── Brand Base Tokens (PP Identity) ─── */
-  --pp-primary: oklch(
-    0.141 0.005 285.823
-  ); /*oklch(0.141 0.005 285.823)     === oklch(0.985 0 0) === #dc2626*/
-  --pp-primary-foreground: oklch(0.985 0 0);
-  --pp-primary-glow: rgba(220, 38, 38, 0.15);
-  --pp-secondary: oklch(0.55 0.24 263);
-  --pp-secondary-foreground: oklch(0.985 0 0);
-  --pp-secondary-glow: rgba(37, 99, 235, 0.2);
+  --pp-primary: #171717;
+  --pp-primary-foreground: #ffffff;
+  --pp-primary-glow: transparent;
+  --pp-secondary: #fafafa;
+  --pp-secondary-foreground: #171717;
+  --pp-secondary-glow: transparent;
 
   /* ─── Semantic Surface & Content Tokens ─── */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0 0 0);
+  --background: #ffffff;
+  --foreground: #171717;
+  --card: #fafafa;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
   --primary: var(--pp-primary);
   --primary-foreground: var(--pp-primary-foreground);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.35 0 0);
+  --secondary: #f4f4f4;
+  --secondary-foreground: #171717;
+  --muted: #f4f4f4;
+  --muted-foreground: #4d4d4d;
   --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent-foreground: #171717;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.577 0.245 27.325);
   --success: oklch(0.6 0.18 142);
   --warning: oklch(0.7 0.16 75);
   --info: oklch(0.55 0.18 245);
-  --border: oklch(0.9 0 0);
-  --input: oklch(0.9 0 0);
+  --border: #eaeaea;
+  --input: #eaeaea;
   --ring: var(--pp-primary);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar: #fafafa;
+  --sidebar-foreground: #171717;
   --sidebar-primary: var(--pp-primary);
   --sidebar-primary-foreground: var(--pp-primary-foreground);
   --sidebar-accent: oklch(0.92 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.9 0 0);
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #eaeaea;
   --sidebar-ring: var(--pp-primary);
   /* Technical Blueprint Light Variables */
-  --border-glow: rgba(0, 0, 0, 0.22);
+  --border-glow: #eaeaea;
   --grid-dots: rgba(0, 0, 0, 0.04);
   --grid-dots-hover: rgba(0, 0, 0, 0.08);
 
@@ -240,7 +238,7 @@
 
 /* ─── Section Typography Utilities ─── */
 .section-label {
-  font-family: var(--);
+  font-family: var(--font-mono);
   font-size: var(--text-section-label);
   letter-spacing: var(--tracking-section-label);
   text-transform: uppercase;
@@ -263,7 +261,7 @@
 }
 
 .section-count {
-  font-family: var(--);
+  font-family: var(--font-mono);
   font-size: var(--text-section-count);
   font-weight: 400;
   color: color-mix(in oklch, var(--muted-foreground) 40%, transparent);

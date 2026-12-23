@@ -3,7 +3,6 @@ import { ArrowUpRightIcon } from "@phosphor-icons/react"
 import { TECH_STACK, type TechStackItem } from "@/content"
 import { playClickSound, playHoverSound } from "@/shared/lib/client/sound/sound"
 import { cn } from "@/shared/lib/utils"
-import TextBurnNeon from "@/shared/ui/animation/text-burn-neon"
 import { iconComponents } from "@/shared/ui/icons/render-icon"
 import { ExternalLink } from "@/shared/ui/system/external-link"
 
@@ -41,9 +40,7 @@ export function SectionTechStack({ className }: SectionTechStackProps) {
     >
       {/* Band 1: Section Header (flush to container edges) */}
       <div className="space-y-2 border-b border-border px-5 py-5">
-        <h2 className="home-section-title text-foreground">
-          <TextBurnNeon>TECH STACK</TextBurnNeon>
-        </h2>
+        <h2 className="home-section-title text-foreground">Tech stack</h2>
         <p className="home-section-desc max-w-xl">
           Curated collection of languages, frameworks, styling engines, and
           backend runtimes I leverage to design, architect, and ship

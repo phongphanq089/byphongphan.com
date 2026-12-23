@@ -1,9 +1,96 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import {
+  type ResourcePricing,
+  ResourcesPage as ResourcesDirectoryPage,
+  type ResourcesSearchFilters,
+} from "@/features/resources"
+import { getPublicResourcesPageFn } from "@/server/resources"
 import { createSeoMeta } from "@/shared/config"
-import { UnderConstructionBlock } from "@/shared/ui/system/under-construction-block"
+
+const VALID_PRICINGS = new Set<ResourcePricing>([
+  "Free",
+  "MIT",
+  "Freemium",
+  "Paid",
+])
+
+export interface ResourcesRouteSearch {
+  page?: number
+  q?: string
+  category?: string
+  pricing?: ResourcePricing
+  featured?: boolean
+}
 
 export const Route = createFileRoute("/_site/resources/")({
+  validateSearch: (search: Record<string, unknown>): ResourcesRouteSearch => {
+    const rawPage = Number(search.page)
+    const page =
+      Number.isFinite(rawPage) && rawPage > 1 ? Math.floor(rawPage) : undefined
+
+    const rawQ = typeof search.q === "string" ? search.q.trim() : ""
+    const q = rawQ.length > 0 ? rawQ : undefined
+
+    const rawCat =
+      typeof search.category === "string" ? search.category.trim() : ""
+    const category = rawCat.length > 0 && rawCat !== "all" ? rawCat : undefined
+
+    const rawPricing =
+      typeof search.pricing === "string"
+        ? (search.pricing as ResourcePricing)
+        : undefined
+    const pricing =
+      rawPricing && VALID_PRICINGS.has(rawPricing) ? rawPricing : undefined
+
+    const featured =
+      search.featured === true ||
+      search.featured === "true" ||
+      search.featured === "1"
+        ? true
+        : undefined
+
+    return {
+      ...(page ? { page } : {}),
+      ...(q ? { q } : {}),
+      ...(category ? { category } : {}),
+      ...(pricing ? { pricing } : {}),
+      ...(featured ? { featured } : {}),
+    }
+  },
+  loaderDeps: ({ search }) => ({
+    page: search.page ?? 1,
+    q: search.q ?? "",
+    category: search.category ?? "all",
+    pricing: search.pricing ?? ("all" as const),
+    featured: search.featured ?? false,
+  }),
+  loader: async ({ deps }) => {
+    try {
+      return await getPublicResourcesPageFn({
+        data: {
+          page: deps.page,
+          pageSize: 12,
+          search: deps.q,
+          category: deps.category,
+          pricing: deps.pricing,
+          featured: deps.featured,
+        },
+      })
+    } catch {
+      return {
+        resources: [],
+        categories: [],
+        totalResources: 0,
+        pagination: {
+          page: 1,
+          pageSize: 12,
+          total: 0,
+          totalPages: 1,
+        },
+      }
+    }
+  },
   head: () => ({
     meta: createSeoMeta("resources"),
   }),
@@ -11,12 +98,41 @@ export const Route = createFileRoute("/_site/resources/")({
 })
 
 function ResourcesPage() {
+  const data = Route.useLoaderData()
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
+
+  const filters: ResourcesSearchFilters = {
+    page: search.page ?? 1,
+    q: search.q ?? "",
+    category: search.category ?? "all",
+    pricing: search.pricing ?? "all",
+    featured: search.featured ?? false,
+  }
+
+  const handleFiltersChange = (patch: Partial<ResourcesSearchFilters>) => {
+    const next: ResourcesSearchFilters = {
+      ...filters,
+      ...patch,
+    }
+
+    navigate({
+      search: {
+        ...(next.page > 1 ? { page: next.page } : {}),
+        ...(next.q.trim() ? { q: next.q.trim() } : {}),
+        ...(next.category !== "all" ? { category: next.category } : {}),
+        ...(next.pricing !== "all" ? { pricing: next.pricing } : {}),
+        ...(next.featured ? { featured: true } : {}),
+      },
+      replace: false,
+    })
+  }
+
   return (
-    <div className="w-full">
-      <UnderConstructionBlock
-        moduleName="Developer Resources"
-        moduleBadge="RESOURCES"
-      />
-    </div>
+    <ResourcesDirectoryPage
+      data={data}
+      filters={filters}
+      onFiltersChange={handleFiltersChange}
+    />
   )
 }

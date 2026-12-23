@@ -4,12 +4,18 @@ import {
   bulkSetGroupsCompletedSchema,
   deleteGroupsSchema,
   groupFormSchema,
+  listGroupsPageSchema,
   toggleGroupCompletedSchema,
   updateGroupSchema,
 } from "@/admin/features/groups/groups.validate"
 import type { AdminGroupWithPosts } from "@/admin/features/groups/types"
 import type { AdminPost, AdminPostGroup } from "@/admin/features/posts"
 import type { postGroups, posts } from "@/db/schema"
+import {
+  buildPaginationMeta,
+  computePaginationOffset,
+  type PaginationMeta,
+} from "@/shared/lib/pagination"
 
 import { requireAdminSessionFn } from "./auth"
 
@@ -19,6 +25,19 @@ export type SerializableGroupPost = Omit<AdminPost, "content"> & {
 
 export type SerializableGroupWithPosts = Omit<AdminGroupWithPosts, "posts"> & {
   posts: SerializableGroupPost[]
+}
+
+export interface GroupsPageStats {
+  total: number
+  completed: number
+  ongoing: number
+  groupedArticles: number
+}
+
+export interface GroupsPageData {
+  items: SerializableGroupWithPosts[]
+  pagination: PaginationMeta
+  stats: GroupsPageStats
 }
 
 function mapGroupBase(row: typeof postGroups.$inferSelect): AdminPostGroup {
@@ -123,6 +142,125 @@ export const getGroupsFn = createServerFn({ method: "GET" }).handler(
     return readGroupsFromDb()
   }
 )
+
+export const getGroupsPageFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) => listGroupsPageSchema.parse(data ?? {}))
+  .handler(async ({ data }): Promise<GroupsPageData> => {
+    await requireAdminSessionFn()
+
+    const [
+      { and, asc, desc, eq, ilike, inArray, isNotNull, or, sql },
+      { db },
+      { postGroups, posts },
+    ] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+    const { safePage, safePageSize, offset } = computePaginationOffset(
+      data.page,
+      data.pageSize
+    )
+
+    const conditions = []
+    if (data.completion === "completed") {
+      conditions.push(eq(postGroups.isCompleted, true))
+    } else if (data.completion === "ongoing") {
+      conditions.push(eq(postGroups.isCompleted, false))
+    }
+
+    const search = data.search.trim()
+    if (search) {
+      const pattern = `%${search.replace(/[%_\\]/g, "\\$&")}%`
+      conditions.push(
+        or(
+          ilike(postGroups.title, pattern),
+          ilike(postGroups.slug, pattern),
+          ilike(postGroups.description, pattern)
+        )
+      )
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    const sortCol =
+      data.sortBy === "title"
+        ? postGroups.title
+        : data.sortBy === "createdAt"
+          ? postGroups.createdAt
+          : data.sortBy === "isCompleted"
+            ? postGroups.isCompleted
+            : postGroups.updatedAt
+    const orderExpr =
+      data.sortDir === "asc"
+        ? [asc(sortCol), desc(postGroups.updatedAt)]
+        : [desc(sortCol), desc(postGroups.updatedAt)]
+
+    const [filteredCountRows, statsRows, groupedPostsRows, pageRows] =
+      await Promise.all([
+        db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(postGroups)
+          .where(whereClause),
+        db
+          .select({
+            total: sql<number>`count(*)::int`,
+            completed: sql<number>`count(*) filter (where ${postGroups.isCompleted} = true)::int`,
+            ongoing: sql<number>`count(*) filter (where ${postGroups.isCompleted} = false)::int`,
+          })
+          .from(postGroups),
+        db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(posts)
+          .where(isNotNull(posts.groupId)),
+        db
+          .select()
+          .from(postGroups)
+          .where(whereClause)
+          .orderBy(...orderExpr)
+          .limit(safePageSize)
+          .offset(offset),
+      ])
+
+    const pageIds = pageRows.map((row) => row.id)
+    const postRows =
+      pageIds.length > 0
+        ? await db
+            .select()
+            .from(posts)
+            .where(inArray(posts.groupId, pageIds))
+            .orderBy(asc(posts.groupOrder), asc(posts.createdAt))
+        : []
+
+    const groupMap = new Map<string, SerializableGroupWithPosts>()
+    for (const row of pageRows) {
+      const base = mapGroupBase(row)
+      groupMap.set(row.id, { ...base, posts: [] })
+    }
+    for (const postRow of postRows) {
+      if (!postRow.groupId) continue
+      const target = groupMap.get(postRow.groupId)
+      if (!target) continue
+      target.posts.push(mapGroupPost(postRow, target))
+    }
+
+    const statsRow = statsRows[0]
+    return {
+      items: Array.from(groupMap.values()),
+      pagination: buildPaginationMeta(
+        safePage,
+        safePageSize,
+        filteredCountRows[0]?.count ?? 0
+      ),
+      stats: {
+        total: statsRow?.total ?? 0,
+        completed: statsRow?.completed ?? 0,
+        ongoing: statsRow?.ongoing ?? 0,
+        groupedArticles: groupedPostsRows[0]?.count ?? 0,
+      },
+    }
+  })
 
 export const createGroupFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => groupFormSchema.parse(data))

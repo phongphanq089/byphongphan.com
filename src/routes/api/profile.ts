@@ -3,8 +3,15 @@ import { createFileRoute } from "@tanstack/react-router"
 export const Route = createFileRoute("/api/profile")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }: { request: Request }) => {
         try {
+          const { enforcePublicApiRateLimit, PUBLIC_API_CACHE_HEADERS } =
+            await import("@/server/lib/public-api-guard")
+          const rateLimited = enforcePublicApiRateLimit(request, {
+            bucket: "api-profile",
+          })
+          if (rateLimited) return rateLimited
+
           const { readPublicProfileFromDb } = await import("@/server/profile")
           const profile = await readPublicProfileFromDb()
 
@@ -17,9 +24,7 @@ export const Route = createFileRoute("/api/profile")({
 
           return Response.json(profile, {
             status: 200,
-            headers: {
-              "Cache-Control": "public, max-age=60, s-maxage=300",
-            },
+            headers: PUBLIC_API_CACHE_HEADERS,
           })
         } catch {
           return Response.json(
