@@ -100,3 +100,10 @@ Apply the right scale, density, and chrome to each area of the site:
 ## 8. Reference Screenshots
 
 When working from a screenshot or mockup, extract layout hierarchy, spacing relationships, and interaction patterns — then translate them into this project's existing tokens and components. Do not copy third-party branding, colors, or logos.
+
+## 9. UX Copy & Anti-Default Guardrails
+
+- **UX Copy:** Write from the user's perspective in active voice. Name actions specifically (`Save changes`, not `Submit`) and keep the same verb through the flow (`Publish` → `Published`).
+- **Errors & empty states:** State what went wrong and how to fix it without vague apologies; treat empty screens as a prompt to act.
+- **Anti-default styling:** Do not accent a single word inside a headline with color or italics, do not append `→` mechanically to links/buttons, and avoid unnecessary card nesting or numbering non-sequential content.
+- **Motion restraint:** Do not attach fade-and-slide-up entrances to every section; prefer one purposeful moment or user-triggered feedback, and cut decoration that does not serve the content.
