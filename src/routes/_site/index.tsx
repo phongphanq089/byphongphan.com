@@ -8,9 +8,21 @@ import { SectionLocation } from "@/features/home/section-location"
 import { SectionTechStack } from "@/features/home/section-tech-stack"
 import { SectionWork } from "@/features/home/section-work"
 import { SectionWriting } from "@/features/home/section-writing"
+import { getHomeWritingPreviewFn } from "@/server/posts"
 import { createSeoMeta } from "@/shared/config"
 
 export const Route = createFileRoute("/_site/")({
+  loader: async () => {
+    try {
+      return await getHomeWritingPreviewFn()
+    } catch {
+      return {
+        recentPosts: [],
+        postsCount: 0,
+        resourcesCount: 0,
+      }
+    }
+  },
   head: () => ({
     meta: createSeoMeta("home"),
   }),
@@ -18,6 +30,8 @@ export const Route = createFileRoute("/_site/")({
 })
 
 function HomePage() {
+  const writingPreview = Route.useLoaderData()
+
   return (
     <div id="canvas" className="relative z-10 w-full">
       <FullWidthCaliperRuler />
@@ -26,7 +40,11 @@ function HomePage() {
       <SectionWork />
       <SectionTechStack />
       <SectionExperience />
-      <SectionWriting />
+      <SectionWriting
+        recentPosts={writingPreview.recentPosts}
+        postsCount={writingPreview.postsCount}
+        resourcesCount={writingPreview.resourcesCount}
+      />
       <SectionLocation />
     </div>
   )

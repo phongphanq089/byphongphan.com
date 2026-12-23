@@ -148,6 +148,24 @@ export const Route = createFileRoute("/sitemap.xml")({
           })
         })
 
+        // 5. Dynamic published blog post pages
+        try {
+          const { readPostsCatalogFromDb } = await import("@/server/posts")
+          const blogCatalog = await readPostsCatalogFromDb({
+            publishedOnly: true,
+          })
+          blogCatalog.posts.forEach((post) => {
+            dynamicRoutes.push({
+              path: `/blog/${post.slug}`,
+              lastmod: post.updatedAt || post.publishedAt || now,
+              changefreq: "weekly",
+              priority: "0.8",
+            })
+          })
+        } catch {
+          // Database unavailable during sitemap generation
+        }
+
         const allRoutes = [...staticRoutes, ...dynamicRoutes]
 
         const host = import.meta.env.VITE_SITE_URL || siteConfig.url

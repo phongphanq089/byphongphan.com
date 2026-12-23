@@ -68,7 +68,7 @@ export function GitHubStarButton({
         </a>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
-        GIBHUB
+        GitHub
       </TooltipContent>
     </Tooltip>
   )

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start"
+import { z } from "zod"
 
 import {
   bulkSetResourcesFeaturedSchema,
@@ -572,4 +573,181 @@ export const deleteResourceCategoriesFn = createServerFn({ method: "POST" })
     await db
       .delete(resourceCategories)
       .where(inArray(resourceCategories.id, data.ids))
+  })
+
+// ── Public Resources Server Function ────────────────────────────────────
+
+export const getPublicResourcesCatalogFn = createServerFn({
+  method: "GET",
+}).handler(async (): Promise<ResourcesCatalogData> => {
+  const catalog = await readResourcesCatalogFromDb()
+  const usedCatIds = new Set(catalog.resources.map((r) => r.categoryId))
+
+  return {
+    resources: catalog.resources,
+    categories: catalog.categories.filter((c) => usedCatIds.has(c.id)),
+  }
+})
+
+export const publicResourcesQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(48).default(12),
+  search: z.string().trim().max(80).default(""),
+  category: z.string().trim().max(80).default("all"),
+  pricing: z.enum(["all", "Free", "MIT", "Freemium", "Paid"]).default("all"),
+  featured: z
+    .union([z.boolean(), z.enum(["true", "false", "1", "0"])])
+    .transform((v) => v === true || v === "true" || v === "1")
+    .default(false),
+})
+
+export type PublicResourcesQueryInput = z.input<
+  typeof publicResourcesQuerySchema
+>
+
+export interface PublicResourcesPageData {
+  resources: AdminResource[]
+  categories: AdminResourceCategoryWithCount[]
+  totalResources: number
+  pagination: PaginationMeta
+}
+
+export async function readPublicResourcesPageFromDb(
+  rawInput?: PublicResourcesQueryInput
+): Promise<PublicResourcesPageData> {
+  const input = publicResourcesQuerySchema.parse(rawInput ?? {})
+
+  const [
+    { and, asc, desc, eq, ilike, inArray, or, sql },
+    { db },
+    { resourceCategories, resources },
+  ] = await Promise.all([
+    import("drizzle-orm"),
+    import("@/db"),
+    import("@/db/schema"),
+  ])
+
+  const conditions = []
+  if (input.featured) {
+    conditions.push(eq(resources.isFeatured, true))
+  }
+  if (input.category && input.category !== "all") {
+    conditions.push(
+      inArray(
+        resources.categoryId,
+        db
+          .select({ id: resourceCategories.id })
+          .from(resourceCategories)
+          .where(eq(resourceCategories.slug, input.category))
+      )
+    )
+  }
+  if (input.pricing !== "all") {
+    conditions.push(eq(resources.pricing, input.pricing))
+  }
+
+  const search = input.search.trim()
+  if (search) {
+    const pattern = `%${search.replace(/[%_\\]/g, "\\$&")}%`
+    conditions.push(
+      or(
+        ilike(resources.title, pattern),
+        ilike(resources.description, pattern),
+        ilike(resources.url, pattern),
+        inArray(
+          resources.categoryId,
+          db
+            .select({ id: resourceCategories.id })
+            .from(resourceCategories)
+            .where(ilike(resourceCategories.title, pattern))
+        )
+      )
+    )
+  }
+
+  const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+  const [filteredCountRows, totalRows, categoryRows, catCountsRows] =
+    await Promise.all([
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(resources)
+        .where(whereClause),
+      db.select({ count: sql<number>`count(*)::int` }).from(resources),
+      db
+        .select()
+        .from(resourceCategories)
+        .orderBy(
+          asc(resourceCategories.order),
+          asc(resourceCategories.createdAt)
+        ),
+      db
+        .select({
+          categoryId: resources.categoryId,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(resources)
+        .groupBy(resources.categoryId),
+    ])
+
+  const filteredTotal = filteredCountRows[0]?.count ?? 0
+  const totalResources = totalRows[0]?.count ?? 0
+  const pagination = buildPaginationMeta(
+    input.page,
+    input.pageSize,
+    filteredTotal
+  )
+  const { safePageSize, offset } = computePaginationOffset(
+    pagination.page,
+    pagination.pageSize
+  )
+
+  const pageRows =
+    filteredTotal > 0
+      ? await db
+          .select()
+          .from(resources)
+          .where(whereClause)
+          .orderBy(
+            desc(resources.isFeatured),
+            desc(resources.publishedAt),
+            desc(resources.createdAt)
+          )
+          .limit(safePageSize)
+          .offset(offset)
+      : []
+
+  const countMap = new Map(
+    catCountsRows.map((row) => [row.categoryId, row.count])
+  )
+  const mappedCategories: AdminResourceCategoryWithCount[] = categoryRows
+    .map((row) => ({
+      ...mapCategoryRow(row),
+      resourcesCount: countMap.get(row.id) ?? 0,
+    }))
+    .filter((cat) => cat.resourcesCount > 0)
+
+  const allCategoryMap = new Map(
+    categoryRows.map((row) => [row.id, mapCategoryRow(row)])
+  )
+
+  const mappedResources: AdminResource[] = []
+  for (const row of pageRows) {
+    const category = allCategoryMap.get(row.categoryId)
+    if (!category) continue
+    mappedResources.push(mapResourceRow(row, category))
+  }
+
+  return {
+    resources: mappedResources,
+    categories: mappedCategories,
+    totalResources,
+    pagination,
+  }
+}
+
+export const getPublicResourcesPageFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) => publicResourcesQuerySchema.parse(data ?? {}))
+  .handler(async ({ data }): Promise<PublicResourcesPageData> => {
+    return readPublicResourcesPageFromDb(data)
   })
