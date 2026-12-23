@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router"
 
 import { cn } from "@/shared/lib/utils"
-import TextBurnNeon from "@/shared/ui/animation/text-burn-neon"
 
 export interface SectionWritingProps {
   className?: string
@@ -38,7 +37,7 @@ export function SectionWriting({ className }: SectionWritingProps) {
       {/* Band 1: Section Header (flush to container edges) */}
       <div className="space-y-2 border-b border-border px-5 py-5">
         <h2 className="home-section-title text-foreground">
-          <TextBurnNeon>WRITING / RESOURCES</TextBurnNeon>
+          Writing &amp; resources
         </h2>
         <p className="home-section-desc max-w-xl">
           Notes on frontend craft, shaders, and hand-picked libraries.

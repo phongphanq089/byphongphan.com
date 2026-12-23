@@ -91,6 +91,21 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
     [segment, showHooks]
   )
 
+  const craftOptions = useMemo(() => {
+    const present = new Set(CRAFT_DATA.map((item) => item.category))
+    return CRAFT_CATEGORIES.filter((option) => present.has(option.id))
+  }, [])
+
+  const blockOptions = useMemo(() => {
+    const present = new Set(BLOCKS_DATA.map((item) => item.category))
+    return BLOCK_CATEGORIES.filter((option) => present.has(option.id))
+  }, [])
+
+  const hookOptions = useMemo(() => {
+    const present = new Set(HOOKS_DATA.map((item) => item.category))
+    return HOOK_CATEGORIES.filter((option) => present.has(option.id))
+  }, [])
+
   // Filter value follows the URL: a category id, or "all" for the family root
   const craftFilter = isCraftCategory ? segment : ALL_CATEGORIES
   const blockFilter = isBlockCategory ? segment : ALL_CATEGORIES
@@ -132,35 +147,45 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
 
   return (
     <div className="relative h-full w-full overflow-y-auto overscroll-contain">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pt-18 pb-12 sm:gap-12 sm:px-6 sm:pt-20 sm:pb-14">
+      <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pt-6 pb-12 sm:gap-12 sm:px-6 sm:pt-8 sm:pb-14">
         {segment ? (
-          <div className="flex w-full items-center justify-between gap-4 border-b border-border/60 pb-3">
-            <Link
-              to="/ui"
-              onClick={() => playClickSound()}
-              onMouseEnter={() => playHoverSound()}
-              className="group inline-flex items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-            >
-              <ArrowLeftIcon
-                size={14}
-                className="transition-transform duration-200 group-hover:-translate-x-0.5"
-                aria-hidden="true"
-              />
-              <span>All items</span>
-            </Link>
-            <span className="font-mono text-[11px] tracking-wider text-muted-foreground/75 uppercase tabular-nums">
-              {getStudioSegmentLabel(segment, segment)} ·{" "}
-              {String(total).padStart(2, "0")}
-            </span>
-          </div>
-        ) : null}
+          <header className="flex flex-col gap-3 border-b border-border/60 pb-5">
+            <div className="flex w-full items-center justify-between gap-4">
+              <Link
+                to="/ui"
+                onClick={() => playClickSound()}
+                onMouseEnter={() => playHoverSound()}
+                className="group inline-flex items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+              >
+                <ArrowLeftIcon
+                  size={14}
+                  className="transition-transform duration-200 group-hover:-translate-x-0.5"
+                  aria-hidden="true"
+                />
+                <span>All items</span>
+              </Link>
+              <span className="font-mono text-xs tracking-wider text-muted-foreground tabular-nums">
+                {String(total).padStart(2, "0")} items
+              </span>
+            </div>
+            <h1 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-[32px] sm:leading-[1.25]">
+              {getStudioSegmentLabel(segment, segment)}
+            </h1>
+          </header>
+        ) : (
+          <header className="flex flex-col gap-2 border-b border-border/60 pb-5">
+            <h1 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-[32px] sm:leading-[1.25]">
+              UI Studio
+            </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+              Browse, preview, and install primitives, craft components, blocks,
+              and React hooks.
+            </p>
+          </header>
+        )}
 
         {showPrimitives ? (
-          <CatalogSection
-            title="Primitives"
-            count={primitiveItems.length}
-            itemCount={primitiveItems.length}
-          >
+          <CatalogSection title="Primitives" count={primitiveItems.length}>
             {primitiveItems.length === 0 ? (
               <CatalogEmptyState label="No primitives yet." />
             ) : (
@@ -175,12 +200,11 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
           <CatalogSection
             title={sectionTitle("Craft")}
             count={craftItems.length}
-            itemCount={craftItems.length}
             filter={
               <CatalogFilterPills
                 value={craftFilter}
                 onChange={(value) => handleCategorySelect("craft", value)}
-                options={CRAFT_CATEGORIES}
+                options={craftOptions}
               />
             }
           >
@@ -198,12 +222,11 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
           <CatalogSection
             title={sectionTitle("Blocks")}
             count={blockItems.length}
-            itemCount={blockItems.length}
             filter={
               <CatalogFilterPills
                 value={blockFilter}
                 onChange={(value) => handleCategorySelect("blocks", value)}
-                options={BLOCK_CATEGORIES}
+                options={blockOptions}
               />
             }
           >
@@ -226,7 +249,7 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
               <CatalogFilterPills
                 value={hookFilter}
                 onChange={(value) => handleCategorySelect("hooks", value)}
-                options={HOOK_CATEGORIES}
+                options={hookOptions}
               />
             }
           >
@@ -249,14 +272,12 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
 function CatalogSection({
   title,
   count,
-  itemCount = 0,
   variant = "grid",
   filter,
   children,
 }: {
   title: string
   count: number
-  itemCount?: number
   variant?: "grid" | "block"
   filter?: ReactNode
   children: ReactNode
@@ -265,16 +286,16 @@ function CatalogSection({
     <section aria-label={title} className="flex w-full flex-col gap-5">
       <div className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-base font-medium tracking-tight text-foreground">
+          <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl">
             {title}
           </h2>
-          <span className="font-mono text-sm text-muted-foreground/75 tabular-nums">
+          <span className="font-mono text-sm text-muted-foreground tabular-nums">
             {String(count).padStart(2, "0")}
           </span>
         </div>
 
         {filter ? (
-          <div className="no-scrollbar w-full overflow-x-auto border-b border-border/60">
+          <div className="no-scrollbar w-full overflow-x-auto border-b border-border/60 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] sm:[mask-image:none]">
             {filter}
           </div>
         ) : null}
@@ -283,52 +304,12 @@ function CatalogSection({
       {variant === "block" ? (
         children
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 @[620px]:grid-cols-2 @[1020px]:grid-cols-3">
           {children}
-          {itemCount > 0 ? <CatalogFillerCards count={itemCount} /> : null}
         </div>
       )}
     </section>
   )
-}
-
-/**
- * Fills trailing empty grid slots on sm (2-col) and lg (3-col) breakpoints
- * so incomplete rows stay visually balanced.
- */
-function CatalogFillerCards({ count }: { count: number }) {
-  const smRemainder = count % 2
-  const lgRemainder = count % 3 === 0 ? 0 : 3 - (count % 3)
-  const maxFillers = Math.max(smRemainder, lgRemainder)
-
-  if (maxFillers === 0) return null
-
-  return Array.from({ length: maxFillers }, (_, slotIndex) => {
-    const showOnSm = slotIndex < smRemainder
-    const showOnLg = slotIndex < lgRemainder
-    const visibilityClass =
-      showOnSm && showOnLg
-        ? "hidden sm:flex"
-        : showOnSm
-          ? "hidden sm:flex lg:hidden"
-          : "hidden lg:flex"
-
-    return (
-      <div
-        key={`filler-${slotIndex}`}
-        aria-hidden="true"
-        className={cn(
-          visibilityClass,
-          "h-full min-h-[210px] w-full flex-col items-center justify-center rounded-lg",
-          "border border-dashed border-border/70 bg-card/30 select-none"
-        )}
-      >
-        <span className="text-[11px] tracking-[0.2em] text-muted-foreground/45 uppercase">
-          More coming soon
-        </span>
-      </div>
-    )
-  })
 }
 
 /**

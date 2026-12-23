@@ -5,7 +5,6 @@ import {
 } from "@phosphor-icons/react"
 import { Link } from "@tanstack/react-router"
 import { play } from "cuelume"
-import { motion } from "motion/react"
 
 import { cn } from "@/shared/lib/utils"
 import { SidebarToggle } from "@/shared/ui/animation/sidebar-toggle"
@@ -28,30 +27,11 @@ interface StudioHeaderProps {
   onToggleThemeDrawer: () => void
 }
 
-const HEADER_SPRING = {
-  type: "spring" as const,
-  stiffness: 420,
-  damping: 30,
-  mass: 0.7,
-}
-
-const PILL_TRACK =
-  "flex items-center gap-1.5 rounded-lg border border-border/80 bg-[var(--p-header-bg)] p-1.5 shadow-sm backdrop-blur-md"
-
-const PILL_ITEM_BASE =
-  "relative flex h-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-
-const PILL_ITEM_IDLE =
-  "border border-border/60 bg-[var(--p-pill)] text-foreground/85 hover:bg-[var(--p-pill-hover)] hover:text-foreground"
-
-const PILL_ITEM_ACTIVE =
-  "border border-foreground/25 bg-[var(--p-pill-hover)] text-foreground shadow-xs"
-
 /**
- * Fixed, borderless floating studio header:
- * - Left: standalone `rounded-lg` Sidebar Toggle + Home + `All Items` shortcut
- * - Right: global studio utilities (`Search Ctrl+K`, `GitHub`, `Theme & Sound`).
- *   Item-specific actions live in the Bottom Floating Dock (`StudioDock`).
+ * Borderless outer strip (`h-11`) sitting on `bg-background` directly above
+ * the rounded Stage Island, aligned flush with its left/right edges:
+ * - Left: Sidebar toggle | Home / All Items / Active item breadcrumb
+ * - Right: Search (Ctrl+K) | GitHub, Theme & Sound
  */
 export function StudioHeader({
   activeItem,
@@ -62,21 +42,21 @@ export function StudioHeader({
   const toggleSidebar = useStudioStore((state) => state.toggleSidebar)
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 py-3 select-none sm:top-3 sm:px-8 sm:py-3.5">
-      {/* Top-left: Standalone Sidebar Toggle + Home + All Items */}
-      <div className="pointer-events-auto flex items-center gap-2">
+    <header className="relative z-30 flex h-11 shrink-0 items-center justify-between gap-3 bg-transparent px-1 select-none">
+      {/* Left: Sidebar Toggle | Home / All Items / Active Item */}
+      <div className="flex min-w-0 items-center gap-1">
         <Tooltip>
           <TooltipTrigger asChild>
             <SidebarToggle
               variant="directional-arrow"
-              size="lg"
+              size="sm"
               open={sidebarOpen}
               onOpenChange={() => {
                 play("tap", { emphasis: "subtle" })
                 toggleSidebar()
               }}
               aria-label="Toggle sidebar (Ctrl+B)"
-              className="rounded-xl border border-border/80 bg-[var(--p-header-bg)] text-foreground shadow-sm backdrop-blur-md hover:bg-[var(--p-pill-hover)]"
+              className="size-8 rounded-md border-0 bg-transparent text-muted-foreground shadow-none transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-4.5"
             />
           </TooltipTrigger>
           <TooltipContent side="bottom" className="text-[11px]">
@@ -85,96 +65,108 @@ export function StudioHeader({
           </TooltipContent>
         </Tooltip>
 
-        <div aria-label="Studio navigation" className={PILL_TRACK}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Link
-                to="/"
-                onClick={() => play("tap", { emphasis: "subtle" })}
-                aria-label="Back to home"
-                className={cn(
-                  PILL_ITEM_BASE,
-                  "w-9 transition-transform hover:scale-[1.045] active:scale-[0.94]",
-                  PILL_ITEM_IDLE
-                )}
-              >
-                <HouseIcon size={17} aria-hidden="true" />
-              </Link>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="text-[11px]">
-              Home
-            </TooltipContent>
-          </Tooltip>
+        <span
+          aria-hidden="true"
+          className="mx-1 h-3.5 w-px shrink-0 bg-border/80"
+        />
 
-          <Link
-            to="/ui"
-            onClick={() => play("tap", { emphasis: "subtle" })}
-            aria-current={!activeItem ? "page" : undefined}
-            className={cn(
-              PILL_ITEM_BASE,
-              "gap-1.5 px-3 text-xs font-semibold transition-transform hover:scale-[1.045] active:scale-[0.94]",
-              !activeItem ? PILL_ITEM_ACTIVE : PILL_ITEM_IDLE
-            )}
-          >
-            <SquaresFourIcon size={16} aria-hidden="true" />
-            <span>All Items</span>
-          </Link>
-        </div>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link
+              to="/"
+              onClick={() => play("tap", { emphasis: "subtle" })}
+              aria-label="Back to home"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <HouseIcon size={15} aria-hidden="true" />
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="text-[11px]">
+            Home
+          </TooltipContent>
+        </Tooltip>
+
+        <span aria-hidden="true" className="text-xs text-muted-foreground/35">
+          /
+        </span>
+
+        <Link
+          to="/ui"
+          onClick={() => play("tap", { emphasis: "subtle" })}
+          aria-current={!activeItem ? "page" : undefined}
+          aria-label="All Items"
+          className={cn(
+            "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            !activeItem
+              ? "bg-muted/70 text-foreground"
+              : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+          )}
+        >
+          <SquaresFourIcon size={15} aria-hidden="true" />
+          <span>All Items</span>
+        </Link>
+
+        {activeItem ? (
+          <>
+            <span
+              aria-hidden="true"
+              className="hidden text-xs text-muted-foreground/35 md:inline"
+            >
+              /
+            </span>
+            <span className="hidden max-w-44 truncate text-xs font-medium text-foreground md:inline">
+              {activeItem.title}
+            </span>
+          </>
+        ) : null}
       </div>
 
-      {/* Top-right: Global utilities (Search, GitHub, Theme) */}
-      <div className="pointer-events-auto flex items-center">
-        <div aria-label="Studio utilities" className={PILL_TRACK}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <motion.button
-                layout
-                type="button"
-                whileHover={{ scale: 1.045 }}
-                whileTap={{ scale: 0.94 }}
-                transition={HEADER_SPRING}
-                onClick={() => {
-                  play("tap", { emphasis: "subtle" })
-                  openCommandMenu()
-                }}
-                aria-label="Open command palette"
-                className={cn(
-                  PILL_ITEM_BASE,
-                  "w-9 gap-2 text-xs font-medium sm:w-auto sm:px-3",
-                  PILL_ITEM_IDLE
-                )}
-              >
-                <MagnifyingGlassIcon size={15} aria-hidden="true" />
-                <span className="hidden items-center gap-1 sm:flex">
-                  <Kbd className="h-4.5 min-w-4.5 border-0 bg-current/10 px-1 font-mono text-[10px] text-current shadow-none">
-                    Ctrl
-                  </Kbd>
-                  <Kbd className="h-4.5 min-w-4.5 border-0 bg-current/10 px-1 font-mono text-[10px] text-current shadow-none">
-                    K
-                  </Kbd>
-                </span>
-              </motion.button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="text-[11px]">
-              Search <Kbd className="ml-1 font-mono text-[10px]">Ctrl+K</Kbd>
-            </TooltipContent>
-          </Tooltip>
+      {/* Right: Search | GitHub, Theme & Sound */}
+      <div className="flex shrink-0 items-center gap-1">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={() => {
+                play("tap", { emphasis: "subtle" })
+                openCommandMenu()
+              }}
+              aria-label="Open command palette"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground transition-colors outline-none hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:gap-2"
+            >
+              <MagnifyingGlassIcon size={14} aria-hidden="true" />
+              <span className="hidden sm:inline">Search</span>
+              <span className="hidden items-center gap-0.5 sm:flex">
+                <Kbd className="h-4 min-w-4 border border-border/70 bg-transparent px-1 font-mono text-[10px] text-muted-foreground/80 shadow-none">
+                  Ctrl
+                </Kbd>
+                <Kbd className="h-4 min-w-4 border border-border/70 bg-transparent px-1 font-mono text-[10px] text-muted-foreground/80 shadow-none">
+                  K
+                </Kbd>
+              </span>
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="text-[11px]">
+            Search <Kbd className="ml-1 font-mono text-[10px]">Ctrl+K</Kbd>
+          </TooltipContent>
+        </Tooltip>
 
-          <GitHubStarButton
-            className={cn(PILL_ITEM_BASE, "size-9", PILL_ITEM_IDLE)}
-          />
-          <ModeToggle
-            onClick={onToggleThemeDrawer}
-            tooltipLabel="Theme & Sound"
-            ariaExpanded={isThemeDrawerOpen}
-            ariaControls="editorial-theme-drawer"
-            className={cn(
-              PILL_ITEM_BASE,
-              "size-9 hover:scale-[1.045] active:scale-[0.94]",
-              isThemeDrawerOpen ? PILL_ITEM_ACTIVE : PILL_ITEM_IDLE
-            )}
-          />
-        </div>
+        <span
+          aria-hidden="true"
+          className="mx-1 h-3.5 w-px shrink-0 bg-border/80"
+        />
+
+        <GitHubStarButton className="size-8 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground" />
+        <ModeToggle
+          onClick={onToggleThemeDrawer}
+          tooltipLabel="Theme & Sound"
+          ariaExpanded={isThemeDrawerOpen}
+          ariaControls="editorial-theme-drawer"
+          className={cn(
+            "size-8 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+            isThemeDrawerOpen && "bg-muted text-foreground"
+          )}
+        />
       </div>
     </header>
   )

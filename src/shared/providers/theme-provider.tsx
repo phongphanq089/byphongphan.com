@@ -144,6 +144,7 @@ export function ThemeProvider({
         if (isEditorialPaletteId(stored)) {
           return stored
         }
+        return getSystemTheme()
       }
       return DEFAULT_EDITORIAL_PALETTE
     })

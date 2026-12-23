@@ -12,7 +12,6 @@ import { BLOCK_CATEGORIES } from "@/features/blocks/blocks-data"
 import { SHOWCASE_ITEMS } from "@/features/home/section-components/showcase-data"
 import { HOOKS_DATA } from "@/features/hooks"
 import { cn } from "@/shared/lib/utils"
-import TextBurnNeon from "@/shared/ui/animation/text-burn-neon"
 
 export interface SectionWorkProps {
   className?: string
@@ -145,9 +144,7 @@ export function SectionWork({ className }: SectionWorkProps) {
     >
       {/* Band 1: Section Header (flush to container edges) */}
       <div className="space-y-2 border-b border-border px-5 py-5">
-        <h2 className="home-section-title text-foreground">
-          <TextBurnNeon>SELECTED WORK</TextBurnNeon>
-        </h2>
+        <h2 className="home-section-title text-foreground">Selected work</h2>
         <p className="home-section-desc max-w-xl">
           Products, open-source UI systems, and developer tools crafted for the
           modern web.

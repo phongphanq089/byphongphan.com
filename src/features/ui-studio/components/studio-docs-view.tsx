@@ -138,7 +138,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
       ref={docsSectionRef}
       id="studio-docs"
       aria-label={`${title} documentation`}
-      className="relative w-full border-t border-border/60"
+      className="relative w-full scroll-mt-4"
     >
       {/* Compact floating TOC minimap on small/medium screens, visible only while reading docs */}
       {tocItems.length > 0 ? (
@@ -154,7 +154,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
         </div>
       ) : null}
 
-      <div className="mx-auto flex w-full max-w-6xl items-start gap-10 px-4 py-10 sm:px-6 sm:py-12">
+      <div className="mx-auto flex w-full max-w-6xl items-start gap-10 px-4 pt-10 pb-12 sm:px-6 sm:pt-12 sm:pb-14">
         <article className="flex w-full min-w-0 flex-1 flex-col gap-6 overflow-x-hidden">
           {/* Breadcrumb + Prev/Next */}
           <div className="flex items-center justify-between gap-2">

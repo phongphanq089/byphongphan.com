@@ -1,4 +1,3 @@
-import { ArrowDownIcon } from "@phosphor-icons/react"
 import { Outlet, useNavigate, useParams } from "@tanstack/react-router"
 import { play } from "cuelume"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -136,13 +135,6 @@ export function StudioShell() {
         activeItem ? "overflow-y-auto scroll-smooth" : "overflow-hidden"
       )}
     >
-      {/* Fixed, borderless floating top header */}
-      <StudioHeader
-        activeItem={activeItem}
-        isThemeDrawerOpen={isThemeDrawerOpen}
-        onToggleThemeDrawer={() => setIsThemeDrawerOpen((prev) => !prev)}
-      />
-
       {/* Horizontal Push Track (Desktop): Sidebar pushes Stage + Docs column */}
       <div
         className={cn(
@@ -155,23 +147,27 @@ export function StudioShell() {
         {/* Stage + Docs column */}
         <div
           className={cn(
-            "relative flex w-full min-w-0 flex-1 flex-col px-2 pt-2 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-3 sm:pt-3",
+            "relative flex w-full min-w-0 flex-1 flex-col px-2 pt-1.5 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-3 sm:pt-1.5",
             !activeItem
               ? "h-full min-h-0 overflow-hidden pb-2 sm:pb-3"
               : "pb-0",
             sidebarOpen && "md:pl-0"
           )}
         >
+          <StudioHeader
+            activeItem={activeItem}
+            isThemeDrawerOpen={isThemeDrawerOpen}
+            onToggleThemeDrawer={() => setIsThemeDrawerOpen((prev) => !prev)}
+          />
+
           {/* Rounded elevated Stage Island */}
           <section
             aria-label="Studio stage"
             className={cn(
-              "relative flex min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/60",
-              activeItem && docsAvailable
-                ? "h-[calc(100dvh-4.25rem)] min-h-[500px]"
-                : activeItem
-                  ? "h-[calc(100dvh-1.5rem)] min-h-[500px]"
-                  : "h-full min-h-0 flex-1"
+              "relative flex min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl border border-border bg-card/80",
+              activeItem
+                ? "h-[calc(100dvh-3.75rem)] min-h-[480px]"
+                : "h-full min-h-0 flex-1"
             )}
           >
             <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
@@ -182,22 +178,7 @@ export function StudioShell() {
 
           {/* Below-the-fold Docs section (components & hooks only) */}
           {activeItem && docsAvailable ? (
-            <div className="relative mt-5 flex flex-col">
-              {/* "About this component" pill straddling the Docs top hairline */}
-              <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex -translate-y-1/2 justify-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    play("tap", { emphasis: "subtle" })
-                    scrollToDocs()
-                  }}
-                  className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border/70 bg-background px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs transition-colors hover:border-border hover:bg-muted/60 hover:text-foreground"
-                >
-                  <span>About this component</span>
-                  <ArrowDownIcon size={13} aria-hidden="true" />
-                </button>
-              </div>
-
+            <div className="relative mt-2 flex flex-col">
               <StudioDocsView
                 item={activeItem}
                 onScrollToStage={scrollToStage}
