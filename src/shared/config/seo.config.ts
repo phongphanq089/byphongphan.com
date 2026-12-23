@@ -5,9 +5,11 @@ export interface DynamicSiteSettings {
   siteTitle?: string
   siteDescription?: string
   siteUrl?: string
+  locale?: string
   author?: string
   ogImage?: string
   keywords?: string[]
+  noIndex?: boolean
   twitterHandle?: string
   twitterCard?: "summary" | "summary_large_image"
   themeColor?: string
@@ -225,7 +227,8 @@ export function createSeoMeta(
     keywords = defaultSeoConfig.keywords.join(", ")
   }
 
-  const noIndex = resolved.noIndex ?? defaultSeoConfig.noIndex
+  const noIndex =
+    resolved.noIndex ?? siteSettings?.noIndex ?? defaultSeoConfig.noIndex
 
   const metaList: Array<{
     name?: string
@@ -268,7 +271,10 @@ export function createSeoMeta(
       { name: "author", content: author },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: siteName },
-      { property: "og:locale", content: defaultSeoConfig.locale },
+      {
+        property: "og:locale",
+        content: siteSettings?.locale?.trim() || defaultSeoConfig.locale,
+      },
       { property: "og:url", content: url },
       { name: "twitter:card", content: twitterCard },
       {

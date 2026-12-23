@@ -17,6 +17,7 @@ import {
   createPersonJsonLd,
   createSeoMeta,
   createSiteLinks,
+  type DynamicSiteSettings,
 } from "@/shared/config"
 import { lazyWithRetry } from "@/shared/lib/client/lazy-with-retry"
 import { ThemeProvider } from "@/shared/providers/theme-provider"
@@ -48,17 +49,15 @@ export const Route = createRootRouteWithContext<{
   //     })
   //   }
   // },
-  loader: async () => {
+  staleTime: 5 * 60 * 1000,
+  loader: async (): Promise<{ siteSettings: DynamicSiteSettings | null }> => {
     try {
-      return {}
+      const { getPublicSiteSettingsFn } = await import("@/server/settings")
+      const siteSettings = await getPublicSiteSettingsFn()
+      return { siteSettings }
     } catch {
       return {
         siteSettings: null,
-        resources: [],
-        categories: [],
-        blogPosts: [],
-        blogCategories: [],
-        blogGroups: [],
       }
     }
   },
@@ -102,14 +101,7 @@ export const Route = createRootRouteWithContext<{
 function RootComponent() {
   const loaderData = Route.useLoaderData()
   return (
-    <RootDocument
-      siteSettings={loaderData?.siteSettings}
-      resources={loaderData?.resources}
-      categories={loaderData?.categories}
-      blogPosts={loaderData?.blogPosts}
-      blogCategories={loaderData?.blogCategories}
-      blogGroups={loaderData?.blogGroups}
-    >
+    <RootDocument siteSettings={loaderData?.siteSettings}>
       <Outlet />
     </RootDocument>
   )
