@@ -9,7 +9,11 @@ import { SectionTechStack } from "@/features/home/section-tech-stack"
 import { SectionWork } from "@/features/home/section-work"
 import { SectionWriting } from "@/features/home/section-writing"
 import { getHomeWritingPreviewFn } from "@/server/posts"
-import { createSeoMeta } from "@/shared/config"
+import {
+  createSeoMeta,
+  type DynamicSiteSettings,
+  pagesSeoConfig,
+} from "@/shared/config"
 
 export const Route = createFileRoute("/_site/")({
   loader: async () => {
@@ -23,9 +27,26 @@ export const Route = createFileRoute("/_site/")({
       }
     }
   },
-  head: () => ({
-    meta: createSeoMeta("home"),
-  }),
+  head: ({ matches }) => {
+    const rootMatch = matches.find((m) => (m.routeId as string) === "__root__")
+    const siteSettings = (
+      rootMatch?.loaderData as
+        { siteSettings?: DynamicSiteSettings | null } | undefined
+    )?.siteSettings
+
+    return {
+      meta: createSeoMeta(
+        {
+          title: siteSettings?.siteTitle?.trim() || pagesSeoConfig.home.title,
+          description:
+            siteSettings?.siteDescription?.trim() ||
+            pagesSeoConfig.home.description,
+          ogImage: siteSettings?.ogImage?.trim() || undefined,
+        },
+        siteSettings
+      ),
+    }
+  },
   component: HomePage,
 })
 
