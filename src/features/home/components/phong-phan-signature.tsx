@@ -475,10 +475,7 @@ export function PhongPhanSignature({
         className="block h-auto w-full"
       >
         {/* Subtle luminous ink bleed underlay */}
-        <g
-          className="opacity-25 drop-shadow-[0_0_8px_var(--pp-secondary-glow)]"
-          strokeWidth={3.2}
-        >
+        <g className="opacity-25" strokeWidth={3.2}>
           <motion.path
             d={STROKE_PHONG}
             initial={{ pathSpacing: 2 }}

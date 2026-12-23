@@ -24,6 +24,8 @@ import {
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
+import { useDebounce } from "@/shared/hooks/use-debounce"
+import { DEFAULT_ADMIN_PAGE_SIZE } from "@/shared/lib/pagination"
 import { macToast } from "@/shared/ui/animation/macos-toast"
 import { Button } from "@/shared/ui/core/button"
 import {
@@ -55,7 +57,7 @@ import {
   useCreateResourceMutation,
   useDeleteResourceCategoriesMutation,
   useDeleteResourcesMutation,
-  useResourcesCatalogQuery,
+  useResourcesPageQuery,
   useToggleResourceFeaturedMutation,
   useUpdateResourceCategoryMutation,
   useUpdateResourceMutation,
@@ -68,21 +70,20 @@ const INITIAL_FILTERS: ResourcesFilterState = {
   featuredOnly: false,
 }
 
+function mapResourcesSort(sorting: SortingState): {
+  sortBy: "title" | "publishedAt" | "pricing" | "updatedAt"
+  sortDir: "asc" | "desc"
+} {
+  const first = sorting[0]
+  if (!first) return { sortBy: "publishedAt", sortDir: "desc" }
+  const sortDir = first.desc ? "desc" : "asc"
+  if (first.id === "title") return { sortBy: "title", sortDir }
+  if (first.id === "pricing") return { sortBy: "pricing", sortDir }
+  if (first.id === "updatedAt") return { sortBy: "updatedAt", sortDir }
+  return { sortBy: "publishedAt", sortDir }
+}
+
 export function AdminResourcesView() {
-  const { data, isPending, isFetching, isError, error, refetch } =
-    useResourcesCatalogQuery()
-  const createResourceMutation = useCreateResourceMutation()
-  const updateResourceMutation = useUpdateResourceMutation()
-  const toggleFeaturedMutation = useToggleResourceFeaturedMutation()
-  const bulkFeaturedMutation = useBulkSetResourcesFeaturedMutation()
-  const deleteResourcesMutation = useDeleteResourcesMutation()
-  const createCategoryMutation = useCreateResourceCategoryMutation()
-  const updateCategoryMutation = useUpdateResourceCategoryMutation()
-  const deleteCategoriesMutation = useDeleteResourceCategoriesMutation()
-
-  const resources = useMemo(() => data?.resources ?? [], [data?.resources])
-  const categories = useMemo(() => data?.categories ?? [], [data?.categories])
-
   const [activeTab, setActiveTab] = useState<ResourcesTab>("resources")
   const [filters, setFilters] = useState<ResourcesFilterState>(INITIAL_FILTERS)
   const [viewMode, setViewMode] = useState<ResourcesViewMode>("table")
@@ -92,7 +93,7 @@ export function AdminResourcesView() {
   ])
   const [resPagination, setResPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 8,
+    pageSize: DEFAULT_ADMIN_PAGE_SIZE,
   })
   const [resSelection, setResSelection] = useState<RowSelectionState>({})
 
@@ -101,9 +102,38 @@ export function AdminResourcesView() {
   ])
   const [catPagination, setCatPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 8,
+    pageSize: DEFAULT_ADMIN_PAGE_SIZE,
   })
   const [catSelection, setCatSelection] = useState<RowSelectionState>({})
+
+  const debouncedSearch = useDebounce(filters.search, 300)
+  const serverSort = useMemo(() => mapResourcesSort(resSorting), [resSorting])
+
+  const { data, isPending, isFetching, isError, error, refetch } =
+    useResourcesPageQuery({
+      page: resPagination.pageIndex + 1,
+      pageSize: resPagination.pageSize,
+      search: activeTab === "resources" ? debouncedSearch.trim() : "",
+      categoryId: filters.categoryId,
+      pricing: filters.pricing,
+      featuredOnly: filters.featuredOnly,
+      sortBy: serverSort.sortBy,
+      sortDir: serverSort.sortDir,
+    })
+  const createResourceMutation = useCreateResourceMutation()
+  const updateResourceMutation = useUpdateResourceMutation()
+  const toggleFeaturedMutation = useToggleResourceFeaturedMutation()
+  const bulkFeaturedMutation = useBulkSetResourcesFeaturedMutation()
+  const deleteResourcesMutation = useDeleteResourcesMutation()
+  const createCategoryMutation = useCreateResourceCategoryMutation()
+  const updateCategoryMutation = useUpdateResourceCategoryMutation()
+  const deleteCategoriesMutation = useDeleteResourceCategoriesMutation()
+
+  const resources = useMemo(() => data?.items ?? [], [data?.items])
+  const categories = useMemo(() => data?.categories ?? [], [data?.categories])
+  const stats = data?.stats
+  const totalFilteredResources = data?.pagination.total ?? 0
+  const totalUnfilteredResources = stats?.total ?? 0
 
   const [resFormOpen, setResFormOpen] = useState(false)
   const [editingResource, setEditingResource] = useState<AdminResource | null>(
@@ -121,45 +151,13 @@ export function AdminResourcesView() {
     filters.pricing !== "all" ||
     filters.featuredOnly
 
-  const filteredResources = useMemo(() => {
-    const q = filters.search.trim().toLowerCase()
-
-    return resources.filter((res) => {
-      if (filters.featuredOnly && !res.isFeatured) return false
-      if (filters.categoryId !== "all" && res.categoryId !== filters.categoryId)
-        return false
-      if (filters.pricing !== "all" && res.pricing !== filters.pricing)
-        return false
-
-      if (q) {
-        const haystack = [
-          res.title,
-          res.slug,
-          res.url,
-          res.description ?? "",
-          res.category.title,
-        ]
-          .join(" ")
-          .toLowerCase()
-        if (!haystack.includes(q)) return false
-      }
-
-      return true
-    })
-  }, [resources, filters])
-
   const categoriesWithCount = useMemo<AdminResourceCategoryWithCount[]>(() => {
     const q = filters.search.trim().toLowerCase()
-    const mapped = categories.map((cat) => ({
-      ...cat,
-      resourcesCount: resources.filter((r) => r.categoryId === cat.id).length,
-    }))
-
-    if (!q || activeTab !== "categories") return mapped
-    return mapped.filter((c) =>
+    if (!q || activeTab !== "categories") return categories
+    return categories.filter((c) =>
       [c.title, c.slug, c.icon ?? ""].join(" ").toLowerCase().includes(q)
     )
-  }, [categories, resources, filters.search, activeTab])
+  }, [categories, filters.search, activeTab])
 
   const handleOpenCreate = () => {
     if (activeTab === "resources") {
@@ -320,7 +318,10 @@ export function AdminResourcesView() {
   const resourceTable = useTable({
     features: resourcesTableFeatures,
     columns: resourceColumns,
-    data: filteredResources,
+    data: resources,
+    rowCount: totalFilteredResources,
+    manualPagination: true,
+    manualSorting: true,
     getRowId: (row) => row.id,
     enableRowSelection: true,
     state: {
@@ -328,7 +329,10 @@ export function AdminResourcesView() {
       pagination: resPagination,
       rowSelection: resSelection,
     },
-    onSortingChange: setResSorting,
+    onSortingChange: (updater) => {
+      setResSorting(updater)
+      setResPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    },
     onPaginationChange: setResPagination,
     onRowSelectionChange: setResSelection,
   })
@@ -637,12 +641,16 @@ export function AdminResourcesView() {
         }
       />
 
-      <ResourcesStatsStrip resources={resources} categories={categories} />
+      <ResourcesStatsStrip
+        resources={resources}
+        categories={categories}
+        stats={stats}
+      />
 
       <AdminContentCard padding="none" minHeight="min-h-0" className="flex-1">
         <ResourcesToolbar
           activeTab={activeTab}
-          resourcesCount={resources.length}
+          resourcesCount={totalUnfilteredResources}
           categoriesCount={categories.length}
           categories={categories}
           filters={filters}
@@ -671,7 +679,7 @@ export function AdminResourcesView() {
 
         <div className="flex flex-1 flex-col px-5 py-4">
           {activeTab === "resources" ? (
-            resources.length === 0 ? (
+            totalUnfilteredResources === 0 ? (
               <AdminEmptyState
                 icon={<BookmarkCheck className="size-6" />}
                 title="No curated resources yet"
@@ -706,7 +714,7 @@ export function AdminResourcesView() {
                   )
                 }
               />
-            ) : filteredResources.length === 0 ? (
+            ) : totalFilteredResources === 0 ? (
               <AdminEmptyState
                 icon={<SearchX className="size-6" />}
                 title="No matching resources"
@@ -758,11 +766,11 @@ export function AdminResourcesView() {
           )}
         </div>
 
-        {activeTab === "resources" && filteredResources.length > 0 && (
+        {activeTab === "resources" && totalFilteredResources > 0 && (
           <AdminTableBottomBar
             table={resourceTable}
             selectedCount={selectedResIds.length}
-            totalRows={filteredResources.length}
+            totalRows={totalFilteredResources}
             singularLabel="resource"
             pluralLabel="resources"
             bulkActions={

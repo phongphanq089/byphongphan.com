@@ -1,20 +1,31 @@
 import { CheckCircle2, FileEdit, FileText, Star } from "lucide-react"
 
 import { type AdminStatItem, AdminStatsStrip } from "@/admin"
+import type { PostsPageStats } from "@/server/posts"
 
 import type { AdminPost } from "../types"
 
 interface PostsStatsStripProps {
   posts: AdminPost[]
+  stats?: PostsPageStats
 }
 
-export function PostsStatsStrip({ posts }: PostsStatsStripProps) {
-  const totalCount = posts.length
-  const publishedCount = posts.filter((p) => p.status === "published").length
-  const draftCount = posts.filter((p) => p.status === "draft").length
-  const archivedCount = posts.filter((p) => p.status === "archived").length
-  const featuredCount = posts.filter((p) => p.isFeatured).length
-  const inSeriesCount = posts.filter((p) => Boolean(p.groupId)).length
+export function PostsStatsStrip({
+  posts,
+  stats: serverStats,
+}: PostsStatsStripProps) {
+  const totalCount = serverStats?.total ?? posts.length
+  const publishedCount =
+    serverStats?.published ??
+    posts.filter((p) => p.status === "published").length
+  const draftCount =
+    serverStats?.draft ?? posts.filter((p) => p.status === "draft").length
+  const archivedCount =
+    serverStats?.archived ?? posts.filter((p) => p.status === "archived").length
+  const featuredCount =
+    serverStats?.featured ?? posts.filter((p) => p.isFeatured).length
+  const inSeriesCount =
+    serverStats?.inSeries ?? posts.filter((p) => Boolean(p.groupId)).length
 
   const stats: AdminStatItem[] = [
     {

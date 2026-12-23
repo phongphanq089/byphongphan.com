@@ -23,6 +23,8 @@ import {
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
+import { useDebounce } from "@/shared/hooks/use-debounce"
+import { DEFAULT_ADMIN_PAGE_SIZE } from "@/shared/lib/pagination"
 import { macToast } from "@/shared/ui/animation/macos-toast"
 import { Button } from "@/shared/ui/core/button"
 import {
@@ -46,30 +48,33 @@ import type {
   TaxonomyTab,
 } from "./types"
 import {
+  useCategoriesPageQuery,
   useCreateCategoryMutation,
   useCreateTagMutation,
   useDeleteCategoriesMutation,
   useDeleteTagsMutation,
-  useTaxonomyQuery,
+  useTagsPageQuery,
   useUpdateCategoryMutation,
   useUpdateTagMutation,
 } from "./use-categories"
 
+function mapTaxonomySort(sorting: SortingState): {
+  sortBy: "title" | "postsCount" | "createdAt" | "updatedAt"
+  sortDir: "asc" | "desc"
+} {
+  const first = sorting[0]
+  if (!first) return { sortBy: "postsCount", sortDir: "desc" }
+  const sortDir = first.desc ? "desc" : "asc"
+  if (first.id === "title") return { sortBy: "title", sortDir }
+  if (first.id === "createdAt") return { sortBy: "createdAt", sortDir }
+  if (first.id === "updatedAt") return { sortBy: "updatedAt", sortDir }
+  return { sortBy: "postsCount", sortDir }
+}
+
 export function AdminCategoriesView() {
-  const { data, isPending, isFetching, isError, error, refetch } =
-    useTaxonomyQuery()
-  const createCategoryMutation = useCreateCategoryMutation()
-  const updateCategoryMutation = useUpdateCategoryMutation()
-  const deleteCategoriesMutation = useDeleteCategoriesMutation()
-  const createTagMutation = useCreateTagMutation()
-  const updateTagMutation = useUpdateTagMutation()
-  const deleteTagsMutation = useDeleteTagsMutation()
-
-  const categories = useMemo(() => data?.categories ?? [], [data?.categories])
-  const tags = useMemo(() => data?.tags ?? [], [data?.tags])
-
   const [activeTab, setActiveTab] = useState<TaxonomyTab>("categories")
   const [search, setSearch] = useState("")
+  const debouncedSearch = useDebounce(search, 300)
 
   // Category table state
   const [catSorting, setCatSorting] = useState<SortingState>([
@@ -77,7 +82,7 @@ export function AdminCategoriesView() {
   ])
   const [catPagination, setCatPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 8,
+    pageSize: DEFAULT_ADMIN_PAGE_SIZE,
   })
   const [catSelection, setCatSelection] = useState<RowSelectionState>({})
 
@@ -87,9 +92,53 @@ export function AdminCategoriesView() {
   ])
   const [tagPagination, setTagPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 8,
+    pageSize: DEFAULT_ADMIN_PAGE_SIZE,
   })
   const [tagSelection, setTagSelection] = useState<RowSelectionState>({})
+
+  const catSort = useMemo(() => mapTaxonomySort(catSorting), [catSorting])
+  const tagSort = useMemo(() => mapTaxonomySort(tagSorting), [tagSorting])
+
+  const catQuery = useCategoriesPageQuery({
+    page: catPagination.pageIndex + 1,
+    pageSize: catPagination.pageSize,
+    search: debouncedSearch.trim(),
+    sortBy: catSort.sortBy,
+    sortDir: catSort.sortDir,
+  })
+  const tagQuery = useTagsPageQuery({
+    page: tagPagination.pageIndex + 1,
+    pageSize: tagPagination.pageSize,
+    search: debouncedSearch.trim(),
+    sortBy: tagSort.sortBy,
+    sortDir: tagSort.sortDir,
+  })
+
+  const isPending = catQuery.isPending && tagQuery.isPending
+  const isFetching = catQuery.isFetching || tagQuery.isFetching
+  const isError = catQuery.isError || tagQuery.isError
+  const error = catQuery.error ?? tagQuery.error
+  const refetch = async () => {
+    await Promise.all([catQuery.refetch(), tagQuery.refetch()])
+  }
+
+  const createCategoryMutation = useCreateCategoryMutation()
+  const updateCategoryMutation = useUpdateCategoryMutation()
+  const deleteCategoriesMutation = useDeleteCategoriesMutation()
+  const createTagMutation = useCreateTagMutation()
+  const updateTagMutation = useUpdateTagMutation()
+  const deleteTagsMutation = useDeleteTagsMutation()
+
+  const categories = useMemo(
+    () => catQuery.data?.items ?? [],
+    [catQuery.data?.items]
+  )
+  const tags = useMemo(() => tagQuery.data?.items ?? [], [tagQuery.data?.items])
+  const stats = catQuery.data?.stats ?? tagQuery.data?.stats
+  const totalFilteredCats = catQuery.data?.pagination.total ?? 0
+  const totalFilteredTags = tagQuery.data?.pagination.total ?? 0
+  const totalUnfilteredCats = stats?.categoriesCount ?? 0
+  const totalUnfilteredTags = stats?.tagsCount ?? 0
 
   // Dialog states
   const [catFormOpen, setCatFormOpen] = useState(false)
@@ -99,25 +148,6 @@ export function AdminCategoriesView() {
   const [editingTag, setEditingTag] = useState<AdminTagWithCount | null>(null)
 
   const { confirm, ConfirmDialog } = useAdminConfirm()
-
-  const filteredCategories = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return categories
-    return categories.filter((c) =>
-      [c.title, c.slug, c.description ?? ""].join(" ").toLowerCase().includes(q)
-    )
-  }, [categories, search])
-
-  const filteredTags = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return tags
-    return tags.filter((t) =>
-      [`#${t.title}`, t.slug, t.description ?? ""]
-        .join(" ")
-        .toLowerCase()
-        .includes(q)
-    )
-  }, [tags, search])
 
   const handleOpenCreate = () => {
     if (activeTab === "categories") {
@@ -252,7 +282,10 @@ export function AdminCategoriesView() {
   const categoryTable = useTable({
     features: taxonomyTableFeatures,
     columns: categoryColumns,
-    data: filteredCategories,
+    data: categories,
+    rowCount: totalFilteredCats,
+    manualPagination: true,
+    manualSorting: true,
     getRowId: (row) => row.id,
     enableRowSelection: true,
     state: {
@@ -260,7 +293,10 @@ export function AdminCategoriesView() {
       pagination: catPagination,
       rowSelection: catSelection,
     },
-    onSortingChange: setCatSorting,
+    onSortingChange: (updater) => {
+      setCatSorting(updater)
+      setCatPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    },
     onPaginationChange: setCatPagination,
     onRowSelectionChange: setCatSelection,
   })
@@ -268,7 +304,10 @@ export function AdminCategoriesView() {
   const tagTable = useTable({
     features: taxonomyTableFeatures,
     columns: tagColumns,
-    data: filteredTags,
+    data: tags,
+    rowCount: totalFilteredTags,
+    manualPagination: true,
+    manualSorting: true,
     getRowId: (row) => row.id,
     enableRowSelection: true,
     state: {
@@ -276,7 +315,10 @@ export function AdminCategoriesView() {
       pagination: tagPagination,
       rowSelection: tagSelection,
     },
-    onSortingChange: setTagSorting,
+    onSortingChange: (updater) => {
+      setTagSorting(updater)
+      setTagPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    },
     onPaginationChange: setTagPagination,
     onRowSelectionChange: setTagSelection,
   })
@@ -539,13 +581,13 @@ export function AdminCategoriesView() {
         }
       />
 
-      <TaxonomyStatsStrip categories={categories} tags={tags} />
+      <TaxonomyStatsStrip categories={categories} tags={tags} stats={stats} />
 
       <AdminContentCard padding="none" minHeight="min-h-0" className="flex-1">
         <TaxonomyToolbar
           activeTab={activeTab}
-          categoriesCount={categories.length}
-          tagsCount={tags.length}
+          categoriesCount={totalUnfilteredCats}
+          tagsCount={totalUnfilteredTags}
           search={search}
           onTabChange={(tab) => {
             setActiveTab(tab)
@@ -561,7 +603,7 @@ export function AdminCategoriesView() {
 
         <div className="flex flex-1 flex-col px-5 py-4">
           {activeTab === "categories" ? (
-            categories.length === 0 ? (
+            totalUnfilteredCats === 0 ? (
               <AdminEmptyState
                 icon={<FolderTree className="size-6" />}
                 title="No categories created"
@@ -577,7 +619,7 @@ export function AdminCategoriesView() {
                   </Button>
                 }
               />
-            ) : filteredCategories.length === 0 ? (
+            ) : totalFilteredCats === 0 ? (
               <AdminEmptyState
                 icon={<SearchX className="size-6" />}
                 title="No matching categories"
@@ -598,7 +640,7 @@ export function AdminCategoriesView() {
             ) : (
               <AdminDataTable table={categoryTable} />
             )
-          ) : tags.length === 0 ? (
+          ) : totalUnfilteredTags === 0 ? (
             <AdminEmptyState
               icon={<Hash className="size-6" />}
               title="No tags created"
@@ -614,7 +656,7 @@ export function AdminCategoriesView() {
                 </Button>
               }
             />
-          ) : filteredTags.length === 0 ? (
+          ) : totalFilteredTags === 0 ? (
             <AdminEmptyState
               icon={<SearchX className="size-6" />}
               title="No matching tags"
@@ -637,11 +679,11 @@ export function AdminCategoriesView() {
           )}
         </div>
 
-        {activeTab === "categories" && filteredCategories.length > 0 && (
+        {activeTab === "categories" && totalFilteredCats > 0 && (
           <AdminTableBottomBar
             table={categoryTable}
             selectedCount={selectedCatIds.length}
-            totalRows={filteredCategories.length}
+            totalRows={totalFilteredCats}
             singularLabel="category"
             pluralLabel="categories"
             bulkActions={
@@ -664,11 +706,11 @@ export function AdminCategoriesView() {
           />
         )}
 
-        {activeTab === "tags" && filteredTags.length > 0 && (
+        {activeTab === "tags" && totalFilteredTags > 0 && (
           <AdminTableBottomBar
             table={tagTable}
             selectedCount={selectedTagIds.length}
-            totalRows={filteredTags.length}
+            totalRows={totalFilteredTags}
             singularLabel="tag"
             pluralLabel="tags"
             bulkActions={

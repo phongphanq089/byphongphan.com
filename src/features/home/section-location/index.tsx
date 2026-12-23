@@ -2,7 +2,6 @@ import { useInView } from "motion/react"
 import { lazy, Suspense, useRef } from "react"
 
 import { cn } from "@/shared/lib/utils"
-import TextBurnNeon from "@/shared/ui/animation/text-burn-neon"
 
 import { PhongPhanSignature } from "../components/phong-phan-signature"
 
@@ -41,9 +40,7 @@ export function SectionLocation({ className }: SectionLocationProps) {
       {/* Band 1: Section Header (flush to container edges) */}
       <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border px-5 py-5">
         <div className="space-y-1.5">
-          <h2 className="home-section-title text-foreground">
-            <TextBurnNeon>LOCATION</TextBurnNeon>
-          </h2>
+          <h2 className="home-section-title text-foreground">Location</h2>
           <p className="home-section-desc max-w-xl">
             Based in Ninh Hoà, Khánh Hoà — working remotely across timezones.
           </p>

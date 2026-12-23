@@ -30,6 +30,7 @@ import { Route as BlocksPreviewSlugRouteImport } from './routes/blocks-preview.$
 import { Route as UiIndexRouteImport } from './routes/ui/index'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin/admin/index'
 import { Route as SiteBlogIndexRouteImport } from './routes/_site/blog/index'
+import { Route as SiteBlogSlugRouteImport } from './routes/_site/blog/$slug'
 import { Route as SiteResourcesIndexRouteImport } from './routes/_site/resources/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiPostsSlugRouteImport } from './routes/api/posts.$slug'
@@ -148,6 +149,11 @@ const SiteBlogIndexRoute = SiteBlogIndexRouteImport.update({
   path: '/blog/',
   getParentRoute: () => SiteRouteRoute,
 } as any)
+const SiteBlogSlugRoute = SiteBlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => SiteRouteRoute,
+} as any)
 const SiteResourcesIndexRoute = SiteResourcesIndexRouteImport.update({
   id: '/resources/',
   path: '/resources/',
@@ -239,6 +245,7 @@ export interface FileRoutesByFullPath {
   '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui/': typeof UiIndexRoute
+  '/blog/$slug': typeof SiteBlogSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/posts/$slug': typeof ApiPostsSlugRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
@@ -273,6 +280,7 @@ export interface FileRoutesByTo {
   '/api/settings': typeof ApiSettingsRoute
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/ui': typeof UiIndexRoute
+  '/blog/$slug': typeof SiteBlogSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/posts/$slug': typeof ApiPostsSlugRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
@@ -311,6 +319,7 @@ export interface FileRoutesById {
   '/blocks-preview/$slug': typeof BlocksPreviewSlugRoute
   '/_site/': typeof SiteIndexRoute
   '/ui/': typeof UiIndexRoute
+  '/_site/blog/$slug': typeof SiteBlogSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/posts/$slug': typeof ApiPostsSlugRoute
   '/ui/$collection/$slug': typeof UiCollectionSlugRoute
@@ -348,6 +357,7 @@ export interface FileRouteTypes {
     | '/api/settings'
     | '/blocks-preview/$slug'
     | '/ui/'
+    | '/blog/$slug'
     | '/api/auth/$'
     | '/api/posts/$slug'
     | '/ui/$collection/$slug'
@@ -382,6 +392,7 @@ export interface FileRouteTypes {
     | '/api/settings'
     | '/blocks-preview/$slug'
     | '/ui'
+    | '/blog/$slug'
     | '/api/auth/$'
     | '/api/posts/$slug'
     | '/ui/$collection/$slug'
@@ -419,6 +430,7 @@ export interface FileRouteTypes {
     | '/blocks-preview/$slug'
     | '/_site/'
     | '/ui/'
+    | '/_site/blog/$slug'
     | '/api/auth/$'
     | '/api/posts/$slug'
     | '/ui/$collection/$slug'
@@ -606,6 +618,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteBlogIndexRouteImport
       parentRoute: typeof SiteRouteRoute
     }
+    '/_site/blog/$slug': {
+      id: '/_site/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof SiteBlogSlugRouteImport
+      parentRoute: typeof SiteRouteRoute
+    }
     '/_site/resources/': {
       id: '/_site/resources/'
       path: '/resources'
@@ -740,6 +759,7 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 interface SiteRouteRouteChildren {
   SiteMcpRoute: typeof SiteMcpRoute
   SiteIndexRoute: typeof SiteIndexRoute
+  SiteBlogSlugRoute: typeof SiteBlogSlugRoute
   SiteBlogIndexRoute: typeof SiteBlogIndexRoute
   SiteResourcesIndexRoute: typeof SiteResourcesIndexRoute
 }
@@ -747,6 +767,7 @@ interface SiteRouteRouteChildren {
 const SiteRouteRouteChildren: SiteRouteRouteChildren = {
   SiteMcpRoute: SiteMcpRoute,
   SiteIndexRoute: SiteIndexRoute,
+  SiteBlogSlugRoute: SiteBlogSlugRoute,
   SiteBlogIndexRoute: SiteBlogIndexRoute,
   SiteResourcesIndexRoute: SiteResourcesIndexRoute,
 }

@@ -1,25 +1,25 @@
 /* ─── Editorial Portfolio Palettes & Fluid Shell Tokens ──────────────── */
 :root,
 [data-editorial-palette="dark"] {
-  --p-bg: #0a0a0a;
-  --p-header-bg: rgba(10, 10, 10, 0.85);
-  --p-drawer-bg: rgba(14, 14, 14, 0.95);
-  --p-fg: #fafafa;
-  --p-muted: rgba(250, 250, 250, 0.74);
-  --p-border: rgba(255, 255, 255, 0.14);
+  --p-bg: #000000;
+  --p-header-bg: rgba(0, 0, 0, 0.85);
+  --p-drawer-bg: rgba(10, 10, 10, 0.95);
+  --p-fg: #ededed;
+  --p-muted: #a1a1a1;
+  --p-border: #2e2e2e;
   --p-pill: rgba(255, 255, 255, 0.08);
-  --p-pill-hover: rgba(255, 255, 255, 0.16);
+  --p-pill-hover: rgba(255, 255, 255, 0.14);
 }
 
 [data-editorial-palette="light"] {
   --p-bg: #ffffff;
   --p-header-bg: rgba(255, 255, 255, 0.86);
   --p-drawer-bg: rgba(255, 255, 255, 0.96);
-  --p-fg: #0a0a0a;
-  --p-muted: rgba(10, 10, 10, 0.72);
-  --p-border: rgba(10, 10, 10, 0.12);
-  --p-pill: rgba(10, 10, 10, 0.06);
-  --p-pill-hover: rgba(10, 10, 10, 0.12);
+  --p-fg: #171717;
+  --p-muted: #4d4d4d;
+  --p-border: #eaeaea;
+  --p-pill: rgba(23, 23, 23, 0.05);
+  --p-pill-hover: rgba(23, 23, 23, 0.1);
 }
 
 [data-editorial-palette="amber"] {
@@ -164,10 +164,10 @@ html[data-editorial-palette],
   --border: var(--p-border);
   --input: color-mix(in srgb, var(--p-bg) 84%, var(--p-fg) 16%);
   --ring: var(--p-fg);
-  --pp-primary-glow: color-mix(in srgb, var(--p-fg) 24%, transparent);
+  --pp-primary-glow: transparent;
   --pp-secondary: var(--p-fg);
   --pp-secondary-foreground: var(--p-bg);
-  --pp-secondary-glow: color-mix(in srgb, var(--p-fg) 20%, transparent);
+  --pp-secondary-glow: transparent;
   --sidebar: var(--p-bg);
   --sidebar-foreground: var(--p-fg);
   --sidebar-primary: var(--p-fg);
@@ -176,7 +176,7 @@ html[data-editorial-palette],
   --sidebar-accent-foreground: var(--p-fg);
   --sidebar-border: var(--p-border);
   --sidebar-ring: var(--p-fg);
-  --border-glow: color-mix(in srgb, var(--p-fg) 24%, transparent);
+  --border-glow: var(--p-border);
   --grid-dots: color-mix(in srgb, var(--p-fg) 8%, transparent);
   --grid-dots-hover: color-mix(in srgb, var(--p-fg) 16%, transparent);
   --scrollbar-thumb: color-mix(in srgb, var(--p-fg) 22%, transparent);
@@ -266,16 +266,15 @@ html[data-editorial-palette],
 
 /* Unified Homepage Typography Scale (inside .editorial-col) */
 .home-section-title {
-  font-size: clamp(1.125rem, 2.8cqi, 1.375rem);
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: clamp(1.5rem, 4.2cqi, 2rem);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.04em;
 }
 .home-section-desc {
   font-size: clamp(0.875rem, 2.1cqi, 0.9375rem);
-  line-height: 1.65;
-  color: color-mix(in srgb, var(--p-fg) 80%, transparent);
+  line-height: 1.5;
+  color: var(--muted-foreground);
 }
 .home-card-title {
   font-size: clamp(1.0625rem, 2.5cqi, 1.25rem);

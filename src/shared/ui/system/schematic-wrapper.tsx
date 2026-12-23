@@ -115,7 +115,7 @@ export function SchematicWrapper({
         <div
           className={cn(
             "pointer-events-none absolute -top-6 right-0 left-0 flex flex-col items-center sm:-top-7",
-            "font-mono text-[9.5px] tracking-tight text-muted-foreground/75 sm:text-[11px]",
+            "font-mono text-[9.5px] tracking-tight text-muted-foreground sm:text-[11px]",
             "transition-all duration-200 ease-out",
             effectiveActive
               ? "translate-y-0 opacity-100"
@@ -123,7 +123,7 @@ export function SchematicWrapper({
             groupHover && "group-hover:translate-y-1 group-hover:opacity-0"
           )}
         >
-          <span className="mb-1 text-[9px] leading-none text-muted-foreground/75 sm:text-[10.5px]">
+          <span className="mb-1 text-[9px] leading-none text-muted-foreground sm:text-[10.5px]">
             {widthLabel || `w-full - max ${dimensions.width}`}
           </span>
           <div className="flex w-full items-center">

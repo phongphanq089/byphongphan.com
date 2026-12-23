@@ -1,5 +1,25 @@
 import { z } from "zod"
 
+import { paginationInputSchema } from "@/shared/lib/pagination"
+
+export const listPostsSchema = paginationInputSchema.extend({
+  search: z.string().trim().optional().default(""),
+  status: z
+    .enum(["all", "draft", "published", "archived"])
+    .optional()
+    .default("all"),
+  categoryId: z.string().trim().optional().default("all"),
+  groupId: z.string().trim().optional().default("all"),
+  featuredOnly: z.boolean().optional().default(false),
+  sortBy: z
+    .enum(["publishedAt", "updatedAt", "title", "readTime"])
+    .optional()
+    .default("publishedAt"),
+  sortDir: z.enum(["asc", "desc"]).optional().default("desc"),
+})
+
+export type ListPostsSchemaInput = z.infer<typeof listPostsSchema>
+
 export const postFormSchema = z.object({
   title: z.string().trim().min(1, "Article title is required"),
   slug: z.string().trim().min(1, "Article slug is required"),

@@ -1,5 +1,18 @@
 import { z } from "zod"
 
+import { paginationInputSchema } from "@/shared/lib/pagination"
+
+export const listTaxonomyPageSchema = paginationInputSchema.extend({
+  search: z.string().trim().optional().default(""),
+  sortBy: z
+    .enum(["title", "postsCount", "createdAt", "updatedAt"])
+    .optional()
+    .default("postsCount"),
+  sortDir: z.enum(["asc", "desc"]).optional().default("desc"),
+})
+
+export type ListTaxonomyPageSchemaInput = z.infer<typeof listTaxonomyPageSchema>
+
 export const categoryFormSchema = z.object({
   title: z.string().trim().min(1, "Category title is required"),
   slug: z.string().trim().min(1, "Category slug is required"),

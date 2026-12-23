@@ -410,8 +410,13 @@ export function StudioSidebar({
       )}
     >
       {/* Inner fixed-width wrapper prevents text reflow while width animates */}
-      <div className="flex h-full flex-col pt-18 md:w-[300px] md:max-w-[300px] lg:w-[320px] lg:max-w-[320px]">
-        {navigationContent}
+      <div className="flex h-full flex-col pt-1.5 md:w-[300px] md:max-w-[300px] lg:w-[320px] lg:max-w-[320px]">
+        <div className="flex h-11 shrink-0 items-center px-4 text-xs font-semibold tracking-tight text-muted-foreground">
+          UI Studio
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col pt-1">
+          {navigationContent}
+        </div>
       </div>
     </aside>
   )

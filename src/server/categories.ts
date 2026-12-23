@@ -4,6 +4,7 @@ import {
   categoryFormSchema,
   deleteCategoriesSchema,
   deleteTagsSchema,
+  listTaxonomyPageSchema,
   tagFormSchema,
   updateCategorySchema,
   updateTagSchema,
@@ -13,12 +14,36 @@ import type {
   AdminTagWithCount,
 } from "@/admin/features/categories/types"
 import type { categories, tags } from "@/db/schema"
+import {
+  buildPaginationMeta,
+  computePaginationOffset,
+  type PaginationMeta,
+} from "@/shared/lib/pagination"
 
 import { requireAdminSessionFn } from "./auth"
 
 export interface TaxonomyData {
   categories: AdminCategoryWithCount[]
   tags: AdminTagWithCount[]
+}
+
+export interface TaxonomyStats {
+  categoriesCount: number
+  tagsCount: number
+  categoryLinks: number
+  tagLinks: number
+}
+
+export interface CategoriesPageData {
+  items: AdminCategoryWithCount[]
+  pagination: PaginationMeta
+  stats: TaxonomyStats
+}
+
+export interface TagsPageData {
+  items: AdminTagWithCount[]
+  pagination: PaginationMeta
+  stats: TaxonomyStats
 }
 
 function mapCategoryRow(
@@ -99,6 +124,196 @@ export const getTaxonomyFn = createServerFn({ method: "GET" }).handler(
     return readTaxonomyFromDb()
   }
 )
+
+export const getCategoriesPageFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) => listTaxonomyPageSchema.parse(data ?? {}))
+  .handler(async ({ data }): Promise<CategoriesPageData> => {
+    await requireAdminSessionFn()
+
+    const [
+      { asc, desc, eq, ilike, or, sql },
+      { db },
+      { categories, postCategories, postTags, tags },
+    ] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+    const { safePage, safePageSize, offset } = computePaginationOffset(
+      data.page,
+      data.pageSize
+    )
+
+    const search = data.search.trim()
+    const pattern = search ? `%${search.replace(/[%_\\]/g, "\\$&")}%` : null
+    const whereClause = pattern
+      ? or(
+          ilike(categories.title, pattern),
+          ilike(categories.slug, pattern),
+          ilike(categories.description, pattern)
+        )
+      : undefined
+
+    const postsCountExpr = sql<number>`coalesce(count(${postCategories.postId}), 0)::int`
+    const sortExpr =
+      data.sortBy === "title"
+        ? data.sortDir === "asc"
+          ? asc(categories.title)
+          : desc(categories.title)
+        : data.sortBy === "createdAt"
+          ? data.sortDir === "asc"
+            ? asc(categories.createdAt)
+            : desc(categories.createdAt)
+          : data.sortBy === "updatedAt"
+            ? data.sortDir === "asc"
+              ? asc(categories.updatedAt)
+              : desc(categories.updatedAt)
+            : data.sortDir === "asc"
+              ? asc(postsCountExpr)
+              : desc(postsCountExpr)
+
+    const [
+      filteredCountRows,
+      pageRows,
+      totalCatRows,
+      totalTagRows,
+      catLinksRows,
+      tagLinksRows,
+    ] = await Promise.all([
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(categories)
+        .where(whereClause),
+      db
+        .select({
+          category: categories,
+          postsCount: postsCountExpr,
+        })
+        .from(categories)
+        .leftJoin(postCategories, eq(postCategories.categoryId, categories.id))
+        .where(whereClause)
+        .groupBy(categories.id)
+        .orderBy(sortExpr, desc(categories.createdAt))
+        .limit(safePageSize)
+        .offset(offset),
+      db.select({ count: sql<number>`count(*)::int` }).from(categories),
+      db.select({ count: sql<number>`count(*)::int` }).from(tags),
+      db.select({ count: sql<number>`count(*)::int` }).from(postCategories),
+      db.select({ count: sql<number>`count(*)::int` }).from(postTags),
+    ])
+
+    return {
+      items: pageRows.map((row) =>
+        mapCategoryRow(row.category, row.postsCount)
+      ),
+      pagination: buildPaginationMeta(
+        safePage,
+        safePageSize,
+        filteredCountRows[0]?.count ?? 0
+      ),
+      stats: {
+        categoriesCount: totalCatRows[0]?.count ?? 0,
+        tagsCount: totalTagRows[0]?.count ?? 0,
+        categoryLinks: catLinksRows[0]?.count ?? 0,
+        tagLinks: tagLinksRows[0]?.count ?? 0,
+      },
+    }
+  })
+
+export const getTagsPageFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) => listTaxonomyPageSchema.parse(data ?? {}))
+  .handler(async ({ data }): Promise<TagsPageData> => {
+    await requireAdminSessionFn()
+
+    const [
+      { asc, desc, eq, ilike, or, sql },
+      { db },
+      { categories, postCategories, postTags, tags },
+    ] = await Promise.all([
+      import("drizzle-orm"),
+      import("@/db"),
+      import("@/db/schema"),
+    ])
+
+    const { safePage, safePageSize, offset } = computePaginationOffset(
+      data.page,
+      data.pageSize
+    )
+
+    const search = data.search.trim().replace(/^#/, "")
+    const pattern = search ? `%${search.replace(/[%_\\]/g, "\\$&")}%` : null
+    const whereClause = pattern
+      ? or(
+          ilike(tags.title, pattern),
+          ilike(tags.slug, pattern),
+          ilike(tags.description, pattern)
+        )
+      : undefined
+
+    const postsCountExpr = sql<number>`coalesce(count(${postTags.postId}), 0)::int`
+    const sortExpr =
+      data.sortBy === "title"
+        ? data.sortDir === "asc"
+          ? asc(tags.title)
+          : desc(tags.title)
+        : data.sortBy === "createdAt"
+          ? data.sortDir === "asc"
+            ? asc(tags.createdAt)
+            : desc(tags.createdAt)
+          : data.sortBy === "updatedAt"
+            ? data.sortDir === "asc"
+              ? asc(tags.updatedAt)
+              : desc(tags.updatedAt)
+            : data.sortDir === "asc"
+              ? asc(postsCountExpr)
+              : desc(postsCountExpr)
+
+    const [
+      filteredCountRows,
+      pageRows,
+      totalCatRows,
+      totalTagRows,
+      catLinksRows,
+      tagLinksRows,
+    ] = await Promise.all([
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(tags)
+        .where(whereClause),
+      db
+        .select({
+          tag: tags,
+          postsCount: postsCountExpr,
+        })
+        .from(tags)
+        .leftJoin(postTags, eq(postTags.tagId, tags.id))
+        .where(whereClause)
+        .groupBy(tags.id)
+        .orderBy(sortExpr, desc(tags.createdAt))
+        .limit(safePageSize)
+        .offset(offset),
+      db.select({ count: sql<number>`count(*)::int` }).from(categories),
+      db.select({ count: sql<number>`count(*)::int` }).from(tags),
+      db.select({ count: sql<number>`count(*)::int` }).from(postCategories),
+      db.select({ count: sql<number>`count(*)::int` }).from(postTags),
+    ])
+
+    return {
+      items: pageRows.map((row) => mapTagRow(row.tag, row.postsCount)),
+      pagination: buildPaginationMeta(
+        safePage,
+        safePageSize,
+        filteredCountRows[0]?.count ?? 0
+      ),
+      stats: {
+        categoriesCount: totalCatRows[0]?.count ?? 0,
+        tagsCount: totalTagRows[0]?.count ?? 0,
+        categoryLinks: catLinksRows[0]?.count ?? 0,
+        tagLinks: tagLinksRows[0]?.count ?? 0,
+      },
+    }
+  })
 
 export const createCategoryFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => categoryFormSchema.parse(data))

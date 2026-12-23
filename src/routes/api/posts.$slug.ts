@@ -3,12 +3,25 @@ import { createFileRoute } from "@tanstack/react-router"
 export const Route = createFileRoute("/api/posts/$slug")({
   server: {
     handlers: {
-      GET: async ({ params }: { params: { slug: string } }) => {
+      GET: async ({
+        request,
+        params,
+      }: {
+        request: Request
+        params: { slug: string }
+      }) => {
         try {
+          const { enforcePublicApiRateLimit, PUBLIC_API_CACHE_HEADERS } =
+            await import("@/server/lib/public-api-guard")
+          const rateLimited = enforcePublicApiRateLimit(request, {
+            bucket: "api-post-detail",
+          })
+          if (rateLimited) return rateLimited
+
           const slug = params.slug?.trim()
-          if (!slug) {
+          if (!slug || slug.length > 160) {
             return Response.json(
-              { error: "Article slug is required" },
+              { error: "Invalid article slug" },
               { status: 400 }
             )
           }
@@ -26,9 +39,7 @@ export const Route = createFileRoute("/api/posts/$slug")({
 
           return Response.json(post, {
             status: 200,
-            headers: {
-              "Cache-Control": "public, max-age=60, s-maxage=300",
-            },
+            headers: PUBLIC_API_CACHE_HEADERS,
           })
         } catch {
           return Response.json(

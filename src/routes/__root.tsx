@@ -118,7 +118,7 @@ function RootComponent() {
 const themeScript = `
 (function() {
   try {
-    var theme = localStorage.getItem('vite-ui-theme') || 'dark';
+    var theme = localStorage.getItem('vite-ui-theme') || 'system';
     var resolvedTheme = theme;
 
     if (theme === 'system') {
@@ -128,7 +128,7 @@ const themeScript = `
     }
 
     var root = document.documentElement;
-    var palette = localStorage.getItem('pp-editorial-palette') || 'dark';
+    var palette = localStorage.getItem('pp-editorial-palette') || resolvedTheme;
     root.setAttribute('data-editorial-palette', palette);
 
     if (resolvedTheme === 'light') {
@@ -207,7 +207,7 @@ function RootDocument({
         suppressHydrationWarning
       >
         <PostHogRootProvider>
-          <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+          <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
             <RootLayoutBody
               siteSettings={siteSettings}
               resources={resources}

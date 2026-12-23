@@ -1,5 +1,26 @@
 import { z } from "zod"
 
+import { paginationInputSchema } from "@/shared/lib/pagination"
+
+export const listResourcesPageSchema = paginationInputSchema.extend({
+  search: z.string().trim().optional().default(""),
+  categoryId: z.string().trim().optional().default("all"),
+  pricing: z
+    .enum(["all", "Free", "MIT", "Freemium", "Paid"])
+    .optional()
+    .default("all"),
+  featuredOnly: z.boolean().optional().default(false),
+  sortBy: z
+    .enum(["title", "publishedAt", "pricing", "updatedAt"])
+    .optional()
+    .default("publishedAt"),
+  sortDir: z.enum(["asc", "desc"]).optional().default("desc"),
+})
+
+export type ListResourcesPageSchemaInput = z.infer<
+  typeof listResourcesPageSchema
+>
+
 const isValidHttpUrl = (val: string) => {
   try {
     const parsed = new URL(val)

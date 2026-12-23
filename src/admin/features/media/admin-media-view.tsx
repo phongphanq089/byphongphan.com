@@ -24,6 +24,8 @@ import {
   AdminTableBottomBar,
   useAdminConfirm,
 } from "@/admin"
+import { useDebounce } from "@/shared/hooks/use-debounce"
+import { DEFAULT_ADMIN_PAGE_SIZE } from "@/shared/lib/pagination"
 import { macToast } from "@/shared/ui/animation/macos-toast"
 import { Button } from "@/shared/ui/core/button"
 import {
@@ -54,7 +56,7 @@ import {
   useCreateMediaFolderMutation,
   useDeleteMediaAssetsMutation,
   useDeleteMediaFolderMutation,
-  useMediaLibraryQuery,
+  useMediaPageQuery,
   useMoveMediaAssetsMutation,
   useRenameMediaFolderMutation,
   useSyncMediaFromImageKitMutation,
@@ -67,9 +69,42 @@ const INITIAL_FILTERS: MediaFilterState = {
   folder: "all",
 }
 
+function mapMediaSort(sorting: SortingState): {
+  sortBy: "createdAt" | "name" | "sizeBytes" | "kind"
+  sortDir: "asc" | "desc"
+} {
+  const first = sorting[0]
+  if (!first) return { sortBy: "createdAt", sortDir: "desc" }
+  const sortDir = first.desc ? "desc" : "asc"
+  if (first.id === "name") return { sortBy: "name", sortDir }
+  if (first.id === "sizeBytes") return { sortBy: "sizeBytes", sortDir }
+  if (first.id === "kind") return { sortBy: "kind", sortDir }
+  return { sortBy: "createdAt", sortDir }
+}
+
 export function AdminMediaView() {
+  const [filters, setFilters] = useState<MediaFilterState>(INITIAL_FILTERS)
+  const [viewMode, setViewMode] = useState<MediaViewMode>("grid")
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: DEFAULT_ADMIN_PAGE_SIZE,
+  })
+
+  const debouncedSearch = useDebounce(filters.search, 300)
+  const serverSort = useMemo(() => mapMediaSort(sorting), [sorting])
+
   const { data, isPending, isFetching, isError, error, refetch } =
-    useMediaLibraryQuery()
+    useMediaPageQuery({
+      page: pagination.pageIndex + 1,
+      pageSize: pagination.pageSize,
+      search: debouncedSearch.trim(),
+      kind: filters.tab,
+      folder: filters.folder,
+      sortBy: serverSort.sortBy,
+      sortDir: serverSort.sortDir,
+    })
   const createAssetsMutation = useCreateMediaAssetsMutation()
   const updateAssetMutation = useUpdateMediaAssetMutation()
   const moveAssetsMutation = useMoveMediaAssetsMutation()
@@ -100,16 +135,15 @@ export function AdminMediaView() {
     })
   }
 
-  const assets = useMemo(() => data?.assets ?? [], [data?.assets])
+  const assets = useMemo(() => data?.items ?? [], [data?.items])
   const folders = useMemo(() => data?.folders ?? [], [data?.folders])
-  const [filters, setFilters] = useState<MediaFilterState>(INITIAL_FILTERS)
-  const [viewMode, setViewMode] = useState<MediaViewMode>("grid")
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 8,
-  })
+  const stats = data?.stats
+  const folderCounts = useMemo<Record<string, number>>(
+    () => data?.folderCounts ?? {},
+    [data?.folderCounts]
+  )
+  const totalFiltered = data?.pagination.total ?? 0
+  const totalUnfiltered = stats?.total ?? 0
 
   const [uploadOpen, setUploadOpen] = useState(false)
   const [manageFoldersOpen, setManageFoldersOpen] = useState(false)
@@ -120,39 +154,13 @@ export function AdminMediaView() {
 
   const tabCounts = useMemo<Record<MediaTab, number>>(
     () => ({
-      all: assets.length,
-      image: assets.filter((item) => item.kind === "image").length,
-      video: assets.filter((item) => item.kind === "video").length,
-      audio: assets.filter((item) => item.kind === "audio").length,
+      all: stats?.total ?? assets.length,
+      image: stats?.image ?? 0,
+      video: stats?.video ?? 0,
+      audio: stats?.audio ?? 0,
     }),
-    [assets]
+    [stats, assets.length]
   )
-
-  const folderCounts = useMemo<Record<string, number>>(() => {
-    const counts: Record<string, number> = {}
-    for (const item of assets) {
-      counts[item.folder] = (counts[item.folder] ?? 0) + 1
-    }
-    return counts
-  }, [assets])
-
-  const filteredAssets = useMemo(() => {
-    const q = filters.search.trim().toLowerCase()
-    return assets.filter((item) => {
-      if (filters.tab !== "all" && item.kind !== filters.tab) return false
-      if (filters.folder !== "all" && item.folder !== filters.folder) {
-        return false
-      }
-      if (!q) return true
-
-      return (
-        item.name.toLowerCase().includes(q) ||
-        item.fileName.toLowerCase().includes(q) ||
-        item.mimeType.toLowerCase().includes(q) ||
-        item.altText.toLowerCase().includes(q)
-      )
-    })
-  }, [assets, filters])
 
   const handleFiltersChange = useCallback((next: MediaFilterState) => {
     setFilters(next)
@@ -372,8 +380,11 @@ export function AdminMediaView() {
 
   const table = useTable({
     features: mediaTableFeatures,
-    data: filteredAssets,
+    data: assets,
     columns,
+    rowCount: totalFiltered,
+    manualPagination: true,
+    manualSorting: true,
     getRowId: (row) => row.id,
     enableRowSelection: true,
     state: {
@@ -381,7 +392,10 @@ export function AdminMediaView() {
       rowSelection,
       pagination,
     },
-    onSortingChange: setSorting,
+    onSortingChange: (updater) => {
+      setSorting(updater)
+      setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    },
     onRowSelectionChange: setRowSelection,
     onPaginationChange: setPagination,
   })
@@ -552,7 +566,7 @@ export function AdminMediaView() {
         }
       />
 
-      <MediaStatsStrip assets={assets} />
+      <MediaStatsStrip assets={assets} stats={stats} />
 
       <AdminContentCard padding="none">
         <MediaToolbar
@@ -561,7 +575,7 @@ export function AdminMediaView() {
           counts={tabCounts}
           folders={folders}
           folderCounts={folderCounts}
-          totalAssetsCount={assets.length}
+          totalAssetsCount={totalUnfiltered}
           isAllPageSelected={table.getIsAllPageRowsSelected()}
           isSomePageSelected={table.getIsSomePageRowsSelected()}
           onToggleSelectAllPage={() =>
@@ -575,7 +589,7 @@ export function AdminMediaView() {
         />
 
         <div className="flex flex-1 flex-col">
-          {filteredAssets.length === 0 ? (
+          {totalFiltered === 0 ? (
             <AdminEmptyState
               icon={<Images className="size-6" />}
               title="No media assets found"
@@ -624,11 +638,11 @@ export function AdminMediaView() {
           )}
         </div>
 
-        {filteredAssets.length > 0 && (
+        {totalFiltered > 0 && (
           <AdminTableBottomBar
             table={table}
             selectedCount={selectedIds.length}
-            totalRows={filteredAssets.length}
+            totalRows={totalFiltered}
             singularLabel="asset"
             pluralLabel="assets"
             bulkActions={

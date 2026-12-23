@@ -15,20 +15,18 @@ interface BlockCardProps {
 export function BlockCard({ block }: BlockCardProps) {
   return (
     <SpotlightCard
-      enableTilt
       spotlightSize={320}
       className={cn(
-        "group relative flex h-full w-full flex-col overflow-hidden rounded-xl p-0 transition-all duration-300",
-        "border border-border/80 bg-card/90 backdrop-blur-xl hover:border-foreground/25",
-        "hover:shadow-xl",
+        "group relative flex h-full w-full flex-col overflow-hidden rounded-xl p-0 transition-colors duration-200",
+        "border border-border bg-background hover:border-foreground/30",
         "focus-within:ring-2 focus-within:ring-primary/50"
       )}
-      contentClassName="h-full flex-col justify-between"
+      contentClassName="h-full flex-col"
     >
       <Link
         to="/ui/$collection/$slug"
         params={{ collection: block.category, slug: block.slug }}
-        className="flex h-full w-full flex-col justify-between p-4 focus:outline-none sm:p-5"
+        className="flex h-full w-full flex-col gap-3.5 p-4 focus:outline-none sm:p-5"
       >
         <div className="relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden rounded-lg border border-border/60 bg-background/85 p-3.5 transition-colors group-hover:border-border sm:aspect-[16/9] sm:p-4">
           <div className="pointer-events-none absolute inset-0 bg-radial from-foreground/[0.04] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -68,7 +66,7 @@ export function BlockCard({ block }: BlockCardProps) {
           </div>
 
           {/* Center: Block Visual Preview Mockup */}
-          <div className="relative z-10 my-auto flex h-full w-full flex-col items-center justify-center py-1 transition-transform duration-300 will-change-transform group-hover:scale-[1.02]">
+          <div className="relative z-10 my-auto flex h-full w-full flex-col items-center justify-center pt-3 pb-1 transition-transform duration-200 will-change-transform group-hover:scale-[1.02]">
             <SchematicWrapper
               specsLabel={`p16 - r8 - ${block.category}`}
               paddingPx={14}
@@ -89,7 +87,7 @@ export function BlockCard({ block }: BlockCardProps) {
         </div>
 
         {/* 2. Bottom Meta / Title & Description */}
-        <div className="flex flex-col gap-1.5 pt-3.5">
+        <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-base">
               {block.title}

@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   queryOptions,
   useMutation,
   useQuery,
@@ -13,15 +14,19 @@ import {
   duplicatePostFn,
   getPostEditorDataFn,
   getPostsCatalogFn,
+  getPostsPageFn,
+  type PostsPageStats,
   togglePostFeaturedFn,
   updatePostFn,
 } from "@/server/posts"
+import type { PaginationMeta } from "@/shared/lib/pagination"
 
 import {
   bulkSetPostsStatusSchema,
   changePostStatusSchema,
   deletePostsSchema,
   duplicatePostSchema,
+  type ListPostsSchemaInput,
   postFormSchema,
   type PostFormSchemaInput,
   togglePostFeaturedSchema,
@@ -43,6 +48,15 @@ export interface ClientPostsCatalogData {
   groups: AdminPostGroup[]
 }
 
+export interface ClientPostsPageData {
+  posts: AdminPost[]
+  categories: AdminCategory[]
+  tags: AdminTag[]
+  groups: AdminPostGroup[]
+  stats: PostsPageStats
+  pagination: PaginationMeta
+}
+
 export interface ClientPostEditorData {
   post: AdminPost | null
   categories: AdminCategory[]
@@ -53,6 +67,8 @@ export interface ClientPostEditorData {
 export const postsQueryKeys = {
   all: ["admin", "posts"] as const,
   catalog: () => [...postsQueryKeys.all, "catalog"] as const,
+  page: (params: ListPostsSchemaInput) =>
+    [...postsQueryKeys.all, "page", params] as const,
   editor: (postId?: string) =>
     [...postsQueryKeys.all, "editor", postId ?? "new"] as const,
 }
@@ -62,6 +78,17 @@ export function postsCatalogQueryOptions() {
     queryKey: postsQueryKeys.catalog(),
     queryFn: async () =>
       (await getPostsCatalogFn()) as unknown as ClientPostsCatalogData,
+  })
+}
+
+export function postsPageQueryOptions(params: ListPostsSchemaInput) {
+  return queryOptions({
+    queryKey: postsQueryKeys.page(params),
+    queryFn: async () =>
+      (await getPostsPageFn({
+        data: params,
+      })) as unknown as ClientPostsPageData,
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -79,6 +106,10 @@ export function usePostsCatalogQuery() {
   return useQuery(postsCatalogQueryOptions())
 }
 
+export function usePostsPageQuery(params: ListPostsSchemaInput) {
+  return useQuery(postsPageQueryOptions(params))
+}
+
 export function usePostEditorQuery(postId?: string) {
   return useQuery(postEditorQueryOptions(postId))
 }
@@ -86,6 +117,7 @@ export function usePostEditorQuery(postId?: string) {
 function invalidateRelatedQueries(
   queryClient: ReturnType<typeof useQueryClient>
 ) {
+  void queryClient.invalidateQueries({ queryKey: postsQueryKeys.all })
   void queryClient.invalidateQueries({ queryKey: ["admin", "categories"] })
   void queryClient.invalidateQueries({ queryKey: ["admin", "groups"] })
 }
@@ -165,6 +197,7 @@ export function useChangePostStatusMutation() {
               }
             : prev
       )
+      void queryClient.invalidateQueries({ queryKey: postsQueryKeys.all })
     },
   })
 }
@@ -201,6 +234,7 @@ export function useBulkSetPostsStatusMutation() {
               }
             : prev
       )
+      void queryClient.invalidateQueries({ queryKey: postsQueryKeys.all })
     },
   })
 }
@@ -228,6 +262,7 @@ export function useTogglePostFeaturedMutation() {
               }
             : prev
       )
+      void queryClient.invalidateQueries({ queryKey: postsQueryKeys.all })
     },
   })
 }

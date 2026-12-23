@@ -9,7 +9,6 @@ import { AnimatePresence, motion } from "motion/react"
 import { type ReactNode, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
-import TextBurnNeon from "@/shared/ui/animation/text-burn-neon"
 import { PPPixelMark } from "@/shared/ui/icons/pp-pixel-mark"
 
 export interface SectionExperienceProps {
@@ -155,9 +154,7 @@ export function SectionExperience({ className }: SectionExperienceProps) {
     >
       {/* Band 1: Section Header (flush to container edges) */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-        <h2 className="home-section-title text-foreground">
-          <TextBurnNeon>EXPERIENCE</TextBurnNeon>
-        </h2>
+        <h2 className="home-section-title text-foreground">Experience</h2>
 
         <span className="font-mono text-xs text-foreground/75 tabular-nums">
           2023 — ∞
