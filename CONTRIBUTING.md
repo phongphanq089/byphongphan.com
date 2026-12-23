@@ -38,10 +38,10 @@ By participating in this project, you agree to abide by our [Code of Conduct](./
 
 ### 2. Follow Engineering Principles
 
-Before introducing code, please review [AGENTS.md](./AGENTS.md) which outlines our core architectural rules:
+Before introducing code, please review [AGENTS.md](./AGENTS.md), [docs/DESIGN.md](./docs/DESIGN.md), and [docs/ENGINEERING.md](./docs/ENGINEERING.md), which outline our core rules:
 
 - **Strict TypeScript:** No `any`. Utilize discriminated unions and clear interfaces.
-- **Design Tokens:** Use semantic OKLCH tokens (`bg-background`, `text-foreground`, `border-border`) rather than arbitrary hardcoded hex codes.
+- **Design Tokens:** Use semantic color tokens (`bg-background`, `text-foreground`, `border-border`) rather than arbitrary hardcoded hex codes.
 - **Accessibility First:** Ensure keyboard navigability, semantic HTML, visible focus states, and appropriate ARIA attributes.
 - **Motion & Performance:** Respect `prefers-reduced-motion` and keep animations GPU-accelerated (`transform`, `opacity`).
 - **Domain Independence:** Code placed in `src/shared/` must remain strictly domain-agnostic.
