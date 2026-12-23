@@ -1,9 +1,9 @@
- 
 import { createServerFn } from "@tanstack/react-start"
 
 import { siteSettingsSchema } from "@/admin/features/settings/settings.validate"
 import type { AdminSiteSettingsData } from "@/admin/features/settings/types"
 import type { siteSettings } from "@/db/schema"
+import type { DynamicSiteSettings } from "@/shared/config"
 
 import { requireAdminSessionFn } from "./auth"
 
@@ -90,3 +90,37 @@ export const updateSiteSettingsFn = createServerFn({ method: "POST" })
 
     return mapSettingsRow(saved)
   })
+
+function nonEmpty(value: string | null | undefined): string | undefined {
+  const trimmed = value?.trim()
+  return trimmed ? trimmed : undefined
+}
+
+export const getPublicSiteSettingsFn = createServerFn({
+  method: "GET",
+}).handler(async (): Promise<DynamicSiteSettings | null> => {
+  try {
+    const settings = await readSiteSettingsFromDb()
+    if (!settings) return null
+
+    return {
+      siteName: nonEmpty(settings.siteName),
+      siteTitle: nonEmpty(settings.siteTitle),
+      siteDescription: nonEmpty(settings.siteDescription),
+      siteUrl: nonEmpty(settings.siteUrl),
+      locale: nonEmpty(settings.locale),
+      ogImage: nonEmpty(settings.ogImage),
+      keywords: settings.keywords.length > 0 ? settings.keywords : undefined,
+      noIndex: settings.noIndex,
+      twitterHandle: nonEmpty(settings.twitterHandle),
+      twitterCard: settings.twitterCard,
+      themeColor: nonEmpty(settings.themeColor),
+      favicon: nonEmpty(settings.favicon),
+      faviconSvg: nonEmpty(settings.faviconSvg),
+      faviconDarkSvg: nonEmpty(settings.faviconDarkSvg),
+      appleTouchIcon: nonEmpty(settings.appleTouchIcon),
+    }
+  } catch {
+    return null
+  }
+})
