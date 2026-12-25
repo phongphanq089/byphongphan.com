@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, useParams } from "@tanstack/react-router"
 
+import { SiteLayout } from "@/app/layouts/site-layout"
 import { StudioShell } from "@/features/ui-studio"
 import { createSeoMeta, siteConfig } from "@/shared/config"
 
@@ -20,6 +21,12 @@ export const Route = createFileRoute("/ui")({
 })
 
 function UiStudioLayout() {
-  // StudioShell owns the 3-column chrome and renders <Outlet /> internally.
-  return <StudioShell />
+  const rawParams = useParams({ strict: false }) as { slug?: string }
+  const isDetailRoute = typeof rawParams.slug === "string"
+
+  if (isDetailRoute) {
+    return <StudioShell />
+  }
+
+  return <SiteLayout defaultWidth={1160} />
 }

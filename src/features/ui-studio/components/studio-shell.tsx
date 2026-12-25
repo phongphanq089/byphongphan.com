@@ -1,9 +1,22 @@
+import { ArrowUpIcon } from "@phosphor-icons/react"
 import { Outlet, useNavigate, useParams } from "@tanstack/react-router"
 import { play } from "cuelume"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 
 import { useKeyboardShortcuts } from "@/shared/hooks/use-keyboard-shortcuts"
 import { cn } from "@/shared/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/core/tooltip"
 import { Footer } from "@/widgets/profile-footer"
 import { EditorialThemeDrawer } from "@/widgets/profile-header"
 
@@ -62,6 +75,9 @@ export function StudioShell() {
 
   useEffect(() => {
     void rehydrateStudioPrefs()
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      useStudioStore.getState().setSidebarOpen(true)
+    }
   }, [])
 
   const navigate = useNavigate()
@@ -147,7 +163,7 @@ export function StudioShell() {
         {/* Stage + Docs column */}
         <div
           className={cn(
-            "relative flex w-full min-w-0 flex-1 flex-col px-2 pt-1.5 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-3 sm:pt-1.5",
+            "relative flex w-full min-w-0 flex-1 flex-col px-2 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-3",
             !activeItem
               ? "h-full min-h-0 overflow-hidden pb-2 sm:pb-3"
               : "pb-0",
@@ -158,6 +174,7 @@ export function StudioShell() {
             activeItem={activeItem}
             isThemeDrawerOpen={isThemeDrawerOpen}
             onToggleThemeDrawer={() => setIsThemeDrawerOpen((prev) => !prev)}
+            scrollContainerRef={scrollContainerRef}
           />
 
           {/* Rounded elevated Stage Island */}
@@ -205,6 +222,82 @@ export function StudioShell() {
         open={isThemeDrawerOpen}
         onClose={() => setIsThemeDrawerOpen(false)}
       />
+
+      {/* Floating bottom-right Back to Preview button when scrolled into Docs */}
+      <StudioBackToTopButton
+        scrollContainerRef={scrollContainerRef}
+        activeItemId={activeItemId}
+        enabled={docsAvailable}
+        onScrollToStage={scrollToStage}
+      />
     </div>
+  )
+}
+
+function StudioBackToTopButton({
+  scrollContainerRef,
+  activeItemId,
+  enabled,
+  onScrollToStage,
+}: {
+  scrollContainerRef: RefObject<HTMLDivElement | null>
+  activeItemId: string | null
+  enabled: boolean
+  onScrollToStage: () => void
+}) {
+  const [state, setState] = useState<{
+    itemId: string | null
+    visible: boolean
+  }>({ itemId: activeItemId, visible: false })
+
+  useEffect(() => {
+    const el = scrollContainerRef.current
+    if (!el || !activeItemId || !enabled) return
+
+    const onScroll = () => {
+      const visible = el.scrollTop > 280
+      setState((prev) =>
+        prev.itemId === activeItemId && prev.visible === visible
+          ? prev
+          : { itemId: activeItemId, visible }
+      )
+    }
+
+    el.addEventListener("scroll", onScroll, { passive: true })
+    return () => el.removeEventListener("scroll", onScroll)
+  }, [scrollContainerRef, activeItemId, enabled])
+
+  const isVisible =
+    enabled &&
+    Boolean(activeItemId) &&
+    state.itemId === activeItemId &&
+    state.visible
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={() => {
+            play("tap", { emphasis: "subtle" })
+            onScrollToStage()
+          }}
+          aria-label="Back to preview"
+          aria-hidden={!isVisible}
+          tabIndex={isVisible ? 0 : -1}
+          className={cn(
+            "fixed right-4 bottom-4 z-40 inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card/95 text-muted-foreground shadow-sm transition-all duration-200 outline-none hover:border-foreground/30 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:right-6 sm:bottom-6",
+            isVisible
+              ? "pointer-events-auto translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-2 opacity-0"
+          )}
+        >
+          <ArrowUpIcon size={16} aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="left" className="text-[11px]">
+        Back to preview
+      </TooltipContent>
+    </Tooltip>
   )
 }

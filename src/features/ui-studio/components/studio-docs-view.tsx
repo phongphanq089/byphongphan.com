@@ -138,7 +138,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
       ref={docsSectionRef}
       id="studio-docs"
       aria-label={`${title} documentation`}
-      className="relative w-full scroll-mt-4"
+      className="relative w-full scroll-mt-14"
     >
       {/* Compact floating TOC minimap on small/medium screens, visible only while reading docs */}
       {tocItems.length > 0 ? (

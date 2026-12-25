@@ -66,6 +66,8 @@ Arbitrary colors are allowed only when scoped to dynamic data, user content, cha
 - Reuse `cn()` for conditional class composition and existing variants (`default`, `secondary`, `outline`, `ghost`, `destructive`, `link`).
 - Do not introduce a parallel CSS layer, external brand stylesheet (e.g. `.vbg-*`), or duplicate design system.
 - Base radius is `--radius: 0.75rem` with Tailwind radius tokens derived from it.
+- **Radius restraint:** Prefer crisp, restrained radii (`rounded-md` for controls/buttons/inputs, `rounded-lg` for cards/containers/floating bars, `rounded-sm` for badges/tags). Avoid `rounded-full` or oversized radii (`rounded-2xl` on compact bars) unless the element is semantically circular or a pill (avatars, status dots, switches, radios, slider thumbs).
+- **Opaque sticky & floating surfaces:** Sticky headers, floating toolbars, and overlays must use solid opaque surface and border tokens (`bg-card`, `bg-background`, `border-border`) so scrolling content never bleeds through underneath (reserve translucency strictly for explicit Liquid Glass components).
 - Keep heights, spacing, and alignment consistent across sibling controls in toolbars, action bars, and dialog footers.
 - For equal-height card grids (when alignment aids comparison): container `flex h-full flex-col`, body `flex-1`, footer `mt-auto`. Do not force equal height on variable editorial lists or masonry grids.
 

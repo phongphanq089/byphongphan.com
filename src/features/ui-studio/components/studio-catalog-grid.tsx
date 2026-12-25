@@ -146,7 +146,7 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
   }
 
   return (
-    <div className="relative h-full w-full overflow-y-auto overscroll-contain">
+    <div className="relative w-full">
       <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pt-6 pb-12 sm:gap-12 sm:px-6 sm:pt-8 sm:pb-14">
         {segment ? (
           <header className="flex flex-col gap-3 border-b border-border/60 pb-5">
@@ -303,9 +303,45 @@ function CatalogSection({
       ) : (
         <div className="grid grid-cols-1 gap-4 @[620px]:grid-cols-2 @[1020px]:grid-cols-3">
           {children}
+          <CatalogMoreCard count={count} label={title.toLowerCase()} />
         </div>
       )}
     </section>
+  )
+}
+
+function CatalogMoreCard({ count, label }: { count: number; label: string }) {
+  if (count === 0) return null
+
+  const needsTwoCol = count % 2 === 1
+  const remThreeCol = count % 3
+  if (!needsTwoCol && remThreeCol === 0) return null
+
+  const visibilityClass =
+    needsTwoCol && remThreeCol !== 0
+      ? "hidden @[620px]:flex"
+      : needsTwoCol && remThreeCol === 0
+        ? "hidden @[620px]:flex @[1020px]:hidden"
+        : "hidden @[1020px]:flex"
+
+  const spanClass = remThreeCol === 1 ? "@[1020px]:col-span-2" : ""
+
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "h-full min-h-[124px] w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/70 bg-muted/[0.12] p-6 text-center select-none",
+        visibilityClass,
+        spanClass
+      )}
+    >
+      <span className="font-mono text-[10px] font-medium tracking-[0.2em] text-muted-foreground/70 uppercase">
+        More coming soon
+      </span>
+      <p className="max-w-56 text-xs text-muted-foreground/60">
+        Additional {label} are being crafted.
+      </p>
+    </div>
   )
 }
 

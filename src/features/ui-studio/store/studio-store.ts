@@ -120,7 +120,6 @@ export const useStudioStore = create<StudioStore>()(
         return {
           ...currentState,
           ...prefs,
-          sidebarOpen: false,
         }
       },
     }
