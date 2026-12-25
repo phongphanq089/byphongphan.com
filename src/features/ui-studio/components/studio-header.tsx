@@ -1,10 +1,7 @@
-import {
-  HouseIcon,
-  MagnifyingGlassIcon,
-  SquaresFourIcon,
-} from "@phosphor-icons/react"
+import { HouseIcon, MagnifyingGlassIcon } from "@phosphor-icons/react"
 import { Link } from "@tanstack/react-router"
 import { play } from "cuelume"
+import { type RefObject, useEffect, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
 import { SidebarToggle } from "@/shared/ui/animation/sidebar-toggle"
@@ -25,11 +22,12 @@ interface StudioHeaderProps {
   activeItem: StudioItem | null
   isThemeDrawerOpen: boolean
   onToggleThemeDrawer: () => void
+  scrollContainerRef: RefObject<HTMLDivElement | null>
 }
 
 /**
- * Borderless outer strip (`h-11`) sitting on `bg-background` directly above
- * the rounded Stage Island, aligned flush with its left/right edges:
+ * Sticky outer strip (`h-12`) sitting on `bg-background` directly above
+ * the rounded Stage Island, fading in a crisp bottom hairline on scroll:
  * - Left: Sidebar toggle | Home / All Items / Active item breadcrumb
  * - Right: Search (Ctrl+K) | GitHub, Theme & Sound
  */
@@ -37,137 +35,180 @@ export function StudioHeader({
   activeItem,
   isThemeDrawerOpen,
   onToggleThemeDrawer,
+  scrollContainerRef,
 }: StudioHeaderProps) {
   const sidebarOpen = useStudioStore((state) => state.sidebarOpen)
   const toggleSidebar = useStudioStore((state) => state.toggleSidebar)
+  const activeItemId = activeItem?.id ?? null
+
+  const [scrollState, setScrollState] = useState<{
+    itemId: string | null
+    scrolled: boolean
+  }>({ itemId: activeItemId, scrolled: false })
+
+  useEffect(() => {
+    const el = scrollContainerRef.current
+    if (!el || !activeItemId) return
+
+    const onScroll = () => {
+      const scrolled = el.scrollTop > 8
+      setScrollState((prev) =>
+        prev.itemId === activeItemId && prev.scrolled === scrolled
+          ? prev
+          : { itemId: activeItemId, scrolled }
+      )
+    }
+
+    el.addEventListener("scroll", onScroll, { passive: true })
+    return () => el.removeEventListener("scroll", onScroll)
+  }, [scrollContainerRef, activeItemId])
+
+  const isScrolled =
+    Boolean(activeItemId) &&
+    scrollState.itemId === activeItemId &&
+    scrollState.scrolled
 
   return (
-    <header className="relative z-30 flex h-11 shrink-0 items-center justify-between gap-3 bg-transparent px-1 select-none">
-      {/* Left: Sidebar Toggle | Home / All Items / Active Item */}
-      <div className="flex min-w-0 items-center gap-1">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <SidebarToggle
-              variant="directional-arrow"
-              size="sm"
-              open={sidebarOpen}
-              onOpenChange={() => {
-                play("tap", { emphasis: "subtle" })
-                toggleSidebar()
-              }}
-              aria-label="Toggle sidebar (Ctrl+B)"
-              className="size-8 rounded-md border-0 bg-transparent text-muted-foreground shadow-none transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-4.5"
-            />
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="text-[11px]">
-            {sidebarOpen ? "Close sidebar" : "Open sidebar"}{" "}
-            <Kbd className="ml-1 font-mono text-[10px]">Ctrl+B</Kbd>
-          </TooltipContent>
-        </Tooltip>
+    <div className="sticky top-0 z-30 shrink-0 py-2 select-none">
+      <header
+        className={cn(
+          "flex h-11 w-full items-center justify-between gap-2 rounded-lg border px-2.5 transition-[background-color,border-color,box-shadow] duration-200 sm:gap-3 sm:px-3",
+          isScrolled
+            ? "border-border bg-card shadow-md ring-4 ring-border"
+            : "border-transparent bg-transparent shadow-none ring-0"
+        )}
+      >
+        {/* Left: Sidebar Toggle | Home / All Items / Active Item */}
+        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <SidebarToggle
+                variant="directional-arrow"
+                size="sm"
+                open={sidebarOpen}
+                onOpenChange={() => {
+                  play("tap", { emphasis: "subtle" })
+                  toggleSidebar()
+                }}
+                aria-label="Toggle sidebar (Ctrl+B)"
+                className="size-7 rounded-md border-0 bg-transparent text-muted-foreground shadow-none transition-colors hover:bg-muted/70 hover:text-foreground [&_svg]:size-4"
+              />
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="text-[11px]">
+              {sidebarOpen ? "Close sidebar" : "Open sidebar"}{" "}
+              <Kbd className="ml-1 font-mono text-[10px]">Ctrl+B</Kbd>
+            </TooltipContent>
+          </Tooltip>
 
-        <span
-          aria-hidden="true"
-          className="mx-1 h-3.5 w-px shrink-0 bg-border/80"
-        />
+          <span
+            aria-hidden="true"
+            className="mx-1 h-3.5 w-px shrink-0 bg-border/70"
+          />
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Link
-              to="/"
-              onClick={() => play("tap", { emphasis: "subtle" })}
-              aria-label="Back to home"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <HouseIcon size={15} aria-hidden="true" />
-            </Link>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="text-[11px]">
-            Home
-          </TooltipContent>
-        </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link
+                to="/"
+                onClick={() => play("tap", { emphasis: "subtle" })}
+                aria-label="Back to home"
+                className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <HouseIcon size={14} aria-hidden="true" />
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="text-[11px]">
+              Home
+            </TooltipContent>
+          </Tooltip>
 
-        <span aria-hidden="true" className="text-xs text-muted-foreground/35">
-          /
-        </span>
+          <span aria-hidden="true" className="text-xs text-muted-foreground/40">
+            /
+          </span>
 
-        <Link
-          to="/ui"
-          onClick={() => play("tap", { emphasis: "subtle" })}
-          aria-current={!activeItem ? "page" : undefined}
-          aria-label="All Items"
+          <Link
+            to="/ui"
+            onClick={() => play("tap", { emphasis: "subtle" })}
+            aria-current={!activeItem ? "page" : undefined}
+            aria-label="All Items"
+            className={cn(
+              "inline-flex h-7 min-w-0 items-center rounded-md px-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              !activeItem
+                ? "text-foreground"
+                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+            )}
+          >
+            <span className="truncate">All Items</span>
+          </Link>
+
+          {activeItem ? (
+            <>
+              <span
+                aria-hidden="true"
+                className="hidden text-xs text-muted-foreground/40 sm:inline"
+              >
+                /
+              </span>
+              <span className="hidden max-w-44 truncate px-1 text-xs font-medium text-foreground sm:inline md:max-w-64">
+                {activeItem.title}
+              </span>
+            </>
+          ) : null}
+        </div>
+
+        {/* Right: Unified Utility Toolbar — Search | GitHub | Theme & Sound */}
+        <div
           className={cn(
-            "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            !activeItem
-              ? "bg-muted/70 text-foreground"
-              : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+            "flex shrink-0 items-center gap-0.5 rounded-lg border p-0.5 transition-[background-color,border-color,box-shadow] duration-200",
+            isScrolled
+              ? "border-transparent bg-transparent shadow-none"
+              : "border-border/80 bg-card shadow-xs"
           )}
         >
-          <SquaresFourIcon size={15} aria-hidden="true" />
-          <span>All Items</span>
-        </Link>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => {
+                  play("tap", { emphasis: "subtle" })
+                  openCommandMenu()
+                }}
+                aria-label="Open command palette"
+                className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <MagnifyingGlassIcon size={13.5} aria-hidden="true" />
+                <span className="hidden items-center gap-0.5 sm:flex">
+                  <Kbd className="h-4 min-w-4 border border-border/70 bg-transparent px-1 font-mono text-[9.5px] text-muted-foreground/80 shadow-none">
+                    Ctrl
+                  </Kbd>
+                  <Kbd className="h-4 min-w-4 border border-border/70 bg-transparent px-1 font-mono text-[9.5px] text-muted-foreground/80 shadow-none">
+                    K
+                  </Kbd>
+                </span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="text-[11px]">
+              Search <Kbd className="ml-1 font-mono text-[10px]">Ctrl+K</Kbd>
+            </TooltipContent>
+          </Tooltip>
 
-        {activeItem ? (
-          <>
-            <span
-              aria-hidden="true"
-              className="hidden text-xs text-muted-foreground/35 md:inline"
-            >
-              /
-            </span>
-            <span className="hidden max-w-44 truncate text-xs font-medium text-foreground md:inline">
-              {activeItem.title}
-            </span>
-          </>
-        ) : null}
-      </div>
+          <span
+            aria-hidden="true"
+            className="mx-0.5 h-3.5 w-px shrink-0 bg-border/60"
+          />
 
-      {/* Right: Search | GitHub, Theme & Sound */}
-      <div className="flex shrink-0 items-center gap-1">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              onClick={() => {
-                play("tap", { emphasis: "subtle" })
-                openCommandMenu()
-              }}
-              aria-label="Open command palette"
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground transition-colors outline-none hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:gap-2"
-            >
-              <MagnifyingGlassIcon size={14} aria-hidden="true" />
-              <span className="hidden sm:inline">Search</span>
-              <span className="hidden items-center gap-0.5 sm:flex">
-                <Kbd className="h-4 min-w-4 border border-border/70 bg-transparent px-1 font-mono text-[10px] text-muted-foreground/80 shadow-none">
-                  Ctrl
-                </Kbd>
-                <Kbd className="h-4 min-w-4 border border-border/70 bg-transparent px-1 font-mono text-[10px] text-muted-foreground/80 shadow-none">
-                  K
-                </Kbd>
-              </span>
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="text-[11px]">
-            Search <Kbd className="ml-1 font-mono text-[10px]">Ctrl+K</Kbd>
-          </TooltipContent>
-        </Tooltip>
-
-        <span
-          aria-hidden="true"
-          className="mx-1 h-3.5 w-px shrink-0 bg-border/80"
-        />
-
-        <GitHubStarButton className="size-8 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground" />
-        <ModeToggle
-          onClick={onToggleThemeDrawer}
-          tooltipLabel="Theme & Sound"
-          ariaExpanded={isThemeDrawerOpen}
-          ariaControls="editorial-theme-drawer"
-          className={cn(
-            "size-8 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground",
-            isThemeDrawerOpen && "bg-muted text-foreground"
-          )}
-        />
-      </div>
-    </header>
+          <GitHubStarButton className="size-7 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground" />
+          <ModeToggle
+            onClick={onToggleThemeDrawer}
+            tooltipLabel="Theme & Sound"
+            ariaExpanded={isThemeDrawerOpen}
+            ariaControls="editorial-theme-drawer"
+            className={cn(
+              "size-7 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+              isThemeDrawerOpen && "bg-muted text-foreground"
+            )}
+          />
+        </div>
+      </header>
+    </div>
   )
 }

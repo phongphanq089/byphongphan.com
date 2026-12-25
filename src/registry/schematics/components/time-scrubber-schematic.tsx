@@ -1,40 +1,22 @@
 export function TimeScrubberSchematic() {
   return (
-    <div className="flex h-34 w-54 flex-col items-center justify-between rounded-xl border border-border/75 bg-card/90 p-3 font-mono shadow-md select-none">
-      {/* Time Readout */}
-      <div className="flex items-baseline gap-1 font-mono">
-        <span className="text-base font-semibold tracking-tight text-foreground">
-          09:30:45
-        </span>
-        <span className="text-[10px] font-medium text-muted-foreground">
-          AM
-        </span>
-      </div>
-
-      {/* Mini Dial Ruler */}
-      <div className="relative flex h-8 w-full items-center justify-center overflow-hidden rounded-md border border-border/60 bg-muted/50">
-        {/* Ticks */}
-        <div className="relative flex h-full w-full items-start justify-center gap-1.5 pt-1">
-          <span className="h-2 w-0.5 rounded-full bg-foreground/20" />
-          <span className="h-3 w-0.5 rounded-full bg-foreground/35" />
-          <span className="h-2 w-0.5 rounded-full bg-foreground/50" />
-          <span className="h-4 w-0.5 rounded-full bg-foreground/75" />
-          <span className="h-2 w-0.5 rounded-full bg-foreground/90" />
-          {/* Center Mark */}
-          <span className="h-5 w-0.5 rounded-full bg-red-500 shadow-xs" />
-          <span className="h-2 w-0.5 rounded-full bg-foreground/90" />
-          <span className="h-4 w-0.5 rounded-full bg-foreground/75" />
-          <span className="h-2 w-0.5 rounded-full bg-foreground/50" />
-          <span className="h-3 w-0.5 rounded-full bg-foreground/35" />
-          <span className="h-2 w-0.5 rounded-full bg-foreground/20" />
-        </div>
-      </div>
-
-      {/* Footer Specs */}
-      <div className="flex w-full items-center justify-between border-t border-border/60 pt-1 text-[9px] text-muted-foreground/60">
-        <span>RAF 120Hz</span>
-        <span className="font-medium text-primary">Calibrated</span>
+    <div className="flex w-full max-w-[210px] flex-col items-center gap-2.5 select-none">
+      <span className="font-mono text-sm font-semibold tracking-tight text-foreground tabular-nums">
+        12:48:00
+      </span>
+      <div className="relative flex h-6 w-full items-end justify-between border-b border-border px-1">
+        {Array.from({ length: 17 }, (_, i) => (
+          <span
+            key={i}
+            className={
+              i % 4 === 0 ? "h-3 w-px bg-foreground/50" : "h-1.5 w-px bg-border"
+            }
+          />
+        ))}
+        <span className="absolute top-0 bottom-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-foreground" />
       </div>
     </div>
   )
 }
+
+export default TimeScrubberSchematic

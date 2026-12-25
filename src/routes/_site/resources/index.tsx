@@ -1,12 +1,55 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import {
+  type PublicResourcesPageData,
   type ResourcePricing,
   ResourcesPage as ResourcesDirectoryPage,
+  ResourcesPageSkeleton,
   type ResourcesSearchFilters,
 } from "@/features/resources"
 import { getPublicResourcesPageFn } from "@/server/resources"
 import { createSeoMeta } from "@/shared/config"
+
+const RESOURCES_STALE_TIME_MS = 5 * 60 * 1000
+
+async function fetchPublicResourcesPage(deps: {
+  page: number
+  q: string
+  category: string
+  pricing: "all" | ResourcePricing
+  featured: boolean
+}): Promise<PublicResourcesPageData> {
+  const query = {
+    page: deps.page,
+    pageSize: 12,
+    search: deps.q,
+    category: deps.category,
+    pricing: deps.pricing,
+    featured: deps.featured,
+  }
+
+  if (typeof window !== "undefined") {
+    try {
+      const params = new URLSearchParams({
+        page: String(query.page),
+        pageSize: String(query.pageSize),
+      })
+      if (query.search) params.set("q", query.search)
+      if (query.category !== "all") params.set("category", query.category)
+      if (query.pricing !== "all") params.set("pricing", query.pricing)
+      if (query.featured) params.set("featured", "true")
+
+      const res = await fetch(`/api/resources?${params.toString()}`)
+      if (res.ok) {
+        return (await res.json()) as PublicResourcesPageData
+      }
+    } catch {
+      // Fallback to server function when API fetch is unavailable
+    }
+  }
+
+  return getPublicResourcesPageFn({ data: query })
+}
 
 const VALID_PRICINGS = new Set<ResourcePricing>([
   "Free",
@@ -65,17 +108,16 @@ export const Route = createFileRoute("/_site/resources/")({
     pricing: search.pricing ?? ("all" as const),
     featured: search.featured ?? false,
   }),
-  loader: async ({ deps }) => {
+  staleTime: RESOURCES_STALE_TIME_MS,
+  pendingMs: 120,
+  pendingMinMs: 200,
+  pendingComponent: ResourcesPageSkeleton,
+  loader: async ({ context, deps }) => {
     try {
-      return await getPublicResourcesPageFn({
-        data: {
-          page: deps.page,
-          pageSize: 12,
-          search: deps.q,
-          category: deps.category,
-          pricing: deps.pricing,
-          featured: deps.featured,
-        },
+      return await context.queryClient.ensureQueryData({
+        queryKey: ["public-resources-page", deps],
+        queryFn: () => fetchPublicResourcesPage(deps),
+        staleTime: RESOURCES_STALE_TIME_MS,
       })
     } catch {
       return {

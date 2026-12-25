@@ -666,32 +666,55 @@ export async function readPublicResourcesPageFromDb(
   }
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+  const hasFilters = Boolean(whereClause)
+  const optimisticOffset = (input.page - 1) * input.pageSize
 
-  const [filteredCountRows, totalRows, categoryRows, catCountsRows] =
-    await Promise.all([
-      db
-        .select({ count: sql<number>`count(*)::int` })
-        .from(resources)
-        .where(whereClause),
-      db.select({ count: sql<number>`count(*)::int` }).from(resources),
-      db
-        .select()
-        .from(resourceCategories)
-        .orderBy(
-          asc(resourceCategories.order),
-          asc(resourceCategories.createdAt)
-        ),
-      db
-        .select({
-          categoryId: resources.categoryId,
-          count: sql<number>`count(*)::int`,
-        })
-        .from(resources)
-        .groupBy(resources.categoryId),
-    ])
+  // Fetch counts, categories, and page rows in a single parallel round-trip
+  const [
+    filteredCountRows,
+    totalRows,
+    categoryRows,
+    catCountsRows,
+    prefetchedPageRows,
+  ] = await Promise.all([
+    hasFilters
+      ? db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(resources)
+          .where(whereClause)
+      : Promise.resolve(null),
+    db.select({ count: sql<number>`count(*)::int` }).from(resources),
+    db
+      .select()
+      .from(resourceCategories)
+      .orderBy(
+        asc(resourceCategories.order),
+        asc(resourceCategories.createdAt)
+      ),
+    db
+      .select({
+        categoryId: resources.categoryId,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(resources)
+      .groupBy(resources.categoryId),
+    db
+      .select()
+      .from(resources)
+      .where(whereClause)
+      .orderBy(
+        desc(resources.isFeatured),
+        desc(resources.publishedAt),
+        desc(resources.createdAt)
+      )
+      .limit(input.pageSize)
+      .offset(optimisticOffset),
+  ])
 
-  const filteredTotal = filteredCountRows[0]?.count ?? 0
   const totalResources = totalRows[0]?.count ?? 0
+  const filteredTotal = hasFilters
+    ? (filteredCountRows?.[0]?.count ?? 0)
+    : totalResources
   const pagination = buildPaginationMeta(
     input.page,
     input.pageSize,
@@ -703,19 +726,21 @@ export async function readPublicResourcesPageFromDb(
   )
 
   const pageRows =
-    filteredTotal > 0
-      ? await db
-          .select()
-          .from(resources)
-          .where(whereClause)
-          .orderBy(
-            desc(resources.isFeatured),
-            desc(resources.publishedAt),
-            desc(resources.createdAt)
-          )
-          .limit(safePageSize)
-          .offset(offset)
-      : []
+    filteredTotal === 0
+      ? []
+      : pagination.page === input.page
+        ? prefetchedPageRows
+        : await db
+            .select()
+            .from(resources)
+            .where(whereClause)
+            .orderBy(
+              desc(resources.isFeatured),
+              desc(resources.publishedAt),
+              desc(resources.createdAt)
+            )
+            .limit(safePageSize)
+            .offset(offset)
 
   const countMap = new Map(
     catCountsRows.map((row) => [row.categoryId, row.count])

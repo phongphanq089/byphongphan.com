@@ -100,7 +100,9 @@ function mapGroupRow(row: typeof postGroups.$inferSelect): AdminPostGroup {
 }
 
 function mapPostRow(
-  row: typeof posts.$inferSelect,
+  row: Omit<typeof posts.$inferSelect, "content" | "authorId"> & {
+    content?: unknown
+  },
   group: AdminPostGroup | null,
   postCats: AdminCategory[],
   postTagsList: AdminTag[]
@@ -119,7 +121,7 @@ function mapPostRow(
     publishedAt: (row.publishedAt ?? row.createdAt).toISOString(),
     readTime: row.readTime,
     isFeatured: row.isFeatured,
-    content: row.content as Record<string, never>,
+    content: (row.content ?? {}) as Record<string, never>,
     categories: postCats,
     tags: postTagsList,
     createdAt: row.createdAt.toISOString(),
@@ -1055,30 +1057,34 @@ export async function readPublicBlogPageFromDb(
     import("@/db/schema"),
   ])
 
+  const postSummaryColumns = {
+    id: posts.id,
+    title: posts.title,
+    slug: posts.slug,
+    excerpt: posts.excerpt,
+    coverImage: posts.coverImage,
+    coverImageAlt: posts.coverImageAlt,
+    groupId: posts.groupId,
+    groupOrder: posts.groupOrder,
+    status: posts.status,
+    publishedAt: posts.publishedAt,
+    readTime: posts.readTime,
+    isFeatured: posts.isFeatured,
+    createdAt: posts.createdAt,
+    updatedAt: posts.updatedAt,
+  }
+
+  type PostSummaryRow = Omit<typeof posts.$inferSelect, "content" | "authorId">
+
   const search = input.search.trim()
   const hasFilters =
     search.length > 0 ||
     (input.category && input.category !== "all") ||
     (input.series && input.series !== "all")
 
-  // Determine featured spotlight only when unfiltered
-  let featuredRow: typeof posts.$inferSelect | null = null
-  if (!hasFilters) {
-    const [row] = await db
-      .select()
-      .from(posts)
-      .where(and(eq(posts.status, "published"), eq(posts.isFeatured, true)))
-      .orderBy(desc(posts.publishedAt), desc(posts.createdAt))
-      .limit(1)
-    featuredRow = row ?? null
-  }
-
-  const conditions = [eq(posts.status, "published")]
-  if (featuredRow) {
-    conditions.push(ne(posts.id, featuredRow.id))
-  }
+  const baseConditions = [eq(posts.status, "published")]
   if (input.category && input.category !== "all") {
-    conditions.push(
+    baseConditions.push(
       inArray(
         posts.id,
         db
@@ -1090,7 +1096,7 @@ export async function readPublicBlogPageFromDb(
     )
   }
   if (input.series && input.series !== "all") {
-    conditions.push(
+    baseConditions.push(
       inArray(
         posts.groupId,
         db
@@ -1130,39 +1136,73 @@ export async function readPublicBlogPageFromDb(
       )
     )
     if (searchFilter) {
-      conditions.push(searchFilter)
+      baseConditions.push(searchFilter)
     }
   }
 
-  const whereClause = and(...conditions)
+  const baseWhereClause = and(...baseConditions)
+  const optimisticOffset = (input.page - 1) * input.pageSize
+  const canPrefetchPage = input.page === 1
 
-  const [filteredCountRows, totalCountRows, usedCategoryRows, usedGroupRows] =
-    await Promise.all([
-      db
-        .select({ count: sql<number>`count(*)::int` })
-        .from(posts)
-        .where(whereClause),
-      db
-        .select({ count: sql<number>`count(*)::int` })
-        .from(posts)
-        .where(eq(posts.status, "published")),
-      db
-        .selectDistinct({ category: categories })
-        .from(categories)
-        .innerJoin(postCategories, eq(postCategories.categoryId, categories.id))
-        .innerJoin(posts, eq(postCategories.postId, posts.id))
-        .where(eq(posts.status, "published"))
-        .orderBy(asc(categories.title)),
-      db
-        .selectDistinct({ group: postGroups })
-        .from(postGroups)
-        .innerJoin(posts, eq(posts.groupId, postGroups.id))
-        .where(eq(posts.status, "published"))
-        .orderBy(asc(postGroups.title)),
-    ])
+  // Run featured lookup, counts, filter metadata, and page-1 rows in a single parallel batch
+  const [
+    featuredRows,
+    filteredCountRows,
+    totalCountRows,
+    usedCategoryRows,
+    usedGroupRows,
+    prefetchedPageRows,
+  ] = await Promise.all([
+    !hasFilters
+      ? db
+          .select(postSummaryColumns)
+          .from(posts)
+          .where(and(eq(posts.status, "published"), eq(posts.isFeatured, true)))
+          .orderBy(desc(posts.publishedAt), desc(posts.createdAt))
+          .limit(1)
+      : Promise.resolve([] as PostSummaryRow[]),
+    hasFilters
+      ? db
+          .select({ count: sql<number>`count(*)::int` })
+          .from(posts)
+          .where(baseWhereClause)
+      : Promise.resolve(null),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(posts)
+      .where(eq(posts.status, "published")),
+    db
+      .selectDistinct({ category: categories })
+      .from(categories)
+      .innerJoin(postCategories, eq(postCategories.categoryId, categories.id))
+      .innerJoin(posts, eq(postCategories.postId, posts.id))
+      .where(eq(posts.status, "published"))
+      .orderBy(asc(categories.title)),
+    db
+      .selectDistinct({ group: postGroups })
+      .from(postGroups)
+      .innerJoin(posts, eq(posts.groupId, postGroups.id))
+      .where(eq(posts.status, "published"))
+      .orderBy(asc(postGroups.title)),
+    canPrefetchPage
+      ? db
+          .select(postSummaryColumns)
+          .from(posts)
+          .where(baseWhereClause)
+          .orderBy(desc(posts.publishedAt), desc(posts.createdAt))
+          .limit(hasFilters ? input.pageSize : input.pageSize + 1)
+          .offset(optimisticOffset)
+      : Promise.resolve(null),
+  ])
 
-  const filteredTotal = filteredCountRows[0]?.count ?? 0
+  const featuredRow: PostSummaryRow | null = featuredRows[0] ?? null
   const totalPosts = totalCountRows[0]?.count ?? 0
+  const filteredTotal = hasFilters
+    ? (filteredCountRows?.[0]?.count ?? 0)
+    : featuredRow
+      ? Math.max(0, totalPosts - 1)
+      : totalPosts
+
   const pagination = buildPaginationMeta(
     input.page,
     input.pageSize,
@@ -1173,22 +1213,38 @@ export async function readPublicBlogPageFromDb(
     pagination.pageSize
   )
 
-  const pageRows =
-    filteredTotal > 0
-      ? await db
-          .select()
-          .from(posts)
-          .where(whereClause)
-          .orderBy(desc(posts.publishedAt), desc(posts.createdAt))
-          .limit(safePageSize)
-          .offset(offset)
-      : []
+  let pageRows: PostSummaryRow[]
+  if (filteredTotal === 0) {
+    pageRows = []
+  } else if (prefetchedPageRows && pagination.page === input.page) {
+    pageRows = featuredRow
+      ? prefetchedPageRows
+          .filter((row) => row.id !== featuredRow.id)
+          .slice(0, safePageSize)
+      : prefetchedPageRows.slice(0, safePageSize)
+  } else {
+    const pageWhereClause = featuredRow
+      ? and(...baseConditions, ne(posts.id, featuredRow.id))
+      : baseWhereClause
+    pageRows = await db
+      .select(postSummaryColumns)
+      .from(posts)
+      .where(pageWhereClause)
+      .orderBy(desc(posts.publishedAt), desc(posts.createdAt))
+      .limit(safePageSize)
+      .offset(offset)
+  }
 
-  const hydrateList = async (
-    rows: Array<typeof posts.$inferSelect>
-  ): Promise<SerializablePost[]> => {
-    if (rows.length === 0) return []
-    const ids = rows.map((r) => r.id)
+  // Hydrate categories & tags for featured + page rows in one parallel batch
+  const includeFeatured = Boolean(featuredRow && pagination.page === 1)
+  const rowsToHydrate =
+    includeFeatured && featuredRow ? [featuredRow, ...pageRows] : pageRows
+
+  let hydratedFeatured: SerializablePost | null = null
+  let hydratedPosts: SerializablePost[] = []
+
+  if (rowsToHydrate.length > 0) {
+    const ids = rowsToHydrate.map((r) => r.id)
     const [catLinks, tagLinks] = await Promise.all([
       db
         .select({ postId: postCategories.postId, category: categories })
@@ -1218,27 +1274,23 @@ export async function readPublicBlogPageFromDb(
       tagsByPost.set(link.postId, list)
     }
 
-    return rows.map((row) => ({
-      ...mapPostRow(
+    const toSerializable = (row: PostSummaryRow): SerializablePost =>
+      mapPostRow(
         row,
         row.groupId ? (groupMap.get(row.groupId) ?? null) : null,
         catsByPost.get(row.id) ?? [],
         tagsByPost.get(row.id) ?? []
-      ),
-      content: {} as Record<string, never>,
-    }))
-  }
+      )
 
-  const [hydratedPosts, hydratedFeaturedList] = await Promise.all([
-    hydrateList(pageRows),
-    featuredRow && pagination.page === 1
-      ? hydrateList([featuredRow])
-      : Promise.resolve([]),
-  ])
+    if (includeFeatured && featuredRow) {
+      hydratedFeatured = toSerializable(featuredRow)
+    }
+    hydratedPosts = pageRows.map(toSerializable)
+  }
 
   return {
     posts: hydratedPosts,
-    featuredPost: hydratedFeaturedList[0] ?? null,
+    featuredPost: hydratedFeatured,
     categories: usedCategoryRows.map((r) => mapCategoryRow(r.category)),
     groups: usedGroupRows.map((r) => mapGroupRow(r.group)),
     totalPosts,

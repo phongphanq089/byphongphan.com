@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 
-import { BlogPostPage } from "@/features/blog"
+import { BlogPostPage, BlogPostSkeleton } from "@/features/blog"
 import { getPublicBlogPostBySlugFn } from "@/server/posts"
 import {
   createBlogArticleJsonLd,
@@ -8,10 +8,21 @@ import {
   siteConfig,
 } from "@/shared/config"
 
+const BLOG_POST_STALE_TIME_MS = 5 * 60 * 1000
+
 export const Route = createFileRoute("/_site/blog/$slug")({
-  loader: async ({ params }) => {
-    const data = await getPublicBlogPostBySlugFn({
-      data: { slug: params.slug },
+  staleTime: BLOG_POST_STALE_TIME_MS,
+  pendingMs: 120,
+  pendingMinMs: 200,
+  pendingComponent: BlogPostSkeleton,
+  loader: async ({ context, params }) => {
+    const data = await context.queryClient.ensureQueryData({
+      queryKey: ["public-blog-post", params.slug],
+      queryFn: () =>
+        getPublicBlogPostBySlugFn({
+          data: { slug: params.slug },
+        }),
+      staleTime: BLOG_POST_STALE_TIME_MS,
     })
     if (!data) {
       throw notFound()

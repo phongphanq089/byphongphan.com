@@ -5,7 +5,6 @@ import type { ReactNode } from "react"
 import type { BlockCategoryId } from "@/shared/config"
 import { cn } from "@/shared/lib/utils"
 import { SpotlightCard } from "@/shared/ui/core/spotlight-card"
-import { SchematicWrapper } from "@/shared/ui/system/schematic-wrapper"
 
 export interface BlockCategoryCardProps {
   /** Block category id — resolves the route param for `/ui/$collection`. */
@@ -16,11 +15,11 @@ export interface BlockCategoryCardProps {
   title: string
   /** Number of blocks in the category */
   count: number
-  /** Bottom technical specs label for the blueprint frame */
-  specsLabel: string
-  /** 9-slice padding guideline distance in pixels (default: 16) */
+  /** @deprecated Kept for backwards compatibility; no longer rendered */
+  specsLabel?: string
+  /** @deprecated Kept for backwards compatibility; no longer rendered */
   paddingPx?: number
-  /** Category blueprint schematic mockup */
+  /** Category schematic mockup */
   children: ReactNode
 }
 
@@ -29,8 +28,6 @@ export function BlockCategoryCard({
   index,
   title,
   count,
-  specsLabel,
-  paddingPx = 16,
   children,
 }: BlockCategoryCardProps) {
   return (
@@ -66,14 +63,9 @@ export function BlockCategoryCard({
           </div>
         </div>
 
-        {/* Center: blueprint schematic panel */}
-        <div className="relative flex min-h-[228px] w-full flex-1 items-center justify-center overflow-hidden rounded-lg border border-black/5 bg-background transition-colors group-hover:border sm:min-h-[236px] dark:border-white/5 dark:group-hover:border-primary/20">
-          <div className="pointer-events-none absolute inset-0 bg-radial from-white/[0.04] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 dark:from-white/[0.06]" />
-          <div className="relative z-10 flex w-full items-center justify-center transition-transform duration-300 will-change-transform group-hover:scale-[1.02]">
-            <SchematicWrapper specsLabel={specsLabel} paddingPx={paddingPx}>
-              {children}
-            </SchematicWrapper>
-          </div>
+        {/* Center: schematic preview panel */}
+        <div className="relative flex min-h-[192px] w-full flex-1 items-center justify-center overflow-hidden rounded-md border border-border/60 bg-background p-5 transition-colors group-hover:border-border sm:min-h-[204px]">
+          {children}
         </div>
       </Link>
     </SpotlightCard>
