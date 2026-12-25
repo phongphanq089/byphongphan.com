@@ -57,7 +57,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 
 ---
 
-## UI Components & Primitives (54)
+## UI Components & Primitives (55)
 
 | Component | Category | Description | Direct Install |
 | :--- | :--- | :--- | :--- |
@@ -115,6 +115,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 | [macOS Toast](https://byphongphan.com/component-ui/interactive/macos-toast) | `interactive` | macOS Sequoia-inspired stacked glass notification system with four-layer zero-bleed occlusion, 3D deck expansion, inline reply, live progress, and Web Audio chimes. | `pnpm dlx shadcn add https://byphongphan.com/r/macos-toast.json` |
 | [Sidebar Toggle](https://byphongphan.com/component-ui/interactive/sidebar-toggle) | `interactive` | Animated sidebar toggle button with five spring-physics concepts: skeleton menu lines, floating island detach, content area reflow, elastic resizable sash, and directional arrow. | `pnpm dlx shadcn add https://byphongphan.com/r/sidebar-toggle.json` |
 | [File Upload](https://byphongphan.com/component-ui/interactive/file-upload) | `interactive` | Multi-file concurrent upload queue with a real-time LED dot-matrix progress bar, MIME & size validation, AbortController cancellation, server-side revert, and session restore. | `pnpm dlx shadcn add https://byphongphan.com/r/file-upload.json` |
+| [Ruler Wheel](https://byphongphan.com/component-ui/interactive/ruler-wheel) | `interactive` | Composable, GPU-composited tactile ruler wheel for mobile navigation and precision value picking with delayed pointer capture, spring fling physics, and Web Audio haptics. | `pnpm dlx shadcn add https://byphongphan.com/r/ruler-wheel.json` |
 
 ---
 

@@ -57,6 +57,7 @@ export type ComponentSchematicType =
   | "file-upload"
   | "slide-to-unlock"
   | "macos-toast"
+  | "ruler-wheel"
 
 export type BlockSchematicType =
   | "not-found-01"

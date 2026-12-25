@@ -27,6 +27,9 @@ export const CardDemo = lazyWithRetry(() =>
 export const DialogDemo = lazyWithRetry(() =>
   import("./dialog-demo").then((m) => ({ default: m.DialogDemo }))
 )
+export const DrawerDemo = lazyWithRetry(() =>
+  import("./drawer-demo").then((m) => ({ default: m.DrawerDemo }))
+)
 export const DropdownMenuDemo = lazyWithRetry(() =>
   import("./dropdown-menu-demo").then((m) => ({
     default: m.DropdownMenuDemo,
@@ -131,6 +134,11 @@ export const Letter3DSwapDemo = lazyWithRetry(() =>
 export const MacOSToastDemo = lazyWithRetry(() =>
   import("./macos-toast-demo").then((m) => ({
     default: m.MacOSToastDemo,
+  }))
+)
+export const RulerWheelDemo = lazyWithRetry(() =>
+  import("./ruler-wheel-demo").then((m) => ({
+    default: m.RulerWheelDemo,
   }))
 )
 export const MapDemo = lazyWithRetry(() =>
@@ -267,6 +275,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "card-demo": CardDemo,
   dialog: DialogDemo,
   "dialog-demo": DialogDemo,
+  drawer: DrawerDemo,
+  "drawer-demo": DrawerDemo,
   "dropdown-menu": DropdownMenuDemo,
   "dropdown-menu-demo": DropdownMenuDemo,
   field: FieldDemo,
@@ -313,6 +323,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "corner-button-demo": CornerButtonDemo,
   "sidebar-toggle": SidebarToggleDemo,
   "sidebar-toggle-demo": SidebarToggleDemo,
+  "ruler-wheel": RulerWheelDemo,
+  "ruler-wheel-demo": RulerWheelDemo,
   "slide-to-unlock": SlideToUnlockDemo,
   "slide-to-unlock-demo": SlideToUnlockDemo,
   "slide-to-confirm": SlideToUnlockDemo,

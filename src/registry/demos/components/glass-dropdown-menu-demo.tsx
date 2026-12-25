@@ -25,15 +25,31 @@ import {
   GlassDropdownMenuSubContent,
   GlassDropdownMenuSubTrigger,
   GlassDropdownMenuTrigger,
+  type GlassDropdownMenuOpening,
 } from "@/registry/animated/glass-dropdown-menu"
 
-export function GlassDropdownMenuDemo() {
+const OPENINGS: { opening: GlassDropdownMenuOpening; label: string }[] = [
+  { opening: "stretch", label: "Stretch" },
+  { opening: "morph", label: "Morph" },
+  { opening: "grow", label: "Grow" },
+]
+
+function DropdownSample({
+  opening,
+  label,
+}: {
+  opening: GlassDropdownMenuOpening
+  label: string
+}) {
   const [notifications, setNotifications] = useState(true)
   const [density, setDensity] = useState("comfortable")
 
   return (
-    <div className="flex min-h-[360px] w-full items-center justify-center p-6">
-      <GlassDropdownMenu opening="stretch">
+    <div className="flex flex-col items-center gap-2">
+      <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+        {label}
+      </span>
+      <GlassDropdownMenu opening={opening}>
         <GlassDropdownMenuTrigger>
           Actions
           <ChevronDownIcon aria-hidden="true" className="opacity-60" />
@@ -111,6 +127,16 @@ export function GlassDropdownMenuDemo() {
           </GlassDropdownMenuItem>
         </GlassDropdownMenuContent>
       </GlassDropdownMenu>
+    </div>
+  )
+}
+
+export function GlassDropdownMenuDemo() {
+  return (
+    <div className="flex w-full max-w-2xl flex-wrap items-center justify-center gap-8 p-6">
+      {OPENINGS.map(({ opening, label }) => (
+        <DropdownSample key={opening} opening={opening} label={label} />
+      ))}
     </div>
   )
 }
