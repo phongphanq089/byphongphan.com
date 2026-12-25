@@ -30,7 +30,11 @@ export function SiteHeader({
     (item) => item.badge !== "COMING_SOON"
   )
 
-  const handleScrollTop = () => {
+  const isHome = normalizedPath === "/"
+
+  const handleLogoClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!isHome) return
+    event.preventDefault()
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
@@ -39,17 +43,17 @@ export function SiteHeader({
       {/* Left: Geometric PP Brand Mark */}
       <Tooltip>
         <TooltipTrigger asChild>
-          <button
-            type="button"
-            onClick={handleScrollTop}
-            aria-label="Scroll to top"
+          <Link
+            to="/"
+            onClick={handleLogoClick}
+            aria-label={isHome ? "Back to top" : "Home"}
             className="inline-flex shrink-0 cursor-pointer items-center transition-opacity hover:opacity-80"
           >
             <PPPixelMark size={40} variant="glow" />
-          </button>
+          </Link>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>
-          Back to top
+          {isHome ? "Back to top" : "Home"}
         </TooltipContent>
       </Tooltip>
 
