@@ -1,38 +1,34 @@
-import { Copy, Terminal } from "lucide-react"
+import { Copy } from "lucide-react"
 
 export function CodeBlockSchematic() {
   return (
-    <div className="flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 font-mono select-none">
-      {/* Header bar */}
-      <div className="flex h-6 items-center justify-between border-b border-border/60 bg-muted/30 px-2.5">
-        <div className="flex items-center gap-1.5">
-          <Terminal className="size-2.5 text-muted-foreground" />
-          <div className="h-1.5 w-14 rounded-full bg-foreground/45" />
-        </div>
-        <Copy className="size-2.5 text-muted-foreground" />
+    <div className="flex w-full max-w-[215px] flex-col overflow-hidden rounded-lg border border-border bg-card select-none">
+      <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
+        <span className="font-mono text-[10px] text-muted-foreground">
+          button.tsx
+        </span>
+        <Copy className="size-3 text-muted-foreground" />
       </div>
-
-      {/* Code line blocks */}
-      <div className="flex flex-col gap-1.5 px-2.5 py-1 text-[9px]">
-        <div className="flex items-center gap-2">
-          <span className="w-2 text-right text-muted-foreground/40">1</span>
-          <div className="h-1.5 w-24 rounded-full bg-primary/60" />
+      <div className="flex flex-col gap-1 p-3 font-mono text-[10px] leading-relaxed">
+        <div className="flex gap-2.5">
+          <span className="text-muted-foreground/50">1</span>
+          <span className="text-foreground">
+            export function Button() &#123;
+          </span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="w-2 text-right text-muted-foreground/40">2</span>
-          <div className="h-1.5 w-32 rounded-full bg-foreground/45" />
+        <div className="flex gap-2.5">
+          <span className="text-muted-foreground/50">2</span>
+          <span className="pl-2 text-muted-foreground">
+            return &lt;button /&gt;
+          </span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="w-2 text-right text-muted-foreground/40">3</span>
-          <div className="h-1.5 w-20 rounded-full bg-foreground/30" />
+        <div className="flex gap-2.5">
+          <span className="text-muted-foreground/50">3</span>
+          <span className="text-foreground">&#125;</span>
         </div>
-      </div>
-
-      {/* Footer */}
-      <div className="flex items-center justify-between border-t border-border/60 px-2.5 py-1 text-[8px] text-muted-foreground/50">
-        <span>TypeScript</span>
-        <span>UTF-8</span>
       </div>
     </div>
   )
 }
+
+export default CodeBlockSchematic

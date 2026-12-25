@@ -4,7 +4,6 @@ import { ArrowUpRight } from "lucide-react"
 import { RenderBlockSchematic } from "@/registry/schematics"
 import { cn } from "@/shared/lib/utils"
 import { SpotlightCard } from "@/shared/ui/core/spotlight-card"
-import { SchematicWrapper } from "@/shared/ui/system/schematic-wrapper"
 
 import type { BlockItem } from "../types"
 
@@ -66,17 +65,11 @@ export function BlockCard({ block }: BlockCardProps) {
           </div>
 
           {/* Center: Block Visual Preview Mockup */}
-          <div className="relative z-10 my-auto flex h-full w-full flex-col items-center justify-center pt-3 pb-1 transition-transform duration-200 will-change-transform group-hover:scale-[1.02]">
-            <SchematicWrapper
-              specsLabel={`p16 - r8 - ${block.category}`}
-              paddingPx={14}
-              className="max-w-full"
-            >
-              <RenderBlockSchematic
-                type={block.schematicType || block.slug}
-                title={block.title}
-              />
-            </SchematicWrapper>
+          <div className="relative z-10 my-auto flex w-full items-center justify-center py-2">
+            <RenderBlockSchematic
+              type={block.schematicType || block.slug}
+              title={block.title}
+            />
           </div>
           <div className="relative z-10 flex items-center justify-between border-t border-border/50 pt-1.5 text-[8px] text-muted-foreground/65">
             <span className="font-mono">{block.slug}</span>

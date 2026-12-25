@@ -1,27 +1,18 @@
 export function GlassRadioSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-2.5 select-none">
-      <div className="pointer-events-none absolute -top-4 -right-4 size-20 rounded-full bg-sky-400/25 blur-xl" />
-      <div className="pointer-events-none absolute -bottom-4 -left-4 size-20 rounded-full bg-violet-400/25 blur-xl" />
-
-      <div className="relative z-10 flex flex-1 flex-col justify-center gap-2.5 px-2">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-5 items-center justify-center rounded-full border border-primary/40 bg-primary shadow-xs">
-            <div className="size-2 rounded-full bg-primary-foreground" />
-          </div>
-          <div className="h-1.5 w-22 rounded-full bg-foreground/75" />
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <div className="size-5 rounded-full border border-border/70 bg-background/80 backdrop-blur-md" />
-          <div className="h-1.5 w-16 rounded-full bg-foreground/35" />
-        </div>
+    <div className="flex w-full max-w-[195px] flex-col gap-2 select-none">
+      <div className="flex items-center gap-2.5 rounded-md border border-foreground/15 bg-background/70 px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md dark:border-white/15 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+        <span className="flex size-4 shrink-0 items-center justify-center rounded-full border border-foreground">
+          <span className="size-2 rounded-full bg-foreground" />
+        </span>
+        <span className="text-xs font-medium text-foreground">Default</span>
       </div>
-
-      <div className="relative z-10 flex items-center justify-between border-t border-foreground/10 pt-1 font-mono text-[8px] text-muted-foreground">
-        <span>Base UI Radio</span>
-        <span className="font-medium text-primary">Liquid Glass</span>
+      <div className="flex items-center gap-2.5 rounded-md border border-border/70 bg-background/40 px-3 py-2 backdrop-blur-md dark:bg-white/[0.03]">
+        <span className="size-4 shrink-0 rounded-full border border-foreground/25" />
+        <span className="text-xs text-muted-foreground">Compact</span>
       </div>
     </div>
   )
 }
+
+export default GlassRadioSchematic

@@ -1,40 +1,17 @@
 export function ScrollIndicatorSchematic() {
   return (
-    <div className="relative flex h-34 w-54 items-center justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 font-mono shadow-md select-none">
-      {/* Left Skeleton section badges */}
-      <div className="flex flex-col gap-1.5 opacity-70">
-        <div className="h-3 w-20 rounded border border-primary/40 bg-primary/20" />
-        <div className="h-2.5 w-24 rounded bg-foreground/20" />
-        <div className="h-2.5 w-16 rounded bg-foreground/20" />
-        <div className="h-2.5 w-22 rounded bg-foreground/20" />
+    <div className="flex h-26 w-full max-w-[205px] flex-col overflow-hidden rounded-lg border border-border bg-card select-none">
+      <div className="h-[2.5px] w-full bg-muted">
+        <div className="h-full w-3/5 bg-foreground" />
       </div>
-
-      {/* Right Ruler Track & Laser Indicator */}
-      <div className="relative flex h-full w-14 items-center justify-end">
-        {/* Vertical Rail Spine */}
-        <div className="absolute top-0 right-0 bottom-0 w-px bg-foreground/20" />
-
-        {/* Laser Indicator Line */}
-        <div className="absolute top-[38%] right-0 z-10 flex items-center">
-          <div className="h-[2px] w-8 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
-        </div>
-
-        {/* Ruler Ticks */}
-        <div className="flex h-full flex-col justify-between py-1 opacity-70">
-          {[...Array(13)].map((_, i) => (
-            <div
-              key={i}
-              className={`self-end rounded-full ${
-                i === 4
-                  ? "h-[2px] w-7 bg-primary"
-                  : i % 2 === 0
-                    ? "h-[1.5px] w-5 bg-foreground/70"
-                    : "h-[1px] w-2.5 bg-foreground/40"
-              }`}
-            />
-          ))}
-        </div>
+      <div className="flex flex-1 flex-col justify-center gap-2 p-3.5">
+        <div className="h-2 w-24 rounded-sm bg-foreground/80" />
+        <div className="h-1.5 w-full rounded-sm bg-muted-foreground/30" />
+        <div className="h-1.5 w-5/6 rounded-sm bg-muted-foreground/25" />
+        <div className="h-1.5 w-2/3 rounded-sm bg-muted-foreground/20" />
       </div>
     </div>
   )
 }
+
+export default ScrollIndicatorSchematic

@@ -1,30 +1,18 @@
 export function GlassSliderSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-2.5 select-none">
-      <div className="pointer-events-none absolute -top-4 -right-4 size-20 rounded-full bg-sky-400/25 blur-xl" />
-      <div className="pointer-events-none absolute -bottom-4 -left-4 size-20 rounded-full bg-cyan-400/25 blur-xl" />
-
-      {/* Header */}
-      <div className="relative z-10 flex items-center justify-between px-1">
-        <div className="h-1.5 w-12 rounded-full bg-foreground/65" />
-        <span className="font-mono text-[8px] text-foreground/60">68%</span>
+    <div className="flex w-full max-w-[205px] flex-col gap-2 select-none">
+      <div className="flex items-center justify-between text-[11px]">
+        <span className="text-muted-foreground">Opacity</span>
+        <span className="font-mono text-foreground">72%</span>
       </div>
-
-      {/* Track + Liquid Glass Pill Thumb */}
-      <div className="relative z-10 flex flex-1 items-center px-1">
-        <div className="relative h-2 w-full rounded-full bg-foreground/15">
-          <div className="h-full w-2/3 rounded-full bg-sky-500" />
-          <div className="absolute top-1/2 left-2/3 flex h-5 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border/70 bg-background/90 shadow-md backdrop-blur-md">
-            <div className="h-1 w-4 rounded-full bg-foreground/45" />
-          </div>
+      <div className="relative flex h-5 items-center">
+        <div className="h-2 w-full overflow-hidden rounded-full border border-foreground/15 bg-background/60 backdrop-blur-md dark:border-white/15 dark:bg-white/[0.06]">
+          <div className="h-full w-[72%] bg-foreground/80" />
         </div>
-      </div>
-
-      {/* Footer */}
-      <div className="relative z-10 flex items-center justify-between border-t border-foreground/10 pt-1 font-mono text-[8px] text-muted-foreground">
-        <span>Base UI Slider</span>
-        <span className="font-medium text-primary">Liquid Glass</span>
+        <span className="absolute left-[72%] size-4 -translate-x-1/2 rounded-full border border-foreground/20 bg-background shadow-sm backdrop-blur-md dark:border-white/30 dark:bg-white/90" />
       </div>
     </div>
   )
 }
+
+export default GlassSliderSchematic

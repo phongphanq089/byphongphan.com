@@ -244,7 +244,6 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
           <CatalogSection
             title={sectionTitle("React Hooks")}
             count={hookItems.length}
-            variant="block"
             filter={
               <CatalogFilterPills
                 value={hookFilter}
@@ -256,11 +255,9 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
             {hookItems.length === 0 ? (
               <CatalogEmptyState label="No hooks in this category yet." />
             ) : (
-              <div className="flex flex-col divide-y divide-border/50 border-y border-border/70 bg-transparent">
-                {hookItems.map((hook, index) => (
-                  <HookTile key={hook.id} hook={hook} index={index} />
-                ))}
-              </div>
+              hookItems.map((hook, index) => (
+                <HookTile key={hook.id} hook={hook} index={index} />
+              ))
             )}
           </CatalogSection>
         ) : null}

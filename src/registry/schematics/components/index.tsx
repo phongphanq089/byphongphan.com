@@ -114,9 +114,10 @@ export * from "./unboxing-bucket-schematic"
 
 export function DefaultComponentSchematic() {
   return (
-    <div className="flex h-34 w-54 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/70 bg-muted/30 p-3 text-center select-none">
-      <div className="size-5 rounded-full border border-border/70 bg-muted/50" />
-      <div className="h-1.5 w-16 rounded-full bg-foreground/20" />
+    <div className="flex h-24 w-full max-w-[200px] items-center justify-center rounded-lg border border-dashed border-border/70 bg-muted/20 select-none">
+      <span className="font-mono text-[10px] text-muted-foreground">
+        Preview
+      </span>
     </div>
   )
 }

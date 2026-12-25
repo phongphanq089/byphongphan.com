@@ -1,35 +1,25 @@
-import { ChevronDown, ChevronRight } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 
 export function GlassDropdownMenuSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-2.5 select-none">
-      <div className="pointer-events-none absolute -top-4 -right-4 size-20 rounded-full bg-sky-400/25 blur-xl" />
-      <div className="pointer-events-none absolute -bottom-4 -left-4 size-20 rounded-full bg-teal-400/25 blur-xl" />
-
-      {/* Liquid Glass Pill Trigger */}
-      <div className="relative z-10 flex h-6 w-28 items-center justify-between self-center rounded-full border border-border/70 bg-background/80 px-2.5 shadow-xs backdrop-blur-md">
-        <div className="h-1.5 w-12 rounded-full bg-foreground/75" />
-        <ChevronDown className="size-2.5 text-foreground/60" />
-      </div>
-
-      {/* Frosted Liquid Popup Menu Surface */}
-      <div className="relative z-10 flex flex-col gap-1 rounded-2xl border border-border/70 bg-background/80 p-1.5 shadow-md backdrop-blur-xl">
-        <div className="flex items-center justify-between rounded-xl bg-foreground/10 px-2 py-1">
-          <div className="h-1.5 w-14 rounded-full bg-foreground/85" />
-          <span className="font-mono text-[7px] text-foreground/55">⌘K</span>
+    <div className="flex w-full max-w-[195px] flex-col items-start gap-1.5 select-none">
+      <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-foreground/15 bg-background/70 px-2.5 text-[11px] font-medium text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md dark:border-white/15 dark:bg-white/[0.07] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
+        Menu
+        <ChevronDown className="size-3 text-muted-foreground" />
+      </span>
+      <div className="flex w-full flex-col gap-0.5 rounded-lg border border-foreground/15 bg-background/75 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl dark:border-white/15 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+        <div className="rounded-sm bg-foreground/10 px-2 py-1 text-[11px] font-medium text-foreground">
+          New file
         </div>
-
-        <div className="flex items-center justify-between rounded-xl px-2 py-0.5">
-          <div className="h-1.5 w-11 rounded-full bg-foreground/35" />
-          <ChevronRight className="size-2.5 text-foreground/45" />
+        <div className="rounded-sm px-2 py-1 text-[11px] text-muted-foreground">
+          Duplicate
         </div>
-      </div>
-
-      {/* Footer */}
-      <div className="relative z-10 flex items-center justify-between border-t border-foreground/10 pt-1 font-mono text-[8px] text-muted-foreground">
-        <span>Base UI Menu</span>
-        <span className="font-medium text-primary">Liquid Glass</span>
+        <div className="rounded-sm px-2 py-1 text-[11px] text-muted-foreground">
+          Archive
+        </div>
       </div>
     </div>
   )
 }
+
+export default GlassDropdownMenuSchematic
