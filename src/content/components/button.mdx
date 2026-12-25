@@ -57,12 +57,23 @@ export function ButtonExample() {
     <div className="flex items-center gap-2">
       <Button>Continue</Button>
       <Button variant="outline">Cancel</Button>
-      <Button variant="destructive" size="sm">
+      <Button variant="destructive-soft" size="sm">
         Delete
       </Button>
     </div>
   )
 }
+```
+
+### Shapes & Token Inheritance
+
+`shape` is orthogonal to `variant` and `size`. You can set it per button or inherit `--button-radius` from a parent container so a single button set adapts to any surface:
+
+```tsx
+<div style={{ "--button-radius": "9999px" } as React.CSSProperties}>
+  <Button variant="secondary">Keep Article</Button>
+  <Button shape="square">Override</Button>
+</div>
 ```
 
 ---
@@ -73,8 +84,10 @@ export function ButtonExample() {
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `variant` | `"default" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "destructive-outline" \| "link"` | `"default"` | Visual style variant. |
+| `variant` | `"default" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "destructive-outline" \| "destructive-soft" \| "info-soft" \| "link"` | `"default"` | Visual style variant. |
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "xl" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg" \| "icon-xl"` | `"default"` | Button height, padding, and icon sizing. |
-| `loading` | `boolean` | `false` | Disables the button, hides text, and centers a `Spinner`. |
+| `shape` | `"rounded" \| "square" \| "pill" \| "subtle" \| "soft"` | `undefined` | Orthogonal corner geometry token (`--button-radius`). Inherits from parent when omitted, falling back to `--radius-md`. |
+| `loading` | `boolean` | `false` | Disables the button, sets `aria-busy`, and renders a `Spinner`. |
+| `loadingPlacement` | `"center" \| "start"` | `"center"` | Places the loading `Spinner` centered (hiding text with zero layout shift) or inline before the label. |
 | `render` | `React.ReactElement` | `undefined` | Polymorphic element to render via Base UI `useRender`. |
 | `className` | `string` | `undefined` | Additional CSS classes for styling. |

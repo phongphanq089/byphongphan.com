@@ -9,14 +9,14 @@ import { Spinner } from "./spinner"
 
 export const buttonVariants = cva(
   [
-    "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,color,transform] duration-150 ease-out outline-none select-none",
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[var(--button-radius,var(--radius-md))] border font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,color,transform,border-radius] duration-150 ease-out outline-none select-none",
     "text-base tracking-[-0.01em] sm:text-sm",
     "pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11",
     "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
     "active:not-aria-[haspopup]:translate-y-px",
     "disabled:pointer-events-none disabled:opacity-64",
     "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20",
-    "data-loading:text-transparent data-loading:select-none",
+    "data-loading:select-none data-[loading-placement=center]:text-transparent",
     "[&_svg]:pointer-events-none [&_svg]:-mx-0.5 [&_svg]:shrink-0 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4",
   ],
   {
@@ -33,11 +33,18 @@ export const buttonVariants = cva(
         "icon-xl":
           "size-11 sm:size-10 [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
         "icon-xs":
-          "size-7 rounded-sm sm:size-6 not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-4 sm:not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-3.5",
+          "size-7 sm:size-6 not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-4 sm:not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-10 px-[calc(--spacing(3.5)-1px)] sm:h-9",
-        sm: "h-8 gap-1.5 rounded-sm px-[calc(--spacing(2.5)-1px)] sm:h-7",
+        sm: "h-8 gap-1.5 px-[calc(--spacing(2.5)-1px)] sm:h-7",
         xl: "h-11 px-[calc(--spacing(4)-1px)] text-lg sm:h-10 sm:text-base [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
-        xs: "h-7 gap-1 rounded-sm px-[calc(--spacing(2)-1px)] text-sm sm:h-6 sm:text-xs [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5",
+        xs: "h-7 gap-1 px-[calc(--spacing(2)-1px)] text-sm sm:h-6 sm:text-xs [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5",
+      },
+      shape: {
+        square: "[--button-radius:0px]",
+        subtle: "[--button-radius:4px]",
+        soft: "[--button-radius:8px]",
+        rounded: "[--button-radius:12px]",
+        pill: "[--button-radius:9999px]",
       },
       variant: {
         default: [
@@ -63,6 +70,18 @@ export const buttonVariants = cva(
           "dark:hover:border-destructive/50 dark:hover:bg-destructive/12",
           "*:data-[slot=button-loading-indicator]:text-destructive",
           "[:disabled,:active,[data-pressed]]:shadow-none",
+        ],
+        "destructive-soft": [
+          "border-transparent bg-destructive/10 text-destructive",
+          "hover:bg-destructive/16 data-pressed:bg-destructive/20",
+          "dark:bg-destructive/15 dark:hover:bg-destructive/22 dark:data-pressed:bg-destructive/28",
+          "*:data-[slot=button-loading-indicator]:text-destructive",
+        ],
+        "info-soft": [
+          "border-transparent bg-[color-mix(in_oklab,var(--info,var(--primary))_10%,transparent)] text-[var(--info,var(--primary))]",
+          "hover:bg-[color-mix(in_oklab,var(--info,var(--primary))_16%,transparent)] data-pressed:bg-[color-mix(in_oklab,var(--info,var(--primary))_20%,transparent)]",
+          "dark:bg-[color-mix(in_oklab,var(--info,var(--primary))_16%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--info,var(--primary))_24%,transparent)]",
+          "*:data-[slot=button-loading-indicator]:text-[var(--info,var(--primary))]",
         ],
         ghost: [
           "border-transparent bg-transparent text-foreground",
@@ -94,13 +113,57 @@ export const buttonVariants = cva(
         ],
       },
     },
+    compoundVariants: [
+      {
+        shape: "rounded",
+        size: ["xs", "icon-xs"],
+        className: "[--button-radius:6px]",
+      },
+      {
+        shape: "rounded",
+        size: ["sm", "icon-sm"],
+        className: "[--button-radius:8px]",
+      },
+      {
+        shape: "soft",
+        size: ["xs", "icon-xs"],
+        className: "[--button-radius:6px]",
+      },
+      {
+        shape: "pill",
+        size: "xs",
+        className: "px-[calc(--spacing(2.5)-1px)]",
+      },
+      {
+        shape: "pill",
+        size: "sm",
+        className: "px-[calc(--spacing(3)-1px)]",
+      },
+      {
+        shape: "pill",
+        size: "default",
+        className: "px-[calc(--spacing(4)-1px)]",
+      },
+      {
+        shape: "pill",
+        size: "lg",
+        className: "px-[calc(--spacing(4.5)-1px)]",
+      },
+      {
+        shape: "pill",
+        size: "xl",
+        className: "px-[calc(--spacing(5)-1px)]",
+      },
+    ],
   }
 )
 
 export interface ButtonProps extends useRender.ComponentProps<"button"> {
   variant?: VariantProps<typeof buttonVariants>["variant"]
   size?: VariantProps<typeof buttonVariants>["size"]
+  shape?: VariantProps<typeof buttonVariants>["shape"]
   loading?: boolean
+  loadingPlacement?: "center" | "start"
   asChild?: boolean
 }
 
@@ -108,9 +171,11 @@ export function Button({
   className,
   variant,
   size,
+  shape,
   render,
   children,
   loading = false,
+  loadingPlacement = "center",
   asChild = false,
   disabled: disabledProp,
   ...props
@@ -133,8 +198,11 @@ export function Button({
   const defaultProps = {
     children: (
       <>
+        {loading && loadingPlacement === "start" ? (
+          <Spinner className="shrink-0" data-slot="button-loading-indicator" />
+        ) : null}
         {resolvedChildren}
-        {loading ? (
+        {loading && loadingPlacement === "center" ? (
           <Spinner
             className="pointer-events-none absolute"
             data-slot="button-loading-indicator"
@@ -142,9 +210,12 @@ export function Button({
         ) : null}
       </>
     ),
-    className: cn(buttonVariants({ className, size, variant })),
+    className: cn(buttonVariants({ className, shape, size, variant })),
+    "aria-busy": loading || undefined,
     "aria-disabled": loading || undefined,
     "data-loading": loading ? "" : undefined,
+    "data-loading-placement": loading ? loadingPlacement : undefined,
+    "data-shape": shape,
     "data-slot": "button",
     disabled: isDisabled,
     type: typeValue,
