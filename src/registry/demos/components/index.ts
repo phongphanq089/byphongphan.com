@@ -133,6 +133,11 @@ export const MacOSToastDemo = lazyWithRetry(() =>
     default: m.MacOSToastDemo,
   }))
 )
+export const RulerWheelDemo = lazyWithRetry(() =>
+  import("./ruler-wheel-demo").then((m) => ({
+    default: m.RulerWheelDemo,
+  }))
+)
 export const MapDemo = lazyWithRetry(() =>
   import("./map-demo").then((m) => ({ default: m.MapDemo }))
 )
@@ -313,6 +318,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "corner-button-demo": CornerButtonDemo,
   "sidebar-toggle": SidebarToggleDemo,
   "sidebar-toggle-demo": SidebarToggleDemo,
+  "ruler-wheel": RulerWheelDemo,
+  "ruler-wheel-demo": RulerWheelDemo,
   "slide-to-unlock": SlideToUnlockDemo,
   "slide-to-unlock-demo": SlideToUnlockDemo,
   "slide-to-confirm": SlideToUnlockDemo,

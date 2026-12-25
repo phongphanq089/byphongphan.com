@@ -27,6 +27,7 @@ import { LINE_NAV_VARIANTS } from "./line-nav-variants"
 import { MAP_VARIANTS } from "./map-variants"
 import { MIDDLE_TRUNCATION_VARIANTS } from "./middle-truncation-variants"
 import { PLUCKED_TEXT_VARIANTS } from "./plucked-text-variants"
+import { RULER_WHEEL_VARIANTS } from "./ruler-wheel-variants"
 import { SCROLL_AREA_VARIANTS } from "./scroll-area-variants"
 import { SELECT_VARIANTS } from "./select-variants"
 import { SHEET_VARIANTS } from "./sheet-variants"
@@ -65,6 +66,7 @@ export * from "./line-nav-variants"
 export * from "./map-variants"
 export * from "./middle-truncation-variants"
 export * from "./plucked-text-variants"
+export * from "./ruler-wheel-variants"
 export * from "./scroll-area-variants"
 export * from "./select-variants"
 export * from "./sheet-variants"
@@ -98,6 +100,7 @@ export const ALL_VARIANTS: ComponentVariant[] = [
   ...BACKGROUND_GRADIENT_CURSOR_VARIANTS,
   ...MIDDLE_TRUNCATION_VARIANTS,
   ...LINE_NAV_VARIANTS,
+  ...RULER_WHEEL_VARIANTS,
   ...SCROLL_AREA_VARIANTS,
   ...DRAWER_VARIANTS,
   ...GLASS_BUTTON_VARIANTS,
@@ -146,6 +149,7 @@ export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   "background-gradient-cursor": BACKGROUND_GRADIENT_CURSOR_VARIANTS,
   "middle-truncation": MIDDLE_TRUNCATION_VARIANTS,
   "line-nav": LINE_NAV_VARIANTS,
+  "ruler-wheel": RULER_WHEEL_VARIANTS,
   "scroll-area": SCROLL_AREA_VARIANTS,
   drawer: DRAWER_VARIANTS,
   "glass-button": GLASS_BUTTON_VARIANTS,

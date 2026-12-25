@@ -1533,6 +1533,74 @@
       ]
     },
     {
+      "name": "ruler-wheel",
+      "type": "registry:component",
+      "title": "Ruler Wheel",
+      "description": "Composable, GPU-composited tactile ruler wheel for mobile navigation and precision value picking with delayed pointer capture, spring fling physics, and Web Audio haptics.",
+      "category": "interactive",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [
+        "https://byphongphan.com/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/animated/ruler-wheel/index.ts",
+          "type": "registry:component",
+          "target": "components/ruler-wheel/index.ts"
+        },
+        {
+          "path": "src/registry/animated/ruler-wheel/types.ts",
+          "type": "registry:component",
+          "target": "components/ruler-wheel/types.ts"
+        },
+        {
+          "path": "src/registry/animated/ruler-wheel/physics.ts",
+          "type": "registry:component",
+          "target": "components/ruler-wheel/physics.ts"
+        },
+        {
+          "path": "src/registry/animated/ruler-wheel/sound.ts",
+          "type": "registry:component",
+          "target": "components/ruler-wheel/sound.ts"
+        },
+        {
+          "path": "src/registry/animated/ruler-wheel/context.tsx",
+          "type": "registry:component",
+          "target": "components/ruler-wheel/context.tsx"
+        },
+        {
+          "path": "src/registry/animated/ruler-wheel/ruler-wheel-root.tsx",
+          "type": "registry:component",
+          "target": "components/ruler-wheel/ruler-wheel-root.tsx"
+        },
+        {
+          "path": "src/registry/animated/ruler-wheel/ruler-wheel-viewport.tsx",
+          "type": "registry:component",
+          "target": "components/ruler-wheel/ruler-wheel-viewport.tsx"
+        },
+        {
+          "path": "src/registry/animated/ruler-wheel/ruler-wheel-scale.tsx",
+          "type": "registry:component",
+          "target": "components/ruler-wheel/ruler-wheel-scale.tsx"
+        },
+        {
+          "path": "src/registry/animated/ruler-wheel/ruler-wheel-item.tsx",
+          "type": "registry:component",
+          "target": "components/ruler-wheel/ruler-wheel-item.tsx"
+        },
+        {
+          "path": "src/registry/animated/ruler-wheel/ruler-wheel-controls.tsx",
+          "type": "registry:component",
+          "target": "components/ruler-wheel/ruler-wheel-controls.tsx"
+        }
+      ]
+    },
+    {
       "name": "not-found-01",
       "type": "registry:block",
       "title": "Not Found 01",

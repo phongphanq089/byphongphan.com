@@ -574,6 +574,19 @@
     "registryDependencies": []
   },
   {
+    "name": "ruler-wheel",
+    "type": "registry:component",
+    "title": "Ruler Wheel",
+    "description": "Composable, GPU-composited tactile ruler wheel for mobile navigation and precision value picking with delayed pointer capture, spring fling physics, and Web Audio haptics.",
+    "dependencies": [
+      "@base-ui/react",
+      "lucide-react"
+    ],
+    "registryDependencies": [
+      "https://byphongphan.com/r/button.json"
+    ]
+  },
+  {
     "name": "not-found-01",
     "type": "registry:block",
     "title": "Not Found 01",
