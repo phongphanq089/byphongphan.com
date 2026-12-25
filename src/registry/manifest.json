@@ -266,6 +266,10 @@
     {
       "category": "interactive",
       "slug": "file-upload"
+    },
+    {
+      "category": "interactive",
+      "slug": "ruler-wheel"
     }
   ],
   "hookCategories": [

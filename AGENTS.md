@@ -66,3 +66,4 @@ Only run scripts that exist in `package.json`:
 5. **No secrets in client code:** Keep credentials, tokens, and DB URLs strictly server-side via environment variables.
 6. **Language convention:** Write identifiers, comments, types, and commit messages in English. User-facing copy follows the product's language.
 7. **Verify proportionally:** Run the smallest relevant checks (`pnpm type-check`, `pnpm lint`, `pnpm test`, or `pnpm build`) after changes.
+8. **Consolidate simple UI demos:** In UI Studio, show all states, sizes, and triggers of compact components together in `src/registry/demos/components/<name>-demo.tsx`. Only register separate variations in `src/registry/variants/` for large, multi-part, or full-bleed UIs that cannot fit cleanly on one screen, and remove unused variant files.

@@ -40,7 +40,7 @@ export const buttonVariants = cva(
     "active:not-aria-[haspopup]:translate-y-px",
     "disabled:pointer-events-none disabled:opacity-64",
     "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20",
-    "data-[loading-placement=center]:text-transparent data-loading:select-none",
+    "data-loading:select-none data-[loading-placement=center]:text-transparent",
     "[&_svg]:pointer-events-none [&_svg]:-mx-0.5 [&_svg]:shrink-0 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4",
   ],
   {
@@ -223,10 +223,7 @@ export function Button({
     children: (
       <>
         {loading && loadingPlacement === "start" ? (
-          <Spinner
-            className="shrink-0"
-            data-slot="button-loading-indicator"
-          />
+          <Spinner className="shrink-0" data-slot="button-loading-indicator" />
         ) : null}
         {resolvedChildren}
         {loading && loadingPlacement === "center" ? (
