@@ -1,39 +1,15 @@
 export function PluckedTextSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 select-none">
-      <div className="flex items-center justify-between border-b border-border/60 pb-1">
-        <span className="font-mono text-[9px] text-muted-foreground/60">
-          PLUCKED TEXT
-        </span>
-        <span className="size-1.5 rounded-full bg-primary" />
-      </div>
-
-      <div className="relative flex h-14 flex-col items-center justify-center">
-        {/* Curving string schematic */}
-        <svg
-          className="absolute inset-x-0 h-10 w-full overflow-visible"
-          viewBox="0 0 200 40"
-          fill="none"
-        >
-          <path
-            d="M 10 20 Q 100 35 190 20"
-            stroke="currentColor"
-            className="text-primary/70"
-            strokeWidth="1.5"
-          />
-          <circle cx="10" cy="20" r="2.5" className="fill-primary" />
-          <circle cx="190" cy="20" r="2.5" className="fill-primary" />
-        </svg>
-
-        <span className="relative z-10 font-mono text-lg font-black tracking-widest text-foreground">
-          PLUCK
-        </span>
-      </div>
-
-      <div className="flex items-center justify-between border-t border-border/60 pt-1 font-mono text-[9px] text-muted-foreground/60">
-        <span>String Physics</span>
-        <span className="font-medium text-primary">Harmonic Wave</span>
-      </div>
+    <div className="flex w-full max-w-[210px] items-center justify-center gap-0.5 text-base font-semibold tracking-tight text-foreground select-none">
+      <span>P</span>
+      <span className="-translate-y-0.5">L</span>
+      <span className="-translate-y-1.5">U</span>
+      <span className="-translate-y-0.5">C</span>
+      <span className="translate-y-0.5">K</span>
+      <span>E</span>
+      <span>D</span>
     </div>
   )
 }
+
+export default PluckedTextSchematic

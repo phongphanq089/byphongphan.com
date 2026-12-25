@@ -2,34 +2,32 @@ import { Check, ChevronsUpDown, Search } from "lucide-react"
 
 export function GlassComboboxSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-2.5 select-none">
-      <div className="pointer-events-none absolute -top-4 -right-4 size-20 rounded-full bg-sky-400/25 blur-xl" />
-      <div className="pointer-events-none absolute -bottom-4 -left-4 size-20 rounded-full bg-teal-400/25 blur-xl" />
+    <div className="relative flex w-full max-w-[205px] flex-col gap-1.5 select-none">
+      {/* Subtle monochrome bar behind glass to show refraction */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-3 top-6 h-12 rounded-md bg-foreground/[0.06] dark:bg-white/[0.06]"
+      />
 
-      {/* Liquid Glass Search Pill */}
-      <div className="relative z-10 flex h-6 w-full items-center justify-between gap-1.5 rounded-full border border-border/70 bg-background/80 px-2.5 shadow-xs backdrop-blur-md">
-        <Search className="size-2.5 text-foreground/60" />
-        <div className="h-1.5 flex-1 rounded-full bg-foreground/60" />
-        <ChevronsUpDown className="size-2.5 text-foreground/60" />
+      <div className="relative z-10 flex h-8 items-center justify-between gap-2 rounded-md border border-foreground/15 bg-background/70 px-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md dark:border-white/15 dark:bg-white/[0.07] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
+        <Search className="size-3 shrink-0 text-muted-foreground" />
+        <span className="flex-1 text-[11px] text-muted-foreground">
+          Search framework...
+        </span>
+        <ChevronsUpDown className="size-3 shrink-0 text-muted-foreground" />
       </div>
 
-      {/* Frosted Filtered List */}
-      <div className="relative z-10 flex flex-col gap-1 rounded-2xl border border-border/70 bg-background/80 p-1.5 shadow-md backdrop-blur-xl">
-        <div className="flex items-center justify-between rounded-xl bg-foreground/10 px-2 py-1">
-          <div className="h-1.5 w-14 rounded-full bg-foreground/85" />
-          <Check className="size-2.5 text-primary" />
+      <div className="relative z-10 flex flex-col gap-0.5 rounded-lg border border-foreground/15 bg-background/75 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl dark:border-white/15 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+        <div className="flex items-center justify-between rounded-sm bg-foreground/10 px-2 py-1 text-[11px] font-medium text-foreground">
+          <span>Base UI</span>
+          <Check className="size-3 text-foreground" />
         </div>
-
-        <div className="flex items-center justify-between rounded-xl px-2 py-0.5">
-          <div className="h-1.5 w-11 rounded-full bg-foreground/35" />
+        <div className="rounded-sm px-2 py-1 text-[11px] text-muted-foreground">
+          Radix UI
         </div>
-      </div>
-
-      {/* Footer */}
-      <div className="relative z-10 flex items-center justify-between border-t border-foreground/10 pt-1 font-mono text-[8px] text-muted-foreground">
-        <span>Base UI Combobox</span>
-        <span className="font-medium text-primary">Liquid Glass</span>
       </div>
     </div>
   )
 }
+
+export default GlassComboboxSchematic

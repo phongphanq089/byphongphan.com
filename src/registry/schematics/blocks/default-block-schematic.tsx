@@ -1,15 +1,12 @@
-import { Layout } from "lucide-react"
-
 export interface DefaultBlockSchematicProps {
   title?: string
 }
 
 export function DefaultBlockSchematic({ title }: DefaultBlockSchematicProps) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Layout className="size-8 text-muted-foreground/45 transition-colors group-hover:text-primary/60" />
-      <span className="font-mono text-[9px] text-muted-foreground/60">
-        {title || "Block"}
+    <div className="flex h-24 w-full max-w-[220px] items-center justify-center rounded-lg border border-dashed border-border/70 bg-muted/20 px-4 text-center select-none">
+      <span className="truncate font-mono text-[10px] text-muted-foreground">
+        {title || "Block Preview"}
       </span>
     </div>
   )

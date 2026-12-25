@@ -1,29 +1,23 @@
-import { ArrowLeft, Ellipsis } from "lucide-react"
-
 export function GlassGroupSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-2.5 select-none">
-      <div className="pointer-events-none absolute -top-4 -right-4 size-20 rounded-full bg-sky-400/25 blur-xl" />
-      <div className="pointer-events-none absolute -bottom-4 -left-4 size-20 rounded-full bg-violet-400/25 blur-xl" />
-
-      <div className="relative z-10 flex flex-1 items-center justify-center gap-1.5">
-        <div className="flex size-6 items-center justify-center rounded-full border border-border/70 bg-background/80 shadow-xs">
-          <ArrowLeft className="size-2.5 text-foreground/75" />
-        </div>
-        <div className="flex h-6 items-center gap-1.5 rounded-full border border-border/70 bg-background/90 px-2.5 shadow-xs">
-          <div className="h-1.5 w-7 rounded-full bg-foreground/75" />
-          <div className="h-3 w-px bg-foreground/20" />
-          <div className="h-1.5 w-7 rounded-full bg-foreground/75" />
-        </div>
-        <div className="flex size-6 items-center justify-center rounded-full border border-border/70 bg-background/90 shadow-xs">
-          <Ellipsis className="size-2.5 text-foreground/80" />
-        </div>
-      </div>
-
-      <div className="relative z-10 flex items-center justify-between border-t border-foreground/10 pt-1 font-mono text-[8px] text-muted-foreground">
-        <span>Glass Group</span>
-        <span className="font-medium text-primary">Liquid Glass</span>
+    <div className="relative flex w-full max-w-[210px] items-center justify-center py-3 select-none">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-4 h-4 rounded-sm bg-foreground/[0.08] dark:bg-white/[0.08]"
+      />
+      <div className="relative z-10 inline-flex items-center divide-x divide-foreground/15 overflow-hidden rounded-md border border-foreground/15 bg-background/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md dark:divide-white/15 dark:border-white/15 dark:bg-white/[0.07] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
+        <span className="bg-foreground/10 px-3 py-1.5 text-[11px] font-medium text-foreground">
+          Day
+        </span>
+        <span className="px-3 py-1.5 text-[11px] text-muted-foreground">
+          Week
+        </span>
+        <span className="px-3 py-1.5 text-[11px] text-muted-foreground">
+          Month
+        </span>
       </div>
     </div>
   )
 }
+
+export default GlassGroupSchematic

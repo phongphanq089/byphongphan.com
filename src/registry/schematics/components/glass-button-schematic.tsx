@@ -2,27 +2,23 @@ import { ArrowRight } from "lucide-react"
 
 export function GlassButtonSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-2.5 select-none">
-      <div className="pointer-events-none absolute -top-4 -right-4 size-20 rounded-full bg-sky-400/25 blur-xl" />
-      <div className="pointer-events-none absolute -bottom-4 -left-4 size-20 rounded-full bg-indigo-400/25 blur-xl" />
-
-      {/* Centered Liquid Glass Pill Button */}
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-2">
-        <div className="flex h-8 items-center gap-2 rounded-full border border-border/70 bg-background/80 px-4 shadow-sm backdrop-blur-md">
-          <div className="h-1.5 w-14 rounded-full bg-foreground/80" />
-          <ArrowRight className="size-3 text-foreground/70" />
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="h-4 w-12 rounded-full border border-border/70 bg-background/60" />
-          <div className="h-4 w-12 rounded-full bg-sky-500/80" />
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="relative z-10 flex items-center justify-between border-t border-foreground/10 pt-1 font-mono text-[8px] text-muted-foreground">
-        <span>Base UI Button</span>
-        <span className="font-medium text-primary">Liquid Glass</span>
+    <div className="relative flex w-full max-w-[205px] items-center justify-center py-3 select-none">
+      {/* Subtle monochrome backdrop strip to reveal frosted translucency */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-4 h-4 rounded-sm bg-foreground/[0.08] dark:bg-white/[0.08]"
+      />
+      <div className="relative z-10 flex items-center gap-2">
+        <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-foreground/15 bg-background/65 px-3 text-xs font-medium text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md dark:border-white/15 dark:bg-white/[0.07] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
+          Glass Action
+          <ArrowRight className="size-3" />
+        </span>
+        <span className="inline-flex h-8 items-center rounded-md border border-foreground/15 bg-foreground/85 px-2.5 text-xs font-medium text-background backdrop-blur-md">
+          Solid
+        </span>
       </div>
     </div>
   )
 }
+
+export default GlassButtonSchematic

@@ -2,33 +2,30 @@ import { Calendar } from "lucide-react"
 
 export function GlassDatePickerSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-2.5 select-none">
-      <div className="pointer-events-none absolute -top-4 -right-4 size-20 rounded-full bg-sky-400/25 blur-xl" />
-      <div className="pointer-events-none absolute -bottom-4 -left-4 size-20 rounded-full bg-violet-400/25 blur-xl" />
-
-      {/* Liquid Glass Date Trigger */}
-      <div className="relative z-10 flex h-6 w-36 items-center gap-1.5 self-center rounded-full border border-border/70 bg-background/80 px-2.5 shadow-xs backdrop-blur-md">
-        <Calendar className="size-2.5 text-foreground/65" />
-        <div className="h-1.5 w-16 rounded-full bg-foreground/75" />
+    <div className="flex w-full max-w-[205px] flex-col gap-1.5 select-none">
+      <div className="flex h-8 items-center justify-between rounded-md border border-foreground/15 bg-background/70 px-2.5 text-[11px] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md dark:border-white/15 dark:bg-white/[0.07] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
+        <div className="flex items-center gap-2">
+          <Calendar className="size-3 text-muted-foreground" />
+          <span>Dec 25, 2026</span>
+        </div>
       </div>
 
-      {/* Frosted Calendar Grid */}
-      <div className="relative z-10 grid grid-cols-7 gap-1 rounded-2xl border border-border/70 bg-background/80 p-2 shadow-md backdrop-blur-xl">
-        {Array.from({ length: 14 }, (_, i) => (
-          <div
-            key={i}
-            className={`h-2 rounded-sm ${
-              i === 9 ? "bg-primary" : "bg-foreground/15"
-            }`}
-          />
+      <div className="grid grid-cols-7 gap-1 rounded-lg border border-foreground/15 bg-background/75 p-2 text-center font-mono text-[9px] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl dark:border-white/15 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+        {["21", "22", "23", "24", "25", "26", "27"].map((day) => (
+          <span
+            key={day}
+            className={
+              day === "25"
+                ? "rounded-sm bg-foreground py-0.5 font-semibold text-background"
+                : "py-0.5 text-muted-foreground"
+            }
+          >
+            {day}
+          </span>
         ))}
-      </div>
-
-      {/* Footer */}
-      <div className="relative z-10 flex items-center justify-between border-t border-foreground/10 pt-1 font-mono text-[8px] text-muted-foreground">
-        <span>DayPicker + Glass</span>
-        <span className="font-medium text-primary">Liquid Glass</span>
       </div>
     </div>
   )
 }
+
+export default GlassDatePickerSchematic

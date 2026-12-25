@@ -1,70 +1,44 @@
 # Security Policy
 
-We take the security of this project, its distributed components, and the privacy of its users seriously. This document outlines our vulnerability disclosure policy and security guidelines.
-
----
-
 ## Supported Versions
 
-Only the latest release deployed on the production branch and live at [byphongphan.com](https://byphongphan.com) is actively maintained and supported with security updates.
-
-| Version / Target     | Supported          | Notes                                      |
-| -------------------- | ------------------ | ------------------------------------------ |
-| `main` branch        | :white_check_mark: | Actively monitored and patched             |
-| Live production site | :white_check_mark: | Deployed at https://byphongphan.com        |
-| Historical commits   | :x:                | Please update to `main` for security fixes |
-
----
+Only the latest code on the `main` branch and deployed at [byphongphan.com](https://byphongphan.com) receives security fixes.
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability or security-related flaw within this repository or the live site, **please do not report it through public GitHub issues or discussions.**
+Do **not** open a public GitHub issue or discussion for security vulnerabilities.
 
-Instead, please send a responsible disclosure report directly via email:
+Send details privately to **phongphanq089@gmail.com** with:
 
-:e-mail: **phongphanq089@gmail.com**
+- Type of issue (e.g., XSS, auth bypass, SSR/API data exposure, vulnerable dependency)
+- Steps to reproduce (minimal code, request, or screenshot)
+- Potential impact
+- Suggested fix, if available
 
-### Please include in your report:
+## Response Timeline
 
-1. **Type of issue:** (e.g., Cross-Site Scripting, Dependency vulnerability, SSR data exposure, Cache poisoning).
-2. **Detailed steps to reproduce:** Include minimal reproduction code, curl commands, or screenshots.
-3. **Potential impact:** How an attacker could exploit the issue and what user data or system state could be affected.
-4. **Suggested remediation:** A patch, PR diff, or architectural recommendation if available.
-
----
-
-## Response Timeline & SLA
-
-We are committed to handling security vulnerability reports promptly:
-
-| Phase                   | Timeframe                | Commitment                                                    |
-| ----------------------- | ------------------------ | ------------------------------------------------------------- |
-| **Initial Response**    | Within 24–48 hours       | Acknowledgment of receipt and confirmation of review          |
-| **Triage & Assessment** | Within 3–5 business days | Validation of vulnerability severity and impact assessment    |
-| **Patch Release**       | Based on severity        | High/Critical patched within 72 hours; coordinated disclosure |
-
----
+- **Acknowledgment:** within 48 hours
+- **Triage:** within 3–5 business days
+- **Fix & disclosure:** prioritized by severity, coordinated privately before publishing details
 
 ## Scope
 
-### In-Scope:
+**In scope:**
 
-- The production site at [byphongphan.com](https://byphongphan.com)
-- Source code in the official [byphongphan.com repository](https://github.com/phongphanq089/byphongphan.com)
-- Custom Shadcn registry items distributed under `public/r/`
-- Direct dependencies with known, exploitable CVEs affecting this project
+- Production site at [byphongphan.com](https://byphongphan.com)
+- Source code in [github.com/phongphanq089/byphongphan.com](https://github.com/phongphanq089/byphongphan.com) (including the Admin CMS, server functions, and database layer)
+- Registry manifests published under `public/r/`
+- Direct dependencies with exploitable vulnerabilities affecting this project
 
-### Out-of-Scope:
+**Out of scope:**
 
-- Forked, modified, or self-hosted versions of this codebase
-- Denial of Service (DoS / DDoS) attacks against third-party edge providers (Netlify, Cloudflare)
+- Forked or self-hosted copies
+- DoS/DDoS testing against hosting or CDN providers (Netlify, Cloudflare)
 - Social engineering, phishing, or physical attacks
-- Issues on external third-party services and APIs (MapLibre tiles, ImageKit CDN)
+- Vulnerabilities in external third-party services
 
----
+## Security Basics for Contributors
 
-## Hall of Fame & Acknowledgments
-
-Security researchers who responsibly disclose vulnerabilities according to this policy will be credited and publicly thanked (with their permission) in our release notes and documentation.
-
-Thank you for helping keep this project and the developer community safe.
+- Never commit `.env` files, API keys, tokens, session secrets, or database credentials.
+- Validate all inputs on the server — client-side validation is for UX only.
+- Enforce authentication and authorization server-side for every Admin CMS mutation and protected route.

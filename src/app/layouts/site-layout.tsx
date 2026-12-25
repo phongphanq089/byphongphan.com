@@ -14,6 +14,7 @@ import { type GridContainerMaxWidth, GridLayoutContext } from "./grid-layout"
 
 export interface SiteLayoutProps {
   children?: React.ReactNode
+  defaultWidth?: number
 }
 
 /**
@@ -22,7 +23,7 @@ export interface SiteLayoutProps {
  * shared EditorialResizableShell, EditorialHeader, editorial palette surface,
  * EditorialThemeDrawer, ThemePageCurl, BottomMenu, and Footer.
  */
-export function SiteLayout({ children }: SiteLayoutProps) {
+export function SiteLayout({ children, defaultWidth }: SiteLayoutProps) {
   useScrollToTop()
   const [isThemeDrawerOpen, setIsThemeDrawerOpen] = useState(false)
 
@@ -53,7 +54,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
       >
         {/* ─── MAIN CONTENT VIEWPORT ─── */}
         <main className="relative z-10 flex w-full flex-1 flex-col overflow-x-clip">
-          <EditorialResizableShell>
+          <EditorialResizableShell defaultWidth={defaultWidth}>
             <SiteHeader
               isThemeDrawerOpen={isThemeDrawerOpen}
               onToggleThemeDrawer={() => setIsThemeDrawerOpen((prev) => !prev)}

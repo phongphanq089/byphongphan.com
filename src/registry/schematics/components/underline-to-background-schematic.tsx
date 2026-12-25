@@ -1,38 +1,15 @@
 export function UnderlineToBackgroundSchematic() {
   return (
-    <div className="relative flex h-34 w-54 flex-col justify-between overflow-hidden rounded-xl border border-border/75 bg-card/90 p-3 select-none">
-      <div className="flex items-center justify-between border-b border-foreground/10 pb-1">
-        <span className="font-mono text-[9px] text-muted-foreground">
-          UNDERLINE TO BG
-        </span>
-        <span className="size-1.5 rounded-full bg-primary" />
-      </div>
-
-      <div className="flex flex-col gap-2 py-1">
-        {/* Normal underline state */}
-        <div className="flex items-center gap-2">
-          <span className="h-2 w-10 rounded-sm bg-foreground/25" />
-          <div className="relative">
-            <span className="block h-2 w-14 rounded-sm bg-primary/70" />
-            <span className="absolute -bottom-1 left-0 h-0.5 w-full bg-primary" />
-          </div>
-          <span className="h-2 w-8 rounded-sm bg-foreground/15" />
-        </div>
-
-        {/* Hover expanded background state */}
-        <div className="flex items-center gap-2">
-          <span className="h-2 w-6 rounded-sm bg-foreground/15" />
-          <div className="rounded-sm bg-primary px-1.5 py-0.5">
-            <span className="block h-2 w-16 rounded-xs bg-primary-foreground font-mono text-[7px]" />
-          </div>
-          <span className="h-2 w-10 rounded-sm bg-foreground/25" />
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between border-t border-foreground/10 pt-1 font-mono text-[9px] text-muted-foreground">
-        <span>Micro-interaction</span>
-        <span className="font-medium text-primary">Hover</span>
-      </div>
+    <div className="flex w-full max-w-[210px] items-center justify-center select-none">
+      <span className="relative inline-block px-1.5 py-0.5 text-sm font-medium text-background">
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-full rounded-[3px] bg-foreground"
+        />
+        <span className="relative z-10">Highlight link</span>
+      </span>
     </div>
   )
 }
+
+export default UnderlineToBackgroundSchematic
