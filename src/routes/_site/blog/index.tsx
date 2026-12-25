@@ -1,8 +1,51 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { BlogIndexPage, type BlogSearchFilters } from "@/features/blog"
+import {
+  BlogIndexPage,
+  BlogIndexSkeleton,
+  type BlogSearchFilters,
+  type PublicBlogPageData,
+} from "@/features/blog"
 import { getPublicBlogPageFn } from "@/server/posts"
 import { createSeoMeta, pagesSeoConfig, siteConfig } from "@/shared/config"
+
+const BLOG_STALE_TIME_MS = 5 * 60 * 1000
+
+async function fetchPublicBlogPage(deps: {
+  page: number
+  q: string
+  category: string
+  series: string
+}): Promise<PublicBlogPageData> {
+  const query = {
+    page: deps.page,
+    pageSize: 10,
+    search: deps.q,
+    category: deps.category,
+    series: deps.series,
+  }
+
+  if (typeof window !== "undefined") {
+    try {
+      const params = new URLSearchParams({
+        page: String(query.page),
+        pageSize: String(query.pageSize),
+      })
+      if (query.search) params.set("q", query.search)
+      if (query.category !== "all") params.set("category", query.category)
+      if (query.series !== "all") params.set("series", query.series)
+
+      const res = await fetch(`/api/posts?${params.toString()}`)
+      if (res.ok) {
+        return (await res.json()) as PublicBlogPageData
+      }
+    } catch {
+      // Fallback to server function when API fetch is unavailable
+    }
+  }
+
+  return getPublicBlogPageFn({ data: query })
+}
 
 export interface BlogRouteSearch {
   page?: number
@@ -43,16 +86,16 @@ export const Route = createFileRoute("/_site/blog/")({
     category: search.category ?? "all",
     series: search.series ?? "all",
   }),
-  loader: async ({ deps }) => {
+  staleTime: BLOG_STALE_TIME_MS,
+  pendingMs: 120,
+  pendingMinMs: 200,
+  pendingComponent: BlogIndexSkeleton,
+  loader: async ({ context, deps }) => {
     try {
-      return await getPublicBlogPageFn({
-        data: {
-          page: deps.page,
-          pageSize: 10,
-          search: deps.q,
-          category: deps.category,
-          series: deps.series,
-        },
+      return await context.queryClient.ensureQueryData({
+        queryKey: ["public-blog-page", deps],
+        queryFn: () => fetchPublicBlogPage(deps),
+        staleTime: BLOG_STALE_TIME_MS,
       })
     } catch {
       return {
