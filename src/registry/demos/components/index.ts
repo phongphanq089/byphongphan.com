@@ -27,6 +27,9 @@ export const CardDemo = lazyWithRetry(() =>
 export const DialogDemo = lazyWithRetry(() =>
   import("./dialog-demo").then((m) => ({ default: m.DialogDemo }))
 )
+export const DrawerDemo = lazyWithRetry(() =>
+  import("./drawer-demo").then((m) => ({ default: m.DrawerDemo }))
+)
 export const DropdownMenuDemo = lazyWithRetry(() =>
   import("./dropdown-menu-demo").then((m) => ({
     default: m.DropdownMenuDemo,
@@ -272,6 +275,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "card-demo": CardDemo,
   dialog: DialogDemo,
   "dialog-demo": DialogDemo,
+  drawer: DrawerDemo,
+  "drawer-demo": DrawerDemo,
   "dropdown-menu": DropdownMenuDemo,
   "dropdown-menu-demo": DropdownMenuDemo,
   field: FieldDemo,

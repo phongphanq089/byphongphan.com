@@ -7,29 +7,76 @@ import {
 
 export function GlassRadioDemo() {
   const [plan, setPlan] = useState("pro")
+  const [cadence, setCadence] = useState("daily")
+  const [accent, setAccent] = useState("emerald")
 
   return (
-    <div className="flex min-h-[260px] w-full items-center justify-center p-6">
-      <GlassRadioGroup
-        value={plan}
-        onValueChange={(next) => setPlan(String(next))}
-      >
-        <GlassRadioItem
-          value="starter"
-          label="Starter"
-          description="Up to 3 projects and basic analytics."
-        />
-        <GlassRadioItem
-          value="pro"
-          label="Pro Studio"
-          description="Unlimited registries and custom domains."
-        />
-        <GlassRadioItem
-          value="enterprise"
-          label="Enterprise"
-          description="Dedicated SLA and team permissions."
-        />
-      </GlassRadioGroup>
+    <div className="flex w-full max-w-2xl flex-col items-center justify-center gap-8 p-6">
+      <div className="grid w-full grid-cols-1 gap-8 sm:grid-cols-2">
+        {/* Vertical Group */}
+        <div className="flex flex-col items-start gap-3">
+          <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+            Vertical Group
+          </span>
+          <GlassRadioGroup
+            value={plan}
+            onValueChange={(next) => setPlan(String(next))}
+          >
+            <GlassRadioItem
+              value="starter"
+              label="Starter"
+              description="Up to 3 projects."
+            />
+            <GlassRadioItem
+              value="pro"
+              label="Pro Studio"
+              description="Unlimited registries."
+            />
+            <GlassRadioItem
+              value="enterprise"
+              label="Enterprise"
+              description="Dedicated SLA."
+            />
+          </GlassRadioGroup>
+        </div>
+
+        {/* Sizes & Accent Colors */}
+        <div className="flex flex-col items-start gap-3">
+          <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+            Sizes & Accent Colors
+          </span>
+          <GlassRadioGroup
+            size="lg"
+            color="#10b981"
+            value={accent}
+            onValueChange={(next) => setAccent(String(next))}
+          >
+            <GlassRadioItem value="emerald" label="Emerald (Large)" />
+            <GlassRadioItem
+              value="amber"
+              color="#f59e0b"
+              label="Amber Accent"
+            />
+            <GlassRadioItem value="rose" color="#f43f5e" label="Rose Accent" />
+          </GlassRadioGroup>
+        </div>
+      </div>
+
+      {/* Horizontal Group */}
+      <div className="flex w-full flex-col items-center gap-3 border-t border-border/60 pt-6">
+        <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+          Horizontal Group
+        </span>
+        <GlassRadioGroup
+          orientation="horizontal"
+          value={cadence}
+          onValueChange={(next) => setCadence(String(next))}
+        >
+          <GlassRadioItem value="daily" label="Daily" />
+          <GlassRadioItem value="weekly" label="Weekly" />
+          <GlassRadioItem value="monthly" label="Monthly" />
+        </GlassRadioGroup>
+      </div>
     </div>
   )
 }
