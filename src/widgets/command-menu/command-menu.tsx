@@ -63,30 +63,6 @@ export function CommandMenu() {
       }
 
       if (item.to) {
-        if (item.to.startsWith("/#")) {
-          const hash = item.to.replace("/", "")
-          if (
-            typeof window !== "undefined" &&
-            window.location.pathname === "/"
-          ) {
-            const element = document.querySelector(hash)
-            if (element) {
-              element.scrollIntoView({ behavior: "smooth" })
-              return
-            }
-          }
-
-          navigate({ to: "/" }).then(() => {
-            setTimeout(() => {
-              const element = document.querySelector(hash)
-              if (element) {
-                element.scrollIntoView({ behavior: "smooth" })
-              }
-            }, 200)
-          })
-          return
-        }
-
         navigate({ to: item.to })
       }
     },

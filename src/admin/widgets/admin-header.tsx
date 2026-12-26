@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router"
 import { ExternalLink, Moon, Search, Sun } from "lucide-react"
 
+import { useIsMac } from "@/shared/hooks/use-is-mac"
 import { useTheme } from "@/shared/providers/theme-provider"
 import {
   Breadcrumb,
@@ -34,6 +35,7 @@ const ROUTE_CONFIG: Record<string, { group?: string; title: string }> = {
 export function AdminHeader() {
   const currentPath = useRouterState({ select: (s) => s.location.pathname })
   const { theme, setTheme } = useTheme()
+  const isMac = useIsMac()
 
   // Match the current route or find prefix match
   const matchedConfig = ROUTE_CONFIG[currentPath] ||
@@ -90,7 +92,7 @@ export function AdminHeader() {
             <span className="truncate">Search...</span>
           </div>
           <kbd className="pointer-events-none hidden rounded-md border border-border/80 bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline-block">
-            Ctrl K
+            {isMac ? "⌘K" : "Ctrl K"}
           </kbd>
         </button>
 

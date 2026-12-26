@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { play } from "cuelume"
 import { type RefObject, useEffect, useState } from "react"
 
+import { useIsMac } from "@/shared/hooks/use-is-mac"
 import { cn } from "@/shared/lib/utils"
 import { SidebarToggle } from "@/shared/ui/animation/sidebar-toggle"
 import { Kbd } from "@/shared/ui/core/kbd"
@@ -29,7 +30,7 @@ interface StudioHeaderProps {
  * Sticky outer strip (`h-12`) sitting on `bg-background` directly above
  * the rounded Stage Island, fading in a crisp bottom hairline on scroll:
  * - Left: Sidebar toggle | Home / All Items / Active item breadcrumb
- * - Right: Search (Ctrl+K) | GitHub, Theme & Sound
+ * - Right: Search (Ctrl+K) | GitHub, Theme
  */
 export function StudioHeader({
   activeItem,
@@ -40,6 +41,7 @@ export function StudioHeader({
   const sidebarOpen = useStudioStore((state) => state.sidebarOpen)
   const toggleSidebar = useStudioStore((state) => state.toggleSidebar)
   const activeItemId = activeItem?.id ?? null
+  const isMac = useIsMac()
 
   const [scrollState, setScrollState] = useState<{
     itemId: string | null
@@ -69,13 +71,13 @@ export function StudioHeader({
     scrollState.scrolled
 
   return (
-    <div className="sticky top-0 z-30 shrink-0 py-2 select-none">
+    <div className="sticky top-0 z-30 shrink-0 pt-0 pb-2 select-none sm:py-2">
       <header
         className={cn(
-          "flex h-11 w-full items-center justify-between gap-2 rounded-lg border px-2.5 transition-[background-color,border-color,box-shadow] duration-200 sm:gap-3 sm:px-3",
+          "mx-auto flex h-11 w-full items-center justify-between gap-2 rounded-lg border px-2.5 transition-[max-width,background-color,border-color] duration-200 sm:gap-3 sm:px-3",
           isScrolled
-            ? "border-border bg-card shadow-md ring-4 ring-border"
-            : "border-transparent bg-transparent shadow-none ring-0"
+            ? "max-w-3xl border-border bg-card"
+            : "max-w-full border-transparent bg-transparent"
         )}
       >
         {/* Left: Sidebar Toggle | Home / All Items / Active Item */}
@@ -90,13 +92,15 @@ export function StudioHeader({
                   play("tap", { emphasis: "subtle" })
                   toggleSidebar()
                 }}
-                aria-label="Toggle sidebar (Ctrl+B)"
+                aria-label={`Toggle sidebar (${isMac ? "⌘B" : "Ctrl+B"})`}
                 className="size-7 rounded-md border-0 bg-transparent text-muted-foreground shadow-none transition-colors hover:bg-muted/70 hover:text-foreground [&_svg]:size-4"
               />
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-[11px]">
               {sidebarOpen ? "Close sidebar" : "Open sidebar"}{" "}
-              <Kbd className="ml-1 font-mono text-[10px]">Ctrl+B</Kbd>
+              <Kbd className="ml-1 font-mono text-[10px]">
+                {isMac ? "⌘B" : "Ctrl+B"}
+              </Kbd>
             </TooltipContent>
           </Tooltip>
 
@@ -155,7 +159,7 @@ export function StudioHeader({
           ) : null}
         </div>
 
-        {/* Right: Unified Utility Toolbar — Search | GitHub | Theme & Sound */}
+        {/* Right: Unified Utility Toolbar — Search | GitHub | Theme */}
         <div
           className={cn(
             "flex shrink-0 items-center gap-0.5 rounded-lg border p-0.5 transition-[background-color,border-color,box-shadow] duration-200",
@@ -178,7 +182,7 @@ export function StudioHeader({
                 <MagnifyingGlassIcon size={13.5} aria-hidden="true" />
                 <span className="hidden items-center gap-0.5 sm:flex">
                   <Kbd className="h-4 min-w-4 border border-border/70 bg-transparent px-1 font-mono text-[9.5px] text-muted-foreground/80 shadow-none">
-                    Ctrl
+                    {isMac ? "⌘" : "Ctrl"}
                   </Kbd>
                   <Kbd className="h-4 min-w-4 border border-border/70 bg-transparent px-1 font-mono text-[9.5px] text-muted-foreground/80 shadow-none">
                     K
@@ -187,7 +191,10 @@ export function StudioHeader({
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-[11px]">
-              Search <Kbd className="ml-1 font-mono text-[10px]">Ctrl+K</Kbd>
+              Search{" "}
+              <Kbd className="ml-1 font-mono text-[10px]">
+                {isMac ? "⌘K" : "Ctrl+K"}
+              </Kbd>
             </TooltipContent>
           </Tooltip>
 
@@ -199,7 +206,7 @@ export function StudioHeader({
           <GitHubStarButton className="size-7 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground" />
           <ModeToggle
             onClick={onToggleThemeDrawer}
-            tooltipLabel="Theme & Sound"
+            tooltipLabel="Theme"
             ariaExpanded={isThemeDrawerOpen}
             ariaControls="editorial-theme-drawer"
             className={cn(

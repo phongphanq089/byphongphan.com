@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router"
 import { Search } from "lucide-react"
 
 import { MAIN_NAV_ITEMS, siteConfig } from "@/shared/config"
+import { useIsMac } from "@/shared/hooks/use-is-mac"
 import { cn } from "@/shared/lib/utils"
 import {
   Tooltip,
@@ -31,6 +32,7 @@ export function SiteHeader({
   )
 
   const isHome = normalizedPath === "/"
+  const isMac = useIsMac()
 
   const handleLogoClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (!isHome) return
@@ -103,12 +105,12 @@ export function SiteHeader({
               >
                 <Search className="size-3.5 shrink-0" />
                 <kbd className="hidden rounded border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] leading-none font-medium text-muted-foreground sm:inline">
-                  Ctrl K
+                  {isMac ? "⌘K" : "Ctrl K"}
                 </kbd>
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
-              Search (Ctrl+K)
+              Search ({isMac ? "⌘K" : "Ctrl+K"})
             </TooltipContent>
           </Tooltip>
 
@@ -131,7 +133,7 @@ export function SiteHeader({
 
           <ModeToggle
             onClick={onToggleThemeDrawer}
-            tooltipLabel="Theme & Sound"
+            tooltipLabel="Theme"
             ariaExpanded={isThemeDrawerOpen}
             ariaControls="editorial-theme-drawer"
             className={cn(

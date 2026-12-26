@@ -217,7 +217,7 @@ export function StudioShell() {
         />
       ) : null}
 
-      {/* Floating Editorial Theme & Sound Drawer */}
+      {/* Floating Editorial Theme Drawer */}
       <EditorialThemeDrawer
         open={isThemeDrawerOpen}
         onClose={() => setIsThemeDrawerOpen(false)}
