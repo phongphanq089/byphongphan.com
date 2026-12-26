@@ -126,7 +126,12 @@ export function SlideToUnlock({
   const reduceMotion = useReducedMotion()
 
   const trackRef = useRef<HTMLDivElement>(null)
-  const dragRef = useRef({ pointer: 0, from: 0, moved: false })
+  const dragRef = useRef({
+    pointerId: -1,
+    pointer: 0,
+    from: 0,
+    moved: false,
+  })
   const runRef = useRef(0)
   const confirmRef = useRef(onConfirm)
   confirmRef.current = onConfirm
@@ -252,15 +257,22 @@ export function SlideToUnlock({
   }
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    if (disabled || phase !== "idle" || event.button !== 0) return
+    if (disabled || phase !== "idle") return
+    if (event.pointerType === "mouse" && event.button !== 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
     x.stop()
-    dragRef.current = { pointer: event.clientX, from: x.get(), moved: false }
+    dragRef.current = {
+      pointerId: event.pointerId,
+      pointer: event.clientX,
+      from: x.get(),
+      moved: false,
+    }
     setPhase("dragging")
   }
 
   const onPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
     if (phase !== "dragging") return
+    if (event.pointerId !== dragRef.current.pointerId) return
     const drag = dragRef.current
     const delta = event.clientX - drag.pointer
     if (Math.abs(delta) > TAP_SLOP) {
@@ -274,8 +286,13 @@ export function SlideToUnlock({
     }
   }
 
-  const onPointerUp = () => {
+  const onPointerUp = (event: PointerEvent<HTMLButtonElement>) => {
     if (phase !== "dragging") return
+    if (event.pointerId !== dragRef.current.pointerId) return
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+    dragRef.current.pointerId = -1
     if (!dragRef.current.moved) {
       setPhase("idle")
       return
@@ -326,7 +343,7 @@ export function SlideToUnlock({
       <motion.div
         ref={trackRef}
         className={cn(
-          "relative overflow-hidden border transition-colors",
+          "relative touch-none overflow-hidden border transition-colors",
           variant === "power"
             ? "border-red-950/50 bg-zinc-950/90 dark:border-red-900/40 dark:bg-zinc-950/90"
             : "border-zinc-800/80 bg-zinc-900/90 backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/90",
@@ -358,7 +375,7 @@ export function SlideToUnlock({
         <motion.div
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-0 transition-all duration-300 ease-out",
+            "pointer-events-none absolute inset-0 transition-colors duration-300 ease-out",
             done
               ? variant === "power"
                 ? "bg-gradient-to-r from-red-700 via-red-600 to-red-500 shadow-[inset_0_1px_1px_rgba(255,255,255,0.25)]"
@@ -418,7 +435,7 @@ export function SlideToUnlock({
           aria-valuenow={Math.round((x.get() / Math.max(1, max())) * 100)}
           aria-disabled={disabled || phase !== "idle"}
           className={cn(
-            "absolute flex touch-none items-center justify-center outline-none select-none",
+            "absolute flex touch-none items-center justify-center will-change-transform outline-none select-none",
             "bg-white shadow-[0_2px_8px_rgba(0,0,0,0.25),0_1px_2px_rgba(0,0,0,0.12)]",
             "focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900",
             phase === "idle" &&

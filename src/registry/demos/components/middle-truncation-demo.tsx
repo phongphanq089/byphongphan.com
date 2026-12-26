@@ -11,13 +11,13 @@ export function MiddleTruncationDemo() {
       <div className="w-full max-w-2xl">
         <ResizablePanelGroup
           direction="horizontal"
-          className="relative min-h-[360px] w-full items-center justify-start overflow-visible"
+          className="relative min-h-[360px] w-full items-center justify-start overflow-visible!"
         >
           <ResizablePanel
             defaultSize="85%"
             minSize="30%"
-            maxSize="100%"
-            className="relative flex flex-col justify-center rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl transition-[flex] select-none"
+            maxSize="98%"
+            className="relative flex flex-col justify-center rounded-2xl border border-border bg-card p-6 text-card-foreground transition-[flex] select-none"
           >
             <div className="flex flex-col gap-6">
               {/* Item 1: Default */}
@@ -73,10 +73,10 @@ export function MiddleTruncationDemo() {
 
           <ResizableHandle
             withHandle
-            className="z-20 -ml-1 border-none bg-transparent hover:bg-transparent"
+            className="z-20 -ml-px overflow-visible border-none bg-transparent hover:bg-transparent"
           />
 
-          <ResizablePanel defaultSize="15%" minSize="0%" maxSize="70%" />
+          <ResizablePanel defaultSize="15%" minSize="2%" maxSize="70%" />
         </ResizablePanelGroup>
       </div>
     </div>

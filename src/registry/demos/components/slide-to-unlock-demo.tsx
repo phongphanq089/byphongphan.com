@@ -91,25 +91,25 @@ export function SlideToUnlockDemo() {
       </div>
 
       {/* Control Switcher */}
-      <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/20 p-4">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-muted-foreground">
+      <div className="flex w-full items-center justify-between gap-2 overflow-x-auto rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5">
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="text-xs font-medium whitespace-nowrap text-muted-foreground">
             Preset:
           </span>
-          <div className="flex gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
                 setVariant("unlock")
                 setStatusLog("Ready to slide")
               }}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                 variant === "unlock"
                   ? "bg-foreground text-background"
                   : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
               }`}
             >
-              Slide to Unlock
+              Unlock
             </button>
 
             <button
@@ -118,13 +118,13 @@ export function SlideToUnlockDemo() {
                 setVariant("power")
                 setStatusLog("Ready to slide")
               }}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                 variant === "power"
                   ? "bg-red-600 text-white"
                   : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
               }`}
             >
-              Slide to Power Off
+              Power Off
             </button>
 
             <button
@@ -133,13 +133,13 @@ export function SlideToUnlockDemo() {
                 setVariant("confirm")
                 setStatusLog("Ready to slide")
               }}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                 variant === "confirm"
                   ? "bg-foreground text-background"
                   : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
               }`}
             >
-              Slide to Confirm
+              Confirm
             </button>
           </div>
         </div>
@@ -147,10 +147,10 @@ export function SlideToUnlockDemo() {
         <button
           type="button"
           onClick={handleReset}
-          className="flex items-center gap-1.5 rounded-md border border-border/80 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border/80 px-2.5 py-1 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           title="Reset position"
         >
-          <RotateCcw className="size-3" />
+          <RotateCcw className="size-3 shrink-0" />
           <span>Reset</span>
         </button>
       </div>

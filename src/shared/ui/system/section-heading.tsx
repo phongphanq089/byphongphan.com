@@ -47,8 +47,6 @@ type SectionHeadingProps = {
   /**
    * Section anchor ID — used by TOCMinimap (IntersectionObserver) and
    * any scroll-to navigation links.
-   * Should match the `url` field in TOCItems (without the leading #).
-   * Example: id="about" → TOCItem url="#about"
    */
   id?: string
 }
