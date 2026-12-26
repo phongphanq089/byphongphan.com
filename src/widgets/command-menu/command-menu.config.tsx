@@ -1,12 +1,6 @@
 import { REGISTRY_ITEMS } from "@/registry/registry"
 import type { RegistryItem } from "@/registry/schema"
-import {
-  HOME_TOC_ITEMS,
-  MAIN_NAV_ITEMS,
-  type NavItemConfig,
-  siteConfig,
-  type TOCItemConfig,
-} from "@/shared/config"
+import { MAIN_NAV_ITEMS, type NavItemConfig, siteConfig } from "@/shared/config"
 
 // ── Types ─────────────────────────────────────────────────────────────
 
@@ -34,11 +28,9 @@ export type CommandMenuGroup = {
 
 export const COMMAND_GROUPS: CommandMenuGroup[] = [
   { id: "menu", heading: "Menu" },
-  { id: "sections", heading: "Sections" },
   { id: "components-ui", heading: "Component UI" },
   { id: "blocks", heading: "Blocks" },
   { id: "hooks", heading: "Hooks" },
-  { id: "showcase", heading: "Components Showcase" },
   { id: "theme", heading: "Theme & System" },
   { id: "social", heading: "Social & Contact" },
 ]
@@ -58,29 +50,7 @@ function buildNavigationMenuItems(): CommandMenuItem[] {
   }))
 }
 
-// ── 2. Section scroll items (derived directly from HOME_TOC_ITEMS) ───
-
-function buildSectionMenuItems(): CommandMenuItem[] {
-  return HOME_TOC_ITEMS.map((item: TOCItemConfig, index: number) => {
-    const hash = item.url.startsWith("#") ? item.url : `#${item.url}`
-    const id = hash.replace("#", "")
-    const title = typeof item.title === "string" ? item.title : id
-    const shortcut = item.shortcut ?? ["#", String(index + 1)]
-
-    return {
-      id: `sec-${id}`,
-      title,
-      description: item.description ?? `Jump to ${title} section`,
-      shortcut,
-      sequence: shortcut.map((k) => k.toLowerCase()),
-      keywords: item.keywords ?? [id, title.toLowerCase()],
-      group: "sections",
-      to: `/${hash}`,
-    }
-  })
-}
-
-// ── 3. Registry items (derived directly from REGISTRY_ITEMS) ─────────
+// ── 2. Registry items (derived directly from REGISTRY_ITEMS) ─────────
 
 function buildRegistryMenuItems(): CommandMenuItem[] {
   return REGISTRY_ITEMS.map((item: RegistryItem) => {
@@ -179,7 +149,6 @@ function buildSocialMenuItems(): CommandMenuItem[] {
 
 export const COMMAND_MENU_ITEMS: CommandMenuItem[] = [
   ...buildNavigationMenuItems(),
-  ...buildSectionMenuItems(),
   ...buildRegistryMenuItems(),
   ...THEME_ACTION_ITEMS,
   ...buildSocialMenuItems(),

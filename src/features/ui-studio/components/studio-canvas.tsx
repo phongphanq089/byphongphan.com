@@ -237,11 +237,13 @@ export function StudioCanvas({ item }: StudioCanvasProps) {
   ) : (
     <div
       className={cn(
-        "flex h-full min-h-0 flex-1 items-center justify-center overflow-auto px-4 pt-14 sm:px-8",
-        hasVariants ? "pb-20" : "pb-16"
+        "flex h-full min-h-0 flex-1 flex-col items-center overflow-auto px-4 pt-6 sm:px-8 sm:pt-14",
+        hasVariants ? "pb-24" : "pb-20"
       )}
     >
-      <LiveStage item={item} variantId={activeVariantId} />
+      <div className="my-auto flex w-full justify-center">
+        <LiveStage item={item} variantId={activeVariantId} />
+      </div>
     </div>
   )
 

@@ -1,6 +1,6 @@
 import { SearchIcon } from "lucide-react"
-import { useEffect, useState } from "react"
 
+import { useIsMac } from "@/shared/hooks/use-is-mac"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/core/button"
 import { Kbd } from "@/shared/ui/core/kbd"
@@ -16,14 +16,7 @@ export function CommandMenuTrigger({
   className,
   compact = false,
 }: CommandMenuTriggerProps) {
-  const [isMac, setIsMac] = useState(false)
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && typeof navigator !== "undefined") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsMac(navigator.userAgent.toUpperCase().includes("MAC"))
-    }
-  }, [])
+  const isMac = useIsMac()
 
   return (
     <Button
