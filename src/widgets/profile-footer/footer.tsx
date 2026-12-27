@@ -514,12 +514,14 @@ export default function Footer({ variant = "default" }: FooterProps) {
       </div>
 
       {/* Full-Bleed Seamless WebGL2 Quê Hương VN Landscape Stage */}
-      <VietnamHalftoneFooterCanvas
-        useEditorialTheme={isEditorial}
-        dotSize={2}
-        wordmark={"Việt Nam"}
-        showControls={false}
-      />
+      <div id="site-footer-landscape" className="w-full">
+        <VietnamHalftoneFooterCanvas
+          useEditorialTheme={isEditorial}
+          dotSize={2}
+          wordmark={"Việt Nam"}
+          showControls={false}
+        />
+      </div>
     </footer>
   )
 }

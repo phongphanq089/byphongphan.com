@@ -1,8 +1,9 @@
 import { Outlet, useRouterState } from "@tanstack/react-router"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { ThemePageCurl } from "@/features/theme-page-curl"
 import { useScrollToTop } from "@/shared/hooks/use-scroll-to-top"
+import { cn } from "@/shared/lib/utils"
 import { EdgeBlur } from "@/shared/ui/system/edge-blur"
 import ProgressWhileScroll from "@/shared/ui/system/progress-while-scroll"
 import { Footer } from "@/widgets/profile-footer"
@@ -26,6 +27,24 @@ export interface SiteLayoutProps {
 export function SiteLayout({ children, defaultWidth }: SiteLayoutProps) {
   useScrollToTop()
   const [isThemeDrawerOpen, setIsThemeDrawerOpen] = useState(false)
+  const [isFooterLandscapeVisible, setIsFooterLandscapeVisible] =
+    useState(false)
+
+  useEffect(() => {
+    const el = document.getElementById("site-footer-landscape")
+    if (!el || typeof IntersectionObserver === "undefined") return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (entry) setIsFooterLandscapeVisible(entry.isIntersecting)
+      },
+      { threshold: 0.05 }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   // Use resolvedLocation so layout chrome stays synced with the actually rendered <Outlet /> during async transitions
   const currentPath = useRouterState({
@@ -69,7 +88,15 @@ export function SiteLayout({ children, defaultWidth }: SiteLayoutProps) {
         </div>
 
         {/* ─── SCROLL TO TOP (BOTTOM RIGHT) ─── */}
-        <div className="fixed right-5 bottom-24 z-50 select-none sm:right-6">
+        <div
+          aria-hidden={isFooterLandscapeVisible || undefined}
+          className={cn(
+            "fixed right-5 bottom-24 z-50 transition-all duration-300 select-none sm:right-6",
+            isFooterLandscapeVisible
+              ? "pointer-events-none translate-y-2 scale-90 opacity-0"
+              : "translate-y-0 scale-100 opacity-100"
+          )}
+        >
           <ProgressWhileScroll />
         </div>
 
