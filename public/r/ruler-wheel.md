@@ -47,10 +47,7 @@ export {
   RulerWheelList,
 } from "./ruler-wheel-item"
 export { RulerWheelRoot } from "./ruler-wheel-root"
-export {
-  RulerWheelFocusIndicator,
-  RulerWheelScale,
-} from "./ruler-wheel-scale"
+export { RulerWheelFocusIndicator, RulerWheelScale } from "./ruler-wheel-scale"
 export { RulerWheelViewport } from "./ruler-wheel-viewport"
 export type {
   RulerWheelActivationMode,

@@ -2,9 +2,10 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cn } from "cn"
 import * as React from "react"
-import { useEffect, useRef } from "react"
+import { useContext, useEffect, useMemo, useRef } from "react"
 
-import { useRulerWheel } from "./context"
+import { RulerWheelListSSRContext, useRulerWheel } from "./context"
+import { computeItemTransform, shortestDistance } from "./physics"
 import type {
   RulerWheelItemCodeProps,
   RulerWheelItemContentProps,
@@ -20,8 +21,32 @@ export function RulerWheelList({
   children,
   ...props
 }: RulerWheelListProps): React.ReactElement {
+  const { initialValue } = useRulerWheel()
+
+  const ssrLayout = useMemo(() => {
+    const values: string[] = []
+    React.Children.forEach(children, (child) => {
+      if (React.isValidElement<{ value?: string }>(child)) {
+        const val = child.props?.value
+        if (typeof val === "string") {
+          values.push(val)
+        }
+      }
+    })
+    const activeIdx =
+      initialValue !== undefined ? values.indexOf(initialValue) : 0
+    return {
+      initialValues: values,
+      initialActiveIndex: activeIdx >= 0 ? activeIdx : 0,
+    }
+  }, [children, initialValue])
+
   const defaultProps = {
-    children,
+    children: (
+      <RulerWheelListSSRContext.Provider value={ssrLayout}>
+        {children}
+      </RulerWheelListSSRContext.Provider>
+    ),
     className: cn("relative h-full w-full", className),
     "data-slot": "ruler-wheel-list",
     role: "listbox",
@@ -47,7 +72,15 @@ export function RulerWheelItem({
 }: RulerWheelItemProps): React.ReactElement {
   const {
     rulerSide,
+    curve,
+    radius,
+    arcStepDeg,
+    activeOffset,
+    itemSpacing,
+    visibleRange,
+    infinite,
     activeValue,
+    initialValue,
     activationMode,
     hasDraggedRef,
     lastDragReleaseTimeRef,
@@ -56,6 +89,7 @@ export function RulerWheelItem({
     scrollToIndex,
     activateItem,
   } = useRulerWheel()
+  const ssrLayout = useContext(RulerWheelListSSRContext)
 
   const itemRef = useRef<HTMLElement>(null)
 
@@ -63,8 +97,71 @@ export function RulerWheelItem({
     return registerItem(value, itemRef.current, disabled)
   }, [value, disabled, registerItem])
 
-  const isActive = activeValue === value
+  const isActive =
+    activeValue !== undefined ? activeValue === value : initialValue === value
   const isRight = rulerSide === "right"
+
+  // Freeze initial SSR style once so every item renders already laid out along the
+  // curve before hydration, without React overwriting rAF-driven DOM transforms.
+  const initialStyleRef = useRef<React.CSSProperties | null>(null)
+  if (!initialStyleRef.current) {
+    const initialIdx = ssrLayout ? ssrLayout.initialValues.indexOf(value) : -1
+    const count = ssrLayout?.initialValues.length ?? 0
+
+    if (initialIdx !== -1 && count > 0 && ssrLayout) {
+      const dist = shortestDistance(
+        initialIdx - ssrLayout.initialActiveIndex,
+        count,
+        infinite
+      )
+      const computed = computeItemTransform({
+        dist,
+        rulerSide,
+        curve,
+        radius,
+        arcStepDeg,
+        activeOffset,
+        itemSpacing,
+        visibleRange,
+      })
+
+      initialStyleRef.current = computed.visible
+        ? {
+            visibility: "visible",
+            pointerEvents: "auto",
+            transform: computed.transform,
+            opacity: computed.opacity,
+          }
+        : {
+            visibility: "hidden",
+            opacity: 0,
+            pointerEvents: "none",
+          }
+    } else if (initialValue !== undefined && value === initialValue) {
+      const computed = computeItemTransform({
+        dist: 0,
+        rulerSide,
+        curve,
+        radius,
+        arcStepDeg,
+        activeOffset,
+        itemSpacing,
+        visibleRange,
+      })
+      initialStyleRef.current = {
+        visibility: "visible",
+        pointerEvents: "auto",
+        transform: computed.transform,
+        opacity: computed.opacity,
+      }
+    } else {
+      initialStyleRef.current = {
+        visibility: "hidden",
+        opacity: 0,
+        pointerEvents: "none",
+      }
+    }
+  }
 
   const handleClick = (e: React.MouseEvent<HTMLElement>) => {
     const timeSinceDrag = performance.now() - lastDragReleaseTimeRef.current
@@ -107,16 +204,17 @@ export function RulerWheelItem({
     "data-active": isActive ? "" : undefined,
     "data-disabled": disabled ? "" : undefined,
     "data-slot": "ruler-wheel-item",
+    style: initialStyleRef.current,
     onDragStart: (e: React.DragEvent) => e.preventDefault(),
     onClick: handleClick,
     className: cn(
-      "group absolute top-1/2 flex min-h-9 max-w-[calc(100%-3rem)] items-center gap-2.5 rounded-md px-1 py-1 whitespace-nowrap no-underline transition-colors will-change-transform outline-none",
-      "pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:min-h-11",
+      "group absolute top-1/2 flex min-h-11 max-w-[calc(100%-4.5rem)] items-center gap-3 rounded-md px-1.5 py-1.5 whitespace-nowrap no-underline transition-colors will-change-transform outline-none",
+      "pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:min-h-12",
       "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
       disabled ? "pointer-events-none opacity-40" : "cursor-pointer",
       isRight
-        ? "right-10 origin-right flex-row-reverse text-right"
-        : "left-10 origin-left flex-row text-left",
+        ? "right-12 origin-right flex-row-reverse text-right"
+        : "left-12 origin-left flex-row text-left",
       className
     ),
   }
@@ -137,7 +235,7 @@ export function RulerWheelItemCode({
     <span
       data-slot="ruler-wheel-item-code"
       className={cn(
-        "shrink-0 font-mono text-[11px] tracking-widest whitespace-nowrap text-muted-foreground tabular-nums transition-colors",
+        "shrink-0 font-mono text-xs font-medium tracking-[0.12em] whitespace-nowrap text-muted-foreground tabular-nums transition-colors sm:text-[13px]",
         "group-data-active:font-semibold group-data-active:text-foreground",
         className
       )}
@@ -181,12 +279,12 @@ export function RulerWheelItemContent({
       {children ?? (
         <>
           {title ? (
-            <span className="truncate text-[15px] font-medium tracking-[-0.015em] text-muted-foreground/70 transition-colors duration-150 group-hover:text-foreground/85 group-data-active:text-foreground sm:text-base">
+            <span className="truncate text-lg font-medium tracking-[-0.02em] text-muted-foreground transition-colors duration-150 group-hover:text-foreground group-data-active:font-semibold group-data-active:text-foreground sm:text-xl">
               {title}
             </span>
           ) : null}
           {description ? (
-            <span className="truncate text-xs text-muted-foreground/60 transition-colors group-data-active:text-muted-foreground">
+            <span className="truncate text-xs text-muted-foreground/80 transition-colors group-data-active:text-muted-foreground sm:text-[13px]">
               {description}
             </span>
           ) : null}
@@ -204,7 +302,7 @@ export function RulerWheelItemMeta({
     <span
       data-slot="ruler-wheel-item-meta"
       className={cn(
-        "shrink-0 font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums opacity-0 transition-opacity duration-150 group-data-active:opacity-100",
+        "shrink-0 font-mono text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums opacity-40 transition-opacity duration-150 group-data-active:text-foreground/85 group-data-active:opacity-100 sm:text-[13px]",
         className
       )}
       {...props}

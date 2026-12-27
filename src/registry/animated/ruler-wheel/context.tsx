@@ -32,6 +32,7 @@ export interface RulerWheelContextValue {
   muted: boolean
   activeIndex: number
   activeValue: string | undefined
+  initialValue: string | undefined
   itemCount: number
   scrollToIndex: (index: number) => void
   scrollToValue: (value: string) => void
@@ -63,6 +64,14 @@ export interface RulerWheelContextValue {
 
 export const RulerWheelContext =
   React.createContext<RulerWheelContextValue | null>(null)
+
+export interface RulerWheelListSSRContextValue {
+  initialValues: string[]
+  initialActiveIndex: number
+}
+
+export const RulerWheelListSSRContext =
+  React.createContext<RulerWheelListSSRContextValue | null>(null)
 
 export function useRulerWheel(): RulerWheelContextValue {
   const ctx = React.useContext(RulerWheelContext)
