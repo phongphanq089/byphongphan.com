@@ -21,6 +21,7 @@ export interface EngagementSeriesPoint {
   label: string
   blogReads: number
   registryCopies: number
+  resourceViews: number
 }
 
 export interface TrafficSourceItem {
