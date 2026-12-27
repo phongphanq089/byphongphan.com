@@ -80,6 +80,7 @@ export const pagesSeoConfig: Record<string, SeoConfig> = {
     title: "UI Studio • Phong Phan",
     description:
       "Interactive component studio, crafted UI primitives, responsive application blocks, and custom React hooks.",
+    ogImage: "/og-ui.jpg",
   },
   mcp: {
     title: "Build with your AI editor • MCP Server • Phong Phan",
