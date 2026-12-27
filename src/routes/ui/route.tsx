@@ -12,6 +12,7 @@ export const Route = createFileRoute("/ui")({
         title: "UI Studio • Phong Phan",
         description:
           "Interactive studio for the byphongphan registry — browse, preview and install components, blocks and hooks.",
+        ogImage: "/og-ui.jpg",
         url,
       }),
       links: [{ rel: "canonical", href: url }],
