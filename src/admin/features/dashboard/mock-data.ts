@@ -22,13 +22,13 @@ export const DASHBOARD_MOCK_DATA: Record<DashboardRange, DashboardDataset> = {
       { label: "Sun", visitors: 272, pageviews: 890 },
     ],
     engagement: [
-      { label: "Mon", blogReads: 145, registryCopies: 48 },
-      { label: "Tue", blogReads: 172, registryCopies: 54 },
-      { label: "Wed", blogReads: 218, registryCopies: 71 },
-      { label: "Thu", blogReads: 190, registryCopies: 62 },
-      { label: "Fri", blogReads: 236, registryCopies: 79 },
-      { label: "Sat", blogReads: 164, registryCopies: 46 },
-      { label: "Sun", blogReads: 185, registryCopies: 52 },
+      { label: "Mon", blogReads: 145, registryCopies: 48, resourceViews: 62 },
+      { label: "Tue", blogReads: 172, registryCopies: 54, resourceViews: 71 },
+      { label: "Wed", blogReads: 218, registryCopies: 71, resourceViews: 84 },
+      { label: "Thu", blogReads: 190, registryCopies: 62, resourceViews: 68 },
+      { label: "Fri", blogReads: 236, registryCopies: 79, resourceViews: 93 },
+      { label: "Sat", blogReads: 164, registryCopies: 46, resourceViews: 55 },
+      { label: "Sun", blogReads: 185, registryCopies: 52, resourceViews: 57 },
     ],
     sources: [
       { name: "GitHub", value: 680, color: "#3b82f6" },
@@ -93,10 +93,10 @@ export const DASHBOARD_MOCK_DATA: Record<DashboardRange, DashboardDataset> = {
       { label: "W4", visitors: 2150, pageviews: 6780 },
     ],
     engagement: [
-      { label: "W1", blogReads: 820, registryCopies: 340 },
-      { label: "W2", blogReads: 960, registryCopies: 395 },
-      { label: "W3", blogReads: 1090, registryCopies: 448 },
-      { label: "W4", blogReads: 1210, registryCopies: 502 },
+      { label: "W1", blogReads: 820, registryCopies: 340, resourceViews: 410 },
+      { label: "W2", blogReads: 960, registryCopies: 395, resourceViews: 470 },
+      { label: "W3", blogReads: 1090, registryCopies: 448, resourceViews: 525 },
+      { label: "W4", blogReads: 1210, registryCopies: 502, resourceViews: 575 },
     ],
     sources: [
       { name: "GitHub", value: 2640, color: "#3b82f6" },
@@ -160,9 +160,24 @@ export const DASHBOARD_MOCK_DATA: Record<DashboardRange, DashboardDataset> = {
       { label: "Nov", visitors: 8440, pageviews: 27400 },
     ],
     engagement: [
-      { label: "Sep", blogReads: 2640, registryCopies: 1280 },
-      { label: "Oct", blogReads: 3320, registryCopies: 1640 },
-      { label: "Nov", blogReads: 4010, registryCopies: 2000 },
+      {
+        label: "Sep",
+        blogReads: 2640,
+        registryCopies: 1280,
+        resourceViews: 1580,
+      },
+      {
+        label: "Oct",
+        blogReads: 3320,
+        registryCopies: 1640,
+        resourceViews: 1960,
+      },
+      {
+        label: "Nov",
+        blogReads: 4010,
+        registryCopies: 2000,
+        resourceViews: 2350,
+      },
     ],
     sources: [
       { name: "GitHub", value: 7650, color: "#3b82f6" },

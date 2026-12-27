@@ -189,7 +189,8 @@ export const getDashboardOverviewFn = createServerFn({ method: "GET" })
             uniq(distinct_id) AS visitors,
             countIf(event = '$pageview') AS pageviews,
             countIf(event = '$pageview' AND properties.$pathname LIKE '/blog/%') AS blog_reads,
-            countIf(event IN ('registry_install', 'registry_copy', 'code_copy', 'component_name_copied', 'hook_name_copied')) AS registry_copies
+            countIf(event IN ('registry_install', 'registry_copy', 'code_copy', 'component_name_copied', 'hook_name_copied')) AS registry_copies,
+            countIf(event = '$pageview' AND (properties.$pathname = '/resources' OR properties.$pathname LIKE '/resources/%')) AS resource_views
           FROM events
           WHERE timestamp >= now() - INTERVAL ${days} DAY
           GROUP BY day
@@ -257,6 +258,7 @@ export const getDashboardOverviewFn = createServerFn({ method: "GET" })
       label: formatDayLabel(String(row[0] ?? "")),
       blogReads: Number(row[3] ?? 0),
       registryCopies: Number(row[4] ?? 0),
+      resourceViews: Number(row[5] ?? 0),
     }))
 
     const sources: TrafficSourceItem[] = sourceRows.map((row, idx) => ({

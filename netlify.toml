@@ -5,3 +5,16 @@
 [build.environment]
   # Public endpoints/identifiers intentionally present in client bundles or .env.example
   SECRETS_SCAN_OMIT_KEYS = "POSTHOG_HOST,BETTER_AUTH_URL,RESEND_FROM_EMAIL,VITE_PUBLIC_POSTHOG_HOST,VITE_PUBLIC_POSTHOG_PROJECT_TOKEN,VITE_SITE_PUBLIC_GITHUB_CONTRIBUTIONS_API_URL,IMAGEKIT_URL_ENDPOINT,IMAGEKIT_PUBLIC_KEY,ADMIN_EMAIL,ADMIN_NAME"
+
+# PostHog reverse proxy (US region) to reduce ad-blocker event loss
+[[redirects]]
+  from = "/ingest/static/*"
+  to = "https://us-assets.i.posthog.com/static/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ingest/*"
+  to = "https://us.i.posthog.com/:splat"
+  status = 200
+  force = true
