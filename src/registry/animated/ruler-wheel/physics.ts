@@ -3,6 +3,111 @@ export function prefersReducedMotion(): boolean {
   return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 }
 
+export function getArcShift(
+  radius: number,
+  arcStepDeg: number,
+  visibleRange: number,
+  curve: "curved" | "flat"
+): number {
+  if (curve !== "curved") return 0
+  const maxAngleDeg = Math.min(visibleRange * arcStepDeg, 52)
+  const maxAngleRad = (maxAngleDeg * Math.PI) / 180
+  const sagitta = radius * (1 - Math.cos(maxAngleRad))
+  return Math.min(sagitta, 56)
+}
+
+export interface ItemTransformResult {
+  visible: boolean
+  transform: string
+  opacity: number
+}
+
+export function computeItemTransform(params: {
+  dist: number
+  rulerSide: "left" | "right"
+  curve: "curved" | "flat"
+  radius: number
+  arcStepDeg: number
+  activeOffset: number
+  itemSpacing: number
+  visibleRange: number
+  reducedMotion?: boolean
+}): ItemTransformResult {
+  const {
+    dist,
+    rulerSide,
+    curve,
+    radius,
+    arcStepDeg,
+    activeOffset,
+    itemSpacing,
+    visibleRange,
+    reducedMotion = false,
+  } = params
+
+  const absDist = Math.abs(dist)
+  if (absDist > visibleRange + 0.7) {
+    return { visible: false, transform: "", opacity: 0 }
+  }
+
+  const isRight = rulerSide === "right"
+  const focusFactor = Math.exp(-(dist * dist) / 0.18)
+  const popOut = reducedMotion ? 0 : activeOffset * focusFactor
+  const arcShift =
+    curve === "curved" && !reducedMotion
+      ? getArcShift(radius, arcStepDeg, visibleRange, curve)
+      : 0
+
+  let translateY = 0
+  let translateX = 0
+  let rotateDeg = 0
+  let scale = 1
+
+  if (curve === "curved" && !reducedMotion) {
+    const angleDeg = dist * arcStepDeg
+    const angleRad = (angleDeg * Math.PI) / 180
+    translateY = radius * Math.sin(angleRad)
+    const arcCurveX = radius * (Math.cos(angleRad) - 1)
+    const arcDeltaX = arcShift + arcCurveX
+    translateX = isRight ? -arcDeltaX - popOut : arcDeltaX + popOut
+    rotateDeg = isRight ? -angleDeg : angleDeg
+    scale = 0.88 + focusFactor * 0.14
+  } else {
+    translateY = dist * itemSpacing
+    translateX = isRight ? -popOut : popOut
+    scale = reducedMotion ? 1 : 0.94 + focusFactor * 0.08
+  }
+
+  const normalizedDist = Math.min(absDist / visibleRange, 1)
+  const edgeOpacity = Math.cos((normalizedDist * Math.PI) / 2)
+  const isSelected = absDist < 0.42
+  const opacity = Math.max(
+    0.18,
+    edgeOpacity * (isSelected ? 1 : 0.56 + focusFactor * 0.44)
+  )
+
+  return {
+    visible: true,
+    transform: `translate3d(${translateX.toFixed(2)}px, ${translateY.toFixed(
+      2
+    )}px, 0) translateY(-50%) rotate(${rotateDeg.toFixed(2)}deg) scale(${scale.toFixed(
+      3
+    )})`,
+    opacity: Number(opacity.toFixed(3)),
+  }
+}
+
+export function applyRubberBand(
+  value: number,
+  min: number,
+  max: number,
+  resistance = 0.35
+): number {
+  if (value < min) return min + (value - min) * resistance
+  if (value > max) return max + (value - max) * resistance
+  return value
+}
+
 export function shortestDistance(
   diff: number,
   count: number,
