@@ -53,6 +53,7 @@ export function Example({ title }: ExampleProps) {
 - Never trigger state updates inside `useEffect` that risk infinite loops. Keep dependency arrays accurate and complete.
 - Hoist static arrays, constants, and schemas outside component bodies when they do not depend on props or state.
 - Use `useCallback` / `useMemo` only where reference stability or computation cost actually matters — do not memoize mechanically.
+- **SSR-safe initial geometry for JS-animated components:** For dials, wheels, carousels, or pooled ticks that animate `transform`/`opacity` via `requestAnimationFrame` on DOM refs, share one pure layout helper between SSR render and the runtime updater. Compute the initial `style` once (for compound lists, read child order/values via `React.Children` into a small SSR context) and freeze it in a `useRef` so React's shallow style diff never resets live rAF transforms on re-render. Keep `useEffect` dependency arrays synced with every visual prop that alters layout geometry.
 
 ## 4. Data Fetching, Server State & Database
 

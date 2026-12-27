@@ -34,9 +34,9 @@ export function RulerWheelViewport({
   const maskStyle: React.CSSProperties | undefined = fadeEdges
     ? {
         WebkitMaskImage:
-          "linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
+          "linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)",
         maskImage:
-          "linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
+          "linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)",
       }
     : undefined
 
@@ -51,7 +51,7 @@ export function RulerWheelViewport({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       className={cn(
-        "relative h-full w-full cursor-grab touch-pan-x overflow-hidden outline-none select-none active:cursor-grabbing",
+        "relative h-full w-full cursor-grab touch-none overflow-hidden outline-none select-none active:cursor-grabbing",
         "rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
         className
       )}

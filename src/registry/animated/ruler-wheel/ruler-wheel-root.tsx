@@ -16,6 +16,8 @@ import {
   type ScaleUpdater,
 } from "./context"
 import {
+  applyRubberBand,
+  computeItemTransform,
   prefersReducedMotion,
   projectLandingIndex,
   shortestDistance,
@@ -44,7 +46,7 @@ export function RulerWheelRoot({
   visibleRange = 4.2,
   subTicksPerItem = 4,
   scrollSpeed = 0.0045,
-  dragSpeed = 0.0155,
+  dragSpeed = 0.018,
   snap = true,
   infinite = true,
   activationMode = "instant",
@@ -166,7 +168,6 @@ export function RulerWheelRoot({
       infinite: isInf,
     } = configRef.current
 
-    const isRight = side === "right"
     const reduced = prefersReducedMotion()
 
     for (let i = 0; i < count; i++) {
@@ -174,9 +175,19 @@ export function RulerWheelRoot({
       if (!el) continue
 
       const dist = shortestDistance(i - currentRot, count, isInf)
-      const absDist = Math.abs(dist)
+      const computed = computeItemTransform({
+        dist,
+        rulerSide: side,
+        curve: curveMode,
+        radius: r,
+        arcStepDeg: stepDeg,
+        activeOffset: popOffset,
+        itemSpacing: spacing,
+        visibleRange: vis,
+        reducedMotion: reduced,
+      })
 
-      if (absDist > vis + 0.7) {
+      if (!computed.visible) {
         if (el.style.visibility !== "hidden") {
           el.style.visibility = "hidden"
           el.style.pointerEvents = "none"
@@ -189,36 +200,8 @@ export function RulerWheelRoot({
         el.style.pointerEvents = "auto"
       }
 
-      const focusFactor = Math.exp(-(dist * dist) / 0.16)
-      const popOut = reduced ? 0 : popOffset * focusFactor
-
-      let translateY = 0
-      let translateX = 0
-      let rotateDeg = 0
-
-      if (curveMode === "curved" && !reduced) {
-        const angleDeg = dist * stepDeg
-        const angleRad = (angleDeg * Math.PI) / 180
-        translateY = r * Math.sin(angleRad)
-        const arcCurveX = r * (Math.cos(angleRad) - 1)
-        translateX = isRight ? -arcCurveX - popOut : arcCurveX + popOut
-        rotateDeg = isRight ? -angleDeg : angleDeg
-      } else {
-        translateY = dist * spacing
-        translateX = isRight ? -popOut : popOut
-      }
-
-      const normalizedDist = Math.min(absDist / vis, 1)
-      const edgeOpacity = Math.cos((normalizedDist * Math.PI) / 2)
-      const isSelected = absDist < 0.42
-
-      el.style.transform = `translate3d(${translateX.toFixed(2)}px, ${translateY.toFixed(
-        2
-      )}px, 0) translateY(-50%) rotate(${rotateDeg.toFixed(2)}deg)`
-      el.style.opacity = Math.max(
-        0.08,
-        edgeOpacity * (isSelected ? 1 : 0.45 + focusFactor * 0.55)
-      ).toFixed(3)
+      el.style.transform = computed.transform
+      el.style.opacity = computed.opacity.toFixed(3)
     }
   }, [])
 
@@ -406,6 +389,7 @@ export function RulerWheelRoot({
   }, [soundController, scrollToIndex])
 
   const activeValue = itemsRef.current[activeIndex]?.value
+  const initialValue = controlledValue ?? defaultValue
 
   const prevActiveRef = useRef(activeIndex)
   useEffect(() => {
@@ -463,6 +447,7 @@ export function RulerWheelRoot({
     arcStepDeg,
     activeOffset,
     itemSpacing,
+    visibleRange,
     subTicksPerItem,
     applyAllTransforms,
   ])
@@ -551,6 +536,10 @@ export function RulerWheelRoot({
       if (e.button !== undefined && e.button !== 0) return
       soundController.unlock()
 
+      // Immediately catch any in-flight coasting or spring snap
+      targetIndexRef.current = null
+      velocityPerSecRef.current = 0
+
       isPointerDownRef.current = true
       hasCapturedRef.current = false
       hasDraggedRef.current = false
@@ -576,7 +565,7 @@ export function RulerWheelRoot({
 
       if (!hasDraggedRef.current && dist > DRAG_THRESHOLD_PX) {
         // Directional intent lock: yield to parent horizontal gestures (e.g. drawer swipe)
-        if (Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+        if (Math.abs(deltaX) > Math.abs(deltaY) * 1.35) {
           horizontalLockedOutRef.current = true
           isPointerDownRef.current = false
           return
@@ -602,8 +591,13 @@ export function RulerWheelRoot({
       const dtSec = Math.max((now - lastMoveTimeRef.current) / 1000, 0.004)
       lastMoveTimeRef.current = now
 
-      const nextRot =
+      const rawNextRot =
         dragStartRotRef.current - deltaY * configRef.current.dragSpeed
+      const count = itemsRef.current.length
+      const nextRot =
+        !configRef.current.infinite && count > 0
+          ? applyRubberBand(rawNextRot, 0, count - 1, 0.35)
+          : rawNextRot
       const rotDelta = nextRot - prevRotRef.current
       const instVelPerSec = rotDelta / dtSec
 
@@ -625,9 +619,12 @@ export function RulerWheelRoot({
       prevRotRef.current = nextRot
       rotPosRef.current = nextRot
 
+      // Immediate zero-latency tracking under finger/cursor
+      applyAllTransforms(nextRot, velocityPerSecRef.current)
+      checkSoundAndActive(nextRot, velocityPerSecRef.current)
       scheduleLoop()
     },
-    [scheduleLoop]
+    [applyAllTransforms, checkSoundAndActive, scheduleLoop]
   )
 
   const handlePointerUp = useCallback(
@@ -645,7 +642,14 @@ export function RulerWheelRoot({
       }
 
       if (hasDraggedRef.current) {
-        lastDragReleaseTimeRef.current = performance.now()
+        const now = performance.now()
+        lastDragReleaseTimeRef.current = now
+
+        // Prevent stale fling when user holds still before lifting finger
+        if (now - lastMoveTimeRef.current > 85) {
+          velocityPerSecRef.current = 0
+        }
+
         const count = itemsRef.current.length
         if (configRef.current.snap && count > 0) {
           if (prefersReducedMotion()) {
@@ -745,6 +749,7 @@ export function RulerWheelRoot({
       muted,
       activeIndex,
       activeValue,
+      initialValue,
       itemCount,
       scrollToIndex,
       scrollToValue,
@@ -781,6 +786,7 @@ export function RulerWheelRoot({
       muted,
       activeIndex,
       activeValue,
+      initialValue,
       itemCount,
       scrollToIndex,
       scrollToValue,
