@@ -1840,35 +1840,6 @@
       ]
     },
     {
-      "name": "artcraft-scroll-01",
-      "type": "registry:block",
-      "title": "Artcraft Scroll 01",
-      "description": "Interactive 5-stage kinetic rail scroll scrubber landing page with synchronized skeleton sections, physics inspector, and overview zoom lens.",
-      "category": "marketing",
-      "author": "Phong Phan <phongphanq089@gmail.com>",
-      "dependencies": [
-        "motion",
-        "lucide-react"
-      ],
-      "devDependencies": [],
-      "registryDependencies": [
-        "https://byphongphan.com/r/button.json",
-        "skeleton"
-      ],
-      "files": [
-        {
-          "path": "src/registry/block/artcraft-scroll-01/page.tsx",
-          "type": "registry:block",
-          "target": "app/marketing/artcraft-scroll/page.tsx"
-        },
-        {
-          "path": "src/registry/block/artcraft-scroll-01/components/rail-scroll-scrubber.tsx",
-          "type": "registry:block",
-          "target": "components/rail-scroll-scrubber.tsx"
-        }
-      ]
-    },
-    {
       "name": "use-click-outside",
       "type": "registry:hook",
       "title": "useClickOutside",
