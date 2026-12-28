@@ -671,20 +671,6 @@
     "registryDependencies": []
   },
   {
-    "name": "artcraft-scroll-01",
-    "type": "registry:block",
-    "title": "Artcraft Scroll 01",
-    "description": "Interactive 5-stage kinetic rail scroll scrubber landing page with synchronized skeleton sections, physics inspector, and overview zoom lens.",
-    "dependencies": [
-      "motion",
-      "lucide-react"
-    ],
-    "registryDependencies": [
-      "https://byphongphan.com/r/button.json",
-      "skeleton"
-    ]
-  },
-  {
     "name": "use-click-outside",
     "type": "registry:hook",
     "title": "useClickOutside",

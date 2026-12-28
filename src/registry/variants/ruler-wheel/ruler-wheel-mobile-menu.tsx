@@ -1,10 +1,9 @@
-import { ArrowUpRight, Menu, Volume2, VolumeX, X } from "lucide-react"
+import { Menu, Volume2, VolumeX, X } from "lucide-react"
 import { useState } from "react"
 
 import {
   RulerWheelFocusIndicator,
   RulerWheelItem,
-  RulerWheelItemCode,
   RulerWheelItemContent,
   RulerWheelList,
   RulerWheelRoot,
@@ -13,62 +12,21 @@ import {
   type RulerWheelSide,
 } from "@/registry/animated/ruler-wheel"
 import { Button } from "@/registry/ui/button"
+import { Skeleton } from "@/registry/ui/skeleton"
 
 import { PhoneMockup } from "./phone-mockup"
 
 const MOBILE_ROUTES = [
-  {
-    value: "/work",
-    code: "01",
-    label: "Work",
-    subtitle: "Selected Systems",
-    summary:
-      "Design engineering case studies across interactive interfaces, motion physics, and web architecture.",
-  },
-  {
-    value: "/studio",
-    code: "02",
-    label: "Studio",
-    subtitle: "Practice & Craft",
-    summary:
-      "Independent design engineering studio focused on restrained monochrome systems and tactile controls.",
-  },
-  {
-    value: "/journal",
-    code: "03",
-    label: "Journal",
-    subtitle: "Essays & Notes",
-    summary:
-      "Long-form writing on frame-accurate springs, Web Audio synthesis, and accessible primitives.",
-  },
-  {
-    value: "/components",
-    code: "04",
-    label: "Components",
-    subtitle: "UI Registry",
-    summary:
-      "Open-source Base UI and Tailwind v4 primitives engineered for 60–120fps mobile interactions.",
-  },
-  {
-    value: "/archive",
-    code: "05",
-    label: "Archive",
-    subtitle: "2021 — 2026",
-    summary:
-      "Chronological index of experiments, prototypes, and visual studies.",
-  },
-  {
-    value: "/contact",
-    code: "06",
-    label: "Contact",
-    subtitle: "Inquiries",
-    summary:
-      "Available for selective product architecture, design systems, and interactive frontends.",
-  },
+  { value: "/work", label: "Work" },
+  { value: "/studio", label: "Studio" },
+  { value: "/journal", label: "Journal" },
+  { value: "/components", label: "Components" },
+  { value: "/archive", label: "Archive" },
+  { value: "/contact", label: "Contact" },
 ]
 
 export function RulerWheelMobileMenu() {
-  const [menuOpen, setMenuOpen] = useState(true)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [activeRoute, setActiveRoute] = useState(MOBILE_ROUTES[0])
   const [thumbSide, setThumbSide] = useState<RulerWheelSide>("right")
   const [muted, setMuted] = useState(false)
@@ -83,7 +41,7 @@ export function RulerWheelMobileMenu() {
         }
       >
         {/* Mobile App Header */}
-        <header className="relative z-20 flex items-center justify-between border-b border-border/70 px-5 py-3">
+        <header className="relative z-20 flex h-12 shrink-0 items-center justify-between border-b border-border/70 bg-background/95 px-4 backdrop-blur-sm">
           <div className="flex items-center gap-2">
             <span className="size-2 rounded-full bg-foreground" />
             <span className="text-xs font-semibold tracking-tight text-foreground">
@@ -93,6 +51,7 @@ export function RulerWheelMobileMenu() {
 
           <Button
             aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
             size="xs"
             variant={menuOpen ? "secondary" : "outline"}
@@ -111,45 +70,90 @@ export function RulerWheelMobileMenu() {
           </Button>
         </header>
 
-        {/* Active Page Content Underneath */}
-        <main className="flex flex-1 flex-col justify-between p-5">
-          <div className="space-y-3">
-            <span className="font-mono text-[10px] tracking-[0.22em] text-muted-foreground uppercase">
-              {activeRoute.code} — {activeRoute.subtitle}
-            </span>
-            <h3 className="text-2xl font-semibold tracking-tight text-foreground">
+        {/* Mobile Skeleton Content */}
+        <main className="flex flex-1 flex-col gap-4 overflow-hidden px-4 pt-4 pb-16">
+          {/* Active route indicator */}
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold tracking-tight text-foreground">
               {activeRoute.label}
-            </h3>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {activeRoute.summary}
-            </p>
+            </span>
+            <Skeleton className="h-5 w-14 animate-none rounded-full border-border/50 bg-muted/60" />
           </div>
 
-          <div className="rounded-lg border border-border bg-card p-3.5">
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-              <span>Current Route</span>
-              <span className="font-mono text-foreground">
-                {activeRoute.value}
-              </span>
+          {/* Hero card skeleton */}
+          <div className="space-y-2.5">
+            <Skeleton className="h-36 w-full animate-none rounded-2xl border-border/50 bg-muted/50" />
+            <Skeleton className="h-4 w-3/4 animate-none rounded-md border-border/40 bg-muted/70" />
+            <Skeleton className="h-3 w-full animate-none rounded-md border-border/40 bg-muted/45" />
+            <Skeleton className="h-3 w-5/6 animate-none rounded-md border-border/40 bg-muted/45" />
+          </div>
+
+          {/* Filter pills skeleton */}
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-6 w-16 animate-none rounded-full border-border/50 bg-muted/70" />
+            <Skeleton className="h-6 w-20 animate-none rounded-full border-border/40 bg-muted/45" />
+            <Skeleton className="h-6 w-14 animate-none rounded-full border-border/40 bg-muted/45" />
+          </div>
+
+          {/* Two-column mobile grid skeleton */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Skeleton className="h-24 w-full animate-none rounded-xl border-border/50 bg-muted/50" />
+              <Skeleton className="h-3 w-4/5 animate-none rounded-md border-border/40 bg-muted/60" />
+              <Skeleton className="h-2.5 w-1/2 animate-none rounded-md border-border/40 bg-muted/40" />
             </div>
-            <Button
-              className="mt-3 w-full"
-              onClick={() => setMenuOpen(true)}
-              size="sm"
-              variant="outline"
-            >
-              Open Thumb Wheel Menu
-            </Button>
+            <div className="space-y-2">
+              <Skeleton className="h-24 w-full animate-none rounded-xl border-border/50 bg-muted/50" />
+              <Skeleton className="h-3 w-3/4 animate-none rounded-md border-border/40 bg-muted/60" />
+              <Skeleton className="h-2.5 w-2/3 animate-none rounded-md border-border/40 bg-muted/40" />
+            </div>
+          </div>
+
+          {/* List rows skeleton */}
+          <div className="space-y-2.5 pt-1">
+            {[0, 1].map((row) => (
+              <div
+                key={row}
+                className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/50 p-2.5"
+              >
+                <Skeleton className="size-9 shrink-0 animate-none rounded-lg border-border/50 bg-muted/55" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-3 w-2/3 animate-none rounded-md border-border/40 bg-muted/60" />
+                  <Skeleton className="h-2.5 w-1/2 animate-none rounded-md border-border/40 bg-muted/40" />
+                </div>
+              </div>
+            ))}
           </div>
         </main>
 
+        {/* Bottom Mobile Tab / Menu Bar */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-background via-background/95 to-transparent px-4 pt-6 pb-2.5">
+          <div className="pointer-events-auto flex h-11 items-center justify-between rounded-full border border-border/70 bg-card/90 px-4 shadow-sm backdrop-blur-md">
+            <div className="flex items-center gap-2.5">
+              <Skeleton className="size-5 animate-none rounded-full border-border/50 bg-muted/60" />
+              <Skeleton className="size-5 animate-none rounded-full border-border/40 bg-muted/40" />
+              <Skeleton className="size-5 animate-none rounded-full border-border/40 bg-muted/40" />
+            </div>
+            <button
+              aria-label="Open thumb wheel menu"
+              className="flex h-7 items-center gap-1.5 rounded-full bg-foreground px-3 text-[11px] font-medium text-background transition-opacity hover:opacity-90 active:opacity-80"
+              onClick={() => setMenuOpen(true)}
+              type="button"
+            >
+              <Menu className="size-3.5" />
+              Menu
+            </button>
+          </div>
+        </div>
+
         {/* Full-Bleed Mobile Thumb Navigation Overlay */}
         {menuOpen ? (
-          <div className="absolute inset-x-0 top-[49px] bottom-0 z-10 flex flex-col bg-background">
-            <div className="flex-1 overflow-hidden px-2">
+          <div className="absolute inset-x-0 top-12 bottom-0 z-20 flex flex-col bg-background">
+            <div className="min-h-0 flex-1 overflow-hidden px-2">
               <RulerWheelRoot
                 activeOffset={16}
                 arcStepDeg={9}
+                className="h-full"
                 curve="curved"
                 defaultValue={activeRoute.value}
                 onSelect={(val) => {
@@ -163,7 +167,7 @@ export function RulerWheelMobileMenu() {
                 subTicksPerItem={3}
                 visibleRange={3.5}
               >
-                <RulerWheelViewport className="h-[445px]">
+                <RulerWheelViewport className="min-h-0 flex-1">
                   <RulerWheelScale />
                   <RulerWheelFocusIndicator variant="needle" />
                   <RulerWheelList aria-label="Mobile thumb navigation">
@@ -174,16 +178,9 @@ export function RulerWheelMobileMenu() {
                         render={<a href={route.value} />}
                         value={route.value}
                       >
-                        <RulerWheelItemCode>{route.code}</RulerWheelItemCode>
                         <RulerWheelItemContent>
-                          <div className="flex items-center gap-1.5 whitespace-nowrap">
-                            <span className="truncate text-lg font-medium tracking-tight text-muted-foreground/70 transition-colors group-hover:text-foreground group-data-active:text-foreground">
-                              {route.label}
-                            </span>
-                            <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-data-active:opacity-100" />
-                          </div>
-                          <span className="truncate text-[11px] text-muted-foreground/60">
-                            {route.subtitle}
+                          <span className="truncate text-xl font-medium tracking-tight text-muted-foreground/70 transition-colors group-hover:text-foreground group-data-active:font-semibold group-data-active:text-foreground">
+                            {route.label}
                           </span>
                         </RulerWheelItemContent>
                       </RulerWheelItem>
@@ -194,7 +191,7 @@ export function RulerWheelMobileMenu() {
             </div>
 
             {/* Thumb Reach & Sound Footer */}
-            <div className="flex items-center justify-between border-t border-border/70 px-4 py-2.5">
+            <div className="flex shrink-0 items-center justify-between border-t border-border/70 px-4 py-2.5">
               <div className="flex items-center gap-1">
                 <Button
                   onClick={() => setThumbSide("left")}

@@ -119,7 +119,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 
 ---
 
-## Interactive Blocks (8)
+## Interactive Blocks (7)
 
 | Block | Category | Description | Live Preview | Direct Install |
 | :--- | :--- | :--- | :--- | :--- |
@@ -130,7 +130,6 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 | [Login 01](https://byphongphan.com/blocks/auth/login-01) | `auth` | Split-screen modern authentication screen with photography hero, tracked typography, and full dark mode support. | [Preview](https://byphongphan.com/blocks-preview/login-01) | `pnpm dlx shadcn add https://byphongphan.com/r/login-01.json` |
 | [Stats Cards 01](https://byphongphan.com/blocks/marketing/stats-cards-01) | `marketing` | Overlapping interactive marketing stats cards with spring physics hover, metrics showcase, and dark mode support. | [Preview](https://byphongphan.com/blocks-preview/stats-cards-01) | `pnpm dlx shadcn add https://byphongphan.com/r/stats-cards-01.json` |
 | [Koi Background](https://byphongphan.com/blocks/marketing/koi-background) | `marketing` | Interactive ambient koi pond background surface featuring fluid dynamics, water caustics, multi-joint fish flocking, and mouse-feeding mechanics. | [Preview](https://byphongphan.com/blocks-preview/koi-background) | `pnpm dlx shadcn add https://byphongphan.com/r/koi-background.json` |
-| [Artcraft Scroll 01](https://byphongphan.com/blocks/marketing/artcraft-scroll-01) | `marketing` | Interactive 5-stage kinetic rail scroll scrubber landing page with synchronized skeleton sections, physics inspector, and overview zoom lens. | [Preview](https://byphongphan.com/blocks-preview/artcraft-scroll-01) | `pnpm dlx shadcn add https://byphongphan.com/r/artcraft-scroll-01.json` |
 
 
 ---
