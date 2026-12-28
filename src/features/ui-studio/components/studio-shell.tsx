@@ -183,7 +183,7 @@ export function StudioShell() {
             className={cn(
               "relative flex min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl border border-border bg-card/80",
               activeItem
-                ? "h-[calc(100dvh-3.75rem)] min-h-[480px]"
+                ? "h-[calc(100dvh-3.75rem)] min-h-[420px] sm:min-h-[480px]"
                 : "h-full min-h-0 flex-1"
             )}
           >

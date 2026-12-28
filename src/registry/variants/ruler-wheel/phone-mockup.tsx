@@ -19,7 +19,7 @@ export function PhoneMockup({
   return (
     <div
       className={cn(
-        "relative isolate mx-auto flex h-[620px] w-full max-w-[336px] flex-col overflow-clip rounded-[42px] border-[5px] border-border bg-background shadow-2xl select-none",
+        "relative isolate mx-auto flex h-[min(620px,calc(100dvh-10rem))] min-h-[400px] w-full max-w-[336px] flex-col overflow-clip rounded-[42px] border-[5px] border-border bg-background shadow-2xl select-none sm:h-[620px]",
         className
       )}
       data-slot="phone-mockup"
