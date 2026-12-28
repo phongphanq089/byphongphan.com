@@ -67,7 +67,6 @@ export type BlockSchematicType =
   | "login-01"
   | "stats-cards-01"
   | "koi-background"
-  | "artcraft-scroll-01"
 
 export type HookSchematicType =
   | "click-outside"

@@ -77,38 +77,31 @@ const WAVE: {
   width: number
   heightClass: string
   className: string
-  glowClass: string
 }[] = [
   {
     width: 44,
     heightClass: "h-[2px]",
     className: "bg-primary",
-    glowClass:
-      "shadow-[0_0_8px_var(--primary)] drop-shadow-[0_0_6px_var(--primary)]",
   },
   {
     width: 34,
     heightClass: "h-[1.5px]",
     className: "bg-primary/80",
-    glowClass: "shadow-[0_0_5px_var(--primary)]",
   },
   {
     width: 26,
     heightClass: "h-px",
     className: "bg-primary/55",
-    glowClass: "shadow-none",
   },
   {
     width: 19,
     heightClass: "h-px",
     className: "bg-primary/35",
-    glowClass: "shadow-none",
   },
   {
     width: 13,
     heightClass: "h-px",
     className: "bg-primary/20",
-    glowClass: "shadow-none",
   },
 ]
 
@@ -120,7 +113,6 @@ function getTickGeometry(role: TickRole, delta: number) {
     width: base.width,
     heightClass: base.heightClass,
     className: base.className,
-    glowClass: "shadow-none",
   }
 }
 
@@ -577,8 +569,7 @@ export const ScrollIndicator = forwardRef<HTMLDivElement, ScrollIndicatorProps>(
                     className={cn(
                       "block rounded-l-full",
                       geo.heightClass,
-                      geo.className,
-                      geo.glowClass
+                      geo.className
                     )}
                   />
                 </div>
@@ -631,7 +622,7 @@ export const ScrollIndicator = forwardRef<HTMLDivElement, ScrollIndicatorProps>(
                         "group/btn relative flex cursor-pointer items-center gap-2 py-1 font-mono text-xs tracking-wider whitespace-nowrap uppercase transition-all duration-150 outline-none select-none",
                         "focus-visible:rounded-xs focus-visible:ring-1 focus-visible:ring-primary",
                         isActive
-                          ? "font-semibold text-primary drop-shadow-[0_0_8px_var(--primary)]"
+                          ? "font-semibold text-primary"
                           : isSectionHovered
                             ? "-translate-x-0.5 font-medium text-foreground"
                             : "text-muted-foreground/60 hover:-translate-x-0.5 hover:text-foreground"
