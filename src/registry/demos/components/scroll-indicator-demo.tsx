@@ -18,11 +18,11 @@ export function ScrollIndicatorDemo() {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
   return (
-    <div className="relative flex size-full min-h-[500px] w-full overflow-hidden bg-background select-none">
+    <div className="relative flex size-full min-h-0 w-full overflow-hidden bg-background select-none">
       {/* Scrollable reading container */}
       <div
         ref={scrollContainerRef}
-        className="size-full overflow-y-auto scroll-smooth px-6 py-10 pr-16 sm:px-10 sm:py-14 sm:pr-24"
+        className="size-full overflow-y-auto overscroll-y-auto scroll-smooth px-6 py-10 pr-16 sm:px-10 sm:py-14 sm:pr-24"
       >
         <article className="mx-auto flex max-w-xl flex-col gap-16 pb-40">
           <header className="space-y-2 border-b border-border/60 pb-6">
