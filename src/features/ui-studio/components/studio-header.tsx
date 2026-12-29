@@ -74,7 +74,7 @@ export function StudioHeader({
     <div className="sticky top-0 z-30 shrink-0 pt-0 pb-2 select-none sm:py-2">
       <header
         className={cn(
-          "mx-auto flex h-11 w-full items-center justify-between gap-2 rounded-lg border px-2.5 transition-[max-width,background-color,border-color] duration-200 sm:gap-3 sm:px-3",
+          "mx-auto flex h-12 w-full items-center justify-between gap-2 rounded-lg border px-2.5 transition-[max-width,background-color,border-color] duration-200 sm:gap-3 sm:px-3",
           isScrolled
             ? "max-w-3xl border-border bg-card"
             : "max-w-full border-transparent bg-transparent"
@@ -93,7 +93,7 @@ export function StudioHeader({
                   toggleSidebar()
                 }}
                 aria-label={`Toggle sidebar (${isMac ? "⌘B" : "Ctrl+B"})`}
-                className="size-7 rounded-md border-0 bg-transparent text-muted-foreground shadow-none transition-colors hover:bg-muted/70 hover:text-foreground [&_svg]:size-4"
+                className="size-9 rounded-md border-0 bg-transparent text-muted-foreground shadow-none transition-colors hover:bg-muted/70 hover:text-foreground [&_svg]:size-[18px]"
               />
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-[11px]">
@@ -106,7 +106,7 @@ export function StudioHeader({
 
           <span
             aria-hidden="true"
-            className="mx-1 h-3.5 w-px shrink-0 bg-border/70"
+            className="mx-1 h-4 w-px shrink-0 bg-border/70"
           />
 
           <Tooltip>
@@ -115,9 +115,9 @@ export function StudioHeader({
                 to="/"
                 onClick={() => play("tap", { emphasis: "subtle" })}
                 aria-label="Back to home"
-                className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <HouseIcon size={14} aria-hidden="true" />
+                <HouseIcon size={17} aria-hidden="true" />
               </Link>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-[11px]">
@@ -125,7 +125,7 @@ export function StudioHeader({
             </TooltipContent>
           </Tooltip>
 
-          <span aria-hidden="true" className="text-xs text-muted-foreground/40">
+          <span aria-hidden="true" className="text-sm text-muted-foreground/40">
             /
           </span>
 
@@ -135,7 +135,7 @@ export function StudioHeader({
             aria-current={!activeItem ? "page" : undefined}
             aria-label="All Items"
             className={cn(
-              "inline-flex h-7 min-w-0 items-center rounded-md px-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex h-9 min-w-0 items-center rounded-md px-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
               !activeItem
                 ? "text-foreground"
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
@@ -148,11 +148,11 @@ export function StudioHeader({
             <>
               <span
                 aria-hidden="true"
-                className="hidden text-xs text-muted-foreground/40 sm:inline"
+                className="hidden text-sm text-muted-foreground/40 sm:inline"
               >
                 /
               </span>
-              <span className="hidden max-w-44 truncate px-1 text-xs font-medium text-foreground sm:inline md:max-w-64">
+              <span className="hidden max-w-44 truncate px-1.5 text-sm font-medium text-foreground sm:inline md:max-w-64">
                 {activeItem.title}
               </span>
             </>
@@ -162,9 +162,9 @@ export function StudioHeader({
         {/* Right: Unified Utility Toolbar — Search | GitHub | Theme */}
         <div
           className={cn(
-            "flex shrink-0 items-center gap-0.5 rounded-lg border p-0.5 transition-[background-color,border-color,box-shadow] duration-200",
+            "flex shrink-0 items-center gap-1 rounded-lg border p-1 transition-[background-color,border-color,box-shadow] duration-200",
             isScrolled
-              ? "border-transparent bg-transparent shadow-none"
+              ? "border-transparent bg-transparent p-0 shadow-none"
               : "border-border/80 bg-card shadow-xs"
           )}
         >
@@ -177,14 +177,14 @@ export function StudioHeader({
                   openCommandMenu()
                 }}
                 aria-label="Open command palette"
-                className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-md px-2.5 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <MagnifyingGlassIcon size={13.5} aria-hidden="true" />
+                <MagnifyingGlassIcon size={16} aria-hidden="true" />
                 <span className="hidden items-center gap-0.5 sm:flex">
-                  <Kbd className="h-4 min-w-4 border border-border/70 bg-transparent px-1 font-mono text-[9.5px] text-muted-foreground/80 shadow-none">
+                  <Kbd className="h-5 min-w-5 border border-border/70 bg-transparent px-1.5 font-mono text-[11px] text-muted-foreground/80 shadow-none">
                     {isMac ? "⌘" : "Ctrl"}
                   </Kbd>
-                  <Kbd className="h-4 min-w-4 border border-border/70 bg-transparent px-1 font-mono text-[9.5px] text-muted-foreground/80 shadow-none">
+                  <Kbd className="h-5 min-w-5 border border-border/70 bg-transparent px-1.5 font-mono text-[11px] text-muted-foreground/80 shadow-none">
                     K
                   </Kbd>
                 </span>
@@ -200,17 +200,17 @@ export function StudioHeader({
 
           <span
             aria-hidden="true"
-            className="mx-0.5 h-3.5 w-px shrink-0 bg-border/60"
+            className="mx-0.5 h-4 w-px shrink-0 bg-border/60"
           />
 
-          <GitHubStarButton className="size-7 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground" />
+          <GitHubStarButton className="size-9 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-[17px]" />
           <ModeToggle
             onClick={onToggleThemeDrawer}
             tooltipLabel="Theme"
             ariaExpanded={isThemeDrawerOpen}
             ariaControls="editorial-theme-drawer"
             className={cn(
-              "size-7 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+              "size-9 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-[17px]",
               isThemeDrawerOpen && "bg-muted text-foreground"
             )}
           />

@@ -488,7 +488,7 @@ export function PropsTable({
   // 3. Fallback: If not an API table and no explicit items, render as standard table
   if (!activeItems) {
     return (
-      <div className="my-6 w-full overflow-hidden rounded-xl border border-border/60 bg-background/40 shadow-2xs dark:border-white/10 dark:bg-white/[0.01]">
+      <div className="my-3 w-full overflow-hidden rounded-lg border border-border/60 bg-background/40 shadow-2xs dark:border-white/10 dark:bg-white/[0.01]">
         <Table
           className={cn("w-full border-collapse text-sm", className)}
           {...restProps}
@@ -500,14 +500,14 @@ export function PropsTable({
   }
 
   return (
-    <div className={cn("mb-5 flex w-full flex-col gap-2.5", className)}>
+    <div className={cn("my-3 flex w-full flex-col gap-2.5", className)}>
       {title && (
         <h4 className="text-sm font-semibold tracking-tight text-foreground">
           {title}
         </h4>
       )}
 
-      <div className="w-full overflow-hidden rounded-2xl border border-border/70 bg-muted/40 p-1.5 shadow-xs">
+      <div className="w-full overflow-hidden rounded-lg border border-border/70 bg-muted/40 p-1.5 shadow-xs">
         {/* Top Header Bar */}
         <div className="flex items-center justify-between px-3 py-2 text-xs font-medium text-muted-foreground select-none">
           <span>{nameLabel}</span>
