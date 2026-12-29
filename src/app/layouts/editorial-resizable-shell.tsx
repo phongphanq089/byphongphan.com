@@ -21,6 +21,177 @@ const DEFAULT_COL_WIDTH = 820
 const MIN_COL_WIDTH = 375
 const GUTTER_DIM_THRESHOLD = 26
 
+const BAND_PATTERN_HEIGHT = 960
+const GUTTER_PATTERN_WIDTH = 960
+
+const SUBDIVISION_ZONES = [
+  { x: 0, width: 36, divider: true },
+  { x: 36, width: 52, divider: true },
+  { x: 88, width: 88, divider: true },
+  { x: 176, width: 128, divider: true },
+  { x: 304, width: GUTTER_PATTERN_WIDTH - 304, divider: false },
+] as const
+
+interface SubdivisionBand {
+  y: number
+  height: number
+  fineRows: number
+}
+
+const SUBDIVISION_BANDS: readonly SubdivisionBand[] = [
+  { y: 28, height: 56, fineRows: 2 },
+  { y: 128, height: 192, fineRows: 8 },
+  { y: 360, height: 96, fineRows: 4 },
+  { y: 496, height: 224, fineRows: 8 },
+  { y: 760, height: 160, fineRows: 6 },
+]
+
+interface HighlightCell {
+  x: number
+  y: number
+  width: number
+  height: number
+  opacity: number
+}
+
+const LEFT_HIGHLIGHT_CELLS: readonly HighlightCell[] = [
+  { x: 176, y: 224, width: 128, height: 48, opacity: 0.055 },
+  { x: 36, y: 608, width: 52, height: 28, opacity: 0.045 },
+]
+
+const RIGHT_HIGHLIGHT_CELLS: readonly HighlightCell[] = [
+  { x: 88, y: 28, width: 88, height: 28, opacity: 0.045 },
+  { x: 176, y: 552, width: 128, height: 56, opacity: 0.05 },
+]
+
+function SubdivisionBands({ cells }: { cells: readonly HighlightCell[] }) {
+  return (
+    <>
+      {SUBDIVISION_BANDS.map((band) => {
+        const medRows = Math.max(1, Math.round(band.fineRows / 2))
+        const wideRows = Math.max(1, Math.round(band.fineRows / 4))
+        const fineStep = band.height / band.fineRows
+        const medStep = band.height / medRows
+        const wideStep = band.height / wideRows
+        const microRows = band.height >= 160 ? band.fineRows * 2 : 0
+        const microStep = microRows > 0 ? band.height / microRows : 0
+
+        return (
+          <g key={band.y} fill="none" stroke="currentColor">
+            {/* Band top & bottom dashed rails spanning full gutter */}
+            <line
+              x1={0}
+              y1={band.y}
+              x2={GUTTER_PATTERN_WIDTH}
+              y2={band.y}
+              strokeWidth="0.9"
+              strokeDasharray="3 3"
+              opacity="0.2"
+            />
+            <line
+              x1={0}
+              y1={band.y + band.height}
+              x2={GUTTER_PATTERN_WIDTH}
+              y2={band.y + band.height}
+              strokeWidth="0.9"
+              strokeDasharray="3 3"
+              opacity="0.2"
+            />
+
+            {/* Vertical dashed column splits (stop cleanly at band edges) */}
+            {SUBDIVISION_ZONES.map((zone) =>
+              zone.divider ? (
+                <line
+                  key={`v-${zone.x}`}
+                  x1={zone.x + zone.width}
+                  y1={band.y}
+                  x2={zone.x + zone.width}
+                  y2={band.y + band.height}
+                  strokeWidth="0.8"
+                  strokeDasharray="2 3"
+                  opacity="0.16"
+                />
+              ) : null
+            )}
+
+            {/* Zone 0 (0..36): micro horizontal splits on tall bands */}
+            {microRows > 0 &&
+              Array.from({ length: microRows - 1 }, (_, i) => (
+                <line
+                  key={`micro-${i}`}
+                  x1={0}
+                  y1={band.y + (i + 1) * microStep}
+                  x2={36}
+                  y2={band.y + (i + 1) * microStep}
+                  strokeWidth="0.65"
+                  strokeDasharray="2 3"
+                  opacity="0.09"
+                />
+              ))}
+
+            {/* Zone 0..1 (0..88): fine horizontal subdivisions */}
+            {Array.from({ length: band.fineRows - 1 }, (_, i) => (
+              <line
+                key={`fine-${i}`}
+                x1={0}
+                y1={band.y + (i + 1) * fineStep}
+                x2={88}
+                y2={band.y + (i + 1) * fineStep}
+                strokeWidth="0.7"
+                strokeDasharray="2 3"
+                opacity="0.14"
+              />
+            ))}
+
+            {/* Zone 2 (88..176): medium horizontal subdivisions */}
+            {medRows > 1 &&
+              Array.from({ length: medRows - 1 }, (_, i) => (
+                <line
+                  key={`med-${i}`}
+                  x1={88}
+                  y1={band.y + (i + 1) * medStep}
+                  x2={176}
+                  y2={band.y + (i + 1) * medStep}
+                  strokeWidth="0.75"
+                  strokeDasharray="2 3"
+                  opacity="0.13"
+                />
+              ))}
+
+            {/* Zone 3 (176..304): wide horizontal subdivisions */}
+            {wideRows > 1 &&
+              Array.from({ length: wideRows - 1 }, (_, i) => (
+                <line
+                  key={`wide-${i}`}
+                  x1={176}
+                  y1={band.y + (i + 1) * wideStep}
+                  x2={304}
+                  y2={band.y + (i + 1) * wideStep}
+                  strokeWidth="0.75"
+                  strokeDasharray="3 3"
+                  opacity="0.11"
+                />
+              ))}
+          </g>
+        )
+      })}
+
+      {/* Sparse filled accent cells snapped to grid boundaries */}
+      {cells.map((cell, idx) => (
+        <rect
+          key={`cell-${idx}`}
+          x={cell.x}
+          y={cell.y}
+          width={cell.width}
+          height={cell.height}
+          fill="currentColor"
+          opacity={cell.opacity}
+        />
+      ))}
+    </>
+  )
+}
+
 export function EditorialResizableShell({
   children,
   defaultWidth = DEFAULT_COL_WIDTH,
@@ -28,8 +199,8 @@ export function EditorialResizableShell({
   footerSelector = "#site-footer",
 }: EditorialResizableShellProps) {
   const uid = useId().replace(/:/g, "")
-  const subGridId = `bp-subgrid-${uid}`
-  const hatchId = `bp-hatch-${uid}`
+  const leftPatternId = `bp-subdiv-left-${uid}`
+  const rightPatternId = `bp-subdiv-right-${uid}`
   const rulerTopId = `bp-ruler-top-${uid}`
   const rulerLeftId = `bp-ruler-left-${uid}`
 
@@ -222,45 +393,72 @@ export function EditorialResizableShell({
       data-show-rulers={showRulers ? "true" : "false"}
       data-resizing={isDragging ? "true" : "false"}
     >
-      {/* Always-on subtle blueprint grid + hatched gutters; rulers & px dims appear on hover/drag */}
+      {/* Progressive subdivision dashed blueprint gutters hugging the centered column */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[5] hidden overflow-hidden sm:block"
+      >
+        <div
+          className="editorial-col relative mx-auto h-full"
+          style={{ width: `${colWidth}px` }}
+        >
+          {/* Left gutter — mirrored outward from the column's left edge */}
+          <svg
+            className="pointer-events-none absolute top-0 right-full h-full w-[960px] -scale-x-100"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <pattern
+                id={leftPatternId}
+                width={GUTTER_PATTERN_WIDTH}
+                height={BAND_PATTERN_HEIGHT}
+                patternUnits="userSpaceOnUse"
+              >
+                <SubdivisionBands cells={LEFT_HIGHLIGHT_CELLS} />
+              </pattern>
+            </defs>
+            <rect
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              fill={`url(#${leftPatternId})`}
+            />
+          </svg>
+
+          {/* Right gutter — extending outward from the column's right edge */}
+          <svg
+            className="pointer-events-none absolute top-0 left-full h-full w-[960px]"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <pattern
+                id={rightPatternId}
+                width={GUTTER_PATTERN_WIDTH}
+                height={BAND_PATTERN_HEIGHT}
+                patternUnits="userSpaceOnUse"
+              >
+                <SubdivisionBands cells={RIGHT_HIGHLIGHT_CELLS} />
+              </pattern>
+            </defs>
+            <rect
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              fill={`url(#${rightPatternId})`}
+            />
+          </svg>
+        </div>
+      </div>
+
+      {/* Hover/drag rulers & live gutter px measurements */}
       <svg
-        className="pointer-events-none fixed inset-0 z-[5] h-full w-full"
+        className="pointer-events-none fixed inset-0 z-[6] h-full w-full"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
       >
         <defs>
-          <pattern
-            id={subGridId}
-            width="32"
-            height="32"
-            patternUnits="userSpaceOnUse"
-          >
-            <path
-              d="M 32 0 L 0 0 0 32"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.7"
-              strokeDasharray="1 3"
-              opacity="0.16"
-            />
-          </pattern>
-          <pattern
-            id={hatchId}
-            width="8"
-            height="8"
-            patternTransform="rotate(45 0 0)"
-            patternUnits="userSpaceOnUse"
-          >
-            <line
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="8"
-              stroke="currentColor"
-              strokeWidth="0.8"
-              opacity="0.10"
-            />
-          </pattern>
           <pattern
             id={rulerTopId}
             width="40"
@@ -366,23 +564,6 @@ export function EditorialResizableShell({
             />
           </pattern>
         </defs>
-
-        <g>
-          <rect
-            x="0"
-            y="0"
-            width="100%"
-            height="100%"
-            fill={`url(#${subGridId})`}
-          />
-          <rect
-            x="0"
-            y="0"
-            width="100%"
-            height="100%"
-            fill={`url(#${hatchId})`}
-          />
-        </g>
 
         <g className="editorial-bp-rulers">
           <rect

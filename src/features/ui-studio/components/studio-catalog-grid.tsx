@@ -20,6 +20,7 @@ import {
 } from "@/shared/config"
 import { playClickSound, playHoverSound } from "@/shared/lib/client/sound/sound"
 import { cn } from "@/shared/lib/utils"
+import { EditorialBlueprintBanner } from "@/shared/ui/system/editorial-blueprint-banner"
 
 import { getStudioSegmentLabel } from "../model/unified-registry.adapter"
 
@@ -112,6 +113,21 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
   const hookFilter = isHookCategory ? segment : ALL_CATEGORIES
 
   const isCategorySegment = isCraftCategory || isBlockCategory || isHookCategory
+  const visibleSectionCount =
+    Number(showPrimitives) +
+    Number(showCraft) +
+    Number(showBlocks) +
+    Number(showHooks)
+  const isSingleSection = segment !== null && visibleSectionCount === 1
+
+  const parentFamily = isCraftCategory
+    ? { slug: "craft", label: "Craft" }
+    : isBlockCategory
+      ? { slug: "blocks", label: "Blocks" }
+      : isHookCategory
+        ? { slug: "hooks", label: "React Hooks" }
+        : null
+
   const sectionTitle = (fallback: string) =>
     isCategorySegment ? getStudioSegmentLabel(segment, fallback) : fallback
 
@@ -145,47 +161,120 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
     })
   }
 
+  const singleSectionFilter = isSingleSection ? (
+    showCraft ? (
+      <CatalogFilterPills
+        value={craftFilter}
+        onChange={(value) => handleCategorySelect("craft", value)}
+        options={craftOptions}
+      />
+    ) : showBlocks ? (
+      <CatalogFilterPills
+        value={blockFilter}
+        onChange={(value) => handleCategorySelect("blocks", value)}
+        options={blockOptions}
+      />
+    ) : showHooks ? (
+      <CatalogFilterPills
+        value={hookFilter}
+        onChange={(value) => handleCategorySelect("hooks", value)}
+        options={hookOptions}
+      />
+    ) : null
+  ) : null
+
   return (
     <div className="relative w-full">
-      <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pt-6 pb-12 sm:gap-12 sm:px-6 sm:pt-8 sm:pb-14">
+      <div
+        className={cn(
+          "@container mx-auto flex w-full max-w-7xl flex-col px-4 pt-5 pb-12 sm:px-6 sm:pt-6 sm:pb-14",
+          isSingleSection ? "gap-6" : "gap-10 sm:gap-12"
+        )}
+      >
         {segment ? (
-          <header className="flex flex-col gap-3 border-b border-border/60 pb-5">
+          <header
+            className={cn(
+              "flex flex-col gap-3 border-b border-border/60",
+              singleSectionFilter ? "pb-0" : "pb-4"
+            )}
+          >
             <div className="flex w-full items-center justify-between gap-4">
-              <Link
-                to="/ui"
-                onClick={() => playClickSound()}
-                onMouseEnter={() => playHoverSound()}
-                className="group inline-flex items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground"
               >
-                <ArrowLeftIcon
-                  size={14}
-                  className="transition-transform duration-200 group-hover:-translate-x-0.5"
-                  aria-hidden="true"
-                />
-                <span>All items</span>
-              </Link>
+                <Link
+                  to="/ui"
+                  onClick={() => playClickSound()}
+                  onMouseEnter={() => playHoverSound()}
+                  className="group inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                >
+                  <ArrowLeftIcon
+                    size={13}
+                    className="transition-transform duration-200 group-hover:-translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>All items</span>
+                </Link>
+                {parentFamily ? (
+                  <>
+                    <span aria-hidden="true" className="text-border">
+                      /
+                    </span>
+                    <Link
+                      to="/ui/$collection"
+                      params={{ collection: parentFamily.slug }}
+                      onClick={() => playClickSound()}
+                      onMouseEnter={() => playHoverSound()}
+                      className="transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                    >
+                      {parentFamily.label}
+                    </Link>
+                  </>
+                ) : null}
+              </nav>
               <span className="font-mono text-xs tracking-wider text-muted-foreground tabular-nums">
                 {String(total).padStart(2, "0")} items
               </span>
             </div>
-            <h1 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-[32px] sm:leading-[1.25]">
+
+            <h1 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-[30px] sm:leading-[1.2]">
               {getStudioSegmentLabel(segment, segment)}
             </h1>
+
+            {singleSectionFilter ? (
+              <div className="-mb-px no-scrollbar w-full overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] sm:[mask-image:none]">
+                {singleSectionFilter}
+              </div>
+            ) : null}
           </header>
         ) : (
-          <header className="flex flex-col gap-2 border-b border-border/60 pb-5">
-            <h1 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-[32px] sm:leading-[1.25]">
-              UI Studio
-            </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-              Browse, preview, and install primitives, craft components, blocks,
-              and React hooks.
-            </p>
-          </header>
+          <EditorialBlueprintBanner
+            density="wide"
+            className="-mx-4 sm:-mx-6"
+            eyebrow="UI Studio"
+            meta={`${String(total).padStart(2, "0")} items`}
+            title="Crafted UI for every interface"
+            description="Browse, preview, and install tactile primitives, craft components, blocks, and React hooks built for production web apps."
+            action={
+              <Link
+                to="/mcp"
+                onClick={() => playClickSound()}
+                onMouseEnter={() => playHoverSound()}
+                className="inline-flex items-center justify-center rounded-full border border-foreground/55 px-6 py-2.5 font-mono text-[11px] font-normal tracking-[0.16em] whitespace-nowrap text-foreground uppercase transition-colors hover:border-foreground hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+              >
+                Explore MCP
+              </Link>
+            }
+          />
         )}
 
         {showPrimitives ? (
-          <CatalogSection title="Primitives" count={primitiveItems.length}>
+          <CatalogSection
+            title="Primitives"
+            count={primitiveItems.length}
+            hideHeader={isSingleSection}
+          >
             {primitiveItems.length === 0 ? (
               <CatalogEmptyState label="No primitives yet." />
             ) : (
@@ -200,12 +289,15 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
           <CatalogSection
             title={sectionTitle("Craft")}
             count={craftItems.length}
+            hideHeader={isSingleSection}
             filter={
-              <CatalogFilterPills
-                value={craftFilter}
-                onChange={(value) => handleCategorySelect("craft", value)}
-                options={craftOptions}
-              />
+              isSingleSection ? undefined : (
+                <CatalogFilterPills
+                  value={craftFilter}
+                  onChange={(value) => handleCategorySelect("craft", value)}
+                  options={craftOptions}
+                />
+              )
             }
           >
             {craftItems.length === 0 ? (
@@ -222,12 +314,15 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
           <CatalogSection
             title={sectionTitle("Blocks")}
             count={blockItems.length}
+            hideHeader={isSingleSection}
             filter={
-              <CatalogFilterPills
-                value={blockFilter}
-                onChange={(value) => handleCategorySelect("blocks", value)}
-                options={blockOptions}
-              />
+              isSingleSection ? undefined : (
+                <CatalogFilterPills
+                  value={blockFilter}
+                  onChange={(value) => handleCategorySelect("blocks", value)}
+                  options={blockOptions}
+                />
+              )
             }
           >
             {blockItems.length === 0 ? (
@@ -244,12 +339,15 @@ export function StudioCatalogGrid({ segment }: StudioCatalogGridProps) {
           <CatalogSection
             title={sectionTitle("React Hooks")}
             count={hookItems.length}
+            hideHeader={isSingleSection}
             filter={
-              <CatalogFilterPills
-                value={hookFilter}
-                onChange={(value) => handleCategorySelect("hooks", value)}
-                options={hookOptions}
-              />
+              isSingleSection ? undefined : (
+                <CatalogFilterPills
+                  value={hookFilter}
+                  onChange={(value) => handleCategorySelect("hooks", value)}
+                  options={hookOptions}
+                />
+              )
             }
           >
             {hookItems.length === 0 ? (
@@ -271,32 +369,36 @@ function CatalogSection({
   count,
   variant = "grid",
   filter,
+  hideHeader = false,
   children,
 }: {
   title: string
   count: number
   variant?: "grid" | "block"
   filter?: ReactNode
+  hideHeader?: boolean
   children: ReactNode
 }) {
   return (
     <section aria-label={title} className="flex w-full flex-col gap-5">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl">
-            {title}
-          </h2>
-          <span className="font-mono text-sm text-muted-foreground tabular-nums">
-            {String(count).padStart(2, "0")}
-          </span>
-        </div>
-
-        {filter ? (
-          <div className="no-scrollbar w-full overflow-x-auto border-b border-border/60 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] sm:[mask-image:none]">
-            {filter}
+      {!hideHeader ? (
+        <div className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl">
+              {title}
+            </h2>
+            <span className="font-mono text-sm text-muted-foreground tabular-nums">
+              {String(count).padStart(2, "0")}
+            </span>
           </div>
-        ) : null}
-      </div>
+
+          {filter ? (
+            <div className="no-scrollbar w-full overflow-x-auto border-b border-border/60 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] sm:[mask-image:none]">
+              {filter}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {variant === "block" ? (
         children
