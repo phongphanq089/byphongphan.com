@@ -216,7 +216,7 @@ export function CodeTabs({
   return (
     <Tabs
       defaultValue={defaultValue}
-      className={cn("my-6 flex w-full flex-col gap-3", className)}
+      className={cn("my-3 flex w-full flex-col gap-2.5", className)}
       {...props}
     >
       {children}
@@ -231,7 +231,7 @@ export function TabsList({
   return (
     <TabsListPrimitive
       className={cn(
-        "min-h-10 items-center justify-start rounded-lg border border-border/60 bg-muted px-1 py-3 text-muted-foreground",
+        "h-9 items-center justify-start rounded-md border border-border/60 bg-muted p-1 text-muted-foreground",
         className
       )}
       {...props}
@@ -261,7 +261,7 @@ export function TabsContent({
   return (
     <TabsContentPrimitive
       className={cn(
-        "mt-2 ring-offset-background focus-visible:outline-none",
+        "mt-0 ring-offset-background focus-visible:outline-none",
         className
       )}
       {...props}
@@ -361,7 +361,7 @@ export function ComponentSource({
         : "bash"
 
   return (
-    <div ref={containerRef} className={cn("my-4 w-full", className)}>
+    <div ref={containerRef} className={cn("my-3 w-full", className)}>
       {isInView ? (
         <CodeBlock
           code={resolvedCode}

@@ -122,7 +122,7 @@ function HookCodeStage({
   return (
     <div
       className={cn(
-        "flex h-full w-full max-w-2xl flex-col gap-3 overflow-y-auto px-4 pt-14 sm:px-6",
+        "no-scrollbar flex h-full w-full max-w-2xl flex-col gap-3 overflow-y-auto px-4 pt-14 sm:px-6",
         hasVariants ? "pb-20" : "pb-8"
       )}
     >
@@ -227,7 +227,7 @@ export function StudioCanvas({ item }: StudioCanvasProps) {
       />
     </div>
   ) : item.renderMode === "hook-code" ? (
-    <div className="flex h-full min-h-0 flex-1 items-start justify-center overflow-y-auto">
+    <div className="no-scrollbar flex h-full min-h-0 flex-1 items-start justify-center overflow-y-auto">
       <HookCodeStage item={item} hasVariants={hasVariants} />
     </div>
   ) : isFullBleed ? (
@@ -237,7 +237,7 @@ export function StudioCanvas({ item }: StudioCanvasProps) {
   ) : (
     <div
       className={cn(
-        "flex h-full min-h-0 flex-1 flex-col items-center overflow-auto px-4 pt-6 sm:px-8 sm:pt-14",
+        "no-scrollbar flex h-full min-h-0 flex-1 flex-col items-center overflow-auto px-4 pt-6 sm:px-8 sm:pt-14",
         hasVariants ? "pb-24" : "pb-20"
       )}
     >
