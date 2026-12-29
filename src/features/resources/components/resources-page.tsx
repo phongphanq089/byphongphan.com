@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/core/select"
+import { EditorialBlueprintBanner } from "@/shared/ui/system/editorial-blueprint-banner"
 
 import type {
   PublicResource,
@@ -235,24 +236,12 @@ export function ResourcesPage({
   return (
     <div className="w-full">
       {/* ── Band 1: Header ── */}
-      <header className="space-y-3 border-b border-border px-4 py-5 @[520px]:px-5 @[520px]:py-6">
-        <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-[10.5px] tracking-[0.22em] text-muted-foreground uppercase">
-            INDEX · DIRECTORY
-          </span>
-          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-            {data.totalResources}{" "}
-            {data.totalResources === 1 ? "resource" : "resources"} ·{" "}
-            {data.categories.length}{" "}
-            {data.categories.length === 1 ? "category" : "categories"}
-          </span>
-        </div>
-        <h1 className="home-section-title text-foreground">Resources</h1>
-        <p className="home-section-desc max-w-[60ch]">
-          Curated developer tools, libraries, references, and design systems
-          used in daily engineering work.
-        </p>
-      </header>
+      <EditorialBlueprintBanner
+        eyebrow="Index · Directory"
+        meta={`${data.totalResources} ${data.totalResources === 1 ? "resource" : "resources"} · ${data.categories.length} ${data.categories.length === 1 ? "category" : "categories"}`}
+        title="Curated tools & references"
+        description="Curated developer tools, libraries, references, and design systems used in daily engineering work."
+      />
 
       {/* ── Band 2: Unified Filter Toolbar ── */}
       {data.totalResources > 0 && (

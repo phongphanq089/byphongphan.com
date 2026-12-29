@@ -16,7 +16,7 @@ const PP_ITALIC_PATH =
 
 // Tightly cropped black silhouette on transparent canvas so the PP fills the hero banner.
 // @paper-design/shaders adds its own internal blur padding around the image.
-const PP_HEATMAP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 5 82 39" width="1640" height="780"><g fill="#000000"><path d="${PP_ITALIC_PATH}"/><path d="${PP_ITALIC_PATH}" transform="translate(41, 0)"/></g></svg>`
+const PP_HEATMAP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 5 82 39" width="820" height="390"><g fill="#000000"><path d="${PP_ITALIC_PATH}"/><path d="${PP_ITALIC_PATH}" transform="translate(41, 0)"/></g></svg>`
 const PP_HEATMAP_DATA_URI = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(PP_HEATMAP_SVG)}`
 
 const STATIC_PALETTES = [
@@ -202,19 +202,51 @@ export function HeroBanner() {
   const { isDark, editorialPalette, resolvedTheme } = useTheme()
   const [playing, setPlaying] = useState(true)
   const [paletteId, setPaletteId] = useState<PaletteId>("theme")
+  const [shaderMounted, setShaderMounted] = useState(false)
   const [shaderReady, setShaderReady] = useState(false)
   const [themeColors, setThemeColors] = useState<ThemeColors>(() =>
     isDark ? DEFAULT_DARK_COLORS : DEFAULT_LIGHT_COLORS
   )
   const reduceMotion = usePrefersReducedMotion()
 
-  // Allow the WebGL shader time to decode & process the SVG texture before crossfading out the instant SVG mark
+  // Defer WebGL shader mount until the browser is idle so FCP/LCP paints the crisp SVG mark first
   useEffect(() => {
     if (!mounted) return
-    const timer = window.setTimeout(() => {
-      setShaderReady(true)
-    }, 280)
-    return () => window.clearTimeout(timer)
+
+    let cancelled = false
+    let readyTimer: number | undefined
+
+    const startShader = () => {
+      if (cancelled) return
+      setShaderMounted(true)
+      readyTimer = window.setTimeout(() => {
+        if (!cancelled) setShaderReady(true)
+      }, 280)
+    }
+
+    const win = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number }
+      ) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+
+    if (typeof win.requestIdleCallback === "function") {
+      const idleId = win.requestIdleCallback(startShader, { timeout: 1500 })
+      return () => {
+        cancelled = true
+        win.cancelIdleCallback?.(idleId)
+        if (readyTimer !== undefined) window.clearTimeout(readyTimer)
+      }
+    }
+
+    const timer = window.setTimeout(startShader, 450)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+      if (readyTimer !== undefined) window.clearTimeout(readyTimer)
+    }
   }, [mounted])
 
   // Sync shader ramp with the active CSS theme variables whenever theme or editorial palette changes
@@ -268,7 +300,7 @@ export function HeroBanner() {
           </svg>
         </div>
 
-        {mounted && (
+        {shaderMounted && (
           <Heatmap
             image={PP_HEATMAP_DATA_URI}
             colors={activeColors}
@@ -280,8 +312,8 @@ export function HeroBanner() {
             angle={0}
             fit="contain"
             scale={1.45}
-            minPixelRatio={2}
-            maxPixelCount={1920 * 1080 * 4}
+            minPixelRatio={1}
+            maxPixelCount={1280 * 720}
             speed={effectiveSpeed}
             className={cn(
               "absolute inset-0 size-full transition-opacity duration-300 ease-out",

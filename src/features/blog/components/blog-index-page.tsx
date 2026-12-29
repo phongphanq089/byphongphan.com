@@ -9,6 +9,7 @@ import { Link } from "@tanstack/react-router"
 import { useEffect, useMemo, useRef, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
+import { EditorialBlueprintBanner } from "@/shared/ui/system/editorial-blueprint-banner"
 
 import { formatBlogDate } from "../lib/blog-utils"
 import type {
@@ -182,21 +183,12 @@ export function BlogIndexPage({
   return (
     <div className="w-full">
       {/* ── Band 1: Header ── */}
-      <header className="space-y-3 border-b border-border px-5 py-6">
-        <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-[10.5px] tracking-[0.22em] text-muted-foreground uppercase">
-            INDEX · WRITING
-          </span>
-          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-            {data.totalPosts} {data.totalPosts === 1 ? "article" : "articles"}
-          </span>
-        </div>
-        <h1 className="home-section-title text-foreground">Blog</h1>
-        <p className="home-section-desc max-w-[60ch]">
-          Engineering notes on frontend architecture, interactive UI craft,
-          shaders, and design systems.
-        </p>
-      </header>
+      <EditorialBlueprintBanner
+        eyebrow="Index · Writing"
+        meta={`${data.totalPosts} ${data.totalPosts === 1 ? "article" : "articles"}`}
+        title="Engineering notes & UI craft"
+        description="Engineering notes on frontend architecture, interactive UI craft, shaders, and design systems."
+      />
 
       {/* ── Band 2: Search & Filter Bar ── */}
       {data.totalPosts > 0 && (

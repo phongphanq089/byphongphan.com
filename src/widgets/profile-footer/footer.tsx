@@ -1,14 +1,13 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowUp, ArrowUpRight, Globe, Mail } from "lucide-react"
 
-import { BLOCK_CATEGORIES, BLOCKS_DATA } from "@/features/blocks/blocks-data"
-import { SHOWCASE_ITEMS } from "@/features/home/section-components/showcase-data"
-import { HOOKS_DATA } from "@/features/hooks"
-import {
-  getRecordByItem,
-  getStudioItemHref,
-} from "@/features/ui-studio/model/unified-registry.adapter"
 import { footerSocials, siteConfig, TELEMETRY_CONFIG } from "@/shared/config"
+import {
+  CATALOG_COUNTS,
+  FEATURED_FOOTER_BLOCKS,
+  FEATURED_FOOTER_COMPONENTS,
+  FEATURED_FOOTER_HOOKS,
+} from "@/shared/config/footer-catalog"
 import { cn } from "@/shared/lib/utils"
 import UnderlineToBackground from "@/shared/ui/animation/underline-to-background"
 import { ExternalLink } from "@/shared/ui/system/external-link"
@@ -62,15 +61,9 @@ function SocialIcon({ name }: { name: string }) {
   return <Globe className="size-3.5 shrink-0" />
 }
 
-const FEATURED_COMPONENTS = SHOWCASE_ITEMS.slice(0, 12).map((item) => {
-  const record = getRecordByItem(item.slug)
-  return {
-    ...item,
-    href: record ? getStudioItemHref(record.item) : `/ui/craft/${item.slug}`,
-  }
-})
-const FEATURED_BLOCKS = BLOCKS_DATA.slice(0, 10)
-const FEATURED_HOOKS = HOOKS_DATA.slice(0, 12)
+const FEATURED_COMPONENTS = FEATURED_FOOTER_COMPONENTS
+const FEATURED_BLOCKS = FEATURED_FOOTER_BLOCKS
+const FEATURED_HOOKS = FEATURED_FOOTER_HOOKS
 
 export default function Footer({ variant = "default" }: FooterProps) {
   const isEditorial = variant === "editorial"
@@ -127,7 +120,7 @@ export default function Footer({ variant = "default" }: FooterProps) {
                   mutedClass
                 )}
               >
-                {SHOWCASE_ITEMS.length}+ ITEMS
+                {CATALOG_COUNTS.components}+ ITEMS
               </span>
             </div>
 
@@ -199,7 +192,7 @@ export default function Footer({ variant = "default" }: FooterProps) {
                   mutedClass
                 )}
               >
-                {String(BLOCK_CATEGORIES.length).padStart(2, "0")} CATS
+                {String(CATALOG_COUNTS.blockCategories).padStart(2, "0")} CATS
               </span>
             </div>
 
@@ -272,7 +265,7 @@ export default function Footer({ variant = "default" }: FooterProps) {
                   mutedClass
                 )}
               >
-                {HOOKS_DATA.length}+ HOOKS
+                {CATALOG_COUNTS.hooks}+ HOOKS
               </span>
             </div>
 

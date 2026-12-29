@@ -1,16 +1,7 @@
-import {
-  AnchorSimpleIcon,
-  ArrowUpRightIcon,
-  LayoutIcon,
-  SquaresFourIcon,
-  TerminalWindowIcon,
-} from "@phosphor-icons/react"
+import { ArrowUpRightIcon } from "@phosphor-icons/react"
 import { Link } from "@tanstack/react-router"
-import type { ReactNode } from "react"
 
-import { BLOCK_CATEGORIES } from "@/features/blocks/blocks-data"
-import { SHOWCASE_ITEMS } from "@/features/home/section-components/showcase-data"
-import { HOOKS_DATA } from "@/features/hooks"
+import { CATALOG_COUNTS } from "@/shared/config/footer-catalog"
 import { cn } from "@/shared/lib/utils"
 
 export interface SectionWorkProps {
@@ -22,47 +13,27 @@ export interface WorkItem {
   title: string
   href: string
   external?: boolean
+  image: string
+  imageAlt: string
   description: string
-  icon: ReactNode
   tags: readonly string[]
 }
 
 const WORK_ITEMS: readonly WorkItem[] = [
   {
     index: "01",
-    title: "/components",
-    href: "/ui/craft",
+    title: "byphongphan UI Studio",
+    href: "/ui",
+    image: "/og-ui-card.webp",
+    imageAlt: "byphongphan UI Studio component registry preview",
     description:
-      "Tactile UI primitives, glass controls, spotlights, and text motion built for high-craft apps.",
-    icon: <SquaresFourIcon className="size-6" weight="duotone" />,
-    tags: ["UI LIBRARY", `${SHOWCASE_ITEMS.length}+ ITEMS`],
-  },
-  {
-    index: "02",
-    title: "/blocks",
-    href: "/ui/blocks",
-    description:
-      "Production blueprints across Marketing, Auth, 404 Physics, E-Commerce, and Applications.",
-    icon: <LayoutIcon className="size-6" weight="duotone" />,
-    tags: ["BLUEPRINTS", `${BLOCK_CATEGORIES.length} CATEGORIES`],
-  },
-  {
-    index: "03",
-    title: "/hooks",
-    href: "/ui/hooks",
-    description:
-      "Composable React hooks for UI interactions, browser APIs, state history, and performance.",
-    icon: <AnchorSimpleIcon className="size-6" weight="duotone" />,
-    tags: ["REACT", `${HOOKS_DATA.length}+ HOOKS`],
-  },
-  {
-    index: "04",
-    title: "/mcp",
-    href: "/mcp",
-    description:
-      "Install any @byphongphan component or hook directly from your AI coding agent or CLI.",
-    icon: <TerminalWindowIcon className="size-6" weight="duotone" />,
-    tags: ["AI AGENT", "REGISTRY"],
+      "Open-source shadcn-compatible registry of tactile craft components, layout blocks, React hooks, and MCP CLI install.",
+    tags: [
+      "UI REGISTRY",
+      `${CATALOG_COUNTS.components}+ ITEMS`,
+      `${CATALOG_COUNTS.hooks}+ HOOKS`,
+      "MCP",
+    ],
   },
 ]
 
@@ -71,48 +42,57 @@ function WorkCard({ item, className }: { item: WorkItem; className?: string }) {
 
   const content = (
     <>
-      {/* Top: Larger Icon Badge + Index & Arrow */}
-      <div className="flex items-start justify-between gap-3">
-        <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-foreground">
-          {item.icon}
-        </span>
+      {/* Preview Frame */}
+      <div className="relative aspect-[1200/630] w-full overflow-hidden rounded-lg border border-border bg-muted/30">
+        <img
+          src={item.image}
+          alt={item.imageAlt}
+          width={800}
+          height={420}
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+        />
+      </div>
 
-        <div className="flex items-center gap-1.5 font-mono text-[11px] tracking-widest text-foreground/70">
-          <span>{item.index}</span>
-          <ArrowUpRightIcon
-            className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
-            weight="bold"
-          />
+      {/* Body */}
+      <div className="flex flex-1 flex-col gap-3">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="home-card-title text-foreground">{item.title}</h3>
+
+          <div className="flex shrink-0 items-center gap-1.5 pt-0.5 font-mono text-[11px] tracking-widest text-foreground/70 tabular-nums">
+            <span>{item.index}</span>
+            <ArrowUpRightIcon
+              className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+              weight="bold"
+            />
+          </div>
         </div>
-      </div>
 
-      {/* Middle: Title & Description */}
-      <div className="space-y-1.5">
-        <h3 className="home-card-title text-foreground">{item.title}</h3>
         <p className="home-body text-foreground/78">{item.description}</p>
-      </div>
 
-      {/* Bottom: Metadata Tags */}
-      <div className="flex flex-wrap items-center gap-1.5 pt-1">
-        {item.tags.map((tag, tagIdx) => (
-          <span
-            key={tag}
-            className={cn(
-              "inline-flex h-5 items-center rounded-md border border-border px-2 font-mono text-[10.5px] font-medium tracking-wider uppercase",
-              tagIdx === 0
-                ? "bg-muted/50 text-foreground/90"
-                : "bg-transparent text-foreground/75"
-            )}
-          >
-            {tag}
-          </span>
-        ))}
+        {/* Bottom: Metadata Tags */}
+        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
+          {item.tags.map((tag, tagIdx) => (
+            <span
+              key={tag}
+              className={cn(
+                "inline-flex h-5 items-center rounded-sm border border-border px-2 font-mono text-[10.5px] font-medium tracking-wider uppercase",
+                tagIdx === 0
+                  ? "bg-muted/50 text-foreground/90"
+                  : "bg-transparent text-foreground/75"
+              )}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
       </div>
     </>
   )
 
   const sharedClassName = cn(
-    "group relative flex flex-col justify-between gap-5 p-5",
+    "group relative flex h-full flex-col gap-4 p-5 transition-colors hover:bg-muted/[0.15]",
     className
   )
 
@@ -136,7 +116,29 @@ function WorkCard({ item, className }: { item: WorkItem; className?: string }) {
   )
 }
 
+function EmptyWorkSlot({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "hidden h-full min-h-[240px] w-full flex-col items-center justify-center gap-1.5 bg-muted/[0.12] p-6 text-center select-none @[470px]:flex",
+        className
+      )}
+    >
+      <span className="font-mono text-[10px] font-medium tracking-[0.2em] text-muted-foreground/70 uppercase">
+        More coming soon
+      </span>
+      <p className="max-w-56 text-xs text-muted-foreground/60">
+        Additional projects are being crafted.
+      </p>
+    </div>
+  )
+}
+
 export function SectionWork({ className }: SectionWorkProps) {
+  const hasOddCount = WORK_ITEMS.length % 2 === 1
+  const totalSlots = WORK_ITEMS.length + (hasOddCount ? 1 : 0)
+
   return (
     <section
       id="work"
@@ -151,7 +153,7 @@ export function SectionWork({ className }: SectionWorkProps) {
         </p>
       </div>
 
-      {/* Band 2: Flush 2x2 Architectural Grid */}
+      {/* Band 2: Flush 2-Column Architectural Grid */}
       <div className="grid grid-cols-1 divide-y divide-border @[470px]:grid-cols-2 @[470px]:divide-y-0">
         {WORK_ITEMS.map((item, idx) => (
           <WorkCard
@@ -159,10 +161,12 @@ export function SectionWork({ className }: SectionWorkProps) {
             item={item}
             className={cn(
               idx % 2 === 0 && "@[470px]:border-r @[470px]:border-border",
-              idx < 2 && "@[470px]:border-b @[470px]:border-border"
+              idx < totalSlots - 2 && "@[470px]:border-b @[470px]:border-border"
             )}
           />
         ))}
+
+        {hasOddCount ? <EmptyWorkSlot /> : null}
       </div>
     </section>
   )
