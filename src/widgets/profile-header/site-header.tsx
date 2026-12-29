@@ -51,7 +51,7 @@ export function SiteHeader({
             aria-label={isHome ? "Back to top" : "Home"}
             className="inline-flex shrink-0 cursor-pointer items-center transition-opacity hover:opacity-80"
           >
-            <PPPixelMark size={40} variant="glow" />
+            <PPPixelMark size={56} />
           </Link>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>

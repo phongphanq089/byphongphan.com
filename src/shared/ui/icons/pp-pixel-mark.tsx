@@ -29,10 +29,8 @@ export function PPPixelMark({
   const shouldDownload = isDowndload
   const { theme } = useTheme()
 
-  const p1Path =
-    "M6 6 H38 C42.5 6 46 9.5 46 14 V28 C46 32.5 42.5 36 38 36 H21 V58 H18.8 V32 H16.6 V58 H6 Z M19 16 H32 C34 16 35 17 35 19 V23 C35 25 34 26 32 26 H19 Z"
-  const p2Path =
-    "M50 6 H82 C86.5 6 90 9.5 90 14 V28 C90 32.5 86.5 36 82 36 H65 V58 H62.8 V32 H60.6 V58 H50 Z M63 16 H76 C78 16 79 17 79 19 V23 C79 25 78 26 76 26 H63 Z"
+  const pPath =
+    "M 7.8 5.8 L 30.8 5.8 C 41.2 5.8 45.2 11.4 43.2 20.6 C 41.3 29.2 35.4 33.8 26.2 33.8 L 12.0 33.8 L 11.5 35.4 L 15.2 35.4 L 13.0 43.0 L 4.8 43.0 L 13.8 15.8 L 29.2 15.8 C 31.8 15.8 33.0 17.0 32.8 19.6 L 32.6 21.4 C 33.6 19.8 33.9 18.0 33.7 16.4 C 33.2 13.4 31.2 12.2 27.6 12.2 L 6.1 12.2 Z"
 
   const handleDownload = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -46,16 +44,16 @@ export function PPPixelMark({
       isDark = window.matchMedia("(prefers-color-scheme: dark)").matches
     }
 
-    const bgColor = isDark ? "#000" : "#fff"
-    const iconColor = isDark ? "#fff" : "#000"
+    const bgColor = isDark ? "#0a0a0a" : "#fff"
+    const iconColor = isDark ? "#fff" : "#171717"
 
-    // 3. Chuỗi SVG chuẩn 640x640: không viền, không bo góc, full nền
+    // 3. Chuỗi SVG chuẩn 640x640 (logo PP nghiêng căn giữa)
     const svgData = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 640 640">
-  <path fill="${bgColor}" d="M0 0h640v640H0z"/>
-  <g transform="translate(32, 128) scale(6)" fill="${iconColor}" fill-rule="evenodd" clip-rule="evenodd">
-    <path d="${p1Path}" />
-    <path d="${p2Path}" />
+  <rect width="640" height="640" rx="80" fill="${bgColor}"/>
+  <g transform="translate(46, 174) scale(6.1)" fill="${iconColor}">
+    <path d="${pPath}" />
+    <path d="${pPath}" transform="translate(41, 0)" />
   </g>
 </svg>`.trim()
 
@@ -72,9 +70,9 @@ export function PPPixelMark({
 
   const svgContent = (
     <svg
-      viewBox="0 0 96 64"
+      viewBox="0 0 90 48"
       width={size}
-      height={typeof size === "number" ? (size * 64) / 96 : size}
+      height={typeof size === "number" ? (size * 48) / 90 : size}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={cn(
@@ -86,8 +84,8 @@ export function PPPixelMark({
     >
       {withBackground && (
         <rect
-          width="96"
-          height="64"
+          width="90"
+          height="48"
           rx="6"
           className="fill-zinc-950 stroke-border/40"
         />
@@ -95,10 +93,8 @@ export function PPPixelMark({
 
       <g>
         <path
-          d={p1Path}
+          d={pPath}
           fill={color}
-          fillRule="evenodd"
-          clipRule="evenodd"
           className={cn(
             variant === "outline"
               ? "fill-transparent stroke-current stroke-2"
@@ -106,10 +102,9 @@ export function PPPixelMark({
           )}
         />
         <path
-          d={p2Path}
+          d={pPath}
+          transform="translate(41, 0)"
           fill={color}
-          fillRule="evenodd"
-          clipRule="evenodd"
           className={cn(
             variant === "outline"
               ? "fill-transparent stroke-current stroke-2"
