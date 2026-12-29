@@ -8,9 +8,7 @@ import {
 import { Link } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 
-import { BLOCK_CATEGORIES } from "@/features/blocks/blocks-data"
-import { SHOWCASE_ITEMS } from "@/features/home/section-components/showcase-data"
-import { HOOKS_DATA } from "@/features/hooks"
+import { CATALOG_COUNTS } from "@/shared/config/footer-catalog"
 import { cn } from "@/shared/lib/utils"
 
 export interface SectionWorkProps {
@@ -35,7 +33,7 @@ const WORK_ITEMS: readonly WorkItem[] = [
     description:
       "Tactile UI primitives, glass controls, spotlights, and text motion built for high-craft apps.",
     icon: <SquaresFourIcon className="size-6" weight="duotone" />,
-    tags: ["UI LIBRARY", `${SHOWCASE_ITEMS.length}+ ITEMS`],
+    tags: ["UI LIBRARY", `${CATALOG_COUNTS.components}+ ITEMS`],
   },
   {
     index: "02",
@@ -44,7 +42,7 @@ const WORK_ITEMS: readonly WorkItem[] = [
     description:
       "Production blueprints across Marketing, Auth, 404 Physics, E-Commerce, and Applications.",
     icon: <LayoutIcon className="size-6" weight="duotone" />,
-    tags: ["BLUEPRINTS", `${BLOCK_CATEGORIES.length} CATEGORIES`],
+    tags: ["BLUEPRINTS", `${CATALOG_COUNTS.blockCategories} CATEGORIES`],
   },
   {
     index: "03",
@@ -53,7 +51,7 @@ const WORK_ITEMS: readonly WorkItem[] = [
     description:
       "Composable React hooks for UI interactions, browser APIs, state history, and performance.",
     icon: <AnchorSimpleIcon className="size-6" weight="duotone" />,
-    tags: ["REACT", `${HOOKS_DATA.length}+ HOOKS`],
+    tags: ["REACT", `${CATALOG_COUNTS.hooks}+ HOOKS`],
   },
   {
     index: "04",

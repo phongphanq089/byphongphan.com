@@ -37,8 +37,11 @@ export function NameWithAvatarPopover() {
           )}
         >
           <img
-            src="/avatar-about.jpg"
+            src="/avatar-about-sm.webp"
             alt="Phong Phan"
+            width={48}
+            height={48}
+            decoding="async"
             className="size-full object-cover"
           />
         </span>

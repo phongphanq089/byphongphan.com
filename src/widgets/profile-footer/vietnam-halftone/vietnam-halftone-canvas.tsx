@@ -22,7 +22,7 @@ export type VietnamHalftoneFooterCanvasProps = {
   wordmark?: string
   /** Bayer halftone dot cell size in CSS pixels (default: 2). */
   dotSize?: number
-  /** Panorama background image URL (default: "/images/vietnam-countryside.jpg"). */
+  /** Panorama background image URL (default: "/images/vietnam-countryside.webp"). */
   backgroundImage?: string
   /** Grayscale sky/foreground mask image URL (default: "/images/vietnam-sky-mask.png"). */
   maskImage?: string
@@ -99,7 +99,7 @@ export function VietnamHalftoneFooterCanvas({
   useEditorialTheme = false,
   wordmark = "byphongphan",
   dotSize = 2,
-  backgroundImage = "/images/vietnam-countryside.jpg",
+  backgroundImage = "/images/vietnam-countryside.webp",
   maskImage = "/images/vietnam-sky-mask.png",
   defaultNight,
   tintColor,
@@ -631,6 +631,8 @@ export function VietnamHalftoneFooterCanvas({
         <img
           src={backgroundImage}
           alt="Vietnamese countryside panorama"
+          loading="lazy"
+          decoding="async"
           aria-hidden={isCanvasReady}
           className={cn(
             "editorial-footer-poster pointer-events-none absolute inset-0 block h-full w-full object-cover transition-opacity duration-500",
