@@ -138,7 +138,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
       ref={docsSectionRef}
       id="studio-docs"
       aria-label={`${title} documentation`}
-      className="relative w-full scroll-mt-14"
+      className="relative w-full scroll-mt-16"
     >
       {/* Compact floating TOC minimap on small/medium screens, visible only while reading docs */}
       {tocItems.length > 0 ? (
@@ -154,8 +154,8 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
         </div>
       ) : null}
 
-      <div className="mx-auto flex w-full max-w-6xl items-start gap-10 px-4 pt-10 pb-12 sm:px-6 sm:pt-12 sm:pb-14">
-        <article className="flex w-full min-w-0 flex-1 flex-col gap-6 overflow-x-hidden">
+      <div className="mx-auto flex w-full max-w-6xl items-start gap-10 px-4 pt-8 pb-10 sm:px-6 sm:pt-10 sm:pb-12">
+        <article className="flex w-full min-w-0 flex-1 flex-col gap-5 overflow-x-hidden">
           {/* Breadcrumb + Prev/Next */}
           <div className="flex items-center justify-between gap-2">
             <nav
@@ -206,7 +206,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
                       type="button"
                       aria-label="Previous component"
                       onClick={goPrev}
-                      className="inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground/70 transition-colors hover:bg-muted/70 hover:text-foreground"
+                      className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-muted/70 hover:text-foreground"
                     >
                       <ArrowLeftIcon size={15} aria-hidden="true" />
                     </button>
@@ -224,7 +224,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
                       type="button"
                       aria-label="Next component"
                       onClick={goNext}
-                      className="inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground/70 transition-colors hover:bg-muted/70 hover:text-foreground"
+                      className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-muted/70 hover:text-foreground"
                     >
                       <ArrowRightIcon size={15} aria-hidden="true" />
                     </button>
@@ -240,7 +240,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
           {/* Title, Status Annotation, Description, External Links */}
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline gap-3">
-              <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              <h2 className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
                 {title}
               </h2>
 
@@ -268,7 +268,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
                     variant="outline"
                     size="sm"
                     asChild
-                    className="h-7 gap-1.5 rounded-lg border-border/70 bg-transparent text-xs text-muted-foreground hover:text-foreground"
+                    className="h-7 gap-1.5 rounded-md border-border/70 bg-transparent text-xs text-muted-foreground hover:text-foreground"
                   >
                     <a href={links.doc} target="_blank" rel="noreferrer">
                       <BookOpenIcon
@@ -290,7 +290,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
                     variant="outline"
                     size="sm"
                     asChild
-                    className="h-7 gap-1.5 rounded-lg border-border/70 bg-transparent text-xs text-muted-foreground hover:text-foreground"
+                    className="h-7 gap-1.5 rounded-md border-border/70 bg-transparent text-xs text-muted-foreground hover:text-foreground"
                   >
                     <a href={links.api} target="_blank" rel="noreferrer">
                       <CodeIcon
@@ -327,7 +327,7 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
                 play("tap", { emphasis: "subtle" })
                 setCodeOpen(true)
               }}
-              className="h-8 gap-1.5 rounded-lg px-3 text-xs text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+              className="h-8 gap-1.5 rounded-md px-3 text-xs text-muted-foreground hover:bg-muted/70 hover:text-foreground"
             >
               <CodeIcon
                 size={15}
@@ -339,11 +339,11 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
           </div>
 
           {/* MDX Content */}
-          <div ref={contentRef} className="flex min-w-0 flex-col gap-5">
+          <div ref={contentRef} className="min-w-0">
             {mdxData ? (
               <mdxData.Component components={studioMdxComponents} />
             ) : (
-              <>
+              <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <p className="text-[11px] font-medium text-muted-foreground">
                     Install
@@ -368,18 +368,18 @@ export function StudioDocsView({ item, onScrollToStage }: StudioDocsViewProps) {
                     </ul>
                   </div>
                 ) : null}
-              </>
+              </div>
             )}
           </div>
           {onScrollToStage ? (
-            <div className="flex justify-start pt-4">
+            <div className="flex justify-start pt-2">
               <button
                 type="button"
                 onClick={() => {
                   play("tap", { emphasis: "subtle" })
                   onScrollToStage()
                 }}
-                className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md border border-border/60 bg-muted/40 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <ArrowUpIcon size={13} aria-hidden="true" />
                 <span>Back to preview</span>

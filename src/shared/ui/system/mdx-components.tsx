@@ -82,14 +82,14 @@ function MdxCodeBlock(
     )
 
   if (isCliCommand) {
-    return <CodeBlockCommand command={finalCode} className="my-4" />
+    return <CodeBlockCommand command={finalCode} className="my-3" />
   }
 
   return (
     <CoreCodeBlock
       code={finalCode}
       language={language}
-      className={cn("my-4", props.className)}
+      className={cn("my-3", props.className)}
     >
       <CodeBlockCopyButton position="pinned" />
     </CoreCodeBlock>
@@ -168,7 +168,7 @@ export const mdxComponents = {
       <h1
         id={headingId}
         className={cn(
-          "scroll-m-20 text-3xl font-bold tracking-tight text-foreground",
+          "mt-8 mb-3 scroll-m-20 text-3xl font-semibold tracking-[-0.03em] text-foreground first:mt-0",
           className
         )}
         {...props}
@@ -188,7 +188,7 @@ export const mdxComponents = {
       <h2
         id={headingId}
         className={cn(
-          "scroll-m-20 text-xl font-semibold tracking-tight text-foreground",
+          "mt-8 mb-3 scroll-m-20 text-xl font-semibold tracking-tight text-foreground first:mt-0 [hr+&]:mt-6",
           className
         )}
         {...props}
@@ -208,7 +208,7 @@ export const mdxComponents = {
       <h3
         id={headingId}
         className={cn(
-          "scroll-m-20 text-base font-semibold tracking-tight text-foreground",
+          "mt-6 mb-2.5 scroll-m-20 text-base font-semibold tracking-tight text-foreground first:mt-0",
           className
         )}
         {...props}
@@ -220,7 +220,7 @@ export const mdxComponents = {
   p: ({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
     <p
       className={cn(
-        "text-sm leading-relaxed text-muted-foreground [&:not(:first-child)]:mt-3",
+        "my-3 text-sm leading-relaxed text-muted-foreground first:mt-0 last:mb-0",
         className
       )}
       {...props}
@@ -229,7 +229,7 @@ export const mdxComponents = {
   ul: ({ className, ...props }: React.HTMLAttributes<HTMLUListElement>) => (
     <ul
       className={cn(
-        "ml-6 list-disc text-sm text-muted-foreground [&>li]:mt-1.5",
+        "my-3 ml-5 list-disc text-sm text-muted-foreground [&>li]:mt-1.5",
         className
       )}
       {...props}
@@ -238,7 +238,7 @@ export const mdxComponents = {
   ol: ({ className, ...props }: React.HTMLAttributes<HTMLOListElement>) => (
     <ol
       className={cn(
-        "ml-6 list-decimal text-sm text-muted-foreground [&>li]:mt-1.5",
+        "my-3 ml-5 list-decimal text-sm text-muted-foreground [&>li]:mt-1.5",
         className
       )}
       {...props}
@@ -250,14 +250,14 @@ export const mdxComponents = {
   blockquote: ({ className, ...props }: React.HTMLAttributes<HTMLElement>) => (
     <blockquote
       className={cn(
-        "border-l-2 border-primary/60 pl-4 text-xs text-muted-foreground italic",
+        "my-4 border-l-2 border-primary/60 pl-4 text-xs text-muted-foreground italic",
         className
       )}
       {...props}
     />
   ),
   hr: ({ ...props }: React.HTMLAttributes<HTMLHRElement>) => (
-    <hr className="my-3 border-border/60" {...props} />
+    <hr className="my-6 border-border/60" {...props} />
   ),
   pre: MdxCodeBlock,
   code: ({ className, ...props }: React.HTMLAttributes<HTMLElement>) => (
