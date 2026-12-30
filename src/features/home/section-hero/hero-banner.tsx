@@ -276,7 +276,7 @@ export function HeroBanner() {
   return (
     <section
       aria-label="Hero Banner"
-      className="relative flex w-full items-center justify-center overflow-hidden border-b border-border bg-background"
+      className="relative flex w-full flex-col overflow-hidden border-b border-border bg-background"
     >
       {/* Fluid Heatmap Shader Stage matching the PP SVG aspect ratio */}
       <div
@@ -323,78 +323,89 @@ export function HeroBanner() {
         )}
       </div>
 
-      {/* Bottom-right Controls: Palette Switcher + Pause / Resume */}
-      <div className="absolute right-2.5 bottom-2.5 z-20 flex items-center gap-1.5 sm:right-3 sm:bottom-3">
-        <div
-          role="group"
-          aria-label="Heatmap palette"
-          className="inline-flex h-8 items-center gap-0.5 rounded-full border border-border bg-background/90 p-1 shadow-xs backdrop-blur-sm"
-        >
-          <button
-            type="button"
-            onClick={() => setPaletteId("theme")}
-            aria-pressed={paletteId === "theme"}
-            className={cn(
-              "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              paletteId === "theme"
-                ? "bg-muted text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
+      {/* Dedicated bottom control strip so controls never overlap the PP monogram */}
+      <div className="relative z-20 flex w-full items-center justify-between gap-3 border-t border-border/60 bg-background px-3 py-2 sm:px-4">
+        <span className="hidden shrink-0 font-mono text-[10px] tracking-[0.18em] text-muted-foreground/70 uppercase sm:inline">
+          Heatmap
+        </span>
+
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:flex-initial sm:justify-end">
+          <div
+            role="group"
+            aria-label="Heatmap palette"
+            className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto"
           >
-            <span
-              aria-hidden="true"
-              className="size-3 shrink-0 rounded-[3px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
-              style={{ background: themeSwatch }}
-            />
-            <span>Theme</span>
-          </button>
-
-          {STATIC_PALETTES.map((palette) => {
-            const isActive = palette.id === paletteId
-            return (
-              <button
-                key={palette.id}
-                type="button"
-                onClick={() => setPaletteId(palette.id)}
-                aria-pressed={isActive}
-                className={cn(
-                  "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  isActive
-                    ? "bg-muted text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className="size-3 shrink-0 rounded-[3px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
-                  style={{ background: palette.swatch }}
-                />
-                <span>{palette.label}</span>
-              </button>
-            )
-          })}
-        </div>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
             <button
               type="button"
-              onClick={() => setPlaying((prev) => !prev)}
-              aria-label={playing ? "Pause animation" : "Play animation"}
-              aria-pressed={!playing}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-background/85 text-muted-foreground shadow-xs backdrop-blur-sm transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {playing ? (
-                <Pause className="size-3.5" />
-              ) : (
-                <Play className="size-3.5 translate-x-[0.5px]" />
+              onClick={() => setPaletteId("theme")}
+              aria-pressed={paletteId === "theme"}
+              className={cn(
+                "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                paletteId === "theme"
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               )}
+            >
+              <span
+                aria-hidden="true"
+                className="aspect-square size-3 shrink-0 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_rgba(128,128,128,0.28)]"
+                style={{ background: themeSwatch }}
+              />
+              <span>Theme</span>
             </button>
-          </TooltipTrigger>
-          <TooltipContent side="left" sideOffset={8} className="text-[11px]">
-            {playing ? "Pause" : "Play"}
-          </TooltipContent>
-        </Tooltip>
+
+            {STATIC_PALETTES.map((palette) => {
+              const isActive = palette.id === paletteId
+              return (
+                <button
+                  key={palette.id}
+                  type="button"
+                  onClick={() => setPaletteId(palette.id)}
+                  aria-pressed={isActive}
+                  className={cn(
+                    "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    isActive
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="aspect-square size-3 shrink-0 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_rgba(128,128,128,0.28)]"
+                    style={{ background: palette.swatch }}
+                  />
+                  <span>{palette.label}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="hidden h-4 w-px shrink-0 bg-border/60 sm:block"
+          />
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => setPlaying((prev) => !prev)}
+                aria-label={playing ? "Pause animation" : "Play animation"}
+                aria-pressed={!playing}
+                className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {playing ? (
+                  <Pause className="size-3.5" />
+                ) : (
+                  <Play className="size-3.5 translate-x-[0.5px]" />
+                )}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={8} className="text-[11px]">
+              {playing ? "Pause" : "Play"}
+            </TooltipContent>
+          </Tooltip>
+        </div>
       </div>
     </section>
   )

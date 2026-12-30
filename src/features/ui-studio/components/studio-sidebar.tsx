@@ -3,12 +3,14 @@ import {
   CubeIcon,
   type Icon as PhosphorIcon,
   LayoutIcon,
+  MagnifyingGlassIcon,
   PenNibIcon,
+  SquaresFourIcon,
   WebhooksLogoIcon,
   XIcon,
 } from "@phosphor-icons/react"
-import { useNavigate, useRouter } from "@tanstack/react-router"
-import { motion } from "motion/react"
+import { Link, useNavigate, useRouter } from "@tanstack/react-router"
+import { AnimatePresence, motion } from "motion/react"
 import { useMemo, useState } from "react"
 
 import {
@@ -17,14 +19,6 @@ import {
   type LineNavItem,
 } from "@/registry/animated/line-nav"
 import { useMediaQuery } from "@/registry/hooks/use-media-query"
-import { Button } from "@/registry/ui/button"
-import {
-  Drawer,
-  DrawerClose,
-  DrawerHeader,
-  DrawerPopup,
-  DrawerTitle,
-} from "@/registry/ui/drawer"
 import { ScrollArea } from "@/registry/ui/scroll-area"
 import {
   BLOCK_CATEGORIES,
@@ -195,13 +189,26 @@ function CollapsibleSection({
   )
 }
 
+function matchesFilter(item: StudioItem, normalizedQuery: string): boolean {
+  if (!normalizedQuery) return true
+  const haystack = [
+    item.title,
+    item.slug,
+    item.description ?? "",
+    item.categoryName ?? "",
+    item.collection,
+  ]
+    .join(" ")
+    .toLowerCase()
+  return haystack.includes(normalizedQuery)
+}
+
 /**
  * Spacious push-layout Studio Sidebar using refined `LineNav variant="studio"`.
  *
  * Sits seamlessly on the outer shell background with no separating border lines:
- * - Desktop (`>= md`): expands smoothly to 296–312px, pushing the stage card aside.
- * - Mobile (`< md`): expands to ~82vw, pushing the stage card right while keeping
- *   an interactive edge peek visible (X-style slide/tap to dismiss).
+ * - Desktop (`>= md`): expands smoothly to 300–320px with an offset sticky track.
+ * - Mobile (`< md`): opens as a full-screen navigation panel with inline search.
  */
 export function StudioSidebar({
   activeSegment,
@@ -210,6 +217,7 @@ export function StudioSidebar({
   const sidebarOpen = useStudioStore((state) => state.sidebarOpen)
   const setSidebarOpen = useStudioStore((state) => state.setSidebarOpen)
   const isCompactViewport = useMediaQuery("max-md")
+  const [filterQuery, setFilterQuery] = useState("")
   const [expandedSections, setExpandedSections] = useState<
     Record<StudioSectionId, boolean>
   >({
@@ -243,23 +251,24 @@ export function StudioSidebar({
     return set
   }, [activeItem])
 
-  const sections = useMemo<StudioSection[]>(() => {
-    const primitives = STUDIO_RECORDS.filter(
-      (r) => r.item.collection === "primitives"
-    )
-      .map((r) => r.item)
-      .sort((a, b) => a.title.localeCompare(b.title))
-    const craft = STUDIO_RECORDS.filter(
-      (r) => r.item.collection === "craft"
-    ).map((r) => r.item)
-    const blocks = STUDIO_RECORDS.filter(
-      (r) => r.item.collection === "blocks"
-    ).map((r) => r.item)
-    const hooks = STUDIO_RECORDS.filter(
-      (r) => r.item.collection === "hooks"
-    ).map((r) => r.item)
+  const normalizedQuery = isCompactViewport
+    ? filterQuery.trim().toLowerCase()
+    : ""
+  const isSearching = normalizedQuery.length > 0
+  const totalCount = STUDIO_RECORDS.length
 
-    return [
+  const sections = useMemo<StudioSection[]>(() => {
+    const allItems = STUDIO_RECORDS.map((r) => r.item).filter((item) =>
+      matchesFilter(item, normalizedQuery)
+    )
+    const primitives = allItems
+      .filter((item) => item.collection === "primitives")
+      .sort((a, b) => a.title.localeCompare(b.title))
+    const craft = allItems.filter((item) => item.collection === "craft")
+    const blocks = allItems.filter((item) => item.collection === "blocks")
+    const hooks = allItems.filter((item) => item.collection === "hooks")
+
+    const built: StudioSection[] = [
       {
         id: "primitives",
         title: "Primitives",
@@ -289,10 +298,12 @@ export function StudioSidebar({
         groups: buildCategoryGroups(hooks, "hooks"),
       },
     ]
-  }, [])
+
+    return isSearching ? built.filter((section) => section.count > 0) : built
+  }, [isSearching, normalizedQuery])
 
   const isSectionOpen = (id: StudioSectionId): boolean =>
-    (expandedSections[id] ?? false) || forcedOpen.has(id)
+    isSearching || (expandedSections[id] ?? false) || forcedOpen.has(id)
 
   const toggleSection = (id: StudioSectionId) => {
     setExpandedSections((prev) => ({ ...prev, [id]: !prev[id] }))
@@ -327,73 +338,121 @@ export function StudioSidebar({
     router.preloadRoute({ to: item.href }).catch(() => {})
   }
 
+  const searchInput = (
+    <div className="shrink-0 px-3.5 pb-2.5">
+      <div className="relative flex items-center">
+        <MagnifyingGlassIcon
+          size={15}
+          className="pointer-events-none absolute left-3 text-muted-foreground/70"
+          aria-hidden="true"
+        />
+        <input
+          type="text"
+          value={filterQuery}
+          onChange={(event) => setFilterQuery(event.target.value)}
+          placeholder={`Filter ${totalCount} items...`}
+          aria-label="Filter components"
+          className="h-9 w-full rounded-lg border border-border/70 bg-card/50 pr-8 pl-9 text-sm text-foreground transition-colors outline-none placeholder:text-muted-foreground/70 focus:border-foreground/30 focus:bg-card sm:text-xs"
+        />
+        {filterQuery ? (
+          <button
+            type="button"
+            onClick={() => setFilterQuery("")}
+            aria-label="Clear filter"
+            className="absolute right-2 inline-flex size-5 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <XIcon size={12} aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
+    </div>
+  )
+
   const navigationContent = (
-    <div className="relative min-h-0 flex-1 overflow-hidden">
-      <ScrollArea
-        className="h-full w-full"
-        classNameViewport="no-scrollbar"
-        scrollFade
-        overscrollContain
-        orientation="none"
-      >
-        <div className="relative space-y-2 px-3.5 pb-8">
-          {sections.map((section) => (
-            <CollapsibleSection
-              key={section.id}
-              sectionId={section.id}
-              icon={section.icon}
-              title={section.title}
-              count={section.count}
-              open={isSectionOpen(section.id)}
-              onToggle={() => toggleSection(section.id)}
-            >
-              <LineNav
-                variant="studio"
-                items={section.items}
-                groups={section.groups}
-                activeHref={activeHref}
-                scrollActiveIntoView
-                onItemClick={(item, event) => handleNavigate(item, event)}
-                onItemHover={handleItemHover}
-                className="w-full"
-              />
-            </CollapsibleSection>
-          ))}
-        </div>
-      </ScrollArea>
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <ScrollArea
+          className="h-full w-full"
+          classNameViewport="no-scrollbar"
+          scrollFade
+          overscrollContain
+          orientation="none"
+        >
+          <div className="relative space-y-2 px-3.5 pb-8">
+            {sections.length > 0 ? (
+              sections.map((section) => (
+                <CollapsibleSection
+                  key={section.id}
+                  sectionId={section.id}
+                  icon={section.icon}
+                  title={section.title}
+                  count={section.count}
+                  open={isSectionOpen(section.id)}
+                  onToggle={() => toggleSection(section.id)}
+                >
+                  <LineNav
+                    variant="studio"
+                    items={section.items}
+                    groups={section.groups}
+                    activeHref={activeHref}
+                    scrollActiveIntoView={!isSearching}
+                    onItemClick={(item, event) => handleNavigate(item, event)}
+                    onItemHover={handleItemHover}
+                    className="w-full"
+                  />
+                </CollapsibleSection>
+              ))
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-1 px-4 py-10 text-center">
+                <p className="text-sm font-medium text-foreground/85">
+                  No matches found
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Try another keyword for &ldquo;{filterQuery.trim()}&rdquo;.
+                </p>
+              </div>
+            )}
+          </div>
+        </ScrollArea>
+      </div>
     </div>
   )
 
   if (isCompactViewport) {
     return (
-      <Drawer open={sidebarOpen} onOpenChange={setSidebarOpen} position="left">
-        <DrawerPopup
-          showBar
-          variant="inset"
-          className="w-[82vw] max-w-[324px] overflow-hidden bg-background"
-        >
-          <DrawerHeader className="flex h-12 shrink-0 flex-row items-center justify-between border-b border-border/50 px-4">
-            <DrawerTitle className="text-xs font-semibold tracking-tight text-foreground">
-              UI Studio
-            </DrawerTitle>
-            <DrawerClose
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Close navigation"
-                  className="size-8 rounded-lg"
+      <AnimatePresence>
+        {sidebarOpen ? (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="UI Studio navigation"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 top-14 bottom-0 z-20 flex h-[calc(100dvh-3.5rem)] w-screen flex-col bg-background select-none"
+          >
+            <div className="flex h-11 shrink-0 items-center px-3.5">
+              <Link
+                to="/ui"
+                onClick={() => setSidebarOpen(false)}
+                className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight text-foreground"
+              >
+                <SquaresFourIcon
+                  size={17}
+                  className="shrink-0 text-muted-foreground"
+                  aria-hidden="true"
                 />
-              }
-            >
-              <XIcon size={16} aria-hidden="true" />
-            </DrawerClose>
-          </DrawerHeader>
-          <div className="flex min-h-0 flex-1 flex-col pt-3">
-            {navigationContent}
-          </div>
-        </DrawerPopup>
-      </Drawer>
+                <span className="truncate">Browse all components</span>
+              </Link>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col pt-1">
+              {searchInput}
+              {navigationContent}
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     )
   }
 
@@ -403,17 +462,22 @@ export function StudioSidebar({
       aria-hidden={!sidebarOpen}
       inert={!sidebarOpen}
       className={cn(
-        "relative hidden h-dvh shrink-0 flex-col overflow-hidden bg-background transition-[width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none md:sticky md:top-0 md:flex",
+        "relative hidden shrink-0 bg-background transition-[width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none md:flex md:flex-col",
+        activeSlug ? "md:self-stretch md:pt-12" : "md:h-[calc(100dvh-3.5rem)]",
         sidebarOpen
           ? "opacity-100 md:w-[300px] md:max-w-[300px] lg:w-[320px] lg:max-w-[320px]"
-          : "pointer-events-none w-0 opacity-0"
+          : "pointer-events-none w-0 overflow-hidden opacity-0"
       )}
     >
-      {/* Inner fixed-width wrapper prevents text reflow while width animates */}
-      <div className="flex h-full flex-col pt-2 md:w-[300px] md:max-w-[300px] lg:w-[320px] lg:max-w-[320px]">
-        <div className="flex h-12 shrink-0 items-center px-4 text-xs font-semibold tracking-tight text-muted-foreground">
-          UI Studio
-        </div>
+      {/* Inner sticky wrapper slides up cleanly under the full-width h-14 header on scroll */}
+      <div
+        className={cn(
+          "flex flex-col md:w-[300px] md:max-w-[300px] lg:w-[320px] lg:max-w-[320px]",
+          activeSlug
+            ? "md:sticky md:top-14 md:h-[calc(100dvh-3.5rem)]"
+            : "h-full pt-2"
+        )}
+      >
         <div className="flex min-h-0 flex-1 flex-col pt-1">
           {navigationContent}
         </div>

@@ -1,4 +1,4 @@
-import { Power, RotateCcw, Smartphone } from "lucide-react"
+import { Power, RotateCcw } from "lucide-react"
 import { useState } from "react"
 
 import {
@@ -35,23 +35,7 @@ export function SlideToUnlockDemo() {
   }
 
   return (
-    <div className="flex w-full max-w-xl flex-col items-center justify-center gap-8 p-4 py-8 sm:p-10">
-      {/* Header */}
-      <div className="flex flex-col items-center gap-2 text-center">
-        <div className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          <Smartphone className="size-3.5" />
-          <span>iOS Tactile Lockscreen Slider</span>
-        </div>
-        <h3 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-          Slide to Unlock
-        </h3>
-        <p className="max-w-md text-xs text-balance text-muted-foreground">
-          Faithful recreation of the iconic iOS slider with smooth spring
-          recoil, velocity flick commit, squircle white thumb, and authentic
-          text shimmer.
-        </p>
-      </div>
-
+    <div className="flex w-full max-w-xl flex-col items-center justify-center gap-6 p-4 sm:p-6">
       {/* Simulated Device Stage */}
       <div className="relative flex min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-border/80 bg-zinc-950 p-8 shadow-2xl backdrop-blur-md">
         {/* Ambient Subtle Glow */}

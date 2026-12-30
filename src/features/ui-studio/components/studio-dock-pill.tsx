@@ -20,7 +20,7 @@ export function dockPillClassName(active: boolean, className?: string) {
   )
 }
 
-interface DockActionPillProps extends Omit<
+export interface DockActionPillProps extends Omit<
   React.ComponentPropsWithoutRef<typeof motion.button>,
   "children"
 > {
@@ -28,6 +28,8 @@ interface DockActionPillProps extends Omit<
   label: string
   active?: boolean
   dot?: boolean
+  /** Keep the text label visible even when inactive (on `md+` screens by default). */
+  alwaysShowLabel?: boolean
 }
 
 /**
@@ -39,6 +41,7 @@ export function DockActionPill({
   label,
   active = false,
   dot = false,
+  alwaysShowLabel = false,
   className,
   ...props
 }: DockActionPillProps) {
@@ -52,21 +55,27 @@ export function DockActionPill({
       {...props}
     >
       <span className="flex shrink-0 items-center justify-center">{icon}</span>
-      <AnimatePresence initial={false}>
-        {active ? (
-          <motion.span
-            initial={{ opacity: 0, width: 0 }}
-            animate={{ opacity: 1, width: "auto" }}
-            exit={{ opacity: 0, width: 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <span className="block pl-1.5 text-xs font-semibold whitespace-nowrap">
-              {label}
-            </span>
-          </motion.span>
-        ) : null}
-      </AnimatePresence>
+      {alwaysShowLabel && !active ? (
+        <span className="hidden pl-1.5 text-xs font-medium whitespace-nowrap md:inline">
+          {label}
+        </span>
+      ) : (
+        <AnimatePresence initial={false}>
+          {active ? (
+            <motion.span
+              initial={{ opacity: 0, width: 0 }}
+              animate={{ opacity: 1, width: "auto" }}
+              exit={{ opacity: 0, width: 0 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <span className="block pl-1.5 text-xs font-semibold whitespace-nowrap">
+                {label}
+              </span>
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
+      )}
       {dot ? (
         <span
           aria-hidden="true"

@@ -48,21 +48,7 @@ export function CornerButtonDemo() {
   const [clickCount, setClickCount] = useState(0)
 
   return (
-    <div className="flex w-full max-w-xl flex-col items-center justify-center gap-8 p-4 py-8 sm:p-10">
-      {/* Header */}
-      <div className="flex flex-col items-center gap-2 text-center">
-        <span className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Dynamic CAD Crosshairs & Glow
-        </span>
-        <h3 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-          Corner Button
-        </h3>
-        <p className="max-w-md text-xs text-balance text-muted-foreground">
-          Hover over the button to trigger sequential orbiting corner dots,
-          expanding dashed crosshairs, and smooth ambient backdrop glow.
-        </p>
-      </div>
-
+    <div className="flex w-full max-w-xl flex-col items-center justify-center gap-6 p-4 sm:p-6">
       {/* Button Stage */}
       <div className="relative flex min-h-[160px] w-full items-center justify-center rounded-2xl border border-border/80 bg-background/50 p-8 shadow-xs backdrop-blur-sm">
         <CornerButton

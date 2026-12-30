@@ -18,11 +18,11 @@ import {
   CodeBlockWrapToggle,
 } from "@/registry/ui/code-block"
 import {
-  Drawer,
-  DrawerClose,
-  DrawerPopup,
-  DrawerTitle,
-} from "@/registry/ui/drawer"
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+} from "@/registry/ui/sheet"
 import { cn } from "@/shared/lib/utils"
 import { usePostHog } from "@/shared/providers/posthog-provider"
 import { ScrollArea } from "@/shared/ui/core/scroll-area"
@@ -200,7 +200,7 @@ function StudioFileTree({
 }
 
 /**
- * Inset right-hand source code drawer using the two-column elevated card
+ * Inset right-hand source code sheet using the two-column elevated card
  * layout (`bg-accent` outer shell + `bg-background` Explorer & Code cards)
  * matching `StudioPropsCustomizer`.
  */
@@ -260,14 +260,16 @@ export function StudioCodeDrawer({
   }
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} position="right">
-      <DrawerPopup
-        variant="inset"
-        className="w-[calc(100%-1rem)] max-w-[min(60rem,calc(100vw-2rem))] overflow-hidden border border-border/80 bg-accent p-2 shadow-2xl before:hidden sm:w-[min(60rem,calc(100vw-3rem))]"
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        inset
+        showCloseButton={false}
+        className="w-[calc(100%-1.5rem)] max-w-[min(60rem,calc(100vw-2rem))] gap-0 overflow-hidden border border-border/80 bg-accent p-2 shadow-2xl sm:w-[min(60rem,calc(100vw-3rem))] data-[side=right]:sm:max-w-[min(60rem,calc(100vw-3rem))]"
       >
-        <DrawerTitle className="sr-only">
+        <SheetTitle className="sr-only">
           Source code for {item.title}
-        </DrawerTitle>
+        </SheetTitle>
 
         <div className="flex h-full min-h-0 flex-1 gap-2 overflow-hidden">
           {/* Column 1: Elevated File Explorer Card (Desktop >= md) */}
@@ -336,7 +338,7 @@ export function StudioCodeDrawer({
                         })
                       }}
                     />
-                    <DrawerClose
+                    <SheetClose
                       render={
                         <Button
                           variant="ghost"
@@ -348,7 +350,7 @@ export function StudioCodeDrawer({
                       }
                     >
                       <XIcon size={15} aria-hidden="true" />
-                    </DrawerClose>
+                    </SheetClose>
                   </div>
                 </div>
 
@@ -386,7 +388,7 @@ export function StudioCodeDrawer({
                 <p className="text-xs text-muted-foreground">
                   No source files matched for this entry.
                 </p>
-                <DrawerClose
+                <SheetClose
                   render={
                     <Button variant="outline" size="sm">
                       Close
@@ -397,7 +399,7 @@ export function StudioCodeDrawer({
             )}
           </div>
         </div>
-      </DrawerPopup>
-    </Drawer>
+      </SheetContent>
+    </Sheet>
   )
 }

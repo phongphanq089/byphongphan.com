@@ -1,10 +1,11 @@
-import { ArrowUpIcon } from "@phosphor-icons/react"
+import { ArrowDownIcon, ArrowUpIcon } from "@phosphor-icons/react"
 import { Outlet, useNavigate, useParams } from "@tanstack/react-router"
 import { play } from "cuelume"
 import {
   type RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,7 +19,6 @@ import {
   TooltipTrigger,
 } from "@/shared/ui/core/tooltip"
 import { Footer } from "@/widgets/profile-footer"
-import { EditorialThemeDrawer } from "@/widgets/profile-header"
 
 import { useStudioKeyboard } from "../hooks/use-studio-keyboard"
 import type { StudioItem } from "../model/types"
@@ -64,13 +64,23 @@ export function StudioShell() {
   const codeOpen = useStudioStore((state) => state.codeOpen)
   const setCodeOpen = useStudioStore((state) => state.setCodeOpen)
   const syncActiveItem = useStudioStore((state) => state.syncActiveItem)
-  const [isThemeDrawerOpen, setIsThemeDrawerOpen] = useState(false)
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
+  useLayoutEffect(() => {
+    const el = scrollContainerRef.current
+    if (!el) return
+    el.scrollTop = 0
+    window.scrollTo(0, 0)
+
+    const rafId = window.requestAnimationFrame(() => {
+      el.scrollTop = 0
+    })
+    return () => window.cancelAnimationFrame(rafId)
+  }, [activeItemId])
+
   useEffect(() => {
     syncActiveItem(activeItemId, docsAvailable)
-    scrollContainerRef.current?.scrollTo({ top: 0 })
   }, [activeItemId, docsAvailable, syncActiveItem])
 
   useEffect(() => {
@@ -92,10 +102,6 @@ export function StudioShell() {
   }, [])
 
   const onEscape = () => {
-    if (isThemeDrawerOpen) {
-      setIsThemeDrawerOpen(false)
-      return
-    }
     const state = useStudioStore.getState()
     if (state.codeOpen) {
       state.setCodeOpen(false)
@@ -147,15 +153,23 @@ export function StudioShell() {
     <div
       ref={scrollContainerRef}
       className={cn(
-        "relative no-scrollbar h-dvh w-screen overflow-x-hidden bg-background text-foreground",
-        activeItem ? "overflow-y-auto scroll-smooth" : "overflow-hidden"
+        "relative no-scrollbar h-dvh w-screen overflow-x-hidden bg-background text-foreground [overflow-anchor:none]",
+        activeItem ? "overflow-y-auto" : "overflow-hidden"
       )}
     >
+      {/* Full-width sticky Header spanning above both Sidebar and Stage/Docs */}
+      <StudioHeader
+        activeItem={activeItem}
+        scrollContainerRef={scrollContainerRef}
+      />
+
       {/* Horizontal Push Track (Desktop): Sidebar pushes Stage + Docs column */}
       <div
         className={cn(
           "flex w-full items-start",
-          activeItem ? "min-h-dvh" : "h-full overflow-hidden"
+          activeItem
+            ? "min-h-[calc(100dvh-3.5rem)]"
+            : "h-[calc(100dvh-3.5rem)] overflow-hidden"
         )}
       >
         <StudioSidebar activeSegment={segment} activeSlug={slug} />
@@ -163,34 +177,56 @@ export function StudioShell() {
         {/* Stage + Docs column */}
         <div
           className={cn(
-            "relative flex w-full min-w-0 flex-1 flex-col px-2 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-3",
+            "relative flex w-full min-w-0 flex-1 flex-col px-2 pt-1 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-3",
             !activeItem
               ? "h-full min-h-0 overflow-hidden pb-2 sm:pb-3"
               : "pb-0",
             sidebarOpen && "md:pl-0"
           )}
         >
-          <StudioHeader
-            activeItem={activeItem}
-            isThemeDrawerOpen={isThemeDrawerOpen}
-            onToggleThemeDrawer={() => setIsThemeDrawerOpen((prev) => !prev)}
-            scrollContainerRef={scrollContainerRef}
-          />
-
-          {/* Rounded elevated Stage Island */}
+          {/* Unified nested-bezel Stage Island (preview + compact doc tray in one frame) */}
           <section
             aria-label="Studio stage"
             className={cn(
-              "relative flex min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl border border-border bg-card/80",
+              "relative isolate flex min-w-0 shrink-0 flex-col overflow-clip rounded-2xl border border-border/70 bg-card p-1.5 sm:p-2",
               activeItem
-                ? "h-[calc(100dvh-4rem)] min-h-[420px] sm:h-[calc(100dvh-4.75rem)] sm:min-h-[480px]"
+                ? "h-[calc(100dvh-4.25rem)] min-h-[460px] sm:h-[calc(100dvh-4.5rem)] sm:min-h-[520px]"
                 : "h-full min-h-0 flex-1"
             )}
           >
-            <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border/40 bg-background">
               <Outlet />
               <StudioDock item={activeItem} onScrollToDocs={scrollToDocs} />
             </div>
+
+            {activeItem ? (
+              <div className="flex shrink-0 items-center justify-between gap-4 px-3 pt-3 pb-1.5 sm:px-4 sm:pt-3.5 sm:pb-2">
+                <div className="min-w-0 flex-1">
+                  <h1 className="text-sm font-medium tracking-tight text-foreground">
+                    {activeItem.title}
+                  </h1>
+                  {activeItem.description ? (
+                    <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                      {activeItem.description}
+                    </p>
+                  ) : null}
+                </div>
+
+                {docsAvailable ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      play("tap", { emphasis: "subtle" })
+                      scrollToDocs()
+                    }}
+                    className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border/60 bg-background px-3 text-xs font-medium text-foreground/90 transition-colors outline-none hover:border-foreground/25 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span>Docs</span>
+                    <ArrowDownIcon size={12} aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
           </section>
 
           {/* Below-the-fold Docs section (components & hooks only) */}
@@ -216,12 +252,6 @@ export function StudioShell() {
           onOpenChange={setCodeOpen}
         />
       ) : null}
-
-      {/* Floating Editorial Theme Drawer */}
-      <EditorialThemeDrawer
-        open={isThemeDrawerOpen}
-        onClose={() => setIsThemeDrawerOpen(false)}
-      />
 
       {/* Floating bottom-right Back to Preview button when scrolled into Docs */}
       <StudioBackToTopButton
