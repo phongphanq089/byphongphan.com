@@ -1,13 +1,8 @@
 import { format, parseISO } from "date-fns"
-import { use, useMemo } from "react"
+import { use, useCallback, useMemo, useRef, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
 import { Spinner } from "@/shared/ui/core/spinner"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/shared/ui/core/tooltip"
 import type { Activity } from "@/shared/ui/system/contribution-graph"
 import {
   ContributionGraph,
@@ -26,6 +21,19 @@ export type GitHubContributionsProps = {
   className?: string
 }
 
+interface HoveredCell {
+  x: number
+  y: number
+  count: number
+  date: string
+}
+
+function formatDateLabel(isoDate: string): string {
+  const parts = isoDate.split("-")
+  if (parts.length !== 3) return isoDate
+  return `${parts[2]}.${parts[1]}.${parts[0]}`
+}
+
 export function GitHubContributions({
   contributions,
   githubProfileUrl,
@@ -34,6 +42,8 @@ export function GitHubContributions({
   className,
 }: GitHubContributionsProps) {
   const rawData = use(contributions)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const [hovered, setHovered] = useState<HoveredCell | null>(null)
 
   const data = useMemo(() => {
     if (!rawData || rawData.length === 0) return []
@@ -72,6 +82,37 @@ export function GitHubContributions({
     return `${startFormatted} \u2013 ${endFormatted}`
   }, [data])
 
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const target = e.target as Element | null
+      const date = target?.getAttribute("data-date")
+      const countAttr = target?.getAttribute("data-count")
+      const wrapper = wrapperRef.current
+
+      if (!date || countAttr === null || !target || !wrapper) {
+        setHovered((prev) => (prev ? null : prev))
+        return
+      }
+
+      const wrapperRect = wrapper.getBoundingClientRect()
+      const cellRect = target.getBoundingClientRect()
+      const x = cellRect.left - wrapperRect.left + cellRect.width / 2
+      const y = cellRect.top - wrapperRect.top
+      const count = Number(countAttr)
+
+      setHovered((prev) =>
+        prev && prev.date === date
+          ? prev
+          : { x, y, count: Number.isFinite(count) ? count : 0, date }
+      )
+    },
+    []
+  )
+
+  const handlePointerLeave = useCallback(() => {
+    setHovered(null)
+  }, [])
+
   return (
     <ContributionGraph
       className={cn(fullWidth ? "w-full" : "mx-auto", "py-2", className)}
@@ -82,31 +123,40 @@ export function GitHubContributions({
       blockRadius={2}
       fullWidth={fullWidth}
     >
-      <ContributionGraphCalendar
-        className="no-scrollbar px-1"
-        fullWidth={fullWidth}
-        title="GitHub Contributions"
+      <div
+        ref={wrapperRef}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className="relative w-full"
       >
-        {({ activity, dayIndex, weekIndex }) => (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <g>
-                <ContributionGraphBlock
-                  activity={activity}
-                  dayIndex={dayIndex}
-                  weekIndex={weekIndex}
-                />
-              </g>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>
-                {activity.count} contribution{activity.count === 1 ? "" : "s"}{" "}
-                on {format(parseISO(activity.date), "dd.MM.yyyy")}
-              </p>
-            </TooltipContent>
-          </Tooltip>
+        <ContributionGraphCalendar
+          className="no-scrollbar px-1"
+          fullWidth={fullWidth}
+          title="GitHub Contributions"
+        >
+          {({ activity, dayIndex, weekIndex }) => (
+            <ContributionGraphBlock
+              activity={activity}
+              dayIndex={dayIndex}
+              weekIndex={weekIndex}
+            />
+          )}
+        </ContributionGraphCalendar>
+
+        {hovered && (
+          <div
+            role="tooltip"
+            style={{
+              left: `${hovered.x}px`,
+              top: `${hovered.y}px`,
+            }}
+            className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-[calc(100%+6px)] rounded-md bg-foreground px-2 py-1 text-[11px] font-medium whitespace-nowrap text-background shadow-md"
+          >
+            {hovered.count} contribution{hovered.count === 1 ? "" : "s"} on{" "}
+            {formatDateLabel(hovered.date)}
+          </div>
         )}
-      </ContributionGraphCalendar>
+      </div>
 
       <ContributionGraphFooter
         className={cn("px-1 text-xs", fullWidth && "w-full justify-between")}

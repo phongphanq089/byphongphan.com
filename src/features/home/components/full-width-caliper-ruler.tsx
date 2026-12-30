@@ -1,43 +1,12 @@
-import React, { memo, useCallback, useRef, useState } from "react"
+import React, { memo, useCallback, useEffect, useRef, useState } from "react"
 
 import { cn } from "@/shared/lib/utils"
-
-/**
- * Maximum ruler static coverage width in pixels (covers up to 5K displays 5120x2880)
- * Pre-computed statically so ruler renders 100% full width from frame 0 even without JS / SSR
- */
-const MAX_RULER_WIDTH = 5120
 
 /** Pitch between ticks in pixels */
 const PITCH = 10
 
-/** Total number of ticks */
-const TOTAL_TICKS = Math.floor(MAX_RULER_WIDTH / PITCH)
-
-/** Tick roles based on 10px pitch */
-type TickRole = "main" | "sub-mid" | "sub-small"
-
-function getTickRole(pixelX: number): TickRole {
-  if (pixelX % 100 === 0) return "main"
-  if (pixelX % 50 === 0) return "sub-mid"
-  return "sub-small"
-}
-
-/** Base resting geometry for ticks */
-const BASE_TICK: Record<TickRole, { height: number; className: string }> = {
-  main: {
-    height: 14,
-    className: "bg-foreground/35",
-  },
-  "sub-mid": {
-    height: 9,
-    className: "bg-foreground/22",
-  },
-  "sub-small": {
-    height: 5,
-    className: "bg-foreground/12",
-  },
-}
+/** Default SSR coverage width matching the editorial main column */
+const DEFAULT_RULER_WIDTH = 820
 
 /**
  * LineNav-inspired proximity wave geometry table
@@ -71,41 +40,60 @@ const WAVE: { height: number; className: string; glowClass: string }[] = [
   },
 ]
 
-function getTickGeometry(role: TickRole, delta: number) {
-  if (delta < WAVE.length) {
-    return WAVE[delta]
-  }
-  const base = BASE_TICK[role]
-  return {
-    height: base.height,
-    className: base.className,
-    glowClass: "shadow-none",
-  }
+const WAVE_RADIUS = WAVE.length - 1
+
+/**
+ * Pure CSS repeating graduation ticks (zero DOM nodes for resting ticks,
+ * 100% full-width from SSR frame 0 at any viewport resolution).
+ */
+const RULER_TICKS_STYLE: React.CSSProperties = {
+  backgroundImage: [
+    "repeating-linear-gradient(to right, color-mix(in oklch, var(--foreground) 35%, transparent) 0 1px, transparent 1px 100px)",
+    "repeating-linear-gradient(to right, color-mix(in oklch, var(--foreground) 22%, transparent) 0 1px, transparent 1px 50px)",
+    "repeating-linear-gradient(to right, color-mix(in oklch, var(--foreground) 12%, transparent) 0 1px, transparent 1px 10px)",
+  ].join(", "),
+  backgroundSize: "100px 14px, 50px 9px, 10px 5px",
+  backgroundPosition: "0 100%, 0 100%, 0 100%",
+  backgroundRepeat: "repeat-x, repeat-x, repeat-x",
 }
 
-/** Pre-computed static labels at every 100px: 0, 100, 200, ... 5100 */
-const STATIC_LABELS: number[] = []
-for (let x = 0; x <= MAX_RULER_WIDTH; x += 100) {
-  STATIC_LABELS.push(x)
-}
-
-/** Pre-computed static tick list: 0px to 5120px */
-const STATIC_TICKS = Array.from({ length: TOTAL_TICKS + 1 }, (_, i) => {
-  const pixelX = i * PITCH
-  return {
-    index: i,
-    pixelX,
-    role: getTickRole(pixelX),
+function buildLabels(width: number): number[] {
+  const maxLabel = Math.max(0, Math.ceil(width / 100) * 100)
+  const labels: number[] = []
+  for (let x = 0; x <= maxLabel; x += 100) {
+    labels.push(x)
   }
-})
+  return labels
+}
 
 export const FullWidthCaliperRuler = memo(function FullWidthCaliperRuler() {
   const containerRef = useRef<HTMLDivElement>(null)
   const [hoverX, setHoverX] = useState<number | null>(null)
+  const [rulerWidth, setRulerWidth] = useState(DEFAULT_RULER_WIDTH)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+
+    const updateWidth = () => {
+      const next = Math.ceil(el.getBoundingClientRect().width)
+      if (next > 0) {
+        setRulerWidth((prev) => (prev === next ? prev : next))
+      }
+    }
+
+    updateWidth()
+
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(updateWidth)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   const hoverTickIndex = hoverX !== null ? Math.round(hoverX / PITCH) : null
+  const labels = buildLabels(rulerWidth)
+  const maxTickIndex = Math.floor(rulerWidth / PITCH)
 
-  // Mouse event handlers with client coordinates
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return
     const rect = containerRef.current.getBoundingClientRect()
@@ -116,6 +104,19 @@ export const FullWidthCaliperRuler = memo(function FullWidthCaliperRuler() {
   const handleMouseLeave = useCallback(() => {
     setHoverX(null)
   }, [])
+
+  const waveTicks: { index: number; pixelX: number; delta: number }[] = []
+  if (hoverTickIndex !== null) {
+    const start = Math.max(0, hoverTickIndex - WAVE_RADIUS)
+    const end = Math.min(maxTickIndex, hoverTickIndex + WAVE_RADIUS)
+    for (let i = start; i <= end; i++) {
+      waveTicks.push({
+        index: i,
+        pixelX: i * PITCH,
+        delta: Math.abs(i - hoverTickIndex),
+      })
+    }
+  }
 
   return (
     <div
@@ -143,9 +144,9 @@ export const FullWidthCaliperRuler = memo(function FullWidthCaliperRuler() {
         </div>
       )}
 
-      {/* Static Uniform Number Labels across the screen (SSR-safe, full from frame 0) */}
+      {/* Viewport-scoped number labels every 100px */}
       <div className="relative h-4 w-full">
-        {STATIC_LABELS.map((x) => {
+        {labels.map((x) => {
           const isNearby = hoverX !== null && Math.abs(x - hoverX) < 35
           return (
             <span
@@ -166,19 +167,17 @@ export const FullWidthCaliperRuler = memo(function FullWidthCaliperRuler() {
         })}
       </div>
 
-      {/* Ruler Graduation Ticks Row (SSR-safe, pre-computed up to 5120px) */}
-      <div className="relative mt-1 flex h-8 w-full items-end">
+      {/* Ruler Graduation Ticks Row (CSS repeating gradients + up to 9 wave ticks on hover) */}
+      <div
+        className="relative mt-1 flex h-8 w-full items-end"
+        style={RULER_TICKS_STYLE}
+      >
         {/* Continuous bottom baseline hairline */}
         <div className="absolute inset-x-0 bottom-0 h-px bg-border/60" />
 
-        {/* Static ticks with dynamic hover wave */}
-        {STATIC_TICKS.map((tick) => {
-          const delta =
-            hoverTickIndex !== null
-              ? Math.abs(tick.index - hoverTickIndex)
-              : 999
-          const geo = getTickGeometry(tick.role, delta)
-
+        {/* Dynamic proximity wave ticks (rendered only while hovering) */}
+        {waveTicks.map((tick) => {
+          const geo = WAVE[tick.delta]
           return (
             <span
               key={tick.pixelX}
