@@ -27,10 +27,9 @@ interface StudioHeaderProps {
 }
 
 /**
- * Sticky outer strip (`h-12`) sitting on `bg-background` directly above
- * the rounded Stage Island, fading in a crisp bottom hairline on scroll:
- * - Left: Sidebar toggle | Home / All Items / Active item breadcrumb
- * - Right: Search (Ctrl+K) | GitHub, Theme
+ * Full-width sticky header (`h-14`) sitting above both `StudioSidebar` and
+ * the Stage + Docs column. Uses a borderless progressive fade/blur veil on
+ * scroll and separate standalone surface pills for right-side actions.
  */
 export function StudioHeader({
   activeItem,
@@ -71,15 +70,17 @@ export function StudioHeader({
     scrollState.scrolled
 
   return (
-    <div className="sticky top-0 z-30 shrink-0 pt-0 pb-2 select-none sm:py-2">
-      <header
+    <div className="sticky top-0 z-30 w-full shrink-0 select-none">
+      {/* Borderless progressive blur + gradient veil that softens content scrolling underneath */}
+      <div
+        aria-hidden="true"
         className={cn(
-          "mx-auto flex h-12 w-full items-center justify-between gap-2 rounded-lg border px-2.5 transition-[max-width,background-color,border-color] duration-200 sm:gap-3 sm:px-3",
-          isScrolled
-            ? "max-w-3xl border-border bg-card"
-            : "max-w-full border-transparent bg-transparent"
+          "pointer-events-none absolute inset-x-0 top-0 -bottom-5 bg-gradient-to-b from-background via-background/85 to-transparent [mask-image:linear-gradient(to_bottom,black_55%,transparent)] backdrop-blur-md transition-opacity duration-300",
+          isScrolled ? "opacity-100" : "opacity-0"
         )}
-      >
+      />
+
+      <header className="relative flex h-14 w-full items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
         {/* Left: Sidebar Toggle | Home / All Items / Active Item */}
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
           <Tooltip>
@@ -159,15 +160,8 @@ export function StudioHeader({
           ) : null}
         </div>
 
-        {/* Right: Unified Utility Toolbar — Search | GitHub | Theme */}
-        <div
-          className={cn(
-            "flex shrink-0 items-center gap-1 rounded-lg border p-1 transition-[background-color,border-color,box-shadow] duration-200",
-            isScrolled
-              ? "border-transparent bg-transparent p-0 shadow-none"
-              : "border-border/80 bg-card shadow-xs"
-          )}
-        >
+        {/* Right: Standalone utility controls (no outer container chrome) */}
+        <div className="flex shrink-0 items-center gap-1.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
@@ -177,14 +171,17 @@ export function StudioHeader({
                   openCommandMenu()
                 }}
                 aria-label="Open command palette"
-                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-md px-2.5 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-card px-2.5 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
               >
                 <MagnifyingGlassIcon size={16} aria-hidden="true" />
+                <span className="hidden text-xs font-medium whitespace-nowrap md:inline">
+                  Search
+                </span>
                 <span className="hidden items-center gap-0.5 sm:flex">
-                  <Kbd className="h-5 min-w-5 border border-border/70 bg-transparent px-1.5 font-mono text-[11px] text-muted-foreground/80 shadow-none">
+                  <Kbd className="h-5 min-w-5 rounded-md border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground/80 shadow-none">
                     {isMac ? "⌘" : "Ctrl"}
                   </Kbd>
-                  <Kbd className="h-5 min-w-5 border border-border/70 bg-transparent px-1.5 font-mono text-[11px] text-muted-foreground/80 shadow-none">
+                  <Kbd className="h-5 min-w-5 rounded-md border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground/80 shadow-none">
                     K
                   </Kbd>
                 </span>
@@ -198,19 +195,14 @@ export function StudioHeader({
             </TooltipContent>
           </Tooltip>
 
-          <span
-            aria-hidden="true"
-            className="mx-0.5 h-4 w-px shrink-0 bg-border/60"
-          />
-
-          <GitHubStarButton className="size-9 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-[17px]" />
+          <GitHubStarButton className="size-9 rounded-lg border-0 bg-card text-muted-foreground shadow-none transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-[17px]" />
           <ModeToggle
             onClick={onToggleThemeDrawer}
             tooltipLabel="Theme"
             ariaExpanded={isThemeDrawerOpen}
             ariaControls="editorial-theme-drawer"
             className={cn(
-              "size-9 rounded-md border-0 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-[17px]",
+              "size-9 rounded-lg border-0 bg-card text-muted-foreground shadow-none transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-[17px]",
               isThemeDrawerOpen && "bg-muted text-foreground"
             )}
           />

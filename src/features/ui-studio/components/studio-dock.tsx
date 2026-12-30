@@ -118,6 +118,7 @@ export function StudioVariantBar({ item, onScrollToDocs }: StudioDockProps) {
               icon={<EyeIcon size={16} aria-hidden="true" />}
               label="View"
               active={!codeOpen}
+              alwaysShowLabel
               aria-pressed={!codeOpen}
               aria-label="Preview mode"
               onClick={() => {
@@ -141,6 +142,7 @@ export function StudioVariantBar({ item, onScrollToDocs }: StudioDockProps) {
                 icon={<CodeIcon size={16} aria-hidden="true" />}
                 label="Code"
                 active={codeOpen}
+                alwaysShowLabel
                 aria-pressed={codeOpen}
                 aria-label="Toggle source code"
                 onClick={() => {
@@ -210,6 +212,12 @@ export function StudioVariantBar({ item, onScrollToDocs }: StudioDockProps) {
           />
         ) : null}
 
+        {/* Visual divider separating core modes/variant from utilities */}
+        <span
+          aria-hidden="true"
+          className="mx-0.5 hidden h-4 w-px shrink-0 bg-border/60 sm:block"
+        />
+
         {/* Install Popover (trigger visible >= sm; also opened from mobile menu) */}
         <StudioInstallPopover
           item={item}
@@ -230,6 +238,7 @@ export function StudioVariantBar({ item, onScrollToDocs }: StudioDockProps) {
                   icon={<BookOpenIcon size={16} aria-hidden="true" />}
                   label="Docs"
                   active={false}
+                  alwaysShowLabel
                   aria-label="Scroll to documentation"
                   onClick={() => {
                     play("tap", { emphasis: "subtle" })
