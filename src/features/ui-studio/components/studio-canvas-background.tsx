@@ -23,7 +23,10 @@ const StudioCanvasBackground = forwardRef<
     <div
       ref={ref}
       data-slot="studio-canvas-background"
-      className={cn("relative isolate overflow-hidden bg-card/60", className)}
+      className={cn(
+        "relative isolate overflow-hidden bg-background",
+        className
+      )}
       {...props}
     >
       {showGrid ? <NoiseTexture /> : null}

@@ -297,8 +297,8 @@ export function StudioCanvas({ item }: StudioCanvasProps) {
             className={cn(
               "relative flex h-11 w-3 items-center justify-center gap-0.5 rounded-full border shadow-xs backdrop-blur-sm transition-all duration-150",
               isDragging
-                ? "scale-y-105 border-foreground/35 bg-background shadow-sm"
-                : "border-border/70 bg-background/90 group-hover:scale-y-105 group-hover:border-foreground/30 group-hover:bg-background"
+                ? "scale-y-105 border-foreground/35 bg-background opacity-100 shadow-sm"
+                : "border-border/70 bg-background/90 opacity-45 group-hover:scale-y-105 group-hover:border-foreground/30 group-hover:bg-background group-hover:opacity-100"
             )}
           >
             <span
@@ -344,8 +344,8 @@ export function StudioCanvas({ item }: StudioCanvasProps) {
             className={cn(
               "relative flex h-11 w-3 items-center justify-center gap-0.5 rounded-full border shadow-xs backdrop-blur-sm transition-all duration-150",
               isDragging
-                ? "scale-y-105 border-foreground/35 bg-background shadow-sm"
-                : "border-border/70 bg-background/90 group-hover:scale-y-105 group-hover:border-foreground/30 group-hover:bg-background"
+                ? "scale-y-105 border-foreground/35 bg-background opacity-100 shadow-sm"
+                : "border-border/70 bg-background/90 opacity-45 group-hover:scale-y-105 group-hover:border-foreground/30 group-hover:bg-background group-hover:opacity-100"
             )}
           >
             <span

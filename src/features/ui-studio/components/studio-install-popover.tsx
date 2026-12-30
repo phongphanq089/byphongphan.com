@@ -55,6 +55,7 @@ export function StudioInstallPopover({
                   icon={<TerminalIcon size={16} aria-hidden="true" />}
                   label="Install"
                   active={open}
+                  alwaysShowLabel
                   aria-label={`Install ${item.title}`}
                   onClick={() => play("tap", { emphasis: "subtle" })}
                   className={triggerClassName}
