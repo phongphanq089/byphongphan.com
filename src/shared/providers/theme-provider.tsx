@@ -174,14 +174,34 @@ export function ThemeProvider({
   }, [theme])
 
   const switchTheme = (newTheme: Theme) => {
+    const resolved: ResolvedTheme =
+      newTheme === "system" ? getSystemTheme() : newTheme
+    const currentEditorial = getEditorialTheme(editorialPalette)
+    const shouldSyncPalette =
+      (resolved === "dark" && !currentEditorial.isNight) ||
+      (resolved === "light" && currentEditorial.isNight)
+    const nextPalette: EditorialPaletteId = shouldSyncPalette
+      ? resolved
+      : editorialPalette
+
     if (typeof window !== "undefined") {
       localStorage.setItem(storageKey, newTheme)
+      if (shouldSyncPalette) {
+        localStorage.setItem(EDITORIAL_PALETTE_STORAGE_KEY, nextPalette)
+      }
     }
 
     const restoreTransitions = disableTransitionsTemporarily()
+    if (shouldSyncPalette && typeof document !== "undefined") {
+      document.documentElement.setAttribute(
+        "data-editorial-palette",
+        nextPalette
+      )
+      setEditorialPaletteState(nextPalette)
+    }
     applyThemeToDOM(newTheme)
     setTheme(newTheme)
-    setResolvedTheme(newTheme === "system" ? getSystemTheme() : newTheme)
+    setResolvedTheme(resolved)
     restoreTransitions()
   }
 

@@ -11,18 +11,11 @@ import {
 } from "@/shared/ui/core/tooltip"
 import { GitHub } from "@/shared/ui/icons/github"
 import { PPPixelMark } from "@/shared/ui/icons/pp-pixel-mark"
-import { ModeToggle } from "@/shared/ui/system/mode-toggle"
 import { openCommandMenu } from "@/widgets/command-menu"
 
-export type SiteHeaderProps = {
-  isThemeDrawerOpen: boolean
-  onToggleThemeDrawer: () => void
-}
+import { EditorialThemeControl } from "./editorial-theme-popover"
 
-export function SiteHeader({
-  isThemeDrawerOpen,
-  onToggleThemeDrawer,
-}: SiteHeaderProps) {
+export function SiteHeader() {
   const pathname = useRouterState({
     select: (s) => s.resolvedLocation?.pathname ?? s.location.pathname,
   })
@@ -131,18 +124,7 @@ export function SiteHeader({
             </TooltipContent>
           </Tooltip>
 
-          <ModeToggle
-            onClick={onToggleThemeDrawer}
-            tooltipLabel="Theme"
-            ariaExpanded={isThemeDrawerOpen}
-            ariaControls="editorial-theme-drawer"
-            className={cn(
-              "size-7 cursor-pointer rounded-md bg-transparent shadow-none hover:scale-100 hover:bg-transparent",
-              isThemeDrawerOpen
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          />
+          <EditorialThemeControl size="sm" className="ml-0.5" />
         </div>
       </div>
     </header>

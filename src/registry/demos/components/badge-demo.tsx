@@ -8,20 +8,7 @@ export function BadgeDemo() {
   const [shape, setShape] = useState<"pill" | "rounded" | "square">("pill")
 
   return (
-    <div className="flex w-full max-w-2xl flex-col items-center justify-center gap-10 p-4 text-center sm:p-10">
-      <div className="flex flex-col items-center gap-2">
-        <span className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Refined Minimalist Badge System
-        </span>
-        <h3 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-          Precision Tags & Status Indicators
-        </h3>
-        <p className="max-w-md text-xs text-balance text-muted-foreground">
-          Calibrated proportions, subtle tints, hairline borders, and reactive
-          micro-dots for modern interfaces.
-        </p>
-      </div>
-
+    <div className="flex w-full max-w-2xl flex-col items-center justify-center gap-6 p-4 text-center sm:p-6">
       {/* Live Showcase Grid */}
       <div className="flex w-full flex-col gap-6 rounded-2xl border border-border/80 bg-background/60 p-6 shadow-xs backdrop-blur-sm sm:p-8">
         {/* Section 1: Surface Variants (Soft, Surface, Solid, Outline) */}

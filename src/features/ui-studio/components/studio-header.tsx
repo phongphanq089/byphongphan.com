@@ -12,17 +12,17 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/shared/ui/core/tooltip"
-import { ModeToggle } from "@/shared/ui/system/mode-toggle"
 import { openCommandMenu } from "@/widgets/command-menu/use-command-menu"
-import { GitHubStarButton } from "@/widgets/profile-header"
+import {
+  EditorialThemeControl,
+  GitHubStarButton,
+} from "@/widgets/profile-header"
 
 import type { StudioItem } from "../model/types"
 import { useStudioStore } from "../store/studio-store"
 
 interface StudioHeaderProps {
   activeItem: StudioItem | null
-  isThemeDrawerOpen: boolean
-  onToggleThemeDrawer: () => void
   scrollContainerRef: RefObject<HTMLDivElement | null>
 }
 
@@ -33,8 +33,6 @@ interface StudioHeaderProps {
  */
 export function StudioHeader({
   activeItem,
-  isThemeDrawerOpen,
-  onToggleThemeDrawer,
   scrollContainerRef,
 }: StudioHeaderProps) {
   const sidebarOpen = useStudioStore((state) => state.sidebarOpen)
@@ -196,16 +194,7 @@ export function StudioHeader({
           </Tooltip>
 
           <GitHubStarButton className="size-9 rounded-lg border-0 bg-card text-muted-foreground shadow-none transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-[17px]" />
-          <ModeToggle
-            onClick={onToggleThemeDrawer}
-            tooltipLabel="Theme"
-            ariaExpanded={isThemeDrawerOpen}
-            ariaControls="editorial-theme-drawer"
-            className={cn(
-              "size-9 rounded-lg border-0 bg-card text-muted-foreground shadow-none transition-colors hover:bg-muted hover:text-foreground [&_svg]:size-[17px]",
-              isThemeDrawerOpen && "bg-muted text-foreground"
-            )}
-          />
+          <EditorialThemeControl />
         </div>
       </header>
     </div>

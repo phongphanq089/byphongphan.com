@@ -5,6 +5,7 @@ import {
   type RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,7 +19,6 @@ import {
   TooltipTrigger,
 } from "@/shared/ui/core/tooltip"
 import { Footer } from "@/widgets/profile-footer"
-import { EditorialThemeDrawer } from "@/widgets/profile-header"
 
 import { useStudioKeyboard } from "../hooks/use-studio-keyboard"
 import type { StudioItem } from "../model/types"
@@ -64,13 +64,23 @@ export function StudioShell() {
   const codeOpen = useStudioStore((state) => state.codeOpen)
   const setCodeOpen = useStudioStore((state) => state.setCodeOpen)
   const syncActiveItem = useStudioStore((state) => state.syncActiveItem)
-  const [isThemeDrawerOpen, setIsThemeDrawerOpen] = useState(false)
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
+  useLayoutEffect(() => {
+    const el = scrollContainerRef.current
+    if (!el) return
+    el.scrollTop = 0
+    window.scrollTo(0, 0)
+
+    const rafId = window.requestAnimationFrame(() => {
+      el.scrollTop = 0
+    })
+    return () => window.cancelAnimationFrame(rafId)
+  }, [activeItemId])
+
   useEffect(() => {
     syncActiveItem(activeItemId, docsAvailable)
-    scrollContainerRef.current?.scrollTo({ top: 0 })
   }, [activeItemId, docsAvailable, syncActiveItem])
 
   useEffect(() => {
@@ -92,10 +102,6 @@ export function StudioShell() {
   }, [])
 
   const onEscape = () => {
-    if (isThemeDrawerOpen) {
-      setIsThemeDrawerOpen(false)
-      return
-    }
     const state = useStudioStore.getState()
     if (state.codeOpen) {
       state.setCodeOpen(false)
@@ -147,15 +153,13 @@ export function StudioShell() {
     <div
       ref={scrollContainerRef}
       className={cn(
-        "relative no-scrollbar h-dvh w-screen overflow-x-hidden bg-background text-foreground",
-        activeItem ? "overflow-y-auto scroll-smooth" : "overflow-hidden"
+        "relative no-scrollbar h-dvh w-screen overflow-x-hidden bg-background text-foreground [overflow-anchor:none]",
+        activeItem ? "overflow-y-auto" : "overflow-hidden"
       )}
     >
       {/* Full-width sticky Header spanning above both Sidebar and Stage/Docs */}
       <StudioHeader
         activeItem={activeItem}
-        isThemeDrawerOpen={isThemeDrawerOpen}
-        onToggleThemeDrawer={() => setIsThemeDrawerOpen((prev) => !prev)}
         scrollContainerRef={scrollContainerRef}
       />
 
@@ -248,12 +252,6 @@ export function StudioShell() {
           onOpenChange={setCodeOpen}
         />
       ) : null}
-
-      {/* Floating Editorial Theme Drawer */}
-      <EditorialThemeDrawer
-        open={isThemeDrawerOpen}
-        onClose={() => setIsThemeDrawerOpen(false)}
-      />
 
       {/* Floating bottom-right Back to Preview button when scrolled into Docs */}
       <StudioBackToTopButton

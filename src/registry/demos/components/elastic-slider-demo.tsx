@@ -9,20 +9,7 @@ export function ElasticSliderDemo() {
   const [bass, setBass] = useState(4.5)
 
   return (
-    <div className="flex w-full max-w-xl flex-col items-center justify-center gap-8 p-4 sm:p-10">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <span className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Tactile Rubber-Band Physics
-        </span>
-        <h3 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-          Elastic Spring Slider
-        </h3>
-        <p className="max-w-md text-xs text-balance text-muted-foreground">
-          Drag past boundaries to stretch like rubber. Release to snap back with
-          magnetic decile damping and handle dodging.
-        </p>
-      </div>
-
+    <div className="flex w-full max-w-xl flex-col items-center justify-center gap-6 p-4 sm:p-6">
       {/* Control Card */}
       <div className="flex w-full flex-col gap-5 rounded-2xl border border-border/80 bg-background/60 p-6 shadow-xs backdrop-blur-sm sm:p-8">
         {/* Slider 1: Volume */}

@@ -7,7 +7,7 @@ import { cn } from "@/shared/lib/utils"
 import { EdgeBlur } from "@/shared/ui/system/edge-blur"
 import ProgressWhileScroll from "@/shared/ui/system/progress-while-scroll"
 import { Footer } from "@/widgets/profile-footer"
-import { EditorialThemeDrawer, SiteHeader } from "@/widgets/profile-header"
+import { SiteHeader } from "@/widgets/profile-header"
 import BottomMenu from "@/widgets/profile-header/bottom-menu"
 
 import { EditorialResizableShell } from "./editorial-resizable-shell"
@@ -26,7 +26,6 @@ export interface SiteLayoutProps {
  */
 export function SiteLayout({ children, defaultWidth }: SiteLayoutProps) {
   useScrollToTop()
-  const [isThemeDrawerOpen, setIsThemeDrawerOpen] = useState(false)
   const [isFooterLandscapeVisible, setIsFooterLandscapeVisible] =
     useState(false)
 
@@ -74,10 +73,7 @@ export function SiteLayout({ children, defaultWidth }: SiteLayoutProps) {
         {/* ─── MAIN CONTENT VIEWPORT ─── */}
         <main className="relative z-10 flex w-full flex-1 flex-col overflow-x-clip">
           <EditorialResizableShell defaultWidth={defaultWidth}>
-            <SiteHeader
-              isThemeDrawerOpen={isThemeDrawerOpen}
-              onToggleThemeDrawer={() => setIsThemeDrawerOpen((prev) => !prev)}
-            />
+            <SiteHeader />
             {children ?? <Outlet />}
           </EditorialResizableShell>
         </main>
@@ -104,18 +100,9 @@ export function SiteLayout({ children, defaultWidth }: SiteLayoutProps) {
         <div id="site-footer" className="relative z-10 w-full">
           <Footer variant="editorial" />
         </div>
-
-        {/* ─── FLOATING EDITORIAL THEME & SOUND DRAWER ─── */}
-        <EditorialThemeDrawer
-          open={isThemeDrawerOpen}
-          onClose={() => setIsThemeDrawerOpen(false)}
-        />
       </div>
 
-      <ThemePageCurl
-        sourceSelector="#site-editorial-root"
-        hidden={isThemeDrawerOpen}
-      />
+      <ThemePageCurl sourceSelector="#site-editorial-root" />
 
       {/* Mobile EdgeBlur — smaller height, visible below md */}
       <div className="md:hidden">
