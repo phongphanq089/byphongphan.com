@@ -1,6 +1,13 @@
-import { Heatmap } from "@paper-design/shaders-react"
 import { Pause, Play } from "lucide-react"
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 
 import { cn } from "@/shared/lib/utils"
 import { useTheme } from "@/shared/providers/theme-provider"
@@ -9,6 +16,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/shared/ui/core/tooltip"
+
+const LazyHeatmap = lazy(() =>
+  import("@paper-design/shaders-react").then((m) => ({ default: m.Heatmap }))
+)
 
 // Double italic PP monogram path (synced with src/shared/ui/icons/pp-pixel-mark.tsx)
 const PP_ITALIC_PATH =
@@ -200,63 +211,97 @@ function buildThemeRamp(t: ThemeColors): string[] {
 export function HeroBanner() {
   const mounted = useIsClient()
   const { isDark, editorialPalette, resolvedTheme } = useTheme()
+  const sectionRef = useRef<HTMLElement>(null)
   const [playing, setPlaying] = useState(true)
   const [paletteId, setPaletteId] = useState<PaletteId>("theme")
   const [shaderMounted, setShaderMounted] = useState(false)
   const [shaderReady, setShaderReady] = useState(false)
+  const [isVisible, setIsVisible] = useState(true)
+  const [isTabHidden, setIsTabHidden] = useState(false)
   const [themeColors, setThemeColors] = useState<ThemeColors>(() =>
     isDark ? DEFAULT_DARK_COLORS : DEFAULT_LIGHT_COLORS
   )
   const reduceMotion = usePrefersReducedMotion()
 
-  // Defer WebGL shader mount until the browser is idle so FCP/LCP paints the crisp SVG mark first
+  const activateShader = () => {
+    setShaderMounted(true)
+  }
+
+  // Defer lazy-loading & mounting the WebGL shader until the first user interaction
+  // so initial FCP/LCP/TTI/TBT stay near-zero on mobile and low-end CPUs.
   useEffect(() => {
-    if (!mounted) return
+    if (!mounted || shaderMounted) return
 
     let cancelled = false
-    let readyTimer: number | undefined
-
-    const startShader = () => {
+    const onInteract = () => {
       if (cancelled) return
       setShaderMounted(true)
-      readyTimer = window.setTimeout(() => {
-        if (!cancelled) setShaderReady(true)
-      }, 280)
     }
 
-    const win = window as Window & {
-      requestIdleCallback?: (
-        cb: () => void,
-        opts?: { timeout: number }
-      ) => number
-      cancelIdleCallback?: (id: number) => void
+    const events: (keyof WindowEventMap)[] = [
+      "pointermove",
+      "pointerdown",
+      "touchstart",
+      "keydown",
+      "scroll",
+    ]
+    for (const evt of events) {
+      window.addEventListener(evt, onInteract, { passive: true, once: true })
     }
 
-    if (typeof win.requestIdleCallback === "function") {
-      const idleId = win.requestIdleCallback(startShader, { timeout: 1500 })
-      return () => {
-        cancelled = true
-        win.cancelIdleCallback?.(idleId)
-        if (readyTimer !== undefined) window.clearTimeout(readyTimer)
-      }
-    }
-
-    const timer = window.setTimeout(startShader, 450)
     return () => {
       cancelled = true
-      window.clearTimeout(timer)
-      if (readyTimer !== undefined) window.clearTimeout(readyTimer)
+      for (const evt of events) {
+        window.removeEventListener(evt, onInteract)
+      }
+    }
+  }, [mounted, shaderMounted])
+
+  useEffect(() => {
+    if (!shaderMounted || shaderReady) return
+    const timer = window.setTimeout(() => setShaderReady(true), 220)
+    return () => window.clearTimeout(timer)
+  }, [shaderMounted, shaderReady])
+
+  // Pause the WebGL animation loop when scrolled offscreen or when the tab is hidden
+  useEffect(() => {
+    if (!mounted) return
+    const el = sectionRef.current
+
+    const handleVisibility = () => {
+      setIsTabHidden(document.hidden)
+    }
+    handleVisibility()
+    document.addEventListener("visibilitychange", handleVisibility)
+
+    const observer =
+      el && typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              setIsVisible(entry?.isIntersecting ?? true)
+            },
+            { threshold: 0.05 }
+          )
+        : null
+
+    if (el && observer) {
+      observer.observe(el)
+    }
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility)
+      observer?.disconnect()
     }
   }, [mounted])
 
   // Sync shader ramp with the active CSS theme variables whenever theme or editorial palette changes
   useEffect(() => {
-    if (!mounted) return
+    if (!mounted || !shaderMounted) return
     const raf = requestAnimationFrame(() => {
       setThemeColors(readThemeColors(isDark))
     })
     return () => cancelAnimationFrame(raf)
-  }, [mounted, isDark, editorialPalette, resolvedTheme])
+  }, [mounted, shaderMounted, isDark, editorialPalette, resolvedTheme])
 
   const themeRamp = useMemo(() => buildThemeRamp(themeColors), [themeColors])
   const themeSwatch = useMemo(
@@ -271,10 +316,12 @@ export function HeroBanner() {
     return found ? [...found.colors] : themeRamp
   }, [paletteId, themeRamp])
 
-  const effectiveSpeed = playing && !reduceMotion ? 0.65 : 0
+  const effectiveSpeed =
+    playing && !reduceMotion && isVisible && !isTabHidden ? 0.65 : 0
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Hero Banner"
       className="relative flex w-full flex-col overflow-hidden border-b border-border bg-background"
     >
@@ -301,25 +348,27 @@ export function HeroBanner() {
         </div>
 
         {shaderMounted && (
-          <Heatmap
-            image={PP_HEATMAP_DATA_URI}
-            colors={activeColors}
-            colorBack="#00000000"
-            contour={0.85}
-            innerGlow={0.6}
-            outerGlow={0}
-            noise={0}
-            angle={0}
-            fit="contain"
-            scale={1.45}
-            minPixelRatio={1}
-            maxPixelCount={1280 * 720}
-            speed={effectiveSpeed}
-            className={cn(
-              "absolute inset-0 size-full transition-opacity duration-300 ease-out",
-              shaderReady ? "opacity-100" : "opacity-0"
-            )}
-          />
+          <Suspense fallback={null}>
+            <LazyHeatmap
+              image={PP_HEATMAP_DATA_URI}
+              colors={activeColors}
+              colorBack="#00000000"
+              contour={0.85}
+              innerGlow={0.6}
+              outerGlow={0}
+              noise={0}
+              angle={0}
+              fit="contain"
+              scale={1.45}
+              minPixelRatio={1}
+              maxPixelCount={960 * 460}
+              speed={effectiveSpeed}
+              className={cn(
+                "absolute inset-0 size-full transition-opacity duration-300 ease-out",
+                shaderReady ? "opacity-100" : "opacity-0"
+              )}
+            />
+          </Suspense>
         )}
       </div>
 
@@ -337,7 +386,10 @@ export function HeroBanner() {
           >
             <button
               type="button"
-              onClick={() => setPaletteId("theme")}
+              onClick={() => {
+                setPaletteId("theme")
+                activateShader()
+              }}
               aria-pressed={paletteId === "theme"}
               className={cn(
                 "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -360,7 +412,10 @@ export function HeroBanner() {
                 <button
                   key={palette.id}
                   type="button"
-                  onClick={() => setPaletteId(palette.id)}
+                  onClick={() => {
+                    setPaletteId(palette.id)
+                    activateShader()
+                  }}
                   aria-pressed={isActive}
                   className={cn(
                     "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -389,7 +444,10 @@ export function HeroBanner() {
             <TooltipTrigger asChild>
               <button
                 type="button"
-                onClick={() => setPlaying((prev) => !prev)}
+                onClick={() => {
+                  activateShader()
+                  setPlaying((prev) => !prev)
+                }}
                 aria-label={playing ? "Pause animation" : "Play animation"}
                 aria-pressed={!playing}
                 className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
