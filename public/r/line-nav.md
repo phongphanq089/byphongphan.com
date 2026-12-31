@@ -73,28 +73,27 @@ const BASE_TICK: Record<TickRole, { width: number; className: string }> = {
 const WAVE: { width: number; className: string; glowClass: string }[] = [
   {
     width: 52,
-    className: "bg-blue-600 dark:bg-sky-400",
-    glowClass:
-      "shadow-[0_0_8px_rgba(37,99,235,0.35)] dark:shadow-[0_0_8px_rgba(56,189,248,0.6)]",
+    className: "bg-primary",
+    glowClass: "shadow-none",
   },
   {
     width: 42,
-    className: "bg-blue-600/55 dark:bg-sky-400/50",
+    className: "bg-primary/55",
     glowClass: "shadow-none",
   },
   {
     width: 34,
-    className: "bg-blue-600/35 dark:bg-sky-400/30",
+    className: "bg-primary/35",
     glowClass: "shadow-none",
   },
   {
     width: 26,
-    className: "bg-blue-600/25 dark:bg-sky-400/25",
+    className: "bg-primary/25",
     glowClass: "shadow-none",
   },
   {
     width: 20,
-    className: "bg-blue-600/15 dark:bg-sky-400/15",
+    className: "bg-primary/15",
     glowClass: "shadow-none",
   },
 ]
@@ -225,11 +224,33 @@ export function LineNav({
   const activeItemRef = useRef<HTMLAnchorElement | null>(null)
 
   useEffect(() => {
-    if (scrollActiveIntoView) {
-      activeItemRef.current?.scrollIntoView({
-        block: "center",
-        behavior: "smooth",
-      })
+    if (!scrollActiveIntoView || !activeItemRef.current) return
+    const itemEl = activeItemRef.current
+
+    // Scroll only the nearest inner scrollable container (e.g. sidebar ScrollArea)
+    // and never walk past an <aside> / <nav> boundary into the main page scroll container.
+    let parent: HTMLElement | null = itemEl.parentElement
+    while (parent) {
+      const style = window.getComputedStyle(parent)
+      const isScrollableY =
+        (style.overflowY === "auto" || style.overflowY === "scroll") &&
+        parent.scrollHeight > parent.clientHeight
+      if (isScrollableY) {
+        const parentRect = parent.getBoundingClientRect()
+        const itemRect = itemEl.getBoundingClientRect()
+        const offsetTop = itemRect.top - parentRect.top + parent.scrollTop
+        const targetTop =
+          offsetTop - parent.clientHeight / 2 + itemRect.height / 2
+        parent.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" })
+        return
+      }
+      if (
+        parent.tagName === "ASIDE" ||
+        parent.getAttribute("role") === "dialog"
+      ) {
+        return
+      }
+      parent = parent.parentElement
     }
   }, [scrollActiveIntoView, currentActive])
 
@@ -314,10 +335,10 @@ export function LineNav({
                           "h-[2px] rounded-full transition-all duration-200",
                           variant === "studio"
                             ? isGroupActive
-                              ? "w-10 bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.35)] dark:bg-sky-400 dark:shadow-[0_0_8px_rgba(56,189,248,0.6)]"
+                              ? "w-10 bg-primary"
                               : "w-4 bg-foreground/40 group-hover:bg-foreground/70 dark:bg-white/25 dark:group-hover:bg-white/40"
                             : isGroupActive
-                              ? "w-12 bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.35)] dark:bg-sky-400 dark:shadow-[0_0_8px_rgba(56,189,248,0.6)]"
+                              ? "w-12 bg-primary"
                               : "w-5 bg-foreground/40 group-hover:bg-foreground/70 dark:bg-white/25 dark:group-hover:bg-white/40"
                         )}
                       />
@@ -328,9 +349,7 @@ export function LineNav({
                         variant === "studio"
                           ? "text-[11px] font-bold tracking-wider"
                           : "text-[11px] font-bold tracking-wider",
-                        isGroupActive
-                          ? "text-blue-600 dark:text-sky-400"
-                          : "text-foreground/85"
+                        isGroupActive ? "text-primary" : "text-foreground/85"
                       )}
                     >
                       {group.title}
@@ -525,7 +544,7 @@ const LineNavItemRow = memo(function LineNavItemRow({
           "flex h-full min-w-0 items-center gap-2 pr-2 tracking-tight transition-colors",
           isStudio ? "text-[14.5px]" : "text-xs font-medium",
           isActive
-            ? "font-semibold text-blue-600 dark:font-medium dark:text-sky-400"
+            ? "font-semibold text-primary"
             : isHovered
               ? "font-medium text-foreground"
               : isStudio
@@ -539,7 +558,7 @@ const LineNavItemRow = memo(function LineNavItemRow({
               "shrink-0 tabular-nums",
               isStudio ? "text-[12.5px]" : "text-[12px]",
               isActive
-                ? "font-semibold text-blue-600 dark:font-medium dark:text-sky-400"
+                ? "font-semibold text-primary"
                 : isStudio
                   ? "text-foreground/55 group-hover:text-foreground/85 dark:text-muted-foreground/65 dark:group-hover:text-foreground"
                   : "text-foreground/50 group-hover:text-foreground/80 dark:text-muted-foreground/45 dark:group-hover:text-muted-foreground"

@@ -13,7 +13,7 @@ npx shadcn@latest add https://byphongphan.com/r/not-found-01.json
 ### `block/not-found-01/app/not-found.tsx`
 
 ```tsx
-import { ArrowRight, Home, SearchX } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 
@@ -22,45 +22,29 @@ import { Daikanoid } from "../components/daikanoid"
 export default function NotFound() {
   return (
     <main className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-background text-foreground select-none">
-      {/* ── 1. Top 404 Message Bar (Technical Blueprint Style) ── */}
-      <header className="relative z-20 flex shrink-0 flex-col items-center justify-between gap-4 border-b border-border bg-background/80 px-4 py-4 backdrop-blur-md sm:flex-row sm:px-8">
-        {/* Left: 404 Badge & Heading */}
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 items-center justify-center rounded-lg border border-border bg-muted/60 text-muted-foreground">
-            <SearchX className="size-4" />
-          </div>
-
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
-                404
-              </span>
-              <span className="text-muted-foreground/40">•</span>
-              <h1 className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
-                Page not found
-              </h1>
-            </div>
-            <p className="line-clamp-1 text-xs text-muted-foreground">
-              The page you are looking for does not exist or has been moved.
-            </p>
-          </div>
+      {/* ── 1. Compact Single-Row Top Bar ── */}
+      <header className="relative z-20 flex h-11 shrink-0 items-center justify-between border-b border-border/60 bg-background/80 px-4 backdrop-blur-sm sm:px-6">
+        <div className="flex items-center gap-2.5">
+          <span className="font-mono text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+            404
+          </span>
+          <span className="h-3 w-px bg-border" aria-hidden="true" />
+          <h1 className="text-xs font-medium tracking-tight text-foreground sm:text-sm">
+            Page not found
+          </h1>
         </div>
 
-        {/* Right: CTA Actions */}
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            asChild
-            className="h-8 gap-1.5 rounded-lg border-border/80 text-xs"
-          >
-            <a href="/">
-              <Home className="size-3.5" />
-              <span>Go to Home</span>
-              <ArrowRight className="size-3" />
-            </a>
-          </Button>
-        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          asChild
+          className="h-7 gap-1.5 rounded-md px-2.5 font-mono text-xs text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+        >
+          <a href="/">
+            <ArrowLeft className="size-3.5" />
+            <span>Back home</span>
+          </a>
+        </Button>
       </header>
 
       {/* ── 2. Full-Screen Edge-to-Edge Game Canvas ── */}
@@ -96,10 +80,21 @@ import {
   handleBallWallCollision,
   updateBallPosition,
 } from "./ball"
-import { create404Bricks, updateParticles } from "./brick"
+import {
+  create404Bricks,
+  createExplosionParticles,
+  updateParticles,
+} from "./brick"
 import { getGameColors } from "./colors"
 import { createInitialPaddle, movePaddleByDelta, movePaddleTo } from "./paddle"
-import type { Ball, Brick, GameStatus, Paddle, Particle } from "./types"
+import type {
+  Ball,
+  Brick,
+  GameStatus,
+  Paddle,
+  Particle,
+  Shockwave,
+} from "./types"
 
 interface DaikanoidProps {
   className?: string
@@ -169,6 +164,9 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
   const paddleRef = useRef<Paddle>(createInitialPaddle(800, 480))
   const bricksRef = useRef<Brick[]>([])
   const particlesRef = useRef<Particle[]>([])
+  const shockwavesRef = useRef<Shockwave[]>([])
+  const victoryTimerRef = useRef<number | null>(null)
+  const flashAlphaRef = useRef(0)
   const scoreRef = useRef(0)
   const livesRef = useRef(3)
   const statusRef = useRef<GameStatus>("idle")
@@ -218,8 +216,14 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
       ball.y = paddle.y - ball.radius - 2
       ballRef.current = ball
 
+      if (victoryTimerRef.current !== null) {
+        window.clearTimeout(victoryTimerRef.current)
+        victoryTimerRef.current = null
+      }
       bricksRef.current = create404Bricks(w, h, colors)
       particlesRef.current = []
+      shockwavesRef.current = []
+      flashAlphaRef.current = 0
       scoreRef.current = 0
       livesRef.current = 3
       setScore(0)
@@ -367,21 +371,94 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
         ctx.stroke()
       }
 
-      // 3. Render Bricks (using current theme row color dynamically)
+      // 3. Render Bricks (using current theme row color dynamically, distinct bomb UI)
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008)
       for (const brick of bricksRef.current) {
         if (!brick.isDestroyed) {
           ctx.save()
-          const brickColor =
-            colors.brickRows[brick.rowIndex % colors.brickRows.length]
-          ctx.fillStyle = brickColor
-          ctx.strokeStyle = colors.brickBorder
-          ctx.lineWidth = 1
-          ctx.beginPath()
-          ctx.roundRect(brick.x, brick.y, brick.width, brick.height, 3)
-          ctx.fill()
-          ctx.stroke()
+          if (brick.isBomb) {
+            ctx.fillStyle = colors.bombBg
+            ctx.strokeStyle = colors.bombBorder
+            ctx.shadowColor = "rgba(239, 68, 68, 0.7)"
+            ctx.shadowBlur = 4 + pulse * 8
+            ctx.lineWidth = 1.25
+            ctx.beginPath()
+            ctx.roundRect(brick.x, brick.y, brick.width, brick.height, 4)
+            ctx.fill()
+            ctx.stroke()
+
+            // Mini bomb icon inside the brick
+            ctx.shadowBlur = 0
+            const cx = brick.x + brick.width / 2
+            const cy = brick.y + brick.height / 2 + 1
+            const r = Math.max(3, Math.min(brick.width, brick.height) * 0.28)
+            ctx.fillStyle = colors.bombIcon
+            ctx.beginPath()
+            ctx.arc(cx, cy, r, 0, Math.PI * 2)
+            ctx.fill()
+
+            // Fuse stem
+            ctx.strokeStyle = colors.bombIcon
+            ctx.lineWidth = 1.4
+            ctx.beginPath()
+            ctx.moveTo(cx + r * 0.3, cy - r * 0.85)
+            ctx.quadraticCurveTo(
+              cx + r * 0.9,
+              cy - r * 1.45,
+              cx + r * 1.25,
+              cy - r * 1.15
+            )
+            ctx.stroke()
+
+            // Glowing spark tip
+            ctx.fillStyle = colors.bombSpark
+            ctx.beginPath()
+            ctx.arc(
+              cx + r * 1.25,
+              cy - r * 1.15,
+              1.4 + pulse * 1.1,
+              0,
+              Math.PI * 2
+            )
+            ctx.fill()
+          } else {
+            const brickColor =
+              colors.brickRows[brick.rowIndex % colors.brickRows.length]
+            ctx.fillStyle = brickColor
+            ctx.strokeStyle = colors.brickBorder
+            ctx.lineWidth = 1
+            ctx.beginPath()
+            ctx.roundRect(brick.x, brick.y, brick.width, brick.height, 3)
+            ctx.fill()
+            ctx.stroke()
+          }
           ctx.restore()
         }
+      }
+
+      // 3b. Render Shockwaves from bomb explosions
+      shockwavesRef.current = shockwavesRef.current.filter((sw) => {
+        sw.life += 1
+        sw.radius = (sw.life / sw.maxLife) * sw.maxRadius
+        const alpha = Math.max(0, 1 - sw.life / sw.maxLife)
+        ctx.save()
+        ctx.strokeStyle = "#f97316"
+        ctx.globalAlpha = alpha * 0.85
+        ctx.lineWidth = Math.max(1, 5 * alpha)
+        ctx.beginPath()
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.restore()
+        return sw.life < sw.maxLife
+      })
+
+      // Subtle screen flash on bomb detonation
+      if (flashAlphaRef.current > 0.01) {
+        ctx.save()
+        ctx.fillStyle = `rgba(249, 115, 22, ${flashAlphaRef.current.toFixed(3)})`
+        ctx.fillRect(0, 0, w, h)
+        ctx.restore()
+        flashAlphaRef.current *= 0.86
       }
 
       // 4. Render Particles
@@ -447,24 +524,73 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
 
         // Brick collisions
         let remainingBricks = 0
+        let bombTriggered = false
         for (const brick of bricksRef.current) {
           if (!brick.isDestroyed) {
             remainingBricks++
             const collision = checkBallBrickCollision(ball, brick)
             if (collision.hit) {
-              scoreRef.current += brick.points
-              setScore(scoreRef.current)
-              onScoreChange?.(scoreRef.current)
-              setHighScore((prev) => Math.max(prev, scoreRef.current))
-              particlesRef.current.push(...collision.particles)
-              playBeep(520 + brick.points * 5, 0.04)
+              if (brick.isBomb) {
+                bombTriggered = true
+                const originX = brick.x + brick.width / 2
+                const originY = brick.y + brick.height / 2
+                const toDestroy = bricksRef.current.filter(
+                  (b) => !b.isDestroyed
+                )
+                let bonusPoints = brick.points
+                for (const target of toDestroy) {
+                  target.isDestroyed = true
+                  bonusPoints += target.points
+                }
+                scoreRef.current += bonusPoints
+                setScore(scoreRef.current)
+                onScoreChange?.(scoreRef.current)
+                setHighScore((prev) => Math.max(prev, scoreRef.current))
+                particlesRef.current.push(
+                  ...createExplosionParticles(
+                    originX,
+                    originY,
+                    toDestroy,
+                    colors.bombSpark
+                  )
+                )
+                shockwavesRef.current.push({
+                  x: originX,
+                  y: originY,
+                  radius: 8,
+                  maxRadius: Math.hypot(w, h) * 0.65,
+                  life: 0,
+                  maxLife: 28,
+                })
+                flashAlphaRef.current = 0.28
+                playBeep(110, 0.28)
+                if (victoryTimerRef.current === null) {
+                  victoryTimerRef.current = window.setTimeout(() => {
+                    victoryTimerRef.current = null
+                    statusRef.current = "victory"
+                    setStatus("victory")
+                    playBeep(840, 0.25)
+                  }, 420)
+                }
+              } else {
+                scoreRef.current += brick.points
+                setScore(scoreRef.current)
+                onScoreChange?.(scoreRef.current)
+                setHighScore((prev) => Math.max(prev, scoreRef.current))
+                particlesRef.current.push(...collision.particles)
+                playBeep(520 + brick.points * 5, 0.04)
+              }
               break
             }
           }
         }
 
-        // Victory check
-        if (remainingBricks === 0) {
+        // Victory check (normal clear without bomb timer pending)
+        if (
+          !bombTriggered &&
+          remainingBricks === 0 &&
+          victoryTimerRef.current === null
+        ) {
           statusRef.current = "victory"
           setStatus("victory")
           playBeep(840, 0.25)
@@ -480,6 +606,10 @@ export function Daikanoid({ className, onScoreChange }: DaikanoidProps) {
     return () => {
       if (animationFrameRef.current !== null) {
         cancelAnimationFrame(animationFrameRef.current)
+      }
+      if (victoryTimerRef.current !== null) {
+        window.clearTimeout(victoryTimerRef.current)
+        victoryTimerRef.current = null
       }
     }
   }, [playBeep, onScoreChange])
@@ -858,7 +988,81 @@ export function create404Bricks(
     }
   }
 
+  // Pick 3 evenly distributed bricks (left "4", middle "0", right "4") as bombs
+  if (bricks.length >= 9) {
+    const thirds = [
+      bricks.slice(0, Math.floor(bricks.length / 3)),
+      bricks.slice(
+        Math.floor(bricks.length / 3),
+        Math.floor((bricks.length * 2) / 3)
+      ),
+      bricks.slice(Math.floor((bricks.length * 2) / 3)),
+    ]
+
+    for (const group of thirds) {
+      const pick = group[Math.floor(Math.random() * group.length)]
+      if (pick) {
+        pick.isBomb = true
+        pick.points = 50
+      }
+    }
+  }
+
   return bricks
+}
+
+export function createExplosionParticles(
+  originX: number,
+  originY: number,
+  bricks: Brick[],
+  sparkColor: string
+): Particle[] {
+  const particles: Particle[] = []
+  const blastColors = ["#ef4444", "#f97316", sparkColor, "#ffffff"]
+
+  // Central fireball burst from the hit bomb
+  for (let i = 0; i < 36; i++) {
+    const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.25
+    const speed = 2.5 + Math.random() * 6.5
+    particles.push({
+      x: originX,
+      y: originY,
+      dx: Math.cos(angle) * speed,
+      dy: Math.sin(angle) * speed,
+      size: 3 + Math.random() * 4,
+      color: blastColors[i % blastColors.length],
+      life: 0,
+      maxLife: 28 + Math.random() * 24,
+    })
+  }
+
+  // Shatter particles for every remaining brick
+  for (const brick of bricks) {
+    const cx = brick.x + brick.width / 2
+    const cy = brick.y + brick.height / 2
+    const dxBase = cx - originX
+    const dyBase = cy - originY
+    const dist = Math.hypot(dxBase, dyBase) || 1
+    const nx = dxBase / dist
+    const ny = dyBase / dist
+
+    for (let i = 0; i < 6; i++) {
+      const spread = (Math.random() - 0.5) * 2.4
+      const speed = 1.8 + Math.random() * 4.5
+      particles.push({
+        x: brick.x + Math.random() * brick.width,
+        y: brick.y + Math.random() * brick.height,
+        dx: nx * speed + spread,
+        dy: ny * speed + spread - 0.6,
+        size: 2 + Math.random() * 3.5,
+        color: brick.isBomb ? sparkColor : brick.color,
+        life: 0,
+        maxLife: 24 + Math.random() * 22,
+      })
+    }
+  }
+
+  return particles
 }
 
 export function updateParticles(particles: Particle[]): Particle[] {
@@ -963,6 +1167,10 @@ export interface GameColorPalette {
   ballGlow: string
   brickRows: string[]
   brickBorder: string
+  bombBg: string
+  bombBorder: string
+  bombIcon: string
+  bombSpark: string
   text: string
   textMuted: string
 }
@@ -985,6 +1193,10 @@ export function getGameColors(isDark = true): GameColorPalette {
         "rgba(255, 255, 255, 0.48)",
       ],
       brickBorder: "rgba(255, 255, 255, 0.22)",
+      bombBg: "rgba(239, 68, 68, 0.92)",
+      bombBorder: "rgba(254, 202, 202, 0.85)",
+      bombIcon: "#18181b",
+      bombSpark: "#fde047",
       text: "rgba(255, 255, 255, 0.98)",
       textMuted: "rgba(255, 255, 255, 0.55)",
     }
@@ -1006,6 +1218,10 @@ export function getGameColors(isDark = true): GameColorPalette {
       "rgba(0, 0, 0, 0.38)",
     ],
     brickBorder: "rgba(0, 0, 0, 0.16)",
+    bombBg: "rgba(220, 38, 38, 0.94)",
+    bombBorder: "rgba(127, 29, 29, 0.55)",
+    bombIcon: "#ffffff",
+    bombSpark: "#facc15",
     text: "rgba(0, 0, 0, 0.92)",
     textMuted: "rgba(0, 0, 0, 0.55)",
   }
@@ -1058,6 +1274,16 @@ export interface Brick {
   color: string
   points: number
   isDestroyed: boolean
+  isBomb?: boolean
+}
+
+export interface Shockwave {
+  x: number
+  y: number
+  radius: number
+  maxRadius: number
+  life: number
+  maxLife: number
 }
 
 export interface Particle {
