@@ -8,69 +8,93 @@ export function DashboardLoadingSkeleton() {
       aria-label="Loading dashboard overview"
       className="flex flex-1 flex-col gap-6"
     >
-      {/* KPI Strip Skeleton */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="space-y-3 rounded-xl border border-border/70 bg-card p-4"
-          >
-            <div className="flex items-center justify-between">
-              <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="size-8 rounded-lg" />
+      {/* Analytics Hero Skeleton */}
+      <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div
+              key={index}
+              className="space-y-2 rounded-xl border border-border/50 p-3"
+            >
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-7 w-24" />
             </div>
-            <Skeleton className="h-7 w-20" />
-            <Skeleton className="h-3 w-32" />
-          </div>
-        ))}
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 rounded-xl border border-border/50 p-3 sm:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="space-y-1.5">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-5 w-16" />
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-8 w-72 rounded-lg" />
+          <Skeleton className="h-8 w-40 rounded-lg" />
+        </div>
+
+        <Skeleton className="h-[310px] w-full rounded-xl" />
       </div>
 
-      {/* Traffic + Sources Row */}
-      <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+      {/* Top Pages + Breakdown Row */}
+      <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
+        <div className="xl:col-span-7">
           <AdminContentCard
             title={<Skeleton className="h-4 w-36" />}
             description={<Skeleton className="mt-1 h-3 w-52" />}
             minHeight="min-h-0"
             padding="default"
           >
-            <Skeleton className="h-64 w-full rounded-lg" />
+            <div className="space-y-3">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Skeleton key={index} className="h-11 w-full rounded-lg" />
+              ))}
+            </div>
           </AdminContentCard>
         </div>
 
-        <AdminContentCard
-          title={<Skeleton className="h-4 w-32" />}
-          description={<Skeleton className="mt-1 h-3 w-44" />}
-          minHeight="min-h-0"
-          padding="default"
-        >
-          <Skeleton className="h-64 w-full rounded-lg" />
-        </AdminContentCard>
+        <div className="xl:col-span-5">
+          <AdminContentCard
+            title={<Skeleton className="h-4 w-36" />}
+            description={<Skeleton className="mt-1 h-3 w-48" />}
+            minHeight="min-h-0"
+            padding="default"
+          >
+            <div className="space-y-3">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Skeleton key={index} className="h-10 w-full rounded-lg" />
+              ))}
+            </div>
+          </AdminContentCard>
+        </div>
       </div>
 
-      {/* Engagement + Top Pages Row */}
-      <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-2">
-        <AdminContentCard
-          title={<Skeleton className="h-4 w-40" />}
-          description={<Skeleton className="mt-1 h-3 w-52" />}
-          minHeight="min-h-0"
-          padding="default"
-        >
-          <Skeleton className="h-56 w-full rounded-lg" />
-        </AdminContentCard>
+      {/* Engagement + Sources Row */}
+      <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
+        <div className="xl:col-span-7">
+          <AdminContentCard
+            title={<Skeleton className="h-4 w-40" />}
+            description={<Skeleton className="mt-1 h-3 w-52" />}
+            minHeight="min-h-0"
+            padding="default"
+          >
+            <Skeleton className="h-60 w-full rounded-lg" />
+          </AdminContentCard>
+        </div>
 
-        <AdminContentCard
-          title={<Skeleton className="h-4 w-28" />}
-          description={<Skeleton className="mt-1 h-3 w-48" />}
-          minHeight="min-h-0"
-          padding="default"
-        >
-          <div className="space-y-3">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <Skeleton key={index} className="h-10 w-full rounded-lg" />
-            ))}
-          </div>
-        </AdminContentCard>
+        <div className="xl:col-span-5">
+          <AdminContentCard
+            title={<Skeleton className="h-4 w-32" />}
+            description={<Skeleton className="mt-1 h-3 w-44" />}
+            minHeight="min-h-0"
+            padding="default"
+          >
+            <Skeleton className="h-60 w-full rounded-lg" />
+          </AdminContentCard>
+        </div>
       </div>
     </div>
   )

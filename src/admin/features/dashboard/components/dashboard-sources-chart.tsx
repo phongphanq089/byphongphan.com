@@ -9,9 +9,15 @@ import { EvilEChart } from "./evil-echarts"
 
 interface DashboardSourcesChartProps {
   data: TrafficSourceItem[]
+  activeSource?: string
+  onSelectSource?: (source: string) => void
 }
 
-export function DashboardSourcesChart({ data }: DashboardSourcesChartProps) {
+export function DashboardSourcesChart({
+  data,
+  activeSource,
+  onSelectSource,
+}: DashboardSourcesChartProps) {
   const total = useMemo(
     () => data.reduce((sum, item) => sum + item.value, 0),
     [data]
@@ -82,13 +88,22 @@ export function DashboardSourcesChart({ data }: DashboardSourcesChartProps) {
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1">
           {data.map((item) => {
             const pct = total > 0 ? Math.round((item.value / total) * 100) : 0
+            const isActive = activeSource === item.name
             return (
-              <div
+              <button
                 key={item.name}
-                className="flex items-center justify-between text-xs"
+                type="button"
+                onClick={() => onSelectSource?.(item.name)}
+                className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs transition-colors ${
+                  isActive
+                    ? "bg-amber-500/10 ring-1 ring-amber-500/40"
+                    : onSelectSource
+                      ? "hover:bg-muted/50"
+                      : ""
+                }`}
               >
                 <span className="inline-flex items-center gap-2 text-foreground">
                   <span
@@ -100,7 +115,7 @@ export function DashboardSourcesChart({ data }: DashboardSourcesChartProps) {
                 <span className="font-mono text-muted-foreground tabular-nums">
                   {item.value.toLocaleString()} ({pct}%)
                 </span>
-              </div>
+              </button>
             )
           })}
         </div>
