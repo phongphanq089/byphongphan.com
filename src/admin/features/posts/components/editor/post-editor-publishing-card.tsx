@@ -1,8 +1,7 @@
 import { CalendarClock, Star } from "lucide-react"
 
-import { AdminContentCard } from "@/admin"
+import { AdminContentCard, AdminDateTimePicker } from "@/admin"
 import { cn } from "@/shared/lib/utils"
-import { Input } from "@/shared/ui/core/input"
 import {
   InputGroup,
   InputGroupAddon,
@@ -70,7 +69,11 @@ export function PostEditorPublishingCard({
               if (value) onChange("status", value as PostStatus)
             }}
           >
-            <SelectTrigger id="post-status" className="w-full text-xs">
+            <SelectTrigger
+              id="post-status"
+              size="lg"
+              className="w-full text-xs"
+            >
               <SelectValue>
                 <span className="flex items-center gap-2">
                   <span
@@ -109,12 +112,10 @@ export function PostEditorPublishingCard({
           <Label htmlFor="post-published-at" className="text-xs">
             Published At
           </Label>
-          <Input
+          <AdminDateTimePicker
             id="post-published-at"
-            type="datetime-local"
             value={values.publishedAt}
-            onChange={(e) => onChange("publishedAt", e.target.value)}
-            className="font-mono text-xs"
+            onChange={(next) => onChange("publishedAt", next)}
           />
         </div>
 

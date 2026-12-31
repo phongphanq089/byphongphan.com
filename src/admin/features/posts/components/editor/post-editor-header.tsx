@@ -72,43 +72,49 @@ export function PostEditorHeader({
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             asChild
-            className="gap-1.5 text-xs"
+            className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
           >
             <Link to="/admin/posts">
               <ArrowLeft className="size-3.5" />
               <span>Back to Posts</span>
             </Link>
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onOpenPreview}
-            className="gap-1.5 text-xs"
-          >
-            <Eye className="size-3.5" />
-            <span>Preview</span>
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={isSaving}
-            onClick={onSaveDraft}
-            className="gap-1.5 text-xs"
-          >
-            <Save className="size-3.5" />
-            <span>{isSaving ? "Saving..." : "Save Draft"}</span>
-          </Button>
+
+          <span className="hidden h-5 w-px bg-border/70 sm:block" />
+
+          <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-border/70 bg-muted/30 p-0.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onOpenPreview}
+              className="h-7 gap-1.5 px-2.5 text-xs"
+            >
+              <Eye className="size-3.5" />
+              <span>Preview</span>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isSaving}
+              onClick={onSaveDraft}
+              className="h-7 gap-1.5 px-2.5 text-xs"
+            >
+              <Save className="size-3.5" />
+              <span>{isSaving ? "Saving..." : "Save Draft"}</span>
+            </Button>
+          </div>
+
           <Button
             type="button"
             size="sm"
             disabled={isSaving}
             onClick={onPublish}
-            className="gap-1.5 text-xs"
+            className="h-8 gap-1.5 px-3 text-xs"
           >
             <Send className="size-3.5" />
             <span>{isEdit ? "Update" : "Publish"}</span>
