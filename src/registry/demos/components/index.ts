@@ -146,6 +146,21 @@ export const OverflowRailDemo = lazyWithRetry(() =>
     default: m.OverflowRailDemo,
   }))
 )
+export const BrowserMockupDemo = lazyWithRetry(() =>
+  import("./browser-mockup-demo").then((m) => ({
+    default: m.BrowserMockupDemo,
+  }))
+)
+export const TabletMockupDemo = lazyWithRetry(() =>
+  import("./tablet-mockup-demo").then((m) => ({
+    default: m.TabletMockupDemo,
+  }))
+)
+export const MobileMockupDemo = lazyWithRetry(() =>
+  import("./mobile-mockup-demo").then((m) => ({
+    default: m.MobileMockupDemo,
+  }))
+)
 export const MapDemo = lazyWithRetry(() =>
   import("./map-demo").then((m) => ({ default: m.MapDemo }))
 )
@@ -332,6 +347,12 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "ruler-wheel-demo": RulerWheelDemo,
   "overflow-rail": OverflowRailDemo,
   "overflow-rail-demo": OverflowRailDemo,
+  "browser-mockup": BrowserMockupDemo,
+  "browser-mockup-demo": BrowserMockupDemo,
+  "tablet-mockup": TabletMockupDemo,
+  "tablet-mockup-demo": TabletMockupDemo,
+  "mobile-mockup": MobileMockupDemo,
+  "mobile-mockup-demo": MobileMockupDemo,
   "slide-to-unlock": SlideToUnlockDemo,
   "slide-to-unlock-demo": SlideToUnlockDemo,
   "slide-to-confirm": SlideToUnlockDemo,

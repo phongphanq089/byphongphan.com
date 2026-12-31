@@ -44,7 +44,8 @@
     "text",
     "interactive",
     "data-display",
-    "glass"
+    "glass",
+    "mockup"
   ],
   "components": [
     {
@@ -289,6 +290,21 @@
     {
       "category": "navigation",
       "slug": "overflow-rail",
+      "isNew": true
+    },
+    {
+      "category": "mockup",
+      "slug": "browser-mockup",
+      "isNew": true
+    },
+    {
+      "category": "mockup",
+      "slug": "tablet-mockup",
+      "isNew": true
+    },
+    {
+      "category": "mockup",
+      "slug": "mobile-mockup",
       "isNew": true
     }
   ],

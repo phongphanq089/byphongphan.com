@@ -6,6 +6,7 @@ import { CategoryCardSchematic } from "./category-card-schematic"
 import { CategoryDataDisplaySchematic } from "./category-data-display-schematic"
 import { CategoryGlassSchematic } from "./category-glass-schematic"
 import { CategoryInteractiveSchematic } from "./category-interactive-schematic"
+import { CategoryMockupSchematic } from "./category-mockup-schematic"
 import { CategoryNavigationSchematic } from "./category-navigation-schematic"
 import { CategoryTextSchematic } from "./category-text-schematic"
 
@@ -45,6 +46,8 @@ export function RenderComponentCategorySchematic({
       )
     case "glass":
       return <CategoryGlassSchematic active={active} className={className} />
+    case "mockup":
+      return <CategoryMockupSchematic active={active} className={className} />
     default:
       return null
   }

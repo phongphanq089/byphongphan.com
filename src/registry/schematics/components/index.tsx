@@ -3,6 +3,7 @@ import { BackgroundGradientCursorSchematic } from "./background-gradient-cursor-
 import { BadgeSchematic } from "./badge-schematic"
 import { BorderGlowSchematic } from "./border-glow-schematic"
 import { BreadcrumbSchematic } from "./breadcrumb-schematic"
+import { BrowserMockupSchematic } from "./browser-mockup-schematic"
 import { ButtonSchematic } from "./button-schematic"
 import { CardSchematic } from "./card-schematic"
 import { CodeBlockSchematic } from "./code-block-schematic"
@@ -18,6 +19,7 @@ import { OverflowRailSchematic } from "./overflow-rail-schematic"
 import { RulerWheelSchematic } from "./ruler-wheel-schematic"
 import { MapSchematic } from "./map-schematic"
 import { MiddleTruncationSchematic } from "./middle-truncation-schematic"
+import { MobileMockupSchematic } from "./mobile-mockup-schematic"
 import { PluckedTextSchematic } from "./plucked-text-schematic"
 import { PopoverSchematic } from "./popover-schematic"
 import { ScrollAreaSchematic } from "./scroll-area-schematic"
@@ -26,6 +28,7 @@ import { ElasticSliderSchematic } from "./elastic-slider-schematic"
 import { SheetSchematic } from "./sheet-schematic"
 import { SidebarToggleSchematic } from "./sidebar-toggle-schematic"
 import { TabsSchematic } from "./tabs-schematic"
+import { TabletMockupSchematic } from "./tablet-mockup-schematic"
 import { TooltipSchematic } from "./tooltip-schematic"
 import { InputGroupSchematic } from "./input-group-schematic"
 import { InputSchematic } from "./input-schematic"
@@ -60,6 +63,7 @@ export * from "./background-gradient-cursor-schematic"
 export * from "./badge-schematic"
 export * from "./border-glow-schematic"
 export * from "./breadcrumb-schematic"
+export * from "./browser-mockup-schematic"
 export * from "./button-schematic"
 export * from "./card-schematic"
 export * from "./code-block-schematic"
@@ -76,12 +80,14 @@ export * from "./overflow-rail-schematic"
 export * from "./ruler-wheel-schematic"
 export * from "./map-schematic"
 export * from "./middle-truncation-schematic"
+export * from "./mobile-mockup-schematic"
 export * from "./plucked-text-schematic"
 export * from "./popover-schematic"
 export * from "./scroll-area-schematic"
 export * from "./sheet-schematic"
 export * from "./sidebar-toggle-schematic"
 export * from "./tabs-schematic"
+export * from "./tablet-mockup-schematic"
 export * from "./tooltip-schematic"
 export * from "./input-group-schematic"
 export * from "./input-schematic"
@@ -184,6 +190,9 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   "macos-toast": MacOSToastSchematic,
   "ruler-wheel": RulerWheelSchematic,
   "overflow-rail": OverflowRailSchematic,
+  "browser-mockup": BrowserMockupSchematic,
+  "tablet-mockup": TabletMockupSchematic,
+  "mobile-mockup": MobileMockupSchematic,
 }
 
 export function RenderComponentSchematic({ type }: { type?: string }) {

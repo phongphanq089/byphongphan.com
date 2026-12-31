@@ -28,11 +28,15 @@ export interface StudioPlaygroundSlice {
   syncActiveItem: (itemId: string | null, docsAvailable: boolean) => void
 }
 
+export type StudioViewport = "desktop" | "tablet" | "mobile"
+
 export interface StudioCanvasSlice {
   showGrid: boolean
   showArcBands: boolean
+  viewport: StudioViewport
   toggleGrid: () => void
   toggleArcBands: () => void
+  setViewport: (viewport: StudioViewport) => void
 }
 
 export type StudioStore = StudioLayoutSlice &
@@ -81,14 +85,17 @@ export const useStudioStore = create<StudioStore>()(
           docsAvailable,
           activeVariantId: undefined,
           customizerValues: {},
+          viewport: "desktop",
         })),
 
       // ─── Canvas slice ───────────────────────────────────────────────────
       showGrid: true,
       showArcBands: true,
+      viewport: "desktop",
       toggleGrid: () => set((state) => ({ showGrid: !state.showGrid })),
       toggleArcBands: () =>
         set((state) => ({ showArcBands: !state.showArcBands })),
+      setViewport: (viewport) => set({ viewport }),
     }),
     {
       name: "ui-studio-prefs",
@@ -139,6 +146,7 @@ export const resetStudioStore = () =>
     customizerValues: {},
     showGrid: true,
     showArcBands: true,
+    viewport: "desktop",
   })
 
 /** Fine-grained selector hooks — components subscribe to exactly what they need. */

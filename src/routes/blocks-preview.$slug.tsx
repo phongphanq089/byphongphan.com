@@ -235,6 +235,8 @@ function BlockPreviewFrame() {
     )
   }
 
+  const isGlassStage = slug.startsWith("glass-")
+
   return (
     <div className="relative h-full min-h-screen w-full bg-background text-foreground antialiased">
       <style>{`
@@ -243,6 +245,21 @@ function BlockPreviewFrame() {
           min-height: 100%;
         }
       `}</style>
+
+      {isGlassStage ? (
+        <>
+          <img
+            src="/images/glass-stage-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 size-full object-cover brightness-[1.28] contrast-[0.86] saturate-[0.85] select-none dark:brightness-[0.82] dark:contrast-100 dark:saturate-100"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 bg-white/50 select-none dark:bg-transparent"
+          />
+        </>
+      ) : null}
 
       {/* Floating back button when opened standalone in a browser tab */}
       {!isIframe ? (
@@ -261,23 +278,25 @@ function BlockPreviewFrame() {
         </div>
       ) : null}
 
-      <Suspense
-        fallback={
-          <div className="flex h-full min-h-screen items-center justify-center">
-            <Loader2 className="size-6 animate-spin text-primary" />
-          </div>
-        }
-      >
-        {isFullBleed ? (
-          <div className="h-full min-h-screen w-full overflow-hidden [&>*]:size-full [&>*]:rounded-none [&>*]:border-0 [&>*]:shadow-none">
-            <PreviewComponent />
-          </div>
-        ) : (
-          <div className="flex min-h-screen w-full items-center justify-center overflow-auto p-4 sm:p-8">
-            <PreviewComponent />
-          </div>
-        )}
-      </Suspense>
+      <div className="relative z-10 h-full min-h-screen w-full">
+        <Suspense
+          fallback={
+            <div className="flex h-full min-h-screen items-center justify-center">
+              <Loader2 className="size-6 animate-spin text-primary" />
+            </div>
+          }
+        >
+          {isFullBleed ? (
+            <div className="h-full min-h-screen w-full overflow-hidden [&>*]:size-full [&>*]:rounded-none [&>*]:border-0 [&>*]:shadow-none">
+              <PreviewComponent />
+            </div>
+          ) : (
+            <div className="flex min-h-screen w-full items-center justify-center overflow-auto p-4 sm:p-8">
+              <PreviewComponent />
+            </div>
+          )}
+        </Suspense>
+      </div>
     </div>
   )
 }

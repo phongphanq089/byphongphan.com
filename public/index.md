@@ -57,7 +57,7 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 
 ---
 
-## UI Components & Primitives (56)
+## UI Components & Primitives (59)
 
 | Component | Category | Description | Direct Install |
 | :--- | :--- | :--- | :--- |
@@ -117,6 +117,9 @@ pnpm dlx shadcn add @byphongphan/<component-name>
 | [File Upload](https://byphongphan.com/component-ui/interactive/file-upload) | `interactive` | Multi-file concurrent upload queue with a real-time LED dot-matrix progress bar, MIME & size validation, AbortController cancellation, server-side revert, and session restore. | `pnpm dlx shadcn add https://byphongphan.com/r/file-upload.json` |
 | [Ruler Wheel](https://byphongphan.com/component-ui/interactive/ruler-wheel) | `interactive` | Composable, GPU-composited tactile ruler wheel for mobile navigation and precision value picking with delayed pointer capture, spring fling physics, and Web Audio haptics. | `pnpm dlx shadcn add https://byphongphan.com/r/ruler-wheel.json` |
 | [Overflow Rail](https://byphongphan.com/component-ui/navigation/overflow-rail) | `navigation` | Composable horizontal overflow rail with native 120fps touch scrolling, CSS mask-image edge fades, delayed pointer drag with Click Guard, and spring fling physics. | `pnpm dlx shadcn add https://byphongphan.com/r/overflow-rail.json` |
+| [Browser Mockup](https://byphongphan.com/component-ui/mockup/browser-mockup) | `mockup` | Pixel-accurate Safari browser window frame supporting static images, reduced-motion-aware video, and container-scaled interactive React children. | `pnpm dlx shadcn add https://byphongphan.com/r/browser-mockup.json` |
+| [Tablet Mockup](https://byphongphan.com/component-ui/mockup/tablet-mockup) | `mockup` | iPad Air 11" hardware frame with 8 anodized aluminum finishes, portrait and landscape orientations, top-aligned visibleRatio cropping, and media/children support. | `pnpm dlx shadcn add https://byphongphan.com/r/tablet-mockup.json` |
+| [Mobile Mockup](https://byphongphan.com/component-ui/mockup/mobile-mockup) | `mockup` | iPhone hardware frame with Dynamic Island, 4 titanium chassis finishes, reduced-motion-aware video, and container-scaled interactive React children. | `pnpm dlx shadcn add https://byphongphan.com/r/mobile-mockup.json` |
 
 ---
 

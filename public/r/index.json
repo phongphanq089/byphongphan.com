@@ -594,6 +594,30 @@
     "registryDependencies": []
   },
   {
+    "name": "browser-mockup",
+    "type": "registry:component",
+    "title": "Browser Mockup",
+    "description": "Pixel-accurate Safari browser window frame supporting static images, reduced-motion-aware video, and container-scaled interactive React children.",
+    "dependencies": [],
+    "registryDependencies": []
+  },
+  {
+    "name": "tablet-mockup",
+    "type": "registry:component",
+    "title": "Tablet Mockup",
+    "description": "iPad Air 11\" hardware frame with 8 anodized aluminum finishes, portrait and landscape orientations, top-aligned visibleRatio cropping, and media/children support.",
+    "dependencies": [],
+    "registryDependencies": []
+  },
+  {
+    "name": "mobile-mockup",
+    "type": "registry:component",
+    "title": "Mobile Mockup",
+    "description": "iPhone hardware frame with Dynamic Island, 4 titanium chassis finishes, reduced-motion-aware video, and container-scaled interactive React children.",
+    "dependencies": [],
+    "registryDependencies": []
+  },
+  {
     "name": "not-found-01",
     "type": "registry:block",
     "title": "Not Found 01",

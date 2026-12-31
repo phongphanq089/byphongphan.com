@@ -59,6 +59,9 @@ export type ComponentSchematicType =
   | "macos-toast"
   | "ruler-wheel"
   | "overflow-rail"
+  | "browser-mockup"
+  | "tablet-mockup"
+  | "mobile-mockup"
 
 export type BlockSchematicType =
   | "not-found-01"

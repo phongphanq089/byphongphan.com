@@ -1,0 +1,73 @@
+---
+title: Mobile Mockup
+description: iPhone hardware frame with Dynamic Island, 4 titanium chassis finishes, reduced-motion-aware video, and container-scaled interactive React children.
+component: true
+---
+
+<ComponentPreview name="mobile-mockup-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="mobile-mockup" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Copy and paste the mobile mockup component into your project:</Step>
+      <ComponentSource name="mobile-mockup" title="components/ui/device-mockup/mobile-mockup.tsx" />
+
+      <Step>Update import paths if your project uses a custom utility path instead of <code>@/lib/utils</code>.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import { MobileMockup } from "@/components/ui/device-mockup/mobile-mockup"
+```
+
+```tsx
+export function MobilePreview() {
+  return (
+    <MobileMockup
+      finish="naturalTitanium"
+      videoSrc="/demos/preview.mp4"
+      src="/demos/poster.png"
+      className="max-w-[280px]"
+    />
+  )
+}
+```
+
+---
+
+## Features
+
+- **4 Titanium Chassis Finishes**: `naturalTitanium`, `blackTitanium`, `whiteTitanium`, and `desertTitanium` with calibrated rim and side-key gradients.
+- **Container-Scaled Interactive Children**: Scales live React trees proportionally to the `402 × 874` screen viewport using CSS container queries (`tan(atan2(100cqw, 402px))`).
+- **Continuous Superellipse Geometry**: Uses Apple hardware corner ratios with a 2px bezel bleed to prevent subpixel gaps.
+- **Reduced-Motion-Aware Video**: Pauses offscreen via `IntersectionObserver` and falls back to native controls when `prefers-reduced-motion: reduce` is enabled.
+
+---
+
+## API Reference
+
+### MobileMockup
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `finish` | `"naturalTitanium" \| "blackTitanium" \| "whiteTitanium" \| "desertTitanium"` | `"naturalTitanium"` | Titanium chassis and side-key gradient finish. |
+| `src` | `string` | `undefined` | Image URL displayed in the screen viewport (also acts as video poster). |
+| `videoSrc` | `string` | `undefined` | Muted looping video URL displayed in the screen viewport. |
+| `autoPlay` | `boolean` | `true` | Automatically plays `videoSrc` while visible unless reduced motion is preferred. |
+| `children` | `ReactNode` | `undefined` | Interactive React content scaled to the `402 × 874` screen viewport. |
