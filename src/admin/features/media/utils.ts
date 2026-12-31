@@ -32,11 +32,29 @@ export function getMediaFolderLabel(
   folders: AdminMediaFolder[],
   folderId: MediaFolder
 ): string {
+  const clean = folderId?.trim()
+  if (!clean) return "General"
   return (
-    folders.find((folder) => folder.id === folderId)?.name ??
-    MEDIA_FOLDER_LABELS[folderId] ??
-    folderId
+    folders.find((folder) => folder.id === clean)?.name ??
+    MEDIA_FOLDER_LABELS[clean] ??
+    clean
   )
+}
+
+export function getMediaPreviewUrl(
+  url: string,
+  thumbnailUrl?: string,
+  width = 720
+): string {
+  if (url.includes("ik.imagekit.io")) {
+    if (url.includes("tr=")) return url
+    const sep = url.includes("?") ? "&" : "?"
+    return `${url}${sep}tr=w-${width},f-auto,q-80`
+  }
+  if (thumbnailUrl && !thumbnailUrl.includes("ik_ml_thumbnail")) {
+    return thumbnailUrl
+  }
+  return url
 }
 
 export function createUniqueFolderSlug(

@@ -1,9 +1,8 @@
-import { Calendar, RefreshCw, X } from "lucide-react"
+import { RefreshCw, X } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 
-import { AdminErrorState, AdminPageHeader } from "@/admin"
+import { AdminDateRangePicker, AdminErrorState, AdminPageHeader } from "@/admin"
 import { Button } from "@/shared/ui/core/button"
-import { Popover, PopoverPopup, PopoverTrigger } from "@/shared/ui/core/popover"
 
 import { DashboardAnalyticsHero } from "./components/dashboard-analytics-hero"
 import { DashboardBreakdownCard } from "./components/dashboard-breakdown-card"
@@ -40,10 +39,7 @@ function getDefaultCustomDates() {
 export function AdminDashboardView() {
   const defaults = useMemo(() => getDefaultCustomDates(), [])
   const [range, setRange] = useState<DashboardRange>("30d")
-  const [customFrom, setCustomFrom] = useState(defaults.from)
-  const [customTo, setCustomTo] = useState(defaults.to)
   const [appliedCustom, setAppliedCustom] = useState(defaults)
-  const [customOpen, setCustomOpen] = useState(false)
   const [filters, setFilters] = useState<DashboardFilters>({})
 
   const queryInput = useMemo<DashboardQueryInput>(() => {
@@ -116,7 +112,7 @@ export function AdminDashboardView() {
             onSelectPath={(path) => toggleFilter("path", path)}
           />
 
-          <div className="inline-flex items-center gap-0.5 rounded-lg border border-border/70 bg-muted/40 p-1">
+          <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-border/70 bg-muted/40 p-0.5">
             {RANGE_OPTIONS.map((opt) => (
               <Button
                 key={opt.value}
@@ -130,77 +126,15 @@ export function AdminDashboardView() {
               </Button>
             ))}
 
-            <Popover open={customOpen} onOpenChange={setCustomOpen}>
-              <PopoverTrigger
-                render={
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={range === "custom" ? "secondary" : "ghost"}
-                    className="h-7 gap-1 px-2.5 text-xs"
-                  />
-                }
-              >
-                <Calendar className="size-3" />
-                <span>
-                  {range === "custom"
-                    ? `${appliedCustom.from.slice(5)} → ${appliedCustom.to.slice(5)}`
-                    : "Custom"}
-                </span>
-              </PopoverTrigger>
-              <PopoverPopup align="end" className="w-72">
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold text-foreground">
-                    Custom Date Range
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <label className="space-y-1 text-[11px] text-muted-foreground">
-                      <span>From</span>
-                      <input
-                        type="date"
-                        value={customFrom}
-                        max={customTo}
-                        onChange={(e) => setCustomFrom(e.target.value)}
-                        className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
-                      />
-                    </label>
-                    <label className="space-y-1 text-[11px] text-muted-foreground">
-                      <span>To</span>
-                      <input
-                        type="date"
-                        value={customTo}
-                        min={customFrom}
-                        onChange={(e) => setCustomTo(e.target.value)}
-                        className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
-                      />
-                    </label>
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 text-xs"
-                      onClick={() => setCustomOpen(false)}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="h-7 text-xs"
-                      onClick={() => {
-                        setAppliedCustom({ from: customFrom, to: customTo })
-                        setRange("custom")
-                        setCustomOpen(false)
-                      }}
-                    >
-                      Apply
-                    </Button>
-                  </div>
-                </div>
-              </PopoverPopup>
-            </Popover>
+            <AdminDateRangePicker
+              from={appliedCustom.from}
+              to={appliedCustom.to}
+              active={range === "custom"}
+              onApply={(next) => {
+                setAppliedCustom(next)
+                setRange("custom")
+              }}
+            />
           </div>
 
           <Button
