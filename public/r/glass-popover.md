@@ -104,9 +104,7 @@ export function GlassPopoverTrigger({
           className
         )}
       >
-        <span className="inline-flex items-center gap-2">
-          {children}
-        </span>
+        <span className="inline-flex items-center gap-2">{children}</span>
       </GlassSurface>
     </PopoverPrimitive.Trigger>
   )

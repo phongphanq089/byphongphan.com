@@ -201,7 +201,10 @@ export function GlassRadioItem({
           {isSelected && (
             <span
               className="rounded-full bg-white shadow-xs"
-              style={{ width: Math.round(box * 0.38), height: Math.round(box * 0.38) }}
+              style={{
+                width: Math.round(box * 0.38),
+                height: Math.round(box * 0.38),
+              }}
             />
           )}
         </GlassSurface>

@@ -214,7 +214,7 @@ export function GlassSlider({
               </span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/10 bg-white shadow-md transition-opacity duration-150 dark:border-white/20 group-data-[glass-ready]/glass:opacity-0"
+                className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/10 bg-white shadow-md transition-opacity duration-150 group-data-[glass-ready]/glass:opacity-0 dark:border-white/20"
                 style={{
                   left: `${fraction * 100}%`,
                   width: thumbW,

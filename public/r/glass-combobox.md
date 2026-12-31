@@ -108,7 +108,7 @@ export function GlassComboboxInput({
       ref={anchorRef as React.Ref<HTMLDivElement> | null}
       data-slot="glass-combobox-input-group"
       data-size={size}
-      className="relative flex w-full items-center rounded-full outline-none select-none focus-within:ring-1 focus-within:ring-black/15 dark:focus-within:ring-white/25 has-disabled:cursor-not-allowed has-disabled:opacity-40"
+      className="relative flex w-full items-center rounded-full outline-none select-none focus-within:ring-1 focus-within:ring-black/15 has-disabled:cursor-not-allowed has-disabled:opacity-40 dark:focus-within:ring-white/25"
     >
       <GlassSurface
         {...GLASS_SURFACE_CONTROL}

@@ -139,14 +139,14 @@ export default function Footer({ variant = "default" }: FooterProps) {
                     </UnderlineToBackground>
 
                     <div className="flex shrink-0 items-center gap-1.5">
-                      {item.isNew && (
+                      {(item.isNew || item.isUpdated) && (
                         <span
                           className={cn(
                             "inline-flex h-4 items-center justify-center rounded border px-1.5 font-mono text-[8.5px] font-semibold tracking-wider uppercase",
                             pillClass
                           )}
                         >
-                          New
+                          {item.isNew ? "New" : "Updated"}
                         </span>
                       )}
                       <ArrowUpRight className="size-3 shrink-0 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
@@ -212,14 +212,14 @@ export default function Footer({ variant = "default" }: FooterProps) {
                     </UnderlineToBackground>
 
                     <div className="flex shrink-0 items-center gap-1.5">
-                      {block.isNew && (
+                      {(block.isNew || block.isUpdated) && (
                         <span
                           className={cn(
                             "inline-flex h-4 items-center justify-center rounded border px-1.5 font-mono text-[8.5px] font-semibold tracking-wider uppercase",
                             pillClass
                           )}
                         >
-                          New
+                          {block.isNew ? "New" : "Updated"}
                         </span>
                       )}
                       <ArrowUpRight className="size-3 shrink-0 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />

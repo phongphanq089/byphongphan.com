@@ -848,7 +848,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassSelectSchematic,
     schematicType: "glass-select",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -878,7 +878,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassDropdownMenuSchematic,
     schematicType: "glass-dropdown-menu",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -908,7 +908,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassPopoverSchematic,
     schematicType: "glass-popover",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -938,7 +938,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassButtonSchematic,
     schematicType: "glass-button",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -968,7 +968,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassSliderSchematic,
     schematicType: "glass-slider",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -993,7 +993,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassComboboxSchematic,
     schematicType: "glass-combobox",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -1023,7 +1023,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassDatePickerSchematic,
     schematicType: "glass-date-picker",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "@daypicker/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -1073,7 +1073,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassCheckboxSchematic,
     schematicType: "glass-checkbox",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -1103,7 +1103,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassRadioSchematic,
     schematicType: "glass-radio",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react"],
     registryDependencies: [],
     files: [
@@ -1133,7 +1133,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassSwitchSchematic,
     schematicType: "glass-switch",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react"],
     registryDependencies: [],
     files: [
@@ -1158,7 +1158,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassTabsSchematic,
     schematicType: "glass-tabs",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "motion", "lucide-react"],
     registryDependencies: [],
     files: [
@@ -1188,7 +1188,7 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
     category: "glass",
     schematic: GlassGroupSchematic,
     schematicType: "glass-group",
-    isNew: true,
+    isUpdated: true,
     dependencies: ["@base-ui/react", "lucide-react"],
     registryDependencies: [],
     files: [

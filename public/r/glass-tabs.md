@@ -160,10 +160,11 @@ export function GlassTabsList({
         className={cn(
           "relative isolate inline-flex w-fit items-center select-none",
           isVertical ? "flex-col items-stretch" : "flex-row",
-          variant === "default" && !isVertical && [
-            "gap-1 rounded-full p-1",
-            "bg-black/[0.05] dark:bg-white/[0.08]",
-          ],
+          variant === "default" &&
+            !isVertical && [
+              "gap-1 rounded-full p-1",
+              "bg-black/[0.05] dark:bg-white/[0.08]",
+            ],
           variant === "default" && isVertical && "rounded-2xl",
           variant === "underline" && [
             "gap-1 bg-transparent pb-1.5",
