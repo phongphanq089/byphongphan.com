@@ -1,18 +1,18 @@
 import { Radio as RadioPrimitive } from "@base-ui/react/radio"
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group"
-import { createContext, useContext, useId, useRef, type ReactNode } from "react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useState,
+  type ReactNode,
+} from "react"
 
 import { cn } from "@/shared/lib/utils"
 
-import {
-  GLASS_CAP_BOX,
-  useGlassCap,
-} from "./liquid-glass/controls/glass/use-glass-cap"
-import {
-  focusRing,
-  useSyncedState,
-  type Theme,
-} from "./liquid-glass/controls/shared"
+import { GLASS_SURFACE_CONTROL } from "./glass-presets"
+import { GlassSurface } from "./glass-surface"
 
 export type GlassRadioSize = "sm" | "md" | "lg"
 
@@ -21,7 +21,7 @@ type GlassRadioGroupContextValue = {
   size: GlassRadioSize
   color?: string
   swell: number
-  theme?: Theme
+  theme?: "light" | "dark"
 }
 
 const GlassRadioGroupContext =
@@ -33,12 +33,22 @@ export type GlassRadioGroupProps = Omit<
 > & {
   orientation?: "vertical" | "horizontal"
   size?: GlassRadioSize
-  /** Colour of the selected radio dot/ring (hex, rgb(), or named colour — not a CSS variable). */
+  /** Colour of the selected radio dot/ring (hex, rgb(), or named colour). */
   color?: string
   /** Lens swell while pressed. @default 1.18 */
   swell?: number
-  theme?: Theme
+  theme?: "light" | "dark"
   className?: string
+}
+
+function useSyncedState<T>(value: T, onChange?: (value: T) => void) {
+  const [state, setState] = useState(value)
+  useEffect(() => setState(value), [value])
+  const update = (next: T) => {
+    setState(next)
+    onChange?.(next)
+  }
+  return [state, update] as const
 }
 
 /**
@@ -108,7 +118,7 @@ const BOX_SIZES: Record<GlassRadioSize, number> = {
 
 /**
  * Liquid Glass Radio Item built natively on `@base-ui/react/radio` and the
- * Three.js WebGL2 glass-cap renderer.
+ * unified WebGL2 `GlassSurface` engine.
  */
 export function GlassRadioItem({
   value,
@@ -116,7 +126,6 @@ export function GlassRadioItem({
   description,
   size: sizeProp,
   color: colorProp,
-  swell: swellProp,
   disabled = false,
   className,
   ...props
@@ -125,27 +134,8 @@ export function GlassRadioItem({
   const group = useContext(GlassRadioGroupContext)
   const size = sizeProp ?? group?.size ?? "md"
   const color = colorProp ?? group?.color
-  const swell = swellProp ?? group?.swell ?? 1.18
   const box = BOX_SIZES[size]
-  const pressedRef = useRef(false)
   const isSelected = group ? group.value === value : false
-
-  const { canvas, ready } = useGlassCap({
-    box,
-    radius: GLASS_CAP_BOX / 2,
-    on: isSelected,
-    pressed: () => pressedRef.current,
-    swell,
-    color,
-    drawMark(ctx, progress, cx, cy, b) {
-      ctx.save()
-      ctx.fillStyle = "#ffffff"
-      ctx.beginPath()
-      ctx.arc(cx, cy, b * 0.2 * progress, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.restore()
-    },
-  })
 
   return (
     <div
@@ -156,39 +146,46 @@ export function GlassRadioItem({
         id={id}
         value={value}
         disabled={disabled}
-        onPointerDown={() => {
-          pressedRef.current = true
-        }}
-        onPointerUp={() => {
-          pressedRef.current = false
-        }}
-        onPointerLeave={() => {
-          pressedRef.current = false
-        }}
-        onPointerCancel={() => {
-          pressedRef.current = false
-        }}
         className={cn(
-          "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-40",
-          focusRing
+          "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]",
+          "disabled:cursor-not-allowed disabled:opacity-40"
         )}
         style={{ width: box, height: box }}
         {...props}
       >
-        {!ready && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full border border-black/15 bg-black/5 transition-colors dark:border-white/20 dark:bg-white/10"
-            style={{
-              backgroundColor: isSelected ? (color ?? "#3291FF") : undefined,
-            }}
-          >
-            {isSelected && (
-              <span className="size-2 rounded-full bg-white shadow-xs" />
-            )}
-          </span>
-        )}
-        {canvas}
+        <GlassSurface
+          {...GLASS_SURFACE_CONTROL}
+          intro={false}
+          interactive={!disabled}
+          elasticity={0}
+          width={box}
+          height={box}
+          borderRadius={box / 2}
+          tint={isSelected ? (color ?? "#007AFF") : "auto"}
+          tintOpacity={isSelected ? 0.75 : 0.7}
+          frost={8}
+          dispersion={0.25}
+          shadow={0.35}
+          adaptive={!isSelected}
+          className={cn(
+            "flex items-center justify-center rounded-full border border-black/15 bg-black/5 transition-colors dark:border-white/20 dark:bg-white/10",
+            "data-[glass-ready]:border-transparent data-[glass-ready]:bg-transparent"
+          )}
+          style={{
+            backgroundColor: isSelected ? (color ?? "#007AFF") : undefined,
+          }}
+        >
+          {isSelected && (
+            <span
+              className="rounded-full bg-white shadow-xs"
+              style={{
+                width: Math.round(box * 0.38),
+                height: Math.round(box * 0.38),
+              }}
+            />
+          )}
+        </GlassSurface>
       </RadioPrimitive.Root>
 
       {(label || description) && (

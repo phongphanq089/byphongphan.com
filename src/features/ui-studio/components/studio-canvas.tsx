@@ -158,6 +158,7 @@ export function StudioCanvas({ item }: StudioCanvasProps) {
   const activeVariantId = storedVariantId ?? item.variants?.[0]?.id
 
   const isBlock = item.collection === "blocks"
+  const isGlassStage = item.slug.startsWith("glass-")
   const isFullBleed = resolveCanvasLayout(item) === "full"
   const hasVariants = (item.variants?.length ?? 0) > 0
 
@@ -253,6 +254,15 @@ export function StudioCanvas({ item }: StudioCanvasProps) {
       showGrid={stageWidth !== null || showGrid}
       className="relative flex h-full min-h-0 w-full flex-1 items-center justify-center"
     >
+      {isGlassStage ? (
+        <img
+          src="/images/glass-stage-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 size-full object-cover select-none dark:brightness-[0.82]"
+        />
+      ) : null}
+
       {/* Floating width readout badge when resized */}
       {stageWidth !== null ? (
         <button
@@ -269,10 +279,12 @@ export function StudioCanvas({ item }: StudioCanvasProps) {
       <div
         style={stageWidth !== null ? { width: `${stageWidth}px` } : undefined}
         className={cn(
-          "relative flex h-full min-h-0 min-w-0 flex-col",
+          "relative z-10 flex h-full min-h-0 min-w-0 flex-col",
           stageWidth === null
             ? "w-full flex-1"
-            : "max-w-full border-x border-border/60 bg-muted/80 shadow-sm dark:bg-muted/50"
+            : isGlassStage
+              ? "max-w-full border-x border-white/20"
+              : "max-w-full border-x border-border/60 bg-muted/80 shadow-sm dark:bg-muted/50"
         )}
       >
         {/* Left Resize Handle (Desktop >= md) */}

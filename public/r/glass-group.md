@@ -1,6 +1,6 @@
 # Glass Group
 
-> WebGL2 SDF liquid glass button group where related actions share one refracting or tinted glass lens, nest into separated clusters, and attach to GlassDropdownMenu.
+> WebGL2 SDF liquid glass button group where related actions share a GlassSurface and nested clusters merge via GlassGroup.
 
 ## Installation
 
@@ -26,6 +26,9 @@ import {
   createContext,
   isValidElement,
   useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
   type ReactElement,
@@ -34,9 +37,15 @@ import {
 
 import { cn } from "@/lib/utils"
 
-import { GlassLayer, type GlassMaterial } from "./liquid-glass/glass-layer"
-import { GlassPopupAnchor, GlassPopupContext } from "./liquid-glass/glass-popup"
+import {
+  GLASS_FALLBACK_CLEAR,
+  GLASS_READY_HANDOFF,
+  GLASS_SURFACE_CONTROL,
+  GLASS_SURFACE_TINTED,
+} from "./glass-presets"
+import { GlassSurface } from "./glass-surface"
 
+export type GlassMaterial = "clear" | "tinted"
 export type GlassGroupSize = "sm" | "md" | "lg"
 export type GlassGroupOrientation = "horizontal" | "vertical"
 
@@ -46,9 +55,9 @@ export type GlassGroupProps = {
   orientation?: GlassGroupOrientation
   /** Height of a horizontal group: 32, 40, or 48 px. */
   size?: GlassGroupSize
-  /** Glass look. Default `"tinted"`: white, or any `bg-*` class. `"clear"` refracts the page behind it. */
+  /** Glass look. Default `"clear"` (translucent iOS Liquid Glass); `"tinted"` adds frosted/colored tint. */
   material?: GlassMaterial
-  /** Clear glass: how much tint covers the backdrop (0-1). */
+  /** Clear/tinted glass: how much tint covers the backdrop (0-1). */
   tint?: number
   className?: string
 } & Omit<HTMLAttributes<HTMLDivElement>, "children" | "className">
@@ -70,10 +79,13 @@ const GroupContext = createContext<GroupContextValue>({
   vertical: false,
 })
 
-const BODIES: Record<GlassGroupSize, { pad: string; stacked: string }> = {
-  sm: { pad: "p-0.5", stacked: "rounded-[16px]" },
-  md: { pad: "p-1", stacked: "rounded-[20px]" },
-  lg: { pad: "p-1", stacked: "rounded-[24px]" },
+const BODIES: Record<
+  GlassGroupSize,
+  { pad: string; stacked: string; radius: number }
+> = {
+  sm: { pad: "p-0.5", stacked: "rounded-[16px]", radius: 16 },
+  md: { pad: "p-1", stacked: "rounded-[20px]", radius: 20 },
+  lg: { pad: "p-1", stacked: "rounded-[24px]", radius: 24 },
 }
 
 const ITEM_SIZES: Record<GlassGroupSize, string> = {
@@ -82,32 +94,26 @@ const ITEM_SIZES: Record<GlassGroupSize, string> = {
   lg: "h-10 min-w-10 gap-2 px-4.5 text-[15px] [&_svg]:size-[18px]",
 }
 
-const STACKED_OPTICS = { shadowOffset: 0.35, shadowSoftness: 0.35 }
-const WHITE = "bg-white text-neutral-900"
-
-const FALLBACK: Record<GlassMaterial, string> = {
-  clear:
-    "border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
-  tinted: "",
-}
+const TINTED_FALLBACK =
+  "border border-black/10 bg-white/70 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/15 dark:text-white data-[ink=dark]:text-neutral-900 data-[ink=light]:text-white"
 
 /**
  * Liquid Glass Group (`GlassGroup` / `GlassButtonGroup`): related actions
  * sharing a single refracting or tinted glass lens. Nest groups to space
- * distinct action clusters apart, or place inside `GlassDropdownMenu` so the
- * whole group's glass grows into the menu.
+ * distinct action clusters apart.
  */
 export function GlassGroup({
   children,
   orientation = "horizontal",
   size = "md",
-  material = "tinted",
+  material = "clear",
   tint,
   className = "",
   ...rest
 }: GlassGroupProps) {
   const vertical = orientation === "vertical"
-  const popup = useContext(GlassPopupContext)
+  const probeRef = useRef<HTMLSpanElement>(null)
+  const [resolvedTint, setResolvedTint] = useState<string>("#ffffff")
 
   const hasNestedGroup = Children.toArray(children).some(
     (child) =>
@@ -116,6 +122,27 @@ export function GlassGroup({
         (typeof child.type === "function" &&
           child.type.name === "GlassDropdownMenu"))
   )
+
+  const hasCustomBg = /(^|\s)!?bg-/.test(className)
+
+  useLayoutEffect(() => {
+    if (material !== "tinted" || !hasCustomBg || hasNestedGroup) return
+    const read = () => {
+      const el = probeRef.current
+      if (!el) return
+      const bg = getComputedStyle(el).backgroundColor
+      if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+        setResolvedTint(bg)
+      }
+    }
+    read()
+    const observer = new MutationObserver(read)
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme"],
+    })
+    return () => observer.disconnect()
+  }, [material, hasCustomBg, hasNestedGroup, className])
 
   if (hasNestedGroup) {
     return (
@@ -135,44 +162,72 @@ export function GlassGroup({
     )
   }
 
-  const white =
-    material === "tinted" && !/(^|\s)!?bg-/.test(className) ? WHITE : ""
   const corners = /(^|\s)!?rounded-/.test(className)
     ? ""
     : vertical
       ? BODIES[size].stacked
       : "rounded-full"
 
+  const isColoredTint = material === "tinted" && hasCustomBg
+  const surfaceProps = isColoredTint
+    ? {
+        ...GLASS_SURFACE_TINTED,
+        tint: resolvedTint,
+        tintOpacity: tint ?? GLASS_SURFACE_TINTED.tintOpacity,
+      }
+    : {
+        ...GLASS_SURFACE_CONTROL,
+        tintOpacity: tint ?? GLASS_SURFACE_CONTROL.tintOpacity,
+      }
+  const fallbackClass =
+    material === "clear"
+      ? GLASS_FALLBACK_CLEAR
+      : isColoredTint
+        ? "shadow-sm"
+        : TINTED_FALLBACK
+
   return (
     <div
       role="group"
       data-slot="glass-group"
-      data-glass-host=""
       data-orientation={orientation}
-      data-glass-fill={popup && material === "tinted" ? "" : undefined}
-      className={cn(
-        "relative inline-flex shrink-0 font-semibold whitespace-nowrap select-none",
-        vertical ? "flex-col items-stretch" : "items-center",
-        corners,
-        BODIES[size].pad,
-        FALLBACK[material],
-        white,
-        className
-      )}
+      className="relative inline-flex shrink-0"
       {...rest}
     >
-      {popup ? (
-        <GlassPopupAnchor popup={popup} />
-      ) : (
-        <GlassLayer
-          material={material}
-          tint={tint}
-          optics={vertical ? STACKED_OPTICS : undefined}
+      {isColoredTint && (
+        <span
+          ref={probeRef}
+          aria-hidden="true"
+          className={cn("pointer-events-none hidden", className)}
         />
       )}
-      <GroupContext.Provider value={{ size, vertical }}>
-        {children}
-      </GroupContext.Provider>
+      <GlassSurface
+        {...surfaceProps}
+        intro={false}
+        interactive={false}
+        borderRadius={vertical ? BODIES[size].radius : 9999}
+        shadow={vertical ? 0.35 : 0.5}
+        className={cn(
+          "inline-flex shrink-0 font-semibold whitespace-nowrap select-none",
+          vertical ? "flex-col items-stretch" : "items-center",
+          corners,
+          BODIES[size].pad,
+          fallbackClass,
+          className,
+          GLASS_READY_HANDOFF
+        )}
+      >
+        <div
+          className={cn(
+            "flex w-full",
+            vertical ? "flex-col items-stretch" : "items-center"
+          )}
+        >
+          <GroupContext.Provider value={{ size, vertical }}>
+            {children}
+          </GroupContext.Provider>
+        </div>
+      </GlassSurface>
     </div>
   )
 }
@@ -326,7 +381,7 @@ export function MessageActions() {
 
 ## Features
 
-- **Shared Liquid Glass Lens**: All items inside a `GlassGroup` share a single WebGL2 `GlassLayer` lens that swells on hover and grows on press.
+- **Shared Liquid Glass Lens**: All items inside a `GlassGroup` share a unified `GlassSurface` lens with SDF merging (`GlassGroup`) when clusters are nested.
 - **Nested Clusters**: Nesting `GlassGroup` inside `GlassGroup` automatically spaces clusters apart while keeping each cluster's glass unified.
 - **`GlassDropdownMenu` Integration**: Wrap a `GlassGroup` inside `GlassDropdownMenu` and pass `asChild` on `GlassDropdownMenuTrigger` so the group's glass grows directly into the menu.
 - **Clear & Tinted Materials**: Supports `material="tinted"` (with custom `bg-*` classes) and `material="clear"`, plus `horizontal` and `vertical` orientations.

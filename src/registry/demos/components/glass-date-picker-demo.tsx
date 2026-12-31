@@ -13,11 +13,7 @@ function addDays(base: Date, days: number) {
 }
 
 export function GlassDatePickerDemo() {
-  const [stretchDate, setStretchDate] = useState<Date | undefined>(
-    () => new Date()
-  )
-  const [morphDate, setMorphDate] = useState<Date | undefined>(() => new Date())
-  const [growDate, setGrowDate] = useState<Date | undefined>(() => new Date())
+  const [date, setDate] = useState<Date | undefined>(() => new Date())
   const [dropdownDate, setDropdownDate] = useState<Date | undefined>(
     () => new Date()
   )
@@ -32,38 +28,12 @@ export function GlassDatePickerDemo() {
   const now = new Date()
 
   return (
-    <div className="grid w-full max-w-3xl grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid w-full max-w-2xl grid-cols-1 gap-6 p-6 sm:grid-cols-2">
       <div className="flex flex-col items-start gap-2">
         <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
-          Stretch
+          Default
         </span>
-        <GlassDatePicker
-          value={stretchDate}
-          onValueChange={setStretchDate}
-          opening="stretch"
-        />
-      </div>
-
-      <div className="flex flex-col items-start gap-2">
-        <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
-          Morph
-        </span>
-        <GlassDatePicker
-          value={morphDate}
-          onValueChange={setMorphDate}
-          opening="morph"
-        />
-      </div>
-
-      <div className="flex flex-col items-start gap-2">
-        <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
-          Grow
-        </span>
-        <GlassDatePicker
-          value={growDate}
-          onValueChange={setGrowDate}
-          opening="grow"
-        />
+        <GlassDatePicker value={date} onValueChange={setDate} />
       </div>
 
       <div className="flex flex-col items-start gap-2">
@@ -73,7 +43,6 @@ export function GlassDatePickerDemo() {
         <GlassDatePicker
           value={dropdownDate}
           onValueChange={setDropdownDate}
-          opening="stretch"
           calendarProps={{
             captionLayout: "dropdown",
             startMonth: new Date(2020, 0),
@@ -89,7 +58,6 @@ export function GlassDatePickerDemo() {
         <GlassDatePicker
           value={presetsDate}
           onValueChange={setPresetsDate}
-          opening="stretch"
           presets={[
             { label: "Today", date: now },
             { label: "Tomorrow", date: addDays(now, 1) },
@@ -104,11 +72,7 @@ export function GlassDatePickerDemo() {
         <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
           Date Range
         </span>
-        <GlassDateRangePicker
-          value={range}
-          onValueChange={setRange}
-          opening="stretch"
-        />
+        <GlassDateRangePicker value={range} onValueChange={setRange} />
       </div>
     </div>
   )

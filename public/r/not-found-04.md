@@ -715,7 +715,9 @@ class AsciiSkylineRenderer {
 
       // Subtle CRT/matrix grid line derived from cell background
       const gridMix = isLight ? 0.08 : 0.25
-      const gridColor = isLight ? mixRgb(cellBg, fg, gridMix) : mixRgb(cellBg, bg, gridMix)
+      const gridColor = isLight
+        ? mixRgb(cellBg, fg, gridMix)
+        : mixRgb(cellBg, bg, gridMix)
       actx.fillStyle = rgbString(gridColor)
       actx.fillRect(x, 0, w, Math.max(1, Math.round(dpr * 0.6)))
       actx.fillRect(x, 0, Math.max(1, Math.round(dpr * 0.6)), h)
@@ -728,7 +730,9 @@ class AsciiSkylineRenderer {
       const ch = ASCII_RAMP[charIdx]
 
       // Glyph color derived from active theme --background / --foreground
-      const fgMix = isLight ? 0.1 + (1 - t) * 0.82 : 0.08 + Math.pow(t, 0.95) * 0.82
+      const fgMix = isLight
+        ? 0.1 + (1 - t) * 0.82
+        : 0.08 + Math.pow(t, 0.95) * 0.82
       const glyphColor = mixRgb(bg, fg, fgMix)
       actx.fillStyle = rgbString(glyphColor)
       actx.fillText(ch, x + w * 0.5, h * 0.54)
@@ -1039,7 +1043,12 @@ export function AsciiSkyline({ className, onStats }: AsciiSkylineProps) {
     const observer = new MutationObserver(syncPalette)
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class", "data-editorial-palette", "data-theme", "style"],
+      attributeFilter: [
+        "class",
+        "data-editorial-palette",
+        "data-theme",
+        "style",
+      ],
     })
 
     return () => {

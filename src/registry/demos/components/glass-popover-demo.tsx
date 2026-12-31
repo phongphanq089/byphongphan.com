@@ -8,27 +8,25 @@ import {
   GlassPopoverDescription,
   GlassPopoverTitle,
   GlassPopoverTrigger,
-  type GlassPopoverOpening,
 } from "@/registry/animated/glass-popover"
 
-const PRESETS: {
-  opening: GlassPopoverOpening
-  over?: "center" | "edge"
+const SAMPLES: {
+  side: "bottom" | "top"
+  size: "sm" | "default" | "lg"
   label: string
 }[] = [
-  { opening: "morph", over: "center", label: "Morph (Center)" },
-  { opening: "morph", over: "edge", label: "Morph (Edge)" },
-  { opening: "stretch", label: "Stretch" },
-  { opening: "grow", label: "Grow" },
+  { side: "bottom", size: "sm", label: "Small / Bottom" },
+  { side: "bottom", size: "default", label: "Default / Bottom" },
+  { side: "top", size: "lg", label: "Large / Top" },
 ]
 
 function PopoverSample({
-  opening,
-  over = "center",
+  side,
+  size,
   label,
 }: {
-  opening: GlassPopoverOpening
-  over?: "center" | "edge"
+  side: "bottom" | "top"
+  size: "sm" | "default" | "lg"
   label: string
 }) {
   const [target, setTarget] = useState<string | null>(null)
@@ -38,13 +36,13 @@ function PopoverSample({
       <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
         {label}
       </span>
-      <GlassPopover opening={opening} from="bottom">
-        <GlassPopoverTrigger>
+      <GlassPopover>
+        <GlassPopoverTrigger size={size}>
           <RocketIcon aria-hidden="true" />
           Deploy
         </GlassPopoverTrigger>
 
-        <GlassPopoverContent over={over}>
+        <GlassPopoverContent side={side}>
           <GlassPopoverTitle>Deploy Build</GlassPopoverTitle>
           <GlassPopoverDescription>
             Choose a target environment for release v2.4.
@@ -80,12 +78,12 @@ function PopoverSample({
 export function GlassPopoverDemo() {
   return (
     <div className="flex w-full max-w-2xl flex-wrap items-center justify-center gap-8 p-6">
-      {PRESETS.map((preset) => (
+      {SAMPLES.map((sample) => (
         <PopoverSample
-          key={preset.label}
-          opening={preset.opening}
-          over={preset.over}
-          label={preset.label}
+          key={sample.label}
+          side={sample.side}
+          size={sample.size}
+          label={sample.label}
         />
       ))}
     </div>

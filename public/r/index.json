@@ -400,7 +400,7 @@
     "name": "glass-select",
     "type": "registry:component",
     "title": "Glass Select",
-    "description": "WebGL2 SDF liquid glass select built natively on @base-ui/react/select: the list swells out of its trigger on a stretching neck that thins, snaps, and retracts smoothly.",
+    "description": "WebGL2 SDF liquid glass select built natively on @base-ui/react/select using the unified GlassSurface engine.",
     "dependencies": [
       "@base-ui/react",
       "lucide-react"
@@ -411,7 +411,7 @@
     "name": "glass-dropdown-menu",
     "type": "registry:component",
     "title": "Glass Dropdown Menu",
-    "description": "WebGL2 SDF liquid glass dropdown menu built natively on @base-ui/react/menu: the menu swells out of its trigger on a stretching neck, morphs, or grows smoothly.",
+    "description": "WebGL2 SDF liquid glass dropdown menu built natively on @base-ui/react/menu using the unified GlassSurface engine.",
     "dependencies": [
       "@base-ui/react",
       "lucide-react"
@@ -422,7 +422,7 @@
     "name": "glass-popover",
     "type": "registry:component",
     "title": "Glass Popover",
-    "description": "WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover: a pill trigger morphs into a floating glass card and returns letter by letter on close.",
+    "description": "WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover using the unified GlassSurface engine.",
     "dependencies": [
       "@base-ui/react",
       "lucide-react"
@@ -433,7 +433,7 @@
     "name": "glass-button",
     "type": "registry:component",
     "title": "Glass Button",
-    "description": "WebGL2 SDF liquid glass button built natively on @base-ui/react/button that swells under the pointer, grows on press, and stretches like gel when held and dragged.",
+    "description": "WebGL2 SDF liquid glass button built natively on @base-ui/react/button and the unified GlassSurface engine.",
     "dependencies": [
       "@base-ui/react",
       "lucide-react"
@@ -444,10 +444,9 @@
     "name": "glass-slider",
     "type": "registry:component",
     "title": "Glass Slider",
-    "description": "WebGL2 SDF liquid glass slider built natively on @base-ui/react/slider where the resting pill morphs into a refracting glass lens with velocity-driven squash and stretch.",
+    "description": "WebGL2 SDF liquid glass slider built natively on @base-ui/react/slider with a refracting GlassLens thumb.",
     "dependencies": [
       "@base-ui/react",
-      "three",
       "lucide-react"
     ],
     "registryDependencies": []
@@ -456,7 +455,7 @@
     "name": "glass-combobox",
     "type": "registry:component",
     "title": "Glass Combobox",
-    "description": "WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering, multi-select chips, and stretch/morph/grow opening physics.",
+    "description": "WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering and multi-select chips.",
     "dependencies": [
       "@base-ui/react",
       "lucide-react"
@@ -467,7 +466,7 @@
     "name": "glass-date-picker",
     "type": "registry:component",
     "title": "Glass Date Picker",
-    "description": "WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) with stretch, morph, and grow opening physics.",
+    "description": "WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) on GlassSurface.",
     "dependencies": [
       "@base-ui/react",
       "@daypicker/react",
@@ -479,10 +478,9 @@
     "name": "glass-checkbox",
     "type": "registry:component",
     "title": "Glass Checkbox",
-    "description": "WebGL2 SDF liquid glass checkbox built natively on @base-ui/react/checkbox with a refracting glass cap, animated stroke check, indeterminate state, and CSS fallback.",
+    "description": "WebGL2 SDF liquid glass checkbox built natively on @base-ui/react/checkbox and GlassSurface with indeterminate support.",
     "dependencies": [
       "@base-ui/react",
-      "three",
       "lucide-react"
     ],
     "registryDependencies": []
@@ -491,10 +489,9 @@
     "name": "glass-radio",
     "type": "registry:component",
     "title": "Glass Radio",
-    "description": "WebGL2 SDF liquid glass radio group built natively on @base-ui/react/radio-group and @base-ui/react/radio with refracting glass caps and CSS fallback.",
+    "description": "WebGL2 SDF liquid glass radio group built natively on @base-ui/react/radio-group and @base-ui/react/radio on GlassSurface.",
     "dependencies": [
-      "@base-ui/react",
-      "three"
+      "@base-ui/react"
     ],
     "registryDependencies": []
   },
@@ -502,10 +499,9 @@
     "name": "glass-switch",
     "type": "registry:component",
     "title": "Glass Switch",
-    "description": "WebGL2 SDF liquid glass switch built natively on @base-ui/react/switch where the pill knob swells into a refracting glass lens as it slides across the track.",
+    "description": "WebGL2 SDF liquid glass switch built natively on @base-ui/react/switch with a refracting GlassLens knob.",
     "dependencies": [
-      "@base-ui/react",
-      "three"
+      "@base-ui/react"
     ],
     "registryDependencies": []
   },
@@ -513,7 +509,7 @@
     "name": "glass-tabs",
     "type": "registry:component",
     "title": "Glass Tabs",
-    "description": "WebGL2 SDF liquid glass tabs built natively on @base-ui/react/tabs (following COSS UI's Tabs anatomy) with a spring-animated active pill and underline variant.",
+    "description": "WebGL2 SDF liquid glass tabs built natively on @base-ui/react/tabs with a sliding GlassLens active pill and underline variant.",
     "dependencies": [
       "@base-ui/react",
       "motion",
@@ -525,7 +521,7 @@
     "name": "glass-group",
     "type": "registry:component",
     "title": "Glass Group",
-    "description": "WebGL2 SDF liquid glass button group where related actions share one refracting or tinted glass lens, nest into separated clusters, and attach to GlassDropdownMenu.",
+    "description": "WebGL2 SDF liquid glass button group where related actions share a GlassSurface and nested clusters merge via GlassGroup.",
     "dependencies": [
       "@base-ui/react",
       "lucide-react"

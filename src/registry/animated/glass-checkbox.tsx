@@ -1,18 +1,11 @@
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { CheckIcon, MinusIcon } from "lucide-react"
-import { useId, useRef, type ReactNode } from "react"
+import { useEffect, useId, useState, type ReactNode } from "react"
 
 import { cn } from "@/shared/lib/utils"
 
-import {
-  GLASS_CAP_BOX,
-  useGlassCap,
-} from "./liquid-glass/controls/glass/use-glass-cap"
-import {
-  focusRing,
-  useSyncedState,
-  type Theme,
-} from "./liquid-glass/controls/shared"
+import { GLASS_SURFACE_CONTROL } from "./glass-presets"
+import { GlassSurface } from "./glass-surface"
 
 export type GlassCheckboxSize = "sm" | "md" | "lg"
 export type GlassCheckboxShape = "rounded" | "circle"
@@ -24,8 +17,8 @@ export type GlassCheckboxProps = {
   onCheckedChange?: (checked: boolean) => void
   label?: ReactNode
   description?: ReactNode
-  theme?: Theme
-  /** Colour of the box while checked (hex, rgb(), or named colour — not a CSS variable). */
+  theme?: "light" | "dark"
+  /** Colour of the box while checked (hex, rgb(), or named colour). */
   color?: string
   shape?: GlassCheckboxShape
   size?: GlassCheckboxSize
@@ -44,9 +37,19 @@ const BOX_SIZES: Record<GlassCheckboxSize, number> = {
   lg: 28,
 }
 
+function useSyncedState<T>(value: T, onChange?: (value: T) => void) {
+  const [state, setState] = useState(value)
+  useEffect(() => setState(value), [value])
+  const update = (next: T) => {
+    setState(next)
+    onChange?.(next)
+  }
+  return [state, update] as const
+}
+
 /**
  * Liquid Glass Checkbox built natively on `@base-ui/react/checkbox` and the
- * Three.js WebGL2 glass-cap renderer, with indeterminate support and CSS fallback.
+ * unified WebGL2 `GlassSurface` engine, with indeterminate support.
  */
 export function GlassCheckbox({
   checked,
@@ -63,58 +66,13 @@ export function GlassCheckbox({
   required = false,
   name,
   value,
-  swell = 1.18,
   className,
 }: GlassCheckboxProps) {
   const id = useId()
   const [on, setOn] = useSyncedState(checked ?? defaultChecked, onCheckedChange)
   const box = BOX_SIZES[size]
-  const pressedRef = useRef(false)
   const active = on || indeterminate
-
-  const { canvas, ready } = useGlassCap({
-    box,
-    radius: shape === "circle" ? GLASS_CAP_BOX / 2 : 30,
-    on: active,
-    pressed: () => pressedRef.current,
-    swell,
-    color,
-    drawMark(ctx, progress, cx, cy, b) {
-      ctx.save()
-      ctx.strokeStyle = "#ffffff"
-      ctx.lineWidth = b * 0.13
-      ctx.lineCap = "round"
-      ctx.lineJoin = "round"
-
-      if (indeterminate) {
-        const half = b * 0.24 * progress
-        ctx.beginPath()
-        ctx.moveTo(cx - half, cy)
-        ctx.lineTo(cx + half, cy)
-        ctx.stroke()
-        ctx.restore()
-        return
-      }
-
-      const pts = [
-        [-0.27, 0.02],
-        [-0.08, 0.2],
-        [0.29, -0.2],
-      ].map(([px, py]) => [cx + px * b, cy + py * b])
-      const l1 = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])
-      const l2 = Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1])
-      ctx.setLineDash([l1 + l2, l1 + l2])
-      ctx.lineDashOffset = (l1 + l2) * (1 - progress)
-      ctx.beginPath()
-      ctx.moveTo(pts[0][0], pts[0][1])
-      ctx.lineTo(pts[1][0], pts[1][1])
-      ctx.lineTo(pts[2][0], pts[2][1])
-      ctx.stroke()
-      ctx.restore()
-    },
-  })
-
-  const borderRadius = shape === "circle" ? box / 2 : box * 0.3
+  const borderRadius = shape === "circle" ? box / 2 : Math.round(box * 0.3)
 
   return (
     <div
@@ -131,41 +89,42 @@ export function GlassCheckbox({
         required={required}
         name={name}
         value={value}
-        onPointerDown={() => {
-          pressedRef.current = true
-        }}
-        onPointerUp={() => {
-          pressedRef.current = false
-        }}
-        onPointerLeave={() => {
-          pressedRef.current = false
-        }}
-        onPointerCancel={() => {
-          pressedRef.current = false
-        }}
         className={cn(
-          "relative inline-flex shrink-0 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40",
-          focusRing
+          "relative inline-flex shrink-0 cursor-pointer items-center justify-center outline-none",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]",
+          "disabled:cursor-not-allowed disabled:opacity-40"
         )}
         style={{ width: box, height: box, borderRadius }}
       >
-        {!ready && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center border border-black/15 bg-black/5 transition-colors dark:border-white/20 dark:bg-white/10"
-            style={{
-              borderRadius,
-              backgroundColor: active ? (color ?? "#3291FF") : undefined,
-            }}
-          >
-            {indeterminate ? (
-              <MinusIcon className="size-3.5 text-white" strokeWidth={2.5} />
-            ) : on ? (
-              <CheckIcon className="size-3.5 text-white" strokeWidth={2.5} />
-            ) : null}
-          </span>
-        )}
-        {canvas}
+        <GlassSurface
+          {...GLASS_SURFACE_CONTROL}
+          intro={false}
+          interactive={!disabled}
+          elasticity={0}
+          width={box}
+          height={box}
+          borderRadius={borderRadius}
+          tint={active ? (color ?? "#007AFF") : "auto"}
+          tintOpacity={active ? 0.75 : 0.7}
+          frost={8}
+          dispersion={0.25}
+          shadow={0.35}
+          adaptive={!active}
+          className={cn(
+            "flex items-center justify-center border border-black/15 bg-black/5 transition-colors dark:border-white/20 dark:bg-white/10",
+            "data-[glass-ready]:border-transparent data-[glass-ready]:bg-transparent"
+          )}
+          style={{
+            borderRadius,
+            backgroundColor: active ? (color ?? "#007AFF") : undefined,
+          }}
+        >
+          {indeterminate ? (
+            <MinusIcon className="size-3.5 text-white" strokeWidth={2.5} />
+          ) : on ? (
+            <CheckIcon className="size-3.5 text-white" strokeWidth={2.5} />
+          ) : null}
+        </GlassSurface>
       </CheckboxPrimitive.Root>
 
       {(label || description) && (

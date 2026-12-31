@@ -4,7 +4,8 @@ import * as React from "react"
 
 import { cn } from "@/shared/lib/utils"
 
-import { GlassLens } from "./liquid-glass/glass-lens"
+import { GLASS_READY_HANDOFF, GLASS_SURFACE_CONTROL } from "./glass-presets"
+import { GlassLens, GlassSurface } from "./glass-surface"
 
 export type GlassTabsVariant = "default" | "underline"
 export type GlassTabsSize = "sm" | "default" | "lg"
@@ -13,18 +14,21 @@ type GlassTabsContextValue = {
   value: unknown
   tabsId: string
   orientation: "horizontal" | "vertical"
+  selectValue: (val: unknown) => void
 }
 
 type GlassTabsListContextValue = {
   variant: GlassTabsVariant
   size: GlassTabsSize
   highlightClassName?: string
+  usesLens: boolean
 }
 
 const GlassTabsContext = React.createContext<GlassTabsContextValue | null>(null)
 const GlassTabsListContext = React.createContext<GlassTabsListContextValue>({
   variant: "default",
   size: "default",
+  usesLens: false,
 })
 
 export type GlassTabsProps = TabsPrimitive.Root.Props
@@ -58,9 +62,19 @@ export function GlassTabs({
     onValueChange?.(val, eventDetails)
   }
 
+  const selectValue = React.useCallback(
+    (val: unknown) => {
+      if (!isControlled) {
+        setUncontrolledValue(val)
+      }
+      onValueChange?.(val, undefined as never)
+    },
+    [isControlled, onValueChange]
+  )
+
   return (
     <GlassTabsContext.Provider
-      value={{ value: currentValue, tabsId, orientation }}
+      value={{ value: currentValue, tabsId, orientation, selectValue }}
     >
       <TabsPrimitive.Root
         data-slot="glass-tabs"
@@ -95,29 +109,41 @@ export function GlassTabsList({
 }: GlassTabsListProps): React.ReactElement {
   const tabsContext = React.useContext(GlassTabsContext)
   const isVertical = tabsContext?.orientation === "vertical"
-  const lensValue =
-    typeof tabsContext?.value === "string" ||
-    typeof tabsContext?.value === "number"
-      ? tabsContext.value
-      : null
+  const usesLens = !isVertical
+
+  const tabValues = React.useMemo(() => {
+    const vals: unknown[] = []
+    React.Children.forEach(children, (child) => {
+      if (
+        React.isValidElement<{ value?: unknown }>(child) &&
+        child.props.value !== undefined
+      ) {
+        vals.push(child.props.value)
+      }
+    })
+    return vals
+  }, [children])
+
+  const activeIdx = tabValues.indexOf(tabsContext?.value)
+  const lensIndex = activeIdx >= 0 ? activeIdx : 0
 
   return (
     <GlassTabsListContext.Provider
-      value={{ variant, size, highlightClassName }}
+      value={{ variant, size, highlightClassName, usesLens }}
     >
       <TabsPrimitive.List
         data-slot="glass-tabs-list"
         data-variant={variant}
         data-size={size}
-        data-glass-host=""
         className={cn(
           "relative isolate inline-flex w-fit items-center select-none",
           isVertical ? "flex-col items-stretch" : "flex-row",
-          variant === "default" && [
-            "gap-1 p-1",
-            isVertical ? "rounded-2xl" : "rounded-full",
-            "bg-black/[0.05] dark:bg-white/[0.08]",
-          ],
+          variant === "default" &&
+            !isVertical && [
+              "gap-1 rounded-full p-1",
+              "bg-black/[0.05] dark:bg-white/[0.08]",
+            ],
+          variant === "default" && isVertical && "rounded-2xl",
           variant === "underline" && [
             "gap-1 bg-transparent pb-1.5",
             isVertical
@@ -128,8 +154,41 @@ export function GlassTabsList({
         )}
         {...props}
       >
-        <GlassLens value={lensValue} />
-        {children}
+        {usesLens ? (
+          <GlassSurface
+            bare
+            intro={false}
+            interactive
+            borderRadius={variant === "default" ? 9999 : 8}
+            className="inline-flex items-center"
+          >
+            <div className="relative flex items-center gap-1">{children}</div>
+            <GlassLens
+              control="tabs"
+              value={lensIndex}
+              onChange={(idx) => {
+                const next = tabValues[Math.round(idx)]
+                if (next !== undefined) tabsContext?.selectValue(next)
+              }}
+            />
+          </GlassSurface>
+        ) : variant === "default" ? (
+          <GlassSurface
+            {...GLASS_SURFACE_CONTROL}
+            intro={false}
+            interactive={false}
+            borderRadius={16}
+            shadow={0.35}
+            className={cn(
+              "flex w-full flex-col gap-1 rounded-2xl border border-black/10 bg-black/[0.05] p-1 backdrop-blur-md dark:border-white/15 dark:bg-white/[0.08]",
+              GLASS_READY_HANDOFF
+            )}
+          >
+            <div className="flex w-full flex-col gap-1">{children}</div>
+          </GlassSurface>
+        ) : (
+          children
+        )}
         {variant === "underline" && (
           <TabsPrimitive.Indicator
             data-slot="glass-tabs-underline-indicator"
@@ -161,7 +220,7 @@ export function GlassTabsTab({
   ...props
 }: GlassTabsTabProps): React.ReactElement {
   const tabsContext = React.useContext(GlassTabsContext)
-  const { variant, size, highlightClassName } =
+  const { variant, size, highlightClassName, usesLens } =
     React.useContext(GlassTabsListContext)
 
   const isActive = tabsContext?.value === value
@@ -181,7 +240,7 @@ export function GlassTabsTab({
           : "rounded-lg",
         TAB_SIZE_CLASSES[size],
         isActive
-          ? "text-neutral-900 dark:text-white [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
+          ? "text-neutral-900 dark:text-white"
           : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white",
         "focus-visible:ring-2 focus-visible:ring-[#3291FF]",
         "disabled:pointer-events-none disabled:opacity-40",
@@ -190,20 +249,31 @@ export function GlassTabsTab({
       )}
       {...props}
     >
-      {isActive && (
-        <span
+      {isActive && !usesLens && (
+        <motion.span
+          layoutId={`glass-tabs-pill-${tabsContext?.tabsId}`}
+          transition={{ type: "spring", stiffness: 420, damping: 32 }}
           aria-hidden="true"
-          data-glass-highlight=""
-          className={cn(
-            "absolute inset-0 [[data-glass-moving]_&]:opacity-0",
-            variant === "default"
-              ? cn(
-                  isVertical ? "rounded-xl" : "rounded-full",
-                  highlightClassName
-                )
-              : "rounded-lg bg-black/[0.06] dark:bg-white/[0.12]"
-          )}
-        />
+          className="pointer-events-none absolute inset-0"
+        >
+          <GlassSurface
+            {...GLASS_SURFACE_CONTROL}
+            intro={false}
+            interactive={false}
+            width="100%"
+            height="100%"
+            borderRadius={variant === "default" ? 12 : 8}
+            frost={6}
+            shadow={0.35}
+            className={cn(
+              "size-full border border-black/10 shadow-xs backdrop-blur-md dark:border-white/15",
+              GLASS_READY_HANDOFF,
+              variant === "default"
+                ? cn("rounded-xl", highlightClassName)
+                : "rounded-lg bg-black/[0.06] dark:bg-white/[0.12]"
+            )}
+          />
+        </motion.span>
       )}
 
       <span className="relative z-20 inline-flex items-center gap-1.5">

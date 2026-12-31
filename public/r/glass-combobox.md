@@ -1,6 +1,6 @@
 # Glass Combobox
 
-> WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering, multi-select chips, and stretch/morph/grow opening physics.
+> WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering and multi-select chips.
 
 ## Installation
 
@@ -27,26 +27,23 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 import {
-  type GlassPopupFrom,
-  type GlassPopupOpening,
-  GlassPopupAnchor,
-  GlassPopupContext,
-  GlassPopupSurface,
-  OVER_EDGE,
-  useGlassPopup,
-} from "./liquid-glass/glass-popup"
-
-export type { GlassPopupFrom, GlassPopupOpening }
-export type GlassComboboxOpening = GlassPopupOpening
+  GLASS_FALLBACK_CLEAR,
+  GLASS_FALLBACK_POPUP,
+  GLASS_POPUP_TRANSITION,
+  GLASS_READY_HANDOFF,
+  GLASS_SURFACE_CONTROL,
+  GLASS_SURFACE_POPUP,
+} from "./glass-presets"
+import { GlassSurface } from "./glass-surface"
 
 export const GlassComboboxContext = React.createContext<{
   anchorRef: React.RefObject<Element | null> | null
   multiple: boolean
-  opening: GlassPopupOpening
+  matchWidth: boolean
 }>({
   anchorRef: null,
   multiple: false,
-  opening: "stretch",
+  matchWidth: true,
 })
 
 export type GlassComboboxProps<
@@ -54,38 +51,29 @@ export type GlassComboboxProps<
   Multiple extends boolean | undefined = false,
   Item = Value,
 > = ComboboxPrimitive.Root.Props<Value, Multiple, Item> & {
-  /** Opening physics preset: "stretch" (default), "morph", or "grow". */
-  opening?: GlassPopupOpening
-  /** With opening="morph", direction the surface arrives from. */
-  from?: GlassPopupFrom
   /** Keep popup width aligned to the anchor width. @default true */
   matchWidth?: boolean
 }
 
 /**
  * Liquid Glass Combobox built natively on `@base-ui/react/combobox` and the
- * shared WebGL2 SDF liquid-glass engine (`liquid-glass/glass-popup`).
+ * unified WebGL2 `GlassSurface` engine.
  */
 export function GlassCombobox<
   Value,
   Multiple extends boolean | undefined = false,
   Item = Value,
 >({
-  opening = "stretch",
-  from = "top",
   matchWidth = true,
   ...props
 }: GlassComboboxProps<Value, Multiple, Item>): React.ReactElement {
   const anchorRef = React.useRef<Element | null>(null)
-  const popup = useGlassPopup({ matchWidth, opening, from })
 
   return (
     <GlassComboboxContext.Provider
-      value={{ anchorRef, multiple: !!props.multiple, opening }}
+      value={{ anchorRef, multiple: !!props.multiple, matchWidth }}
     >
-      <GlassPopupContext.Provider value={popup}>
-        <ComboboxPrimitive.Root data-slot="glass-combobox" {...props} />
-      </GlassPopupContext.Provider>
+      <ComboboxPrimitive.Root data-slot="glass-combobox" {...props} />
     </GlassComboboxContext.Provider>
   )
 }
@@ -114,61 +102,69 @@ export function GlassComboboxInput({
   ...props
 }: GlassComboboxInputProps): React.ReactElement {
   const { anchorRef } = React.useContext(GlassComboboxContext)
-  const popup = React.useContext(GlassPopupContext)
 
   return (
     <ComboboxPrimitive.InputGroup
       ref={anchorRef as React.Ref<HTMLDivElement> | null}
       data-slot="glass-combobox-input-group"
-      data-glass-host=""
       data-size={size}
-      className={cn(
-        "relative flex w-full items-center gap-2 rounded-full border border-black/10 bg-white/60 px-4 font-medium text-neutral-900 outline-none select-none",
-        "focus-within:ring-2 focus-within:ring-[#3291FF] focus-within:ring-offset-2",
-        "has-disabled:cursor-not-allowed has-disabled:opacity-40",
-        "data-[size=default]:h-11 data-[size=default]:text-[15px] data-[size=lg]:h-12 data-[size=lg]:text-[15px] data-[size=sm]:h-9 data-[size=sm]:px-3.5 data-[size=sm]:text-sm",
-        "dark:border-white/15 dark:bg-white/10 dark:text-white",
-        "data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
-      )}
+      className="relative flex w-full items-center rounded-full outline-none select-none focus-within:ring-1 focus-within:ring-black/15 dark:focus-within:ring-white/25 has-disabled:cursor-not-allowed has-disabled:opacity-40"
     >
-      {popup && <GlassPopupAnchor popup={popup} />}
-      {startAddon && (
-        <span
-          aria-hidden="true"
-          data-slot="glass-combobox-start-addon"
-          className="pointer-events-none flex shrink-0 items-center opacity-60 [&>svg]:size-4"
-        >
-          {startAddon}
-        </span>
-      )}
-      <ComboboxPrimitive.Input
-        data-slot="glass-combobox-input"
+      <GlassSurface
+        {...GLASS_SURFACE_CONTROL}
+        intro={false}
+        interactive={false}
+        width="100%"
+        borderRadius={9999}
         className={cn(
-          "min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-current placeholder:opacity-50",
-          className
+          "flex w-full items-center gap-2 rounded-full px-4 font-medium",
+          GLASS_FALLBACK_CLEAR,
+          GLASS_READY_HANDOFF,
+          size === "sm" && "h-9 px-3.5 text-sm",
+          size === "default" && "h-11 text-[15px]",
+          size === "lg" && "h-12 text-[15px]"
         )}
-        {...props}
-      />
-      {showClear && (
-        <ComboboxPrimitive.Clear
-          data-slot="glass-combobox-clear"
-          className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-60 transition-opacity outline-none hover:opacity-100 [&>svg]:size-3.5"
-          {...clearProps}
-        >
-          <XIcon aria-hidden="true" />
-        </ComboboxPrimitive.Clear>
-      )}
-      {showTrigger && (
-        <ComboboxPrimitive.Trigger
-          data-slot="glass-combobox-trigger"
-          className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-60 transition-opacity outline-none hover:opacity-100 [&>svg]:size-4"
-          {...triggerProps}
-        >
-          <ComboboxPrimitive.Icon data-slot="glass-combobox-icon">
-            <ChevronsUpDownIcon aria-hidden="true" />
-          </ComboboxPrimitive.Icon>
-        </ComboboxPrimitive.Trigger>
-      )}
+      >
+        <div className="flex w-full items-center gap-2">
+          {startAddon && (
+            <span
+              aria-hidden="true"
+              data-slot="glass-combobox-start-addon"
+              className="pointer-events-none flex shrink-0 items-center opacity-60 [&>svg]:size-4"
+            >
+              {startAddon}
+            </span>
+          )}
+          <ComboboxPrimitive.Input
+            data-slot="glass-combobox-input"
+            className={cn(
+              "min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-current placeholder:opacity-50",
+              className
+            )}
+            {...props}
+          />
+          {showClear && (
+            <ComboboxPrimitive.Clear
+              data-slot="glass-combobox-clear"
+              className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-60 transition-opacity outline-none hover:opacity-100 [&>svg]:size-3.5"
+              {...clearProps}
+            >
+              <XIcon aria-hidden="true" />
+            </ComboboxPrimitive.Clear>
+          )}
+          {showTrigger && (
+            <ComboboxPrimitive.Trigger
+              data-slot="glass-combobox-trigger"
+              className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-60 transition-opacity outline-none hover:opacity-100 [&>svg]:size-4"
+              {...triggerProps}
+            >
+              <ComboboxPrimitive.Icon data-slot="glass-combobox-icon">
+                <ChevronsUpDownIcon aria-hidden="true" />
+              </ComboboxPrimitive.Icon>
+            </ComboboxPrimitive.Trigger>
+          )}
+        </div>
+      </GlassSurface>
     </ComboboxPrimitive.InputGroup>
   )
 }
@@ -229,34 +225,44 @@ export function GlassComboboxChips({
   startAddon?: React.ReactNode
 }): React.ReactElement {
   const { anchorRef } = React.useContext(GlassComboboxContext)
-  const popup = React.useContext(GlassPopupContext)
 
   return (
     <ComboboxPrimitive.Chips
       data-slot="glass-combobox-chips"
-      data-glass-host=""
       ref={anchorRef as React.Ref<HTMLDivElement> | null}
       className={cn(
-        "relative flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-2xl border border-black/10 bg-white/60 px-3 py-2 text-[15px] text-neutral-900 outline-none select-none",
-        "focus-within:ring-2 focus-within:ring-[#3291FF] focus-within:ring-offset-2",
+        "relative flex w-full rounded-2xl outline-none select-none",
+        "focus-within:ring-1 focus-within:ring-black/15 dark:focus-within:ring-white/25",
         "has-disabled:cursor-not-allowed has-disabled:opacity-40",
-        "dark:border-white/15 dark:bg-white/10 dark:text-white",
-        "data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
         className
       )}
       {...props}
     >
-      {popup && <GlassPopupAnchor popup={popup} />}
-      {startAddon && (
-        <span
-          aria-hidden="true"
-          data-slot="glass-combobox-start-addon"
-          className="pointer-events-none flex h-7 shrink-0 items-center pe-0.5 opacity-60 [&>svg]:size-4"
-        >
-          {startAddon}
-        </span>
-      )}
-      {children}
+      <GlassSurface
+        {...GLASS_SURFACE_CONTROL}
+        intro={false}
+        interactive={false}
+        width="100%"
+        borderRadius={16}
+        className={cn(
+          "flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-2xl px-3 py-2 text-[15px]",
+          GLASS_FALLBACK_CLEAR,
+          GLASS_READY_HANDOFF
+        )}
+      >
+        <div className="flex w-full flex-wrap items-center gap-1.5">
+          {startAddon && (
+            <span
+              aria-hidden="true"
+              data-slot="glass-combobox-start-addon"
+              className="pointer-events-none flex h-7 shrink-0 items-center pe-0.5 opacity-60 [&>svg]:size-4"
+            >
+              {startAddon}
+            </span>
+          )}
+          {children}
+        </div>
+      </GlassSurface>
     </ComboboxPrimitive.Chips>
   )
 }
@@ -309,29 +315,21 @@ export type GlassComboboxContentProps = ComboboxPrimitive.Popup.Props & {
   side?: ComboboxPrimitive.Positioner.Props["side"]
   anchor?: ComboboxPrimitive.Positioner.Props["anchor"]
   portalProps?: ComboboxPrimitive.Portal.Props
-  /** Override the opening mode inherited from GlassCombobox. */
-  opening?: GlassPopupOpening
 }
 
 export function GlassComboboxContent({
   className,
   children,
   side = "bottom",
-  sideOffset,
+  sideOffset = 10,
   alignOffset = 0,
   align = "center",
   anchor: anchorProp,
   portalProps,
-  opening: openingProp,
   ...props
 }: GlassComboboxContentProps): React.ReactElement {
-  const { anchorRef, opening: inheritedOpening } =
-    React.useContext(GlassComboboxContext)
-  const popup = React.useContext(GlassPopupContext)
-  const opening = openingProp ?? inheritedOpening
+  const { anchorRef, matchWidth } = React.useContext(GlassComboboxContext)
   const anchor = anchorProp ?? anchorRef
-  const resolvedSideOffset =
-    sideOffset ?? (opening === "morph" ? 0 : opening === "grow" ? 8 : 12)
 
   return (
     <ComboboxPrimitive.Portal {...portalProps}>
@@ -342,24 +340,32 @@ export function GlassComboboxContent({
         className="isolate z-50 outline-none select-none"
         data-slot="glass-combobox-positioner"
         side={side}
-        sideOffset={resolvedSideOffset}
+        sideOffset={sideOffset}
       >
         <ComboboxPrimitive.Popup
           data-slot="glass-combobox-content"
-          data-glass-popup=""
-          data-glass-skip=""
           className={cn(
-            "group/glass relative min-w-(--anchor-width) rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none",
-            "data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
-            opening === "morph" && OVER_EDGE,
+            "group/glass relative rounded-3xl outline-none",
+            matchWidth && "min-w-(--anchor-width)",
+            GLASS_POPUP_TRANSITION,
             className
           )}
           {...props}
         >
-          {popup && <GlassPopupSurface popup={popup} />}
-          <GlassPopupContext.Provider value={null}>
-            {children}
-          </GlassPopupContext.Provider>
+          <GlassSurface
+            {...GLASS_SURFACE_POPUP}
+            intro={false}
+            interactive={false}
+            width="100%"
+            borderRadius={24}
+            className={cn(
+              "w-full rounded-3xl p-1.5 text-[15px]",
+              GLASS_FALLBACK_POPUP,
+              GLASS_READY_HANDOFF
+            )}
+          >
+            <div className="w-full">{children}</div>
+          </GlassSurface>
         </ComboboxPrimitive.Popup>
       </ComboboxPrimitive.Positioner>
     </ComboboxPrimitive.Portal>
@@ -373,9 +379,8 @@ export function GlassComboboxList({
   return (
     <ComboboxPrimitive.List
       data-slot="glass-combobox-list"
-      data-glass-list=""
       className={cn(
-        "flex max-h-[min(18rem,calc(var(--available-height)-1rem))] flex-col overflow-y-auto rounded-[18px] outline-none",
+        "flex max-h-[min(18rem,calc(var(--available-height)-1rem))] w-full flex-col overflow-y-auto rounded-[18px] outline-none",
         className
       )}
       {...props}
@@ -406,7 +411,6 @@ export function GlassComboboxItem({
   return (
     <ComboboxPrimitive.Item
       data-slot="glass-combobox-item"
-      data-glass-item=""
       style={resolvedStyle}
       className={cn(
         "relative flex h-10 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-2xl px-3.5 font-medium transition-colors duration-100 outline-none select-none",
@@ -557,7 +561,7 @@ const items = [
 
 export function FrameworkCombobox() {
   return (
-    <GlassCombobox items={items} opening="stretch">
+    <GlassCombobox items={items}>
       <GlassComboboxInput placeholder="Search framework..." showClear />
       <GlassComboboxContent>
         <GlassComboboxEmpty>No framework found.</GlassComboboxEmpty>
@@ -579,7 +583,7 @@ export function FrameworkCombobox() {
 ## Features
 
 - **Native `@base-ui/react/combobox` Accessibility**: Full keyboard navigation, live filtering, clear button, empty state, and multi-select chips.
-- **Three Opening Modes**: Supports `stretch` (default), `morph`, and `grow` via the shared `liquid-glass/glass-popup` WebGL2 SDF engine.
+- **Unified WebGL2 Glass Surface**: Real-time refraction, pointer-driven specular lighting, and graceful CSS frosted-glass fallback via `GlassSurface`.
 - **Single & Multi-Select Chips**: Use `GlassComboboxInput` for single selection or `GlassComboboxChips` + `GlassComboboxChip` for multi-select tagging.
 - **Staggered Item Reveal**: Filtered items cascade smoothly via `--glass-i`.
 
@@ -591,7 +595,5 @@ export function FrameworkCombobox() {
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `opening` | `"stretch" \| "morph" \| "grow"` | `"stretch"` | Opening transition preset. |
-| `from` | `"top" \| "bottom"` | `"top"` | Direction the surface arrives from when `opening="morph"`. |
 | `matchWidth` | `boolean` | `true` | Match popup width to the anchor width. |
 | `multiple` | `boolean` | `false` | Enables multi-select mode with chips. |
