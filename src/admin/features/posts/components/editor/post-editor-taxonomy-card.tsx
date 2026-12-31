@@ -5,7 +5,11 @@ import { AdminContentCard } from "@/admin"
 import { cn } from "@/shared/lib/utils"
 import { Badge } from "@/shared/ui/core/badge"
 import { Button } from "@/shared/ui/core/button"
-import { Input } from "@/shared/ui/core/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/shared/ui/core/input-group"
 import { Label } from "@/shared/ui/core/label"
 
 import type { AdminCategory, AdminTag } from "../../types"
@@ -152,8 +156,8 @@ export function PostEditorTaxonomyCard({
             </div>
           )}
 
-          <div className="flex items-center gap-1.5">
-            <Input
+          <InputGroup>
+            <InputGroupInput
               id="post-tag-input"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
@@ -166,18 +170,19 @@ export function PostEditorTaxonomyCard({
               placeholder="Type tag & press Enter..."
               className="font-mono text-xs"
             />
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              onClick={() => addTagByTitle(tagInput)}
-              disabled={!tagInput.trim()}
-              aria-label="Add tag"
-              className="shrink-0"
-            >
-              <Plus className="size-3.5" />
-            </Button>
-          </div>
+            <InputGroupAddon align="inline-end">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => addTagByTitle(tagInput)}
+                disabled={!tagInput.trim()}
+                aria-label="Add tag"
+              >
+                <Plus className="size-3.5" />
+              </Button>
+            </InputGroupAddon>
+          </InputGroup>
 
           {unselectedSuggestedTags.length > 0 && (
             <div className="flex flex-wrap items-center gap-1 pt-0.5">

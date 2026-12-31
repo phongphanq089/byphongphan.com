@@ -1,7 +1,11 @@
 import { Layers } from "lucide-react"
 
 import { AdminContentCard } from "@/admin"
-import { Input } from "@/shared/ui/core/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/shared/ui/core/input-group"
 import { Label } from "@/shared/ui/core/label"
 import {
   Select,
@@ -61,7 +65,11 @@ export function PostEditorSeriesCard({
               }
             }}
           >
-            <SelectTrigger id="post-group" className="w-full min-w-0 text-xs">
+            <SelectTrigger
+              id="post-group"
+              size="lg"
+              className="w-full min-w-0 text-xs"
+            >
               <SelectValue>{selectedGroupLabel}</SelectValue>
             </SelectTrigger>
             <SelectContent align="start">
@@ -81,23 +89,28 @@ export function PostEditorSeriesCard({
           <Label htmlFor="post-group-order" className="text-xs">
             Part #
           </Label>
-          <Input
-            id="post-group-order"
-            type="number"
-            min={1}
-            disabled={!groupId}
-            value={groupOrder ?? ""}
-            onChange={(e) => {
-              const parsed = Number(e.target.value)
-              onGroupOrderChange(
-                !e.target.value || Number.isNaN(parsed) || parsed < 1
-                  ? null
-                  : parsed
-              )
-            }}
-            placeholder="—"
-            className="font-mono text-xs"
-          />
+          <InputGroup>
+            <InputGroupAddon align="inline-start">
+              <span className="font-mono text-xs text-muted-foreground">#</span>
+            </InputGroupAddon>
+            <InputGroupInput
+              id="post-group-order"
+              type="number"
+              min={1}
+              disabled={!groupId}
+              value={groupOrder ?? ""}
+              onChange={(e) => {
+                const parsed = Number(e.target.value)
+                onGroupOrderChange(
+                  !e.target.value || Number.isNaN(parsed) || parsed < 1
+                    ? null
+                    : parsed
+                )
+              }}
+              placeholder="—"
+              className="font-mono text-xs"
+            />
+          </InputGroup>
         </div>
       </div>
     </AdminContentCard>
