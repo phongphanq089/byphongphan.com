@@ -14,6 +14,7 @@ import { DropdownMenuSchematic } from "./dropdown-menu-schematic"
 import { Letter3DSwapSchematic } from "./letter-3d-swap-schematic"
 import { LineNavSchematic } from "./line-nav-schematic"
 import { MacOSToastSchematic } from "./macos-toast-schematic"
+import { OverflowRailSchematic } from "./overflow-rail-schematic"
 import { RulerWheelSchematic } from "./ruler-wheel-schematic"
 import { MapSchematic } from "./map-schematic"
 import { MiddleTruncationSchematic } from "./middle-truncation-schematic"
@@ -71,6 +72,7 @@ export * from "./time-scrubber-schematic"
 export { TimeScrubberSchematic as FlipClockSchematic } from "./time-scrubber-schematic"
 export * from "./line-nav-schematic"
 export * from "./macos-toast-schematic"
+export * from "./overflow-rail-schematic"
 export * from "./ruler-wheel-schematic"
 export * from "./map-schematic"
 export * from "./middle-truncation-schematic"
@@ -181,6 +183,7 @@ export const COMPONENT_SCHEMATICS_MAP: Record<string, React.ComponentType> = {
   "slide-to-unlock": SlideToUnlockSchematic,
   "macos-toast": MacOSToastSchematic,
   "ruler-wheel": RulerWheelSchematic,
+  "overflow-rail": OverflowRailSchematic,
 }
 
 export function RenderComponentSchematic({ type }: { type?: string }) {

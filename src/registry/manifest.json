@@ -285,6 +285,11 @@
       "category": "interactive",
       "slug": "ruler-wheel",
       "isNew": true
+    },
+    {
+      "category": "navigation",
+      "slug": "overflow-rail",
+      "isNew": true
     }
   ],
   "hookCategories": [

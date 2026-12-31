@@ -58,6 +58,7 @@ export type ComponentSchematicType =
   | "slide-to-unlock"
   | "macos-toast"
   | "ruler-wheel"
+  | "overflow-rail"
 
 export type BlockSchematicType =
   | "not-found-01"

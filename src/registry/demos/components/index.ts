@@ -141,6 +141,11 @@ export const RulerWheelDemo = lazyWithRetry(() =>
     default: m.RulerWheelDemo,
   }))
 )
+export const OverflowRailDemo = lazyWithRetry(() =>
+  import("./overflow-rail-demo").then((m) => ({
+    default: m.OverflowRailDemo,
+  }))
+)
 export const MapDemo = lazyWithRetry(() =>
   import("./map-demo").then((m) => ({ default: m.MapDemo }))
 )
@@ -325,6 +330,8 @@ export const COMPONENT_DEMOS: Record<string, ComponentType> = {
   "sidebar-toggle-demo": SidebarToggleDemo,
   "ruler-wheel": RulerWheelDemo,
   "ruler-wheel-demo": RulerWheelDemo,
+  "overflow-rail": OverflowRailDemo,
+  "overflow-rail-demo": OverflowRailDemo,
   "slide-to-unlock": SlideToUnlockDemo,
   "slide-to-unlock-demo": SlideToUnlockDemo,
   "slide-to-confirm": SlideToUnlockDemo,

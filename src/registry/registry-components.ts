@@ -17,6 +17,7 @@ import {
   FileUploadSchematic,
   InputGroupSchematic,
   InputSchematic,
+  OverflowRailSchematic,
   ElasticSliderSchematic,
   FlipClockSchematic,
   GlassButtonSchematic,
@@ -1427,6 +1428,55 @@ export const REGISTRY_COMPONENTS: RegistryItem[] = [
         path: "animated/ruler-wheel/ruler-wheel-controls.tsx",
         type: "registry:component",
         target: "components/ruler-wheel/ruler-wheel-controls.tsx",
+      },
+    ],
+  },
+  {
+    name: "overflow-rail",
+    title: "Overflow Rail",
+    description:
+      "Composable horizontal overflow rail with native 120fps touch scrolling, CSS mask-image edge fades, delayed pointer drag with Click Guard, and spring fling physics.",
+    type: "registry:component",
+    category: "navigation",
+    schematic: OverflowRailSchematic,
+    schematicType: "overflow-rail",
+    isNew: true,
+    dependencies: ["motion", "lucide-react"],
+    files: [
+      {
+        path: "animated/overflow-rail/index.ts",
+        type: "registry:component",
+        target: "components/overflow-rail/index.ts",
+      },
+      {
+        path: "animated/overflow-rail/types.ts",
+        type: "registry:component",
+        target: "components/overflow-rail/types.ts",
+      },
+      {
+        path: "animated/overflow-rail/physics.ts",
+        type: "registry:component",
+        target: "components/overflow-rail/physics.ts",
+      },
+      {
+        path: "animated/overflow-rail/context.tsx",
+        type: "registry:component",
+        target: "components/overflow-rail/context.tsx",
+      },
+      {
+        path: "animated/overflow-rail/overflow-rail-root.tsx",
+        type: "registry:component",
+        target: "components/overflow-rail/overflow-rail-root.tsx",
+      },
+      {
+        path: "animated/overflow-rail/overflow-rail-viewport.tsx",
+        type: "registry:component",
+        target: "components/overflow-rail/overflow-rail-viewport.tsx",
+      },
+      {
+        path: "animated/overflow-rail/overflow-rail-controls.tsx",
+        type: "registry:component",
+        target: "components/overflow-rail/overflow-rail-controls.tsx",
       },
     ],
   },

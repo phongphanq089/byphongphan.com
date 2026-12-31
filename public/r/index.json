@@ -583,6 +583,17 @@
     ]
   },
   {
+    "name": "overflow-rail",
+    "type": "registry:component",
+    "title": "Overflow Rail",
+    "description": "Composable horizontal overflow rail with native 120fps touch scrolling, CSS mask-image edge fades, delayed pointer drag with Click Guard, and spring fling physics.",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "registryDependencies": []
+  },
+  {
     "name": "not-found-01",
     "type": "registry:block",
     "title": "Not Found 01",

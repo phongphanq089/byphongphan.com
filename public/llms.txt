@@ -83,6 +83,7 @@ Personal portfolio and engineering showcase of Phong Phan. Frontend Engineer spe
 - [Sidebar Toggle](https://byphongphan.com/component-ui/interactive/sidebar-toggle): Animated sidebar toggle button with five spring-physics concepts: skeleton menu lines, floating island detach, content area reflow, elastic resizable sash, and directional arrow. (CLI: `pnpm dlx shadcn add https://byphongphan.com/r/sidebar-toggle.json`)
 - [File Upload](https://byphongphan.com/component-ui/interactive/file-upload): Multi-file concurrent upload queue with a real-time LED dot-matrix progress bar, MIME & size validation, AbortController cancellation, server-side revert, and session restore. (CLI: `pnpm dlx shadcn add https://byphongphan.com/r/file-upload.json`)
 - [Ruler Wheel](https://byphongphan.com/component-ui/interactive/ruler-wheel): Composable, GPU-composited tactile ruler wheel for mobile navigation and precision value picking with delayed pointer capture, spring fling physics, and Web Audio haptics. (CLI: `pnpm dlx shadcn add https://byphongphan.com/r/ruler-wheel.json`)
+- [Overflow Rail](https://byphongphan.com/component-ui/navigation/overflow-rail): Composable horizontal overflow rail with native 120fps touch scrolling, CSS mask-image edge fades, delayed pointer drag with Click Guard, and spring fling physics. (CLI: `pnpm dlx shadcn add https://byphongphan.com/r/overflow-rail.json`)
 
 ## Interactive Blocks
 
