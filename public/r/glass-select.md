@@ -1,6 +1,6 @@
 # Glass Select
 
-> WebGL2 SDF liquid glass select built natively on @base-ui/react/select: the list swells out of its trigger on a stretching neck that thins, snaps, and retracts smoothly.
+> WebGL2 SDF liquid glass select built natively on @base-ui/react/select using the unified GlassSurface engine.
 
 ## Installation
 
@@ -28,17 +28,14 @@ import { createContext, useContext, useId } from "react"
 import { cn } from "@/lib/utils"
 
 import {
-  type GlassPopup,
-  type GlassPopupFrom,
-  type GlassPopupOpening,
-  GlassPopupAnchor,
-  GlassPopupSurface,
-  OVER_EDGE,
-  useGlassPopup,
-} from "./liquid-glass/glass-popup"
-
-export type { GlassPopupFrom, GlassPopupOpening }
-export type GlassSelectOpening = GlassPopupOpening
+  GLASS_FALLBACK_CLEAR,
+  GLASS_FALLBACK_POPUP,
+  GLASS_POPUP_TRANSITION,
+  GLASS_READY_HANDOFF,
+  GLASS_SURFACE_CONTROL,
+  GLASS_SURFACE_POPUP,
+} from "./glass-presets"
+import { GlassSurface } from "./glass-surface"
 
 export type GlassSelectOption = {
   value: string
@@ -47,8 +44,7 @@ export type GlassSelectOption = {
 }
 
 interface GlassSelectContextValue {
-  popup: GlassPopup
-  opening: GlassPopupOpening
+  matchWidth: boolean
 }
 
 const GlassSelectContext = createContext<GlassSelectContextValue | null>(null)
@@ -76,10 +72,6 @@ export interface GlassSelectRootProps {
   required?: boolean
   /** Item labels map/array so GlassSelectValue renders labels before first open. */
   items?: SelectPrimitive.Root.Props<string>["items"]
-  /** Opening physics preset: "stretch" (default), "morph", or "grow". */
-  opening?: GlassPopupOpening
-  /** With opening="morph", direction the surface arrives from. */
-  from?: GlassPopupFrom
   /** Keep popup width aligned to the trigger width. @default true */
   matchWidth?: boolean
 }
@@ -96,14 +88,10 @@ export function GlassSelectRoot({
   name,
   required,
   items,
-  opening = "stretch",
-  from = "top",
   matchWidth = true,
 }: GlassSelectRootProps) {
-  const popup = useGlassPopup({ matchWidth, opening, from })
-
   return (
-    <GlassSelectContext.Provider value={{ popup, opening }}>
+    <GlassSelectContext.Provider value={{ matchWidth }}>
       <SelectPrimitive.Root<string>
         value={value}
         defaultValue={defaultValue}
@@ -130,36 +118,51 @@ export function GlassSelectTrigger({
   className,
   size = "default",
   children,
+  disabled,
   ...props
 }: GlassSelectTriggerProps) {
-  const { popup } = useGlassSelectContext()
+  useGlassSelectContext()
 
   return (
     <SelectPrimitive.Trigger
       data-slot="glass-select-trigger"
-      data-glass-host=""
       data-size={size}
+      disabled={disabled}
       className={cn(
-        "relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-black/10 bg-white/60 pr-4 pl-5 font-medium whitespace-nowrap text-neutral-900 outline-none select-none",
+        "relative flex w-full cursor-pointer items-center rounded-full outline-none select-none",
         "focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2",
-        "disabled:cursor-not-allowed disabled:opacity-40",
-        "data-[size=default]:h-11 data-[size=default]:text-[15px] data-[size=lg]:h-12 data-[size=lg]:text-[15px] data-[size=sm]:h-9 data-[size=sm]:text-sm",
-        "dark:border-white/15 dark:bg-white/10 dark:text-white",
-        "data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
-        className
+        "disabled:cursor-not-allowed disabled:opacity-40"
       )}
       {...props}
     >
-      <GlassPopupAnchor popup={popup} />
-      {children}
-      <SelectPrimitive.Icon
-        render={
-          <ChevronDownIcon
-            aria-hidden="true"
-            className="pointer-events-none size-4 shrink-0 opacity-60"
+      <GlassSurface
+        {...GLASS_SURFACE_CONTROL}
+        intro={false}
+        interactive={!disabled}
+        width="100%"
+        borderRadius={9999}
+        className={cn(
+          "flex w-full items-center justify-between gap-2 rounded-full pr-4 pl-5 font-medium whitespace-nowrap",
+          GLASS_FALLBACK_CLEAR,
+          GLASS_READY_HANDOFF,
+          size === "sm" && "h-9 text-sm",
+          size === "default" && "h-11 text-[15px]",
+          size === "lg" && "h-12 text-[15px]",
+          className
+        )}
+      >
+        <div className="flex w-full items-center justify-between gap-2">
+          {children}
+          <SelectPrimitive.Icon
+            render={
+              <ChevronDownIcon
+                aria-hidden="true"
+                className="pointer-events-none size-4 shrink-0 opacity-60"
+              />
+            }
           />
-        }
-      />
+        </div>
+      </GlassSurface>
     </SelectPrimitive.Trigger>
   )
 }
@@ -187,20 +190,19 @@ export function GlassSelectContent({
   className,
   children,
   side = "bottom",
-  sideOffset,
+  sideOffset = 10,
   align = "center",
   alignOffset = 0,
   alignItemWithTrigger = false,
   ...props
 }: GlassSelectContentProps) {
-  const { popup, opening } = useGlassSelectContext()
-  const resolvedSideOffset = sideOffset ?? (opening === "morph" ? 0 : 12)
+  const { matchWidth } = useGlassSelectContext()
 
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
         side={side}
-        sideOffset={resolvedSideOffset}
+        sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
@@ -208,20 +210,30 @@ export function GlassSelectContent({
       >
         <SelectPrimitive.Popup
           data-slot="glass-select-content"
-          data-glass-popup=""
-          data-glass-skip=""
           className={cn(
-            "relative rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none",
-            "data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
-            opening === "morph" && OVER_EDGE,
+            "relative rounded-3xl outline-none",
+            matchWidth && "min-w-(--anchor-width)",
+            GLASS_POPUP_TRANSITION,
             className
           )}
           {...props}
         >
-          <GlassPopupSurface popup={popup} />
-          <SelectPrimitive.List className="max-h-[min(18rem,calc(var(--available-height)-1rem))] overflow-y-auto rounded-[18px] outline-none">
-            {children}
-          </SelectPrimitive.List>
+          <GlassSurface
+            {...GLASS_SURFACE_POPUP}
+            intro={false}
+            interactive={false}
+            width="100%"
+            borderRadius={24}
+            className={cn(
+              "w-full rounded-3xl p-1.5 text-[15px]",
+              GLASS_FALLBACK_POPUP,
+              GLASS_READY_HANDOFF
+            )}
+          >
+            <SelectPrimitive.List className="max-h-[min(18rem,calc(var(--available-height)-1rem))] w-full overflow-y-auto rounded-[18px] outline-none">
+              {children}
+            </SelectPrimitive.List>
+          </GlassSurface>
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
@@ -331,8 +343,6 @@ export type GlassSelectProps = {
   disabled?: boolean
   name?: string
   required?: boolean
-  opening?: GlassPopupOpening
-  from?: GlassPopupFrom
   matchWidth?: boolean
   size?: "sm" | "default" | "lg"
   className?: string
@@ -342,7 +352,7 @@ export type GlassSelectProps = {
 
 /**
  * Liquid Glass Select built natively on `@base-ui/react/select` and the
- * shared WebGL2 SDF liquid-glass engine (`liquid-glass/glass-popup`).
+ * unified WebGL2 `GlassSurface` engine.
  */
 export function GlassSelect({
   label,
@@ -354,8 +364,6 @@ export function GlassSelect({
   disabled,
   name,
   required,
-  opening = "stretch",
-  from = "top",
   matchWidth = true,
   size = "default",
   className,
@@ -373,8 +381,6 @@ export function GlassSelect({
       name={name}
       required={required}
       items={options}
-      opening={opening}
-      from={from}
       matchWidth={matchWidth}
     >
       <div className={cn("flex w-64 flex-col gap-2", className)}>
@@ -434,7 +440,6 @@ export function RolePicker() {
     <GlassSelect
       label="Role"
       placeholder="Pick a role"
-      opening="stretch"
       options={[
         { value: "admin", label: "Admin" },
         { value: "editor", label: "Editor" },
@@ -454,7 +459,7 @@ You can also compose `GlassSelectRoot`, `GlassSelectTrigger`, `GlassSelectConten
 ## Features
 
 - **Native `@base-ui/react/select` Accessibility**: Preserves full keyboard navigation, typeahead, press-drag-release selection, and viewport collision handling (`--available-height`, `--anchor-width`).
-- **Three Opening Modes**: Choose between `stretch` (spring emergence from the anchor edge), `morph` (pill-to-card morph over the trigger), and `grow` (smooth anchor expansion).
+- **Unified WebGL2 Glass Surface**: Renders on `GlassSurface` with real-time refraction, pointer-driven surface light, and graceful CSS frosted-glass fallback.
 - **Zero DOM-Snapshot Overhead**: Uses GPU-composited `backdrop-blur-2xl`, an isolated SVG refraction filter (`useId()`), and zero-rerender CSS variable pointer glow instead of heavy `document.body` DOM walking.
 - **Staggered Item Reveal**: Options cascade smoothly on open via `--glass-i` and exit cleanly with Base UI `data-ending-style`.
 - **Reduced Motion & SSR Safe**: Respects `prefers-reduced-motion` via `useReducedMotion()` and runs safely under SSR.
@@ -473,7 +478,6 @@ You can also compose `GlassSelectRoot`, `GlassSelectTrigger`, `GlassSelectConten
 | `defaultValue` | `string \| null` | `undefined` | Initial uncontrolled selected value. |
 | `onValueChange` | `(value: string \| null) => void` | `undefined` | Callback fired when the selected value changes. |
 | `placeholder` | `string` | `"Select an option"` | Placeholder text shown when no value is selected. |
-| `opening` | `"stretch" \| "morph" \| "grow"` | `"stretch"` | Opening transition preset. |
 | `matchWidth` | `boolean` | `true` | Match popup width to the trigger width. |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | Trigger height preset. |
 | `disabled` | `boolean` | `false` | Disables the select control. |

@@ -1,6 +1,6 @@
 ---
 title: Glass Combobox
-description: WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering, multi-select chips, and stretch/morph/grow opening physics.
+description: WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering and multi-select chips.
 component: true
 badge: Base UI
 ---
@@ -55,7 +55,7 @@ const items = [
 
 export function FrameworkCombobox() {
   return (
-    <GlassCombobox items={items} opening="stretch">
+    <GlassCombobox items={items}>
       <GlassComboboxInput placeholder="Search framework..." showClear />
       <GlassComboboxContent>
         <GlassComboboxEmpty>No framework found.</GlassComboboxEmpty>
@@ -77,7 +77,7 @@ export function FrameworkCombobox() {
 ## Features
 
 - **Native `@base-ui/react/combobox` Accessibility**: Full keyboard navigation, live filtering, clear button, empty state, and multi-select chips.
-- **Three Opening Modes**: Supports `stretch` (default), `morph`, and `grow` via the shared `liquid-glass/glass-popup` WebGL2 SDF engine.
+- **Unified WebGL2 Glass Surface**: Real-time refraction, pointer-driven specular lighting, and graceful CSS frosted-glass fallback via `GlassSurface`.
 - **Single & Multi-Select Chips**: Use `GlassComboboxInput` for single selection or `GlassComboboxChips` + `GlassComboboxChip` for multi-select tagging.
 - **Staggered Item Reveal**: Filtered items cascade smoothly via `--glass-i`.
 
@@ -89,7 +89,5 @@ export function FrameworkCombobox() {
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `opening` | `"stretch" \| "morph" \| "grow"` | `"stretch"` | Opening transition preset. |
-| `from` | `"top" \| "bottom"` | `"top"` | Direction the surface arrives from when `opening="morph"`. |
 | `matchWidth` | `boolean` | `true` | Match popup width to the anchor width. |
 | `multiple` | `boolean` | `false` | Enables multi-select mode with chips. |

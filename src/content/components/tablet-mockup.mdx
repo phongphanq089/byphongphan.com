@@ -1,0 +1,81 @@
+---
+title: Tablet Mockup
+description: iPad Air 11" hardware frame with 8 anodized aluminum finishes, portrait and landscape orientations, top-aligned visibleRatio cropping, and media/children support.
+component: true
+---
+
+<ComponentPreview name="tablet-mockup-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="tablet-mockup" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Copy and paste the tablet mockup component into your project:</Step>
+      <ComponentSource name="tablet-mockup" title="components/ui/device-mockup/tablet-mockup.tsx" />
+
+      <Step>Update import paths if your project uses a custom utility path instead of <code>@/lib/utils</code>.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import { TabletMockup } from "@/components/ui/device-mockup/tablet-mockup"
+```
+
+```tsx
+export function TabletPreview() {
+  return (
+    <TabletMockup
+      variant="spaceBlack"
+      orientation="portrait"
+      visibleRatio={0.8}
+      className="max-w-[360px]"
+    >
+      <div className="flex h-full flex-col justify-between bg-background p-6">
+        <span className="font-mono text-xs text-muted-foreground">iPad</span>
+        <p className="text-sm font-medium">Responsive tablet viewport</p>
+      </div>
+    </TabletMockup>
+  )
+}
+```
+
+---
+
+## Features
+
+- **8 Aluminum Finishes**: `spaceGray`, `spaceBlack`, `silver`, `starlight`, `blue`, `purple`, `pink`, and `yellow`.
+- **Portrait & Landscape Orientations**: Automatically adapts aspect ratio (`178.5 / 247.6` vs `247.6 / 178.5`) and hardware button placement.
+- **Top-Aligned Frame Cropping**: Pass `visibleRatio` (`0.15`–`1`) to crop cleanly from the top while keeping side/top hardware buttons aligned.
+- **Media & Interactive Children**: Supports `src` images, `IntersectionObserver`-controlled `videoSrc`, and interactive React `children`.
+
+---
+
+## API Reference
+
+### TabletMockup
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `"spaceGray" \| "spaceBlack" \| "silver" \| "starlight" \| "blue" \| "purple" \| "pink" \| "yellow"` | `"silver"` | Anodized aluminum frame finish. |
+| `orientation` | `"portrait" \| "landscape"` | `"portrait"` | Device orientation and hardware button placement. |
+| `visibleRatio` | `number` | `1` | Fraction of frame height to show (`0.15`–`1`), cropping cleanly from the top when `< 1`. |
+| `showCamera` | `boolean` | `true` | Renders the centered front camera lens. |
+| `src` | `string` | `undefined` | Image URL displayed in the screen viewport. |
+| `videoSrc` | `string` | `undefined` | Muted looping video URL displayed in the screen viewport. |
+| `autoPlay` | `boolean` | `true` | Automatically plays `videoSrc` while visible unless reduced motion is preferred. |
+| `children` | `ReactNode` | `undefined` | Interactive React content inside the tablet screen. |

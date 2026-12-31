@@ -47,7 +47,6 @@ export function RolePicker() {
     <GlassSelect
       label="Role"
       placeholder="Pick a role"
-      opening="stretch"
       options={[
         { value: "admin", label: "Admin" },
         { value: "editor", label: "Editor" },
@@ -67,7 +66,7 @@ You can also compose `GlassSelectRoot`, `GlassSelectTrigger`, `GlassSelectConten
 ## Features
 
 - **Native `@base-ui/react/select` Accessibility**: Preserves full keyboard navigation, typeahead, press-drag-release selection, and viewport collision handling (`--available-height`, `--anchor-width`).
-- **Three Opening Modes**: Choose between `stretch` (spring emergence from the anchor edge), `morph` (pill-to-card morph over the trigger), and `grow` (smooth anchor expansion).
+- **Unified WebGL2 Glass Surface**: Renders on `GlassSurface` with real-time refraction, pointer-driven surface light, and graceful CSS frosted-glass fallback.
 - **Zero DOM-Snapshot Overhead**: Uses GPU-composited `backdrop-blur-2xl`, an isolated SVG refraction filter (`useId()`), and zero-rerender CSS variable pointer glow instead of heavy `document.body` DOM walking.
 - **Staggered Item Reveal**: Options cascade smoothly on open via `--glass-i` and exit cleanly with Base UI `data-ending-style`.
 - **Reduced Motion & SSR Safe**: Respects `prefers-reduced-motion` via `useReducedMotion()` and runs safely under SSR.
@@ -86,7 +85,6 @@ You can also compose `GlassSelectRoot`, `GlassSelectTrigger`, `GlassSelectConten
 | `defaultValue` | `string \| null` | `undefined` | Initial uncontrolled selected value. |
 | `onValueChange` | `(value: string \| null) => void` | `undefined` | Callback fired when the selected value changes. |
 | `placeholder` | `string` | `"Select an option"` | Placeholder text shown when no value is selected. |
-| `opening` | `"stretch" \| "morph" \| "grow"` | `"stretch"` | Opening transition preset. |
 | `matchWidth` | `boolean` | `true` | Match popup width to the trigger width. |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | Trigger height preset. |
 | `disabled` | `boolean` | `false` | Disables the select control. |

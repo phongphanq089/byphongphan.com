@@ -804,7 +804,7 @@
       "name": "glass-select",
       "type": "registry:component",
       "title": "Glass Select",
-      "description": "WebGL2 SDF liquid glass select built natively on @base-ui/react/select: the list swells out of its trigger on a stretching neck that thins, snaps, and retracts smoothly.",
+      "description": "WebGL2 SDF liquid glass select built natively on @base-ui/react/select using the unified GlassSurface engine.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
@@ -820,24 +820,14 @@
           "target": "components/glass-select.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-popup.tsx",
+          "path": "src/registry/animated/glass-presets.ts",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-popup.tsx"
+          "target": "components/glass-presets.ts"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/dom-snapshot.ts"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -845,7 +835,7 @@
       "name": "glass-dropdown-menu",
       "type": "registry:component",
       "title": "Glass Dropdown Menu",
-      "description": "WebGL2 SDF liquid glass dropdown menu built natively on @base-ui/react/menu: the menu swells out of its trigger on a stretching neck, morphs, or grows smoothly.",
+      "description": "WebGL2 SDF liquid glass dropdown menu built natively on @base-ui/react/menu using the unified GlassSurface engine.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
@@ -861,29 +851,14 @@
           "target": "components/glass-dropdown-menu.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-popup.tsx",
+          "path": "src/registry/animated/glass-presets.ts",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-popup.tsx"
+          "target": "components/glass-presets.ts"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-card.tsx",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-card.tsx"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/dom-snapshot.ts"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -891,7 +866,7 @@
       "name": "glass-popover",
       "type": "registry:component",
       "title": "Glass Popover",
-      "description": "WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover: a pill trigger morphs into a floating glass card and returns letter by letter on close.",
+      "description": "WebGL2 SDF liquid glass popover built natively on @base-ui/react/popover using the unified GlassSurface engine.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
@@ -907,24 +882,14 @@
           "target": "components/glass-popover.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-popup.tsx",
+          "path": "src/registry/animated/glass-presets.ts",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-popup.tsx"
+          "target": "components/glass-presets.ts"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/dom-snapshot.ts"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -932,7 +897,7 @@
       "name": "glass-button",
       "type": "registry:component",
       "title": "Glass Button",
-      "description": "WebGL2 SDF liquid glass button built natively on @base-ui/react/button that swells under the pointer, grows on press, and stretches like gel when held and dragged.",
+      "description": "WebGL2 SDF liquid glass button built natively on @base-ui/react/button and the unified GlassSurface engine.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
@@ -948,19 +913,14 @@
           "target": "components/button/glass-button.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
+          "path": "src/registry/animated/glass-presets.ts",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-layer.tsx"
+          "target": "components/glass-presets.ts"
         },
         {
-          "path": "src/registry/animated/liquid-glass/engine.ts",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/dom-snapshot.ts"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -968,12 +928,11 @@
       "name": "glass-slider",
       "type": "registry:component",
       "title": "Glass Slider",
-      "description": "WebGL2 SDF liquid glass slider built natively on @base-ui/react/slider where the resting pill morphs into a refracting glass lens with velocity-driven squash and stretch.",
+      "description": "WebGL2 SDF liquid glass slider built natively on @base-ui/react/slider with a refracting GlassLens thumb.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
         "@base-ui/react",
-        "three",
         "lucide-react"
       ],
       "devDependencies": [],
@@ -985,34 +944,9 @@
           "target": "components/glass-slider.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/controls/shared.ts",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/controls/shared.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/draw.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/draw.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/physics.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/physics.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/runtime.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/runtime.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/tokens.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/tokens.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/useGlassCanvas.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/useGlassCanvas.ts"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -1020,7 +954,7 @@
       "name": "glass-combobox",
       "type": "registry:component",
       "title": "Glass Combobox",
-      "description": "WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering, multi-select chips, and stretch/morph/grow opening physics.",
+      "description": "WebGL2 SDF liquid glass combobox built natively on @base-ui/react/combobox with live filtering and multi-select chips.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
@@ -1036,24 +970,14 @@
           "target": "components/glass-combobox.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-popup.tsx",
+          "path": "src/registry/animated/glass-presets.ts",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-popup.tsx"
+          "target": "components/glass-presets.ts"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/dom-snapshot.ts"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -1061,7 +985,7 @@
       "name": "glass-date-picker",
       "type": "registry:component",
       "title": "Glass Date Picker",
-      "description": "WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) with stretch, morph, and grow opening physics.",
+      "description": "WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) on GlassSurface.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
@@ -1098,24 +1022,14 @@
           "target": "components/ui/calendar.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-popup.tsx",
+          "path": "src/registry/animated/glass-presets.ts",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-popup.tsx"
+          "target": "components/glass-presets.ts"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/dom-snapshot.ts"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -1123,12 +1037,11 @@
       "name": "glass-checkbox",
       "type": "registry:component",
       "title": "Glass Checkbox",
-      "description": "WebGL2 SDF liquid glass checkbox built natively on @base-ui/react/checkbox with a refracting glass cap, animated stroke check, indeterminate state, and CSS fallback.",
+      "description": "WebGL2 SDF liquid glass checkbox built natively on @base-ui/react/checkbox and GlassSurface with indeterminate support.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
         "@base-ui/react",
-        "three",
         "lucide-react"
       ],
       "devDependencies": [],
@@ -1140,39 +1053,14 @@
           "target": "components/glass-checkbox.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/controls/shared.ts",
+          "path": "src/registry/animated/glass-presets.ts",
           "type": "registry:component",
-          "target": "components/liquid-glass/controls/shared.ts"
+          "target": "components/glass-presets.ts"
         },
         {
-          "path": "src/registry/animated/liquid-glass/controls/glass/draw.ts",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/draw.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/physics.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/physics.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/runtime.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/runtime.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/tokens.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/tokens.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/useGlassCanvas.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/useGlassCanvas.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/use-glass-cap.tsx",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/use-glass-cap.tsx"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -1180,12 +1068,11 @@
       "name": "glass-radio",
       "type": "registry:component",
       "title": "Glass Radio",
-      "description": "WebGL2 SDF liquid glass radio group built natively on @base-ui/react/radio-group and @base-ui/react/radio with refracting glass caps and CSS fallback.",
+      "description": "WebGL2 SDF liquid glass radio group built natively on @base-ui/react/radio-group and @base-ui/react/radio on GlassSurface.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
-        "@base-ui/react",
-        "three"
+        "@base-ui/react"
       ],
       "devDependencies": [],
       "registryDependencies": [],
@@ -1196,39 +1083,14 @@
           "target": "components/glass-radio.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/controls/shared.ts",
+          "path": "src/registry/animated/glass-presets.ts",
           "type": "registry:component",
-          "target": "components/liquid-glass/controls/shared.ts"
+          "target": "components/glass-presets.ts"
         },
         {
-          "path": "src/registry/animated/liquid-glass/controls/glass/draw.ts",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/draw.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/physics.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/physics.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/runtime.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/runtime.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/tokens.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/tokens.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/useGlassCanvas.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/useGlassCanvas.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/use-glass-cap.tsx",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/use-glass-cap.tsx"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -1236,12 +1098,11 @@
       "name": "glass-switch",
       "type": "registry:component",
       "title": "Glass Switch",
-      "description": "WebGL2 SDF liquid glass switch built natively on @base-ui/react/switch where the pill knob swells into a refracting glass lens as it slides across the track.",
+      "description": "WebGL2 SDF liquid glass switch built natively on @base-ui/react/switch with a refracting GlassLens knob.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
-        "@base-ui/react",
-        "three"
+        "@base-ui/react"
       ],
       "devDependencies": [],
       "registryDependencies": [],
@@ -1252,34 +1113,9 @@
           "target": "components/glass-switch.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/controls/shared.ts",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/controls/shared.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/draw.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/draw.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/physics.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/physics.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/runtime.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/runtime.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/tokens.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/tokens.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/controls/glass/useGlassCanvas.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/controls/glass/useGlassCanvas.ts"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -1287,7 +1123,7 @@
       "name": "glass-tabs",
       "type": "registry:component",
       "title": "Glass Tabs",
-      "description": "WebGL2 SDF liquid glass tabs built natively on @base-ui/react/tabs (following COSS UI's Tabs anatomy) with a spring-animated active pill and underline variant.",
+      "description": "WebGL2 SDF liquid glass tabs built natively on @base-ui/react/tabs with a sliding GlassLens active pill and underline variant.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
@@ -1304,24 +1140,14 @@
           "target": "components/glass-tabs.tsx"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-lens.tsx",
+          "path": "src/registry/animated/glass-presets.ts",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-lens.tsx"
+          "target": "components/glass-presets.ts"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/dom-snapshot.ts"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -1329,7 +1155,7 @@
       "name": "glass-group",
       "type": "registry:component",
       "title": "Glass Group",
-      "description": "WebGL2 SDF liquid glass button group where related actions share one refracting or tinted glass lens, nest into separated clusters, and attach to GlassDropdownMenu.",
+      "description": "WebGL2 SDF liquid glass button group where related actions share a GlassSurface and nested clusters merge via GlassGroup.",
       "category": "glass",
       "author": "Phong Phan <phongphanq089@gmail.com>",
       "dependencies": [
@@ -1345,34 +1171,14 @@
           "target": "components/glass-group.tsx"
         },
         {
-          "path": "src/registry/animated/glass-dropdown-menu.tsx",
+          "path": "src/registry/animated/glass-presets.ts",
           "type": "registry:component",
-          "target": "components/glass-dropdown-menu.tsx"
+          "target": "components/glass-presets.ts"
         },
         {
-          "path": "src/registry/animated/liquid-glass/glass-popup.tsx",
+          "path": "src/registry/animated/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/liquid-glass/glass-popup.tsx"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/glass-card.tsx",
-          "type": "registry:component",
-          "target": "components/liquid-glass/glass-card.tsx"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/glass-layer.tsx",
-          "type": "registry:component",
-          "target": "components/liquid-glass/glass-layer.tsx"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/engine.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/engine.ts"
-        },
-        {
-          "path": "src/registry/animated/liquid-glass/dom-snapshot.ts",
-          "type": "registry:component",
-          "target": "components/liquid-glass/dom-snapshot.ts"
+          "target": "components/glass-surface.tsx"
         }
       ]
     },
@@ -1597,6 +1403,126 @@
           "path": "src/registry/animated/ruler-wheel/ruler-wheel-controls.tsx",
           "type": "registry:component",
           "target": "components/ruler-wheel/ruler-wheel-controls.tsx"
+        }
+      ]
+    },
+    {
+      "name": "overflow-rail",
+      "type": "registry:component",
+      "title": "Overflow Rail",
+      "description": "Composable horizontal overflow rail with native 120fps touch scrolling, CSS mask-image edge fades, delayed pointer drag with Click Guard, and spring fling physics.",
+      "category": "navigation",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/animated/overflow-rail/index.ts",
+          "type": "registry:component",
+          "target": "components/overflow-rail/index.ts"
+        },
+        {
+          "path": "src/registry/animated/overflow-rail/types.ts",
+          "type": "registry:component",
+          "target": "components/overflow-rail/types.ts"
+        },
+        {
+          "path": "src/registry/animated/overflow-rail/physics.ts",
+          "type": "registry:component",
+          "target": "components/overflow-rail/physics.ts"
+        },
+        {
+          "path": "src/registry/animated/overflow-rail/context.tsx",
+          "type": "registry:component",
+          "target": "components/overflow-rail/context.tsx"
+        },
+        {
+          "path": "src/registry/animated/overflow-rail/overflow-rail-root.tsx",
+          "type": "registry:component",
+          "target": "components/overflow-rail/overflow-rail-root.tsx"
+        },
+        {
+          "path": "src/registry/animated/overflow-rail/overflow-rail-viewport.tsx",
+          "type": "registry:component",
+          "target": "components/overflow-rail/overflow-rail-viewport.tsx"
+        },
+        {
+          "path": "src/registry/animated/overflow-rail/overflow-rail-controls.tsx",
+          "type": "registry:component",
+          "target": "components/overflow-rail/overflow-rail-controls.tsx"
+        }
+      ]
+    },
+    {
+      "name": "browser-mockup",
+      "type": "registry:component",
+      "title": "Browser Mockup",
+      "description": "Pixel-accurate Safari browser window frame supporting static images, reduced-motion-aware video, and container-scaled interactive React children.",
+      "category": "mockup",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/ui/device-mockup/browser-mockup.tsx",
+          "type": "registry:component",
+          "target": "components/ui/device-mockup/browser-mockup.tsx"
+        },
+        {
+          "path": "src/registry/ui/device-mockup/shared.tsx",
+          "type": "registry:component",
+          "target": "components/ui/device-mockup/shared.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tablet-mockup",
+      "type": "registry:component",
+      "title": "Tablet Mockup",
+      "description": "iPad Air 11\" hardware frame with 8 anodized aluminum finishes, portrait and landscape orientations, top-aligned visibleRatio cropping, and media/children support.",
+      "category": "mockup",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/ui/device-mockup/tablet-mockup.tsx",
+          "type": "registry:component",
+          "target": "components/ui/device-mockup/tablet-mockup.tsx"
+        },
+        {
+          "path": "src/registry/ui/device-mockup/shared.tsx",
+          "type": "registry:component",
+          "target": "components/ui/device-mockup/shared.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mobile-mockup",
+      "type": "registry:component",
+      "title": "Mobile Mockup",
+      "description": "iPhone hardware frame with Dynamic Island, 4 titanium chassis finishes, reduced-motion-aware video, and container-scaled interactive React children.",
+      "category": "mockup",
+      "author": "Phong Phan <phongphanq089@gmail.com>",
+      "dependencies": [],
+      "devDependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/registry/ui/device-mockup/mobile-mockup.tsx",
+          "type": "registry:component",
+          "target": "components/ui/device-mockup/mobile-mockup.tsx"
+        },
+        {
+          "path": "src/registry/ui/device-mockup/shared.tsx",
+          "type": "registry:component",
+          "target": "components/ui/device-mockup/shared.tsx"
         }
       ]
     },

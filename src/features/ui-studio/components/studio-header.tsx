@@ -19,7 +19,88 @@ import {
 } from "@/widgets/profile-header"
 
 import type { StudioItem } from "../model/types"
-import { useStudioStore } from "../store/studio-store"
+import { type StudioViewport, useStudioStore } from "../store/studio-store"
+
+function DesktopViewportIcon() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4"
+      aria-hidden="true"
+    >
+      <rect x="2.5" y="3.5" width="15" height="10" rx="2.25" />
+      <path d="M10 13.5v3" />
+      <path d="M7 16.5h6" />
+    </svg>
+  )
+}
+
+function TabletViewportIcon() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4"
+      aria-hidden="true"
+    >
+      <rect x="4" y="2.5" width="12" height="15" rx="2.25" />
+      <path d="M9.5 15h1" />
+    </svg>
+  )
+}
+
+function MobileViewportIcon() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4"
+      aria-hidden="true"
+    >
+      <rect x="5.75" y="2.5" width="8.5" height="15" rx="2.25" />
+      <path d="M9.5 15h1" />
+    </svg>
+  )
+}
+
+const VIEWPORT_OPTIONS: readonly {
+  id: StudioViewport
+  label: string
+  hint: string
+  icon: () => React.JSX.Element
+}[] = [
+  {
+    id: "desktop",
+    label: "Desktop",
+    hint: "Desktop · 100%",
+    icon: DesktopViewportIcon,
+  },
+  {
+    id: "tablet",
+    label: "Tablet",
+    hint: "Tablet · 768px",
+    icon: TabletViewportIcon,
+  },
+  {
+    id: "mobile",
+    label: "Mobile",
+    hint: "Mobile · 390px",
+    icon: MobileViewportIcon,
+  },
+]
 
 interface StudioHeaderProps {
   activeItem: StudioItem | null
@@ -37,6 +118,8 @@ export function StudioHeader({
 }: StudioHeaderProps) {
   const sidebarOpen = useStudioStore((state) => state.sidebarOpen)
   const toggleSidebar = useStudioStore((state) => state.toggleSidebar)
+  const viewport = useStudioStore((state) => state.viewport)
+  const setViewport = useStudioStore((state) => state.setViewport)
   const activeItemId = activeItem?.id ?? null
   const isMac = useIsMac()
 
@@ -160,6 +243,46 @@ export function StudioHeader({
 
         {/* Right: Standalone utility controls (no outer container chrome) */}
         <div className="flex shrink-0 items-center gap-1.5">
+          {activeItem ? (
+            <div
+              role="radiogroup"
+              aria-label="Preview viewport"
+              className="hidden h-9 items-center gap-0.5 rounded-lg border border-border/60 bg-card p-1 lg:inline-flex"
+            >
+              {VIEWPORT_OPTIONS.map(({ id, label, hint, icon: Icon }) => {
+                const active = viewport === id
+                return (
+                  <Tooltip key={id}>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        aria-label={label}
+                        onClick={() => {
+                          if (viewport === id) return
+                          play("tap", { emphasis: "subtle" })
+                          setViewport(id)
+                        }}
+                        className={cn(
+                          "inline-flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          active
+                            ? "bg-muted text-foreground shadow-2xs"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        <Icon />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="text-[11px]">
+                      {hint}
+                    </TooltipContent>
+                  </Tooltip>
+                )
+              })}
+            </div>
+          ) : null}
+
           <Tooltip>
             <TooltipTrigger asChild>
               <button

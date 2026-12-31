@@ -16,8 +16,6 @@ import {
   GlassPopoverClose,
   GlassPopoverContent,
   GlassPopoverTrigger,
-  type GlassPopoverOpening,
-  type GlassPopupFrom,
 } from "@/registry/animated/glass-popover"
 import { Calendar } from "@/registry/ui/calendar"
 import { cn } from "@/shared/lib/utils"
@@ -45,7 +43,6 @@ function GlassCalendarDropdown({
         items={options}
         value={selectedOption}
         disabled={disabled}
-        opening="stretch"
         itemToStringLabel={(item) => item?.label ?? ""}
         onValueChange={(next) => {
           if (!next) return
@@ -87,12 +84,6 @@ export type GlassDatePickerProps = {
   onValueChange?: (date: Date | undefined) => void
   placeholder?: string
   formatDate?: (date: Date) => string
-  /** Opening physics preset: "stretch" (default), "morph", or "grow". */
-  opening?: GlassPopoverOpening
-  /** With opening="morph", direction the surface arrives from. @default "bottom" */
-  from?: GlassPopupFrom
-  /** With opening="morph", placement over the trigger. @default "edge" */
-  over?: "center" | "edge"
   size?: "sm" | "default" | "lg"
   disabled?: boolean
   /** Optional preset buttons rendered beside the calendar. */
@@ -128,9 +119,6 @@ export function GlassDatePicker({
   onValueChange,
   placeholder = "Pick a date",
   formatDate = (date) => DEFAULT_FORMATTER.format(date),
-  opening = "stretch",
-  from = "bottom",
-  over = "edge",
   size = "default",
   disabled = false,
   presets,
@@ -162,12 +150,7 @@ export function GlassDatePicker({
   }
 
   return (
-    <GlassPopover
-      open={open}
-      onOpenChange={setOpen}
-      opening={opening}
-      from={from}
-    >
+    <GlassPopover open={open} onOpenChange={setOpen}>
       <GlassPopoverTrigger
         disabled={disabled}
         size={size}
@@ -179,10 +162,7 @@ export function GlassDatePicker({
         </span>
       </GlassPopoverTrigger>
 
-      <GlassPopoverContent
-        over={over}
-        className={cn("w-auto p-3.5", contentClassName)}
-      >
+      <GlassPopoverContent className={cn("w-auto p-3.5", contentClassName)}>
         <div
           className={cn(
             "flex flex-col gap-3",
@@ -260,9 +240,6 @@ export type GlassDateRangePickerProps = {
   onValueChange?: (range: DateRange | undefined) => void
   placeholder?: string
   numberOfMonths?: number
-  opening?: GlassPopoverOpening
-  from?: GlassPopupFrom
-  over?: "center" | "edge"
   size?: "sm" | "default" | "lg"
   disabled?: boolean
   calendarProps?: Omit<
@@ -283,9 +260,6 @@ export function GlassDateRangePicker({
   onValueChange,
   placeholder = "Select date range",
   numberOfMonths = 2,
-  opening = "stretch",
-  from = "bottom",
-  over = "edge",
   size = "default",
   disabled = false,
   calendarProps,
@@ -321,12 +295,7 @@ export function GlassDateRangePicker({
   }
 
   return (
-    <GlassPopover
-      open={open}
-      onOpenChange={setOpen}
-      opening={opening}
-      from={from}
-    >
+    <GlassPopover open={open} onOpenChange={setOpen}>
       <GlassPopoverTrigger
         disabled={disabled}
         size={size}
@@ -338,10 +307,7 @@ export function GlassDateRangePicker({
         </span>
       </GlassPopoverTrigger>
 
-      <GlassPopoverContent
-        over={over}
-        className={cn("w-auto p-3.5", contentClassName)}
-      >
+      <GlassPopoverContent className={cn("w-auto p-3.5", contentClassName)}>
         <Calendar
           mode="range"
           defaultMonth={selectedRange?.from}

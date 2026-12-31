@@ -138,6 +138,8 @@ async function buildRegistry() {
       (i) => ({
         category: i.category,
         slug: i.name,
+        ...(i.isNew ? { isNew: true } : {}),
+        ...(i.isUpdated ? { isUpdated: true } : {}),
       })
     ),
     componentCategories: [...VALID_COMPONENT_CATEGORY_IDS],
@@ -146,12 +148,16 @@ async function buildRegistry() {
     ).map((i) => ({
       category: i.category,
       slug: i.name,
+      ...(i.isNew ? { isNew: true } : {}),
+      ...(i.isUpdated ? { isUpdated: true } : {}),
     })),
     hookCategories: [...VALID_HOOK_CATEGORY_IDS],
     hooks: REGISTRY_ITEMS.filter((i) => i.type === "registry:hook").map(
       (i) => ({
         category: i.category,
         slug: i.name,
+        ...(i.isNew ? { isNew: true } : {}),
+        ...(i.isUpdated ? { isUpdated: true } : {}),
       })
     ),
   }

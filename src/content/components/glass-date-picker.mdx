@@ -1,6 +1,6 @@
 ---
 title: Glass Date Picker
-description: WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) with stretch, morph, and grow opening physics.
+description: WebGL2 SDF liquid glass date picker combining GlassPopover, GlassButton, and Calendar (@daypicker/react) on GlassSurface.
 component: true
 badge: Base UI
 ---
@@ -51,7 +51,6 @@ export function EventDatePicker() {
     <GlassDatePicker
       value={date}
       onValueChange={setDate}
-      opening="stretch"
     />
   )
 }
@@ -64,7 +63,6 @@ export function EventDatePicker() {
 - **Composed with `GlassPopover` & `GlassButton`**: Combines `GlassPopover` for the liquid-glass calendar surface and `GlassButton` for quick actions (`Today`, `Last 7 days`).
 - **Single, Presets & Date Range**: Use `GlassDatePicker` for single dates (with optional `presets` sidebar) or `GlassDateRangePicker` for multi-month range selection.
 - **Dropdown Navigation**: Pass `calendarProps={{ captionLayout: "dropdown" }}` for fast month and year jumping.
-- **Three Opening Modes**: Supports `stretch` (default), `morph`, and `grow` transitions.
 
 ---
 
@@ -78,7 +76,5 @@ export function EventDatePicker() {
 | `defaultValue` | `Date` | `undefined` | Initial uncontrolled date. |
 | `onValueChange` | `(date: Date \| undefined) => void` | `undefined` | Callback fired when a date is selected or cleared. |
 | `placeholder` | `string` | `"Pick a date"` | Placeholder text when no date is selected. |
-| `opening` | `"stretch" \| "morph" \| "grow"` | `"stretch"` | Opening transition preset. |
-| `over` | `"center" \| "edge"` | `"edge"` | Placement over trigger when `opening="morph"`. |
 | `showQuickActions` | `boolean` | `true` | Shows `Today`, `Clear`, and `Done` footer actions. |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | Trigger height preset. |

@@ -40,6 +40,16 @@ export interface Brick {
   color: string
   points: number
   isDestroyed: boolean
+  isBomb?: boolean
+}
+
+export interface Shockwave {
+  x: number
+  y: number
+  radius: number
+  maxRadius: number
+  life: number
+  maxLife: number
 }
 
 export interface Particle {

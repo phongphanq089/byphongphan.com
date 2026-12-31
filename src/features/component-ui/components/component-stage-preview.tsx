@@ -21,6 +21,8 @@ export function ComponentStagePreview({
   code,
   className,
 }: ComponentStagePreviewProps) {
+  const isGlassStage = slug.startsWith("glass-")
+
   return (
     <div
       className={cn(
@@ -63,16 +65,37 @@ export function ComponentStagePreview({
           value="preview"
           className="m-0 w-full flex-1 overflow-hidden rounded-lg bg-background outline-none"
         >
-          <div className="relative flex min-h-[380px] w-full items-center justify-center p-4 md:p-8">
-            {LiveDemo ? (
-              <Suspense fallback={<StageLoader />}>
-                <LiveDemo />
-              </Suspense>
-            ) : (
-              <div className="flex min-h-[250px] items-center justify-center text-xs text-muted-foreground">
-                No preview available
-              </div>
+          <div
+            className={cn(
+              "relative flex w-full items-center justify-center p-4 md:p-8",
+              isGlassStage ? "min-h-[420px]" : "min-h-[380px]"
             )}
+          >
+            {isGlassStage && (
+              <>
+                <img
+                  src="/images/glass-stage-bg.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 size-full object-cover brightness-[1.28] contrast-[0.86] saturate-[0.85] select-none dark:brightness-[0.82] dark:contrast-100 dark:saturate-100"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-white/50 select-none dark:bg-transparent"
+                />
+              </>
+            )}
+            <div className="relative z-10 flex w-full items-center justify-center">
+              {LiveDemo ? (
+                <Suspense fallback={<StageLoader />}>
+                  <LiveDemo />
+                </Suspense>
+              ) : (
+                <div className="flex min-h-[250px] items-center justify-center text-xs text-muted-foreground">
+                  No preview available
+                </div>
+              )}
+            </div>
           </div>
         </TabsContent>
 

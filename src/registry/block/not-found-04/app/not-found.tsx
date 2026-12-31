@@ -51,7 +51,7 @@ export default function NotFound04() {
           <Button
             size="default"
             asChild
-            className="h-10 gap-2 rounded-xl bg-foreground px-5 text-sm font-medium text-background hover:opacity-90 dark:bg-white dark:text-zinc-950"
+            className="h-10 gap-2 rounded-xl bg-foreground px-5 text-sm font-medium text-background hover:opacity-90"
           >
             <a href="/">
               <Home className="size-4" />

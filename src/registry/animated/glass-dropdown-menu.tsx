@@ -5,60 +5,51 @@ import { Children, createContext, useContext } from "react"
 
 import { cn } from "@/shared/lib/utils"
 
-import { GlassCard } from "./liquid-glass/glass-card"
 import {
-  type GlassPopupFrom,
-  type GlassPopupOpening,
-  GlassPopupAnchor,
-  GlassPopupContext,
-  GlassPopupSurface,
-  OVER_EDGE,
-  spellLabel,
-  useGlassPopup,
-} from "./liquid-glass/glass-popup"
-
-export type { GlassPopupFrom, GlassPopupOpening }
-export type GlassDropdownMenuOpening = GlassPopupOpening
+  GLASS_FALLBACK_CLEAR,
+  GLASS_FALLBACK_POPUP,
+  GLASS_POPUP_TRANSITION,
+  GLASS_READY_HANDOFF,
+  GLASS_SURFACE_CONTROL,
+  GLASS_SURFACE_POPUP,
+} from "./glass-presets"
+import { GlassSurface } from "./glass-surface"
 
 export const GlassDropdownMenuCreateHandle: typeof MenuPrimitive.createHandle =
   MenuPrimitive.createHandle
 
-const GlassDropdownMenuOpeningContext =
-  createContext<GlassPopupOpening>("stretch")
+const GlassDropdownMenuConfigContext = createContext<{
+  matchWidth: boolean
+}>({
+  matchWidth: false,
+})
 
 const ROW_CLASS =
   "relative flex h-10 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 font-medium whitespace-nowrap outline-none select-none transition-colors duration-100 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:bg-current/10 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&>svg:not([class*='opacity-'])]:opacity-80"
 
-const SURFACE_CLASS =
-  "min-w-48 rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+const SURFACE_CLASS = cn(
+  "min-w-48 rounded-3xl p-1.5 text-[15px] outline-none",
+  GLASS_FALLBACK_POPUP,
+  GLASS_READY_HANDOFF
+)
 
 export type GlassDropdownMenuProps = MenuPrimitive.Root.Props & {
-  /** Opening physics preset: "stretch" (default), "morph", or "grow". */
-  opening?: GlassPopupOpening
-  /** With opening="morph", direction the surface arrives from. */
-  from?: GlassPopupFrom
   /** Keep popup width aligned to the trigger width. @default false */
   matchWidth?: boolean
 }
 
 /**
  * Liquid Glass Dropdown Menu built natively on `@base-ui/react/menu` and the
- * shared WebGL2 SDF liquid-glass engine (`liquid-glass/glass-popup`).
+ * unified WebGL2 `GlassSurface` engine.
  */
 export function GlassDropdownMenu({
-  opening = "stretch",
-  from = "top",
   matchWidth = false,
   ...props
 }: GlassDropdownMenuProps): React.ReactElement {
-  const popup = useGlassPopup({ matchWidth, opening, from })
-
   return (
-    <GlassDropdownMenuOpeningContext.Provider value={opening}>
-      <GlassPopupContext.Provider value={popup}>
-        <MenuPrimitive.Root data-slot="glass-dropdown-menu" {...props} />
-      </GlassPopupContext.Provider>
-    </GlassDropdownMenuOpeningContext.Provider>
+    <GlassDropdownMenuConfigContext.Provider value={{ matchWidth }}>
+      <MenuPrimitive.Root data-slot="glass-dropdown-menu" {...props} />
+    </GlassDropdownMenuConfigContext.Provider>
   )
 }
 
@@ -67,8 +58,6 @@ export const GlassDropdownMenuPortal: typeof MenuPrimitive.Portal =
 
 export type GlassDropdownMenuTriggerProps = MenuPrimitive.Trigger.Props & {
   size?: "sm" | "default" | "lg"
-  /** Use "morph" if the parent GlassDropdownMenu uses opening="morph" for letter-by-letter label reveal. */
-  opening?: GlassPopupOpening
   /** Render the trigger onto its single child element (e.g. a GlassGroupItem). */
   asChild?: boolean
 }
@@ -76,19 +65,16 @@ export type GlassDropdownMenuTriggerProps = MenuPrimitive.Trigger.Props & {
 export function GlassDropdownMenuTrigger({
   className,
   size = "default",
-  opening,
   asChild = false,
   children,
+  disabled,
   ...props
 }: GlassDropdownMenuTriggerProps): React.ReactElement {
-  const popup = useContext(GlassPopupContext)
-  const inheritedOpening = useContext(GlassDropdownMenuOpeningContext)
-  const resolvedOpening = opening ?? inheritedOpening
-
   if (asChild) {
     return (
       <MenuPrimitive.Trigger
         render={Children.only(children) as React.ReactElement}
+        disabled={disabled}
         {...props}
       />
     )
@@ -97,24 +83,33 @@ export function GlassDropdownMenuTrigger({
   return (
     <MenuPrimitive.Trigger
       data-slot="glass-dropdown-menu-trigger"
-      data-glass-host=""
       data-size={size}
+      disabled={disabled}
       className={cn(
-        "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 px-5 font-medium whitespace-nowrap text-neutral-900 outline-none select-none",
+        "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none select-none",
         "focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2",
-        "disabled:cursor-not-allowed disabled:opacity-40",
-        "data-[size=default]:h-11 data-[size=default]:text-[15px] data-[size=lg]:h-12 data-[size=lg]:text-[15px] data-[size=sm]:h-9 data-[size=sm]:px-4 data-[size=sm]:text-sm",
-        "dark:border-white/15 dark:bg-white/10 dark:text-white",
-        "data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
-        "[&_svg]:size-4 [&_svg]:shrink-0",
-        className
+        "disabled:cursor-not-allowed disabled:opacity-40"
       )}
       {...props}
     >
-      {popup && <GlassPopupAnchor popup={popup} />}
-      <span className="inline-flex items-center gap-[inherit]">
-        {resolvedOpening === "morph" ? spellLabel(children) : children}
-      </span>
+      <GlassSurface
+        {...GLASS_SURFACE_CONTROL}
+        intro={false}
+        interactive={!disabled}
+        borderRadius={9999}
+        className={cn(
+          "inline-flex items-center justify-center gap-2 rounded-full px-5 font-medium whitespace-nowrap",
+          GLASS_FALLBACK_CLEAR,
+          GLASS_READY_HANDOFF,
+          size === "sm" && "h-9 px-4 text-sm",
+          size === "default" && "h-11 text-[15px]",
+          size === "lg" && "h-12 text-[15px]",
+          "[&_svg]:size-4 [&_svg]:shrink-0",
+          className
+        )}
+      >
+        <span className="inline-flex items-center gap-2">{children}</span>
+      </GlassSurface>
     </MenuPrimitive.Trigger>
   )
 }
@@ -126,28 +121,20 @@ export type GlassDropdownMenuContentProps = MenuPrimitive.Popup.Props & {
   side?: MenuPrimitive.Positioner.Props["side"]
   anchor?: MenuPrimitive.Positioner.Props["anchor"]
   portalProps?: MenuPrimitive.Portal.Props
-  /** Override the opening mode inherited from GlassDropdownMenu. */
-  opening?: GlassPopupOpening
 }
 
 export function GlassDropdownMenuContent({
   children,
   className,
-  sideOffset,
+  sideOffset = 10,
   align = "center",
   alignOffset = 0,
   side = "bottom",
   anchor,
   portalProps,
-  opening,
   ...props
 }: GlassDropdownMenuContentProps): React.ReactElement {
-  const popup = useContext(GlassPopupContext)
-  const inheritedOpening = useContext(GlassDropdownMenuOpeningContext)
-  const resolvedOpening = opening ?? inheritedOpening
-  const resolvedSideOffset =
-    sideOffset ??
-    (resolvedOpening === "morph" ? 0 : resolvedOpening === "grow" ? 8 : 12)
+  const { matchWidth } = useContext(GlassDropdownMenuConfigContext)
 
   return (
     <GlassDropdownMenuPortal {...portalProps}>
@@ -158,27 +145,28 @@ export function GlassDropdownMenuContent({
         className="isolate z-50 outline-none"
         data-slot="glass-dropdown-menu-positioner"
         side={side}
-        sideOffset={resolvedSideOffset}
+        sideOffset={sideOffset}
       >
         <MenuPrimitive.Popup
           data-slot="glass-dropdown-menu-content"
-          data-glass-popup=""
-          data-glass-skip=""
           className={cn(
-            "group/glass relative",
-            SURFACE_CLASS,
-            resolvedOpening === "morph" && OVER_EDGE,
+            "group/glass relative rounded-3xl outline-none",
+            matchWidth && "min-w-(--anchor-width)",
+            GLASS_POPUP_TRANSITION,
             className
           )}
           {...props}
         >
-          {popup && <GlassPopupSurface popup={popup} />}
-          {/* Submenus use their own GlassCard surface, independent of the root popup context. */}
-          <GlassPopupContext.Provider value={null}>
-            <div data-glass-list="" className="flex flex-col">
-              {children}
-            </div>
-          </GlassPopupContext.Provider>
+          <GlassSurface
+            {...GLASS_SURFACE_POPUP}
+            intro={false}
+            interactive={false}
+            width="100%"
+            borderRadius={24}
+            className={cn("w-full", SURFACE_CLASS)}
+          >
+            <div className="flex w-full flex-col">{children}</div>
+          </GlassSurface>
         </MenuPrimitive.Popup>
       </MenuPrimitive.Positioner>
     </GlassDropdownMenuPortal>
@@ -283,12 +271,11 @@ export function GlassDropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       data-slot="glass-dropdown-menu-item"
-      data-glass-item=""
       style={resolveGlassItemStyle(index, style)}
       className={cn(
         ROW_CLASS,
         "data-inset:ps-9",
-        "data-[variant=destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[variant=destructive]:text-red-400",
+        "data-[variant=destructive]:text-red-600 dark:data-[variant=destructive]:text-red-400",
         "data-[variant=destructive]:data-[highlighted]:bg-red-500/12",
         className
       )}
@@ -319,12 +306,11 @@ export function GlassDropdownMenuLinkItem({
       data-inset={inset}
       data-variant={variant}
       data-slot="glass-dropdown-menu-link-item"
-      data-glass-item=""
       style={resolveGlassItemStyle(index, style)}
       className={cn(
         ROW_CLASS,
         "data-inset:ps-9",
-        "data-[variant=destructive]:text-red-600 group-data-[glass-tone=dark]/glass:data-[variant=destructive]:text-red-400",
+        "data-[variant=destructive]:text-red-600 dark:data-[variant=destructive]:text-red-400",
         "data-[variant=destructive]:data-[highlighted]:bg-red-500/12",
         className
       )}
@@ -353,7 +339,6 @@ export function GlassDropdownMenuCheckboxItem({
     <MenuPrimitive.CheckboxItem
       checked={checked}
       data-slot="glass-dropdown-menu-checkbox-item"
-      data-glass-item=""
       style={resolveGlassItemStyle(index, style)}
       className={cn(
         ROW_CLASS,
@@ -412,7 +397,6 @@ export function GlassDropdownMenuRadioItem({
   return (
     <MenuPrimitive.RadioItem
       data-slot="glass-dropdown-menu-radio-item"
-      data-glass-item=""
       style={resolveGlassItemStyle(index, style)}
       className={cn(ROW_CLASS, className)}
       {...props}
@@ -452,7 +436,6 @@ export function GlassDropdownMenuSubTrigger({
     <MenuPrimitive.SubmenuTrigger
       data-inset={inset}
       data-slot="glass-dropdown-menu-sub-trigger"
-      data-glass-item=""
       style={resolveGlassItemStyle(index, style)}
       className={cn(
         ROW_CLASS,
@@ -500,20 +483,23 @@ export function GlassDropdownMenuSubContent({
       >
         <MenuPrimitive.Popup
           data-slot="glass-dropdown-menu-sub-content"
-          data-glass-skip=""
-          render={
-            <GlassCard
-              className={cn(
-                "group/glass",
-                SURFACE_CLASS,
-                "overflow-visible! transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0 motion-reduce:scale-100!",
-                className
-              )}
-            />
-          }
+          className={cn(
+            "group/glass relative rounded-3xl outline-none",
+            GLASS_POPUP_TRANSITION,
+            className
+          )}
           {...props}
         >
-          <div className="flex flex-col">{children}</div>
+          <GlassSurface
+            {...GLASS_SURFACE_POPUP}
+            intro={false}
+            interactive={false}
+            width="100%"
+            borderRadius={24}
+            className={cn("w-full", SURFACE_CLASS)}
+          >
+            <div className="flex w-full flex-col">{children}</div>
+          </GlassSurface>
         </MenuPrimitive.Popup>
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>

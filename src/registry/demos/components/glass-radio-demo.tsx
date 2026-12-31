@@ -15,7 +15,7 @@ export function GlassRadioDemo() {
       <div className="grid w-full grid-cols-1 gap-8 sm:grid-cols-2">
         {/* Vertical Group */}
         <div className="flex flex-col items-start gap-3">
-          <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+          <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
             Vertical Group
           </span>
           <GlassRadioGroup
@@ -42,7 +42,7 @@ export function GlassRadioDemo() {
 
         {/* Sizes & Accent Colors */}
         <div className="flex flex-col items-start gap-3">
-          <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+          <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
             Sizes & Accent Colors
           </span>
           <GlassRadioGroup
@@ -62,9 +62,11 @@ export function GlassRadioDemo() {
         </div>
       </div>
 
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-black/12 to-transparent dark:via-white/18" />
+
       {/* Horizontal Group */}
-      <div className="flex w-full flex-col items-center gap-3 border-t border-border/60 pt-6">
-        <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+      <div className="flex w-full flex-col items-center gap-3">
+        <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
           Horizontal Group
         </span>
         <GlassRadioGroup

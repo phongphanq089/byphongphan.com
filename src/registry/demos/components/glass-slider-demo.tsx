@@ -28,8 +28,10 @@ export function GlassSliderDemo() {
         formatValue={(v) => `${Math.round(v)}%`}
       />
 
-      <div className="flex w-full flex-col gap-5 border-t border-border/60 pt-5">
-        <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-black/12 to-transparent dark:via-white/18" />
+
+      <div className="flex w-full flex-col gap-5">
+        <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
           Sizes
         </span>
         <GlassSlider label="Small" size="sm" defaultValue={35} />

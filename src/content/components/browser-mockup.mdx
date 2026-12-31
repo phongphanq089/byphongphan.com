@@ -1,0 +1,73 @@
+---
+title: Browser Mockup
+description: Pixel-accurate Safari browser window frame supporting static images, reduced-motion-aware video, and container-scaled interactive React children.
+component: true
+---
+
+<ComponentPreview name="browser-mockup-demo" />
+
+## Installation
+
+<CodeTabs defaultValue="cli">
+  <TabsList>
+    <TabsTrigger value="cli">Command</TabsTrigger>
+    <TabsTrigger value="manual">Manual</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="cli">
+  <CodeBlockCommand name="browser-mockup" />
+</TabsContent>
+
+  <TabsContent value="manual">
+    <Steps className="mb-0 pt-2">
+      <Step>Copy and paste the browser mockup component into your project:</Step>
+      <ComponentSource name="browser-mockup" title="components/ui/device-mockup/browser-mockup.tsx" />
+
+      <Step>Update import paths if your project uses a custom utility path instead of <code>@/lib/utils</code>.</Step>
+    </Steps>
+  </TabsContent>
+</CodeTabs>
+
+---
+
+## Usage
+
+```tsx
+import { BrowserMockup } from "@/components/ui/device-mockup/browser-mockup"
+```
+
+```tsx
+export function BrowserPreview() {
+  return (
+    <BrowserMockup url="byphongphan.com" mode="default">
+      <div className="flex h-full items-center justify-center bg-background p-12">
+        <h2 className="text-3xl font-semibold">Interactive Desktop View</h2>
+      </div>
+    </BrowserMockup>
+  )
+}
+```
+
+---
+
+## Features
+
+- **Container-Scaled Interactive Children**: Scales live React trees proportionally to the `1200 × 700` screen viewport using CSS container queries (`tan(atan2(100cqw, 1200px))`) while keeping the SVG chrome `pointer-events-none`.
+- **Two Chrome Modes**: Switch between `default` (full Safari toolbar icons) and `simple` (minimal traffic lights and address bar).
+- **Reduced-Motion-Aware Video**: Pauses offscreen via `IntersectionObserver` and falls back to native controls when `prefers-reduced-motion: reduce` is enabled.
+- **Unique SVG Scoping**: Uses `useId()` for SVG masks and clip paths so multiple instances render safely on the same page.
+
+---
+
+## API Reference
+
+### BrowserMockup
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `url` | `string` | `undefined` | URL text rendered in the Safari address bar. |
+| `mode` | `"default" \| "simple"` | `"default"` | Chrome detail level. |
+| `src` | `string` | `undefined` | Image URL displayed in the screen viewport (also acts as video poster). |
+| `videoSrc` | `string` | `undefined` | Muted looping video URL displayed in the screen viewport. |
+| `autoPlay` | `boolean` | `true` | Automatically plays `videoSrc` while visible unless reduced motion is preferred. |
+| `children` | `ReactNode` | `undefined` | Interactive React content scaled to the `1200 × 700` screen viewport. |
