@@ -13,6 +13,10 @@ export interface GameColorPalette {
   ballGlow: string
   brickRows: string[]
   brickBorder: string
+  bombBg: string
+  bombBorder: string
+  bombIcon: string
+  bombSpark: string
   text: string
   textMuted: string
 }
@@ -35,6 +39,10 @@ export function getGameColors(isDark = true): GameColorPalette {
         "rgba(255, 255, 255, 0.48)",
       ],
       brickBorder: "rgba(255, 255, 255, 0.22)",
+      bombBg: "rgba(239, 68, 68, 0.92)",
+      bombBorder: "rgba(254, 202, 202, 0.85)",
+      bombIcon: "#18181b",
+      bombSpark: "#fde047",
       text: "rgba(255, 255, 255, 0.98)",
       textMuted: "rgba(255, 255, 255, 0.55)",
     }
@@ -56,6 +64,10 @@ export function getGameColors(isDark = true): GameColorPalette {
       "rgba(0, 0, 0, 0.38)",
     ],
     brickBorder: "rgba(0, 0, 0, 0.16)",
+    bombBg: "rgba(220, 38, 38, 0.94)",
+    bombBorder: "rgba(127, 29, 29, 0.55)",
+    bombIcon: "#ffffff",
+    bombSpark: "#facc15",
     text: "rgba(0, 0, 0, 0.92)",
     textMuted: "rgba(0, 0, 0, 0.55)",
   }

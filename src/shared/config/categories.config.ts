@@ -50,6 +50,12 @@ export const COMPONENT_CATEGORIES = [
     description:
       "WebGL2 SDF liquid glass controls, optical refraction, and spring-coupled popups.",
   },
+  {
+    id: "mockup",
+    label: "Mockup",
+    description:
+      "Apple-inspired browser, tablet, and mobile hardware frames for interactive product previews.",
+  },
 ] as const
 
 export const BLOCK_CATEGORIES = [
@@ -153,6 +159,7 @@ const CRAFT_CATEGORY_IDS = new Set<ComponentCategoryId>([
   "text",
   "interactive",
   "glass",
+  "mockup",
 ])
 
 /** Categories applicable to standard core UI primitives (`registry:ui`). */

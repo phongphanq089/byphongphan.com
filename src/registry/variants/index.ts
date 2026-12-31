@@ -7,6 +7,7 @@ import { FIELD_VARIANTS } from "./field-variants"
 import { FILE_UPLOAD_VARIANTS } from "./file-upload-variants"
 import { LINE_NAV_VARIANTS } from "./line-nav-variants"
 import { MAP_VARIANTS } from "./map-variants"
+import { OVERFLOW_RAIL_VARIANTS } from "./overflow-rail-variants"
 import { RULER_WHEEL_VARIANTS } from "./ruler-wheel-variants"
 import { SCROLL_AREA_VARIANTS } from "./scroll-area-variants"
 
@@ -17,6 +18,7 @@ export * from "./field-variants"
 export * from "./file-upload-variants"
 export * from "./line-nav-variants"
 export * from "./map-variants"
+export * from "./overflow-rail-variants"
 export * from "./ruler-wheel-variants"
 export * from "./scroll-area-variants"
 
@@ -28,6 +30,7 @@ export const ALL_VARIANTS: ComponentVariant[] = [
   ...FILE_UPLOAD_VARIANTS,
   ...LINE_NAV_VARIANTS,
   ...MAP_VARIANTS,
+  ...OVERFLOW_RAIL_VARIANTS,
   ...RULER_WHEEL_VARIANTS,
   ...SCROLL_AREA_VARIANTS,
 ]
@@ -47,6 +50,7 @@ export const COMPONENT_VARIANTS: Record<string, ComponentVariant[]> = {
   "file-upload": FILE_UPLOAD_VARIANTS,
   "line-nav": LINE_NAV_VARIANTS,
   map: MAP_VARIANTS,
+  "overflow-rail": OVERFLOW_RAIL_VARIANTS,
   "ruler-wheel": RULER_WHEEL_VARIANTS,
   "scroll-area": SCROLL_AREA_VARIANTS,
 }

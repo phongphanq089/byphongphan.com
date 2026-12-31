@@ -1,6 +1,6 @@
 # Glass Button
 
-> WebGL2 SDF liquid glass button built natively on @base-ui/react/button that swells under the pointer, grows on press, and stretches like gel when held and dragged.
+> WebGL2 SDF liquid glass button built natively on @base-ui/react/button and the unified GlassSurface engine.
 
 ## Installation
 
@@ -24,6 +24,9 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import {
   Children,
   cloneElement,
+  useLayoutEffect,
+  useRef,
+  useState,
   type HTMLAttributes,
   type ReactElement,
   type ReactNode,
@@ -31,8 +34,15 @@ import {
 
 import { cn } from "cn"
 
-import { GlassLayer, type GlassMaterial } from "../liquid-glass/glass-layer"
+import {
+  GLASS_FALLBACK_CLEAR,
+  GLASS_READY_HANDOFF,
+  GLASS_SURFACE_CONTROL,
+  GLASS_SURFACE_TINTED,
+} from "../glass-presets"
+import { GlassSurface } from "../glass-surface"
 
+export type GlassMaterial = "clear" | "tinted"
 export type GlassButtonSize = "sm" | "md" | "lg" | "xl"
 
 export type GlassButtonProps = {
@@ -45,7 +55,7 @@ export type GlassButtonProps = {
   iconPosition?: "start" | "end"
   /** Clear glass: how much tint covers the backdrop (0-1). */
   tint?: number
-  /** Hold and drag: the button follows the pointer, stretches along the pull, and swings back when released. @default true */
+  /** Hold and drag: the button stretches along the pull and springs back when released. @default true */
   pull?: boolean
   /** Render the glass on the single child element (e.g. a router `<Link>`) instead of a `<button>`. */
   asChild?: boolean
@@ -59,16 +69,16 @@ const SIZES: Record<GlassButtonSize, string> = {
   xl: "h-16 gap-2.5 px-8 text-lg [&_svg]:size-5",
 }
 
-const FALLBACK: Record<GlassMaterial, string> = {
-  clear:
-    "border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
-  tinted: "",
+const ICON_GAPS: Record<GlassButtonSize, string> = {
+  sm: "gap-1.5",
+  md: "gap-2",
+  lg: "gap-2",
+  xl: "gap-2.5",
 }
 
 /**
  * Liquid Glass Button built natively on `@base-ui/react/button` and the
- * WebGL2 SDF `GlassLayer` engine. Swells under the pointer, grows on press,
- * and stretches like gel when held and dragged.
+ * unified WebGL2 `GlassSurface` engine.
  */
 export function GlassButton({
   children,
@@ -81,29 +91,95 @@ export function GlassButton({
   asChild = false,
   className = "",
   type = "button",
+  disabled,
   ...rest
 }: GlassButtonProps) {
+  const probeRef = useRef<HTMLSpanElement>(null)
+  const [resolvedTint, setResolvedTint] = useState<string>("#ffffff")
+
   const own = asChild
     ? `${(Children.only(children) as ReactElement<{ className?: string }>).props.className ?? ""} ${className}`
     : className
   const corners = /(^|\s)!?rounded-/.test(own) ? "" : "rounded-full"
 
-  const classes = cn(
+  const defaultTinted =
+    material === "tinted" && !/(^|\s)!?bg-/.test(own)
+      ? "bg-white text-neutral-900 shadow-sm"
+      : ""
+
+  useLayoutEffect(() => {
+    if (material !== "tinted") return
+    const read = () => {
+      const el = probeRef.current
+      if (!el) return
+      const bg = getComputedStyle(el).backgroundColor
+      if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+        setResolvedTint(bg)
+      }
+    }
+    read()
+    const observer = new MutationObserver(read)
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme"],
+    })
+    return () => observer.disconnect()
+  }, [material, own, defaultTinted])
+
+  const buttonClasses = cn(
     "relative inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold whitespace-nowrap outline-none select-none",
     "focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2",
     "disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40",
     "[&_svg]:shrink-0",
-    corners,
-    SIZES[size],
-    FALLBACK[material]
+    corners
   )
 
-  const renderContent = (label: ReactNode) => (
+  const surfaceClasses = cn(
+    "inline-flex items-center justify-center",
+    corners,
+    SIZES[size],
+    material === "clear" ? GLASS_FALLBACK_CLEAR : defaultTinted,
+    className,
+    GLASS_READY_HANDOFF
+  )
+
+  const renderSurface = (label: ReactNode) => (
     <>
-      <GlassLayer material={material} tint={tint} pull={pull} />
-      {icon && iconPosition === "start" && icon}
-      {label}
-      {icon && iconPosition === "end" && icon}
+      {material === "tinted" && (
+        <span
+          ref={probeRef}
+          aria-hidden="true"
+          className={cn("pointer-events-none hidden", defaultTinted, own)}
+        />
+      )}
+      <GlassSurface
+        {...(material === "tinted"
+          ? {
+              ...GLASS_SURFACE_TINTED,
+              tint: resolvedTint,
+              tintOpacity: tint ?? GLASS_SURFACE_TINTED.tintOpacity,
+            }
+          : {
+              ...GLASS_SURFACE_CONTROL,
+              tintOpacity: tint ?? GLASS_SURFACE_CONTROL.tintOpacity,
+            })}
+        intro={false}
+        interactive={!disabled}
+        elasticity={pull ? 1 : 0}
+        borderRadius={9999}
+        className={surfaceClasses}
+      >
+        <span
+          className={cn(
+            "inline-flex items-center justify-center",
+            ICON_GAPS[size]
+          )}
+        >
+          {icon && iconPosition === "start" && icon}
+          {label}
+          {icon && iconPosition === "end" && icon}
+        </span>
+      </GlassSurface>
     </>
   )
 
@@ -117,22 +193,21 @@ export function GlassButton({
       {
         ...rest,
         "data-slot": "glass-button",
-        "data-glass-host": "",
-        className: cn(classes, child.props.className, className),
+        className: cn(buttonClasses, child.props.className),
       } as HTMLAttributes<HTMLElement> & Record<string, unknown>,
-      renderContent(child.props.children)
+      renderSurface(child.props.children)
     )
   }
 
   return (
     <ButtonPrimitive
       data-slot="glass-button"
-      data-glass-host=""
       type={type}
-      className={cn(classes, className)}
+      disabled={disabled}
+      className={buttonClasses}
       {...rest}
     >
-      {renderContent(children)}
+      {renderSurface(children)}
     </ButtonPrimitive>
   )
 }

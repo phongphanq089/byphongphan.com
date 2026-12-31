@@ -29,6 +29,73 @@ const MERGE_GAP_PX = 160
 const ASCII_RAMP =
   " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"
 
+type Rgb = [number, number, number]
+
+interface SkylinePalette {
+  bg: Rgb
+  fg: Rgb
+  isLight: boolean
+}
+
+const DEFAULT_DARK_PALETTE: SkylinePalette = {
+  bg: [9, 9, 11],
+  fg: [244, 244, 245],
+  isLight: false,
+}
+
+const DEFAULT_LIGHT_PALETTE: SkylinePalette = {
+  bg: [255, 255, 255],
+  fg: [24, 24, 27],
+  isLight: true,
+}
+
+function cssColorToRgb(value: string, fallback: Rgb): Rgb {
+  const trimmed = value.trim()
+  if (!trimmed || typeof document === "undefined") return fallback
+
+  const probe = document.createElement("span")
+  probe.style.color = trimmed
+  probe.style.display = "none"
+  document.body.appendChild(probe)
+  const computed = getComputedStyle(probe).color
+  document.body.removeChild(probe)
+
+  const match = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+  if (!match) return fallback
+
+  return [Number(match[1]), Number(match[2]), Number(match[3])]
+}
+
+function mixRgb(a: Rgb, b: Rgb, t: number): Rgb {
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * t),
+    Math.round(a[1] + (b[1] - a[1]) * t),
+    Math.round(a[2] + (b[2] - a[2]) * t),
+  ]
+}
+
+function rgbString([r, g, b]: Rgb): string {
+  return `rgb(${r}, ${g}, ${b})`
+}
+
+function readSkylinePalette(): SkylinePalette {
+  if (typeof document === "undefined") return DEFAULT_DARK_PALETTE
+  const root = document.documentElement
+  const isLight = !root.classList.contains("dark")
+  const fallback = isLight ? DEFAULT_LIGHT_PALETTE : DEFAULT_DARK_PALETTE
+  const styles = getComputedStyle(root)
+
+  const bg = cssColorToRgb(styles.getPropertyValue("--background"), fallback.bg)
+  const fg = cssColorToRgb(styles.getPropertyValue("--foreground"), fallback.fg)
+  const luminance = (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2]) / 255
+
+  return {
+    bg,
+    fg,
+    isLight: luminance > 0.5,
+  }
+}
+
 function clamp(v: number, min: number, max: number) {
   return v < min ? min : v > max ? max : v
 }
@@ -418,7 +485,7 @@ class SkylineWorld {
 class AsciiSkylineRenderer {
   private ctx: CanvasRenderingContext2D
   private dpr = 1
-  private isLight = false
+  private palette: SkylinePalette = DEFAULT_DARK_PALETTE
   private dimBoxes: Box[] = []
 
   // Offscreen Glyph Atlas giúp render 30.000+ ký tự ở 60fps
@@ -437,12 +504,24 @@ class AsciiSkylineRenderer {
     if (!context) throw new Error("Canvas 2D context not supported")
     this.ctx = context
     this.atlasCanvas = document.createElement("canvas")
+    this.palette = readSkylinePalette()
     this.rebuildAtlas()
   }
 
-  setTheme(isLight: boolean) {
-    if (this.isLight === isLight) return
-    this.isLight = isLight
+  setPalette(palette: SkylinePalette) {
+    const prev = this.palette
+    if (
+      prev.isLight === palette.isLight &&
+      prev.bg[0] === palette.bg[0] &&
+      prev.bg[1] === palette.bg[1] &&
+      prev.bg[2] === palette.bg[2] &&
+      prev.fg[0] === palette.fg[0] &&
+      prev.fg[1] === palette.fg[1] &&
+      prev.fg[2] === palette.fg[2]
+    ) {
+      return
+    }
+    this.palette = palette
     this.rebuildAtlas()
   }
 
@@ -513,7 +592,8 @@ class AsciiSkylineRenderer {
 
   // Tạo sẵn dải 32 mức độ sáng ký tự ASCII + đường kẻ lưới (Grid Matrix)
   private rebuildAtlas() {
-    const { atlasLevels, cellW, cellH, dpr, isLight } = this
+    const { atlasLevels, cellW, cellH, dpr, palette } = this
+    const { bg, fg, isLight } = palette
     const w = Math.max(1, Math.round(cellW * dpr))
     const h = Math.max(1, Math.round(cellH * dpr))
 
@@ -528,36 +608,37 @@ class AsciiSkylineRenderer {
     actx.font = `600 ${Math.max(6, Math.round(h * 0.82))}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
 
     for (let i = 0; i < atlasLevels; i++) {
-      const t = i / (atlasLevels - 1) // 0 (tối đen) -> 1 (sáng rõ)
+      const t = i / (atlasLevels - 1) // 0 (tối/rỗng) -> 1 (sáng/đặc)
       const x = i * w
 
-      // Màu nền từng ô (Cell Background)
-      const bgVal = isLight
-        ? Math.round(245 - (1 - t) * 215)
-        : Math.round(4 + Math.pow(t, 1.15) * 95)
-      actx.fillStyle = `rgb(${bgVal}, ${bgVal}, ${bgVal})`
+      // Blend cell background smoothly from theme --background towards --foreground
+      const bgMix = isLight ? (1 - t) * 0.72 : Math.pow(t, 1.15) * 0.36
+      const cellBg = mixRgb(bg, fg, bgMix)
+      actx.fillStyle = rgbString(cellBg)
       actx.fillRect(x, 0, w, h)
 
-      // Đường kẻ lưới CRT / Matrix siêu mảnh giống hệt kết cấu trong ảnh mẫu
-      const gridVal = isLight
-        ? Math.max(0, bgVal - 16)
-        : Math.max(0, Math.round(bgVal * 0.72))
-      actx.fillStyle = `rgb(${gridVal}, ${gridVal}, ${gridVal})`
+      // Subtle CRT/matrix grid line derived from cell background
+      const gridMix = isLight ? 0.08 : 0.25
+      const gridColor = isLight
+        ? mixRgb(cellBg, fg, gridMix)
+        : mixRgb(cellBg, bg, gridMix)
+      actx.fillStyle = rgbString(gridColor)
       actx.fillRect(x, 0, w, Math.max(1, Math.round(dpr * 0.6)))
       actx.fillRect(x, 0, Math.max(1, Math.round(dpr * 0.6)), h)
 
-      // Chọn ký tự ASCII tương ứng với độ sáng
+      // ASCII glyph matching density ramp
       const charIdx = Math.min(
         ASCII_RAMP.length - 1,
         Math.floor(Math.pow(t, 0.9) * (ASCII_RAMP.length - 1))
       )
       const ch = ASCII_RAMP[charIdx]
 
-      // Màu ký tự ASCII
-      const fgVal = isLight
-        ? Math.round(255 - (1 - t) * 235)
-        : Math.min(255, Math.round(12 + Math.pow(t, 0.95) * 215))
-      actx.fillStyle = `rgb(${fgVal}, ${fgVal}, ${fgVal})`
+      // Glyph color derived from active theme --background / --foreground
+      const fgMix = isLight
+        ? 0.1 + (1 - t) * 0.82
+        : 0.08 + Math.pow(t, 0.95) * 0.82
+      const glyphColor = mixRgb(bg, fg, fgMix)
+      actx.fillStyle = rgbString(glyphColor)
       actx.fillText(ch, x + w * 0.5, h * 0.54)
     }
   }
@@ -700,8 +781,8 @@ class SkylineEngine {
     window.removeEventListener("blur", this.onPointerLeave)
   }
 
-  setTheme(isLight: boolean) {
-    this.renderer.setTheme(isLight)
+  setPalette(palette: SkylinePalette) {
+    this.renderer.setPalette(palette)
     if (this.reducedMotion.matches) this.drawStill()
   }
 
@@ -838,26 +919,9 @@ export function AsciiSkyline({ className, onStats }: AsciiSkylineProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<SkylineEngine | null>(null)
   const [mounted, setMounted] = useState(false)
-  const [isDark, setIsDark] = useState(true)
 
   const onStatsRef = useRef(onStats)
   onStatsRef.current = onStats
-
-  // Tự động theo dõi class "dark" trên thẻ <html> giống koi-pond.tsx
-  useEffect(() => {
-    const checkDark = () => {
-      setIsDark(document.documentElement.classList.contains("dark"))
-    }
-    checkDark()
-
-    const observer = new MutationObserver(checkDark)
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    })
-
-    return () => observer.disconnect()
-  }, [])
 
   // useLayoutEffect để engine render frame đầu tiên trước browser paint —
   // user thấy skyline ngay lập tức thay vì flash trắng/đen rồi mới fade in
@@ -869,15 +933,35 @@ export function AsciiSkyline({ className, onStats }: AsciiSkylineProps) {
     )
     engineRef.current = engine
     setMounted(true)
+
+    let raf = 0
+    const syncPalette = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        engine.setPalette(readSkylinePalette())
+      })
+    }
+
+    syncPalette()
+
+    const observer = new MutationObserver(syncPalette)
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: [
+        "class",
+        "data-editorial-palette",
+        "data-theme",
+        "style",
+      ],
+    })
+
     return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
       engine.destroy()
       engineRef.current = null
     }
   }, [])
-
-  useEffect(() => {
-    engineRef.current?.setTheme(!isDark)
-  }, [isDark])
 
   return (
     <canvas

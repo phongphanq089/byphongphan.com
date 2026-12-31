@@ -23,8 +23,10 @@ export function GlassSwitchDemo() {
         description="Disable all wireless radios."
       />
 
-      <div className="flex w-full flex-col gap-4 border-t border-border/60 pt-5">
-        <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-black/12 to-transparent dark:via-white/18" />
+
+      <div className="flex w-full flex-col gap-4">
+        <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
           Sizes & Accent Colors
         </span>
         <GlassSwitch defaultChecked size="sm" label="Small (22px)" />

@@ -1,7 +1,4 @@
-import {
-  GlassSelect,
-  type GlassSelectOpening,
-} from "@/registry/animated/glass-select"
+import { GlassSelect } from "@/registry/animated/glass-select"
 
 const OPTIONS = [
   { value: "design", label: "Design Systems" },
@@ -10,18 +7,18 @@ const OPTIONS = [
   { value: "disabled", label: "Disabled Option", disabled: true },
 ]
 
-const OPENINGS: { opening: GlassSelectOpening; label: string }[] = [
-  { opening: "stretch", label: "Stretch" },
-  { opening: "morph", label: "Morph" },
-  { opening: "grow", label: "Grow" },
+const SIZES: { size: "sm" | "default" | "lg"; label: string }[] = [
+  { size: "sm", label: "Small" },
+  { size: "default", label: "Default" },
+  { size: "lg", label: "Large" },
 ]
 
 export function GlassSelectDemo() {
   return (
     <div className="flex w-full max-w-3xl flex-wrap items-center justify-center gap-8 p-6">
-      {OPENINGS.map(({ opening, label }) => (
-        <div key={opening} className="flex flex-col items-center gap-2">
-          <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+      {SIZES.map(({ size, label }) => (
+        <div key={size} className="flex flex-col items-center gap-2">
+          <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
             {label}
           </span>
           <GlassSelect
@@ -29,7 +26,7 @@ export function GlassSelectDemo() {
             placeholder="Pick a category"
             defaultValue="design"
             options={OPTIONS}
-            opening={opening}
+            size={size}
           />
         </div>
       ))}

@@ -44,7 +44,8 @@
     "text",
     "interactive",
     "data-display",
-    "glass"
+    "glass",
+    "mockup"
   ],
   "components": [
     {
@@ -69,7 +70,8 @@
     },
     {
       "category": "button",
-      "slug": "button"
+      "slug": "button",
+      "isUpdated": true
     },
     {
       "category": "interactive",
@@ -97,7 +99,8 @@
     },
     {
       "category": "interactive",
-      "slug": "select"
+      "slug": "select",
+      "isUpdated": true
     },
     {
       "category": "interactive",
@@ -113,7 +116,8 @@
     },
     {
       "category": "card",
-      "slug": "card"
+      "slug": "card",
+      "isUpdated": true
     },
     {
       "category": "interactive",
@@ -201,51 +205,63 @@
     },
     {
       "category": "glass",
-      "slug": "glass-select"
+      "slug": "glass-select",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-dropdown-menu"
+      "slug": "glass-dropdown-menu",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-popover"
+      "slug": "glass-popover",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-button"
+      "slug": "glass-button",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-slider"
+      "slug": "glass-slider",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-combobox"
+      "slug": "glass-combobox",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-date-picker"
+      "slug": "glass-date-picker",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-checkbox"
+      "slug": "glass-checkbox",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-radio"
+      "slug": "glass-radio",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-switch"
+      "slug": "glass-switch",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-tabs"
+      "slug": "glass-tabs",
+      "isUpdated": true
     },
     {
       "category": "glass",
-      "slug": "glass-group"
+      "slug": "glass-group",
+      "isUpdated": true
     },
     {
       "category": "button",
@@ -253,19 +269,43 @@
     },
     {
       "category": "interactive",
-      "slug": "macos-toast"
+      "slug": "macos-toast",
+      "isUpdated": true
     },
     {
       "category": "interactive",
-      "slug": "sidebar-toggle"
+      "slug": "sidebar-toggle",
+      "isNew": true
     },
     {
       "category": "interactive",
-      "slug": "file-upload"
+      "slug": "file-upload",
+      "isNew": true
     },
     {
       "category": "interactive",
-      "slug": "ruler-wheel"
+      "slug": "ruler-wheel",
+      "isNew": true
+    },
+    {
+      "category": "navigation",
+      "slug": "overflow-rail",
+      "isNew": true
+    },
+    {
+      "category": "mockup",
+      "slug": "browser-mockup",
+      "isNew": true
+    },
+    {
+      "category": "mockup",
+      "slug": "tablet-mockup",
+      "isNew": true
+    },
+    {
+      "category": "mockup",
+      "slug": "mobile-mockup",
+      "isNew": true
     }
   ],
   "hookCategories": [

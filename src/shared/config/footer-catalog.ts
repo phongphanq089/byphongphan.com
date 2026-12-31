@@ -2,8 +2,19 @@ import { SHOWCASE_ITEMS } from "@/features/home/section-components/showcase-data
 import manifest from "@/registry/manifest.json"
 import { BLOCK_FILTER_TABS } from "@/shared/config/categories.config"
 
-const COMPONENT_CATEGORY_BY_SLUG = new Map(
-  manifest.components.map((entry) => [entry.slug, entry.category])
+type ManifestEntry = {
+  category: string
+  slug: string
+  isNew?: boolean
+  isUpdated?: boolean
+}
+
+const COMPONENT_BY_SLUG = new Map(
+  (manifest.components as ManifestEntry[]).map((entry) => [entry.slug, entry])
+)
+
+const BLOCK_BY_SLUG = new Map(
+  (manifest.blocks as ManifestEntry[]).map((entry) => [entry.slug, entry])
 )
 
 export const CATALOG_COUNTS = {
@@ -14,27 +25,35 @@ export const CATALOG_COUNTS = {
 
 export const FEATURED_FOOTER_COMPONENTS = SHOWCASE_ITEMS.slice(0, 12).map(
   (item) => {
-    const category = COMPONENT_CATEGORY_BY_SLUG.get(item.slug)
+    const entry = COMPONENT_BY_SLUG.get(item.slug)
     return {
       slug: item.slug,
       title: item.title,
-      isNew: item.isNew,
-      href: category
-        ? `/ui/${category}/${item.slug}`
+      isNew: Boolean(entry?.isNew),
+      isUpdated: Boolean(entry?.isUpdated),
+      href: entry?.category
+        ? `/ui/${entry.category}/${item.slug}`
         : `/ui/craft/${item.slug}`,
     }
   }
 )
 
 export const FEATURED_FOOTER_BLOCKS = [
-  { slug: "not-found-01", title: "Not Found 01", isNew: false },
-  { slug: "not-found-02", title: "Not Found Gravity", isNew: false },
-  { slug: "not-found-03", title: "Not Found Pixel Trail", isNew: false },
-  { slug: "not-found-04", title: "Not Found ASCII Skyline", isNew: false },
-  { slug: "login-01", title: "Login 01", isNew: false },
-  { slug: "stats-cards-01", title: "Stats Cards 01", isNew: false },
-  { slug: "koi-background", title: "Koi Background", isNew: false },
-] as const
+  { slug: "not-found-01", title: "Not Found 01" },
+  { slug: "not-found-02", title: "Not Found Gravity" },
+  { slug: "not-found-03", title: "Not Found Pixel Trail" },
+  { slug: "not-found-04", title: "Not Found ASCII Skyline" },
+  { slug: "login-01", title: "Login 01" },
+  { slug: "stats-cards-01", title: "Stats Cards 01" },
+  { slug: "koi-background", title: "Koi Background" },
+].map((item) => {
+  const entry = BLOCK_BY_SLUG.get(item.slug)
+  return {
+    ...item,
+    isNew: Boolean(entry?.isNew),
+    isUpdated: Boolean(entry?.isUpdated),
+  }
+})
 
 export const FEATURED_FOOTER_HOOKS = [
   { slug: "use-click-outside", name: "useClickOutside" },

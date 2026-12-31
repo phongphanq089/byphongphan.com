@@ -11,7 +11,6 @@ import {
   GlassComboboxItem,
   GlassComboboxList,
   GlassComboboxValue,
-  type GlassComboboxOpening,
 } from "@/registry/animated/glass-combobox"
 
 const FRAMEWORKS = [
@@ -22,56 +21,44 @@ const FRAMEWORKS = [
   { value: "motion", label: "Motion" },
 ]
 
-const OPENINGS: { opening: GlassComboboxOpening; label: string }[] = [
-  { opening: "stretch", label: "Stretch (Spring Neck)" },
-  { opening: "morph", label: "Morph (Control to Surface)" },
-  { opening: "grow", label: "Grow (Anchor Expansion)" },
-]
-
 export function GlassComboboxDemo() {
   return (
-    <div className="flex w-full max-w-3xl flex-col items-center justify-center gap-8 p-6">
-      <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-3">
-        {OPENINGS.map(({ opening, label }) => (
-          <div key={opening} className="flex flex-col gap-2">
-            <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
-              {label}
-            </span>
-            <GlassCombobox items={FRAMEWORKS} opening={opening}>
-              <GlassComboboxInput
-                placeholder="Search framework..."
-                showClear
-                startAddon={<SearchIcon />}
-              />
-              <GlassComboboxContent>
-                <GlassComboboxEmpty>No framework found.</GlassComboboxEmpty>
-                <GlassComboboxList>
-                  {(item: (typeof FRAMEWORKS)[number], index: number) => (
-                    <GlassComboboxItem
-                      key={item.value}
-                      value={item}
-                      index={index}
-                    >
-                      {item.label}
-                    </GlassComboboxItem>
-                  )}
-                </GlassComboboxList>
-              </GlassComboboxContent>
-            </GlassCombobox>
-          </div>
-        ))}
+    <div className="flex w-full max-w-2xl flex-col items-center justify-center gap-8 p-6">
+      {/* Single Select */}
+      <div className="flex w-full max-w-md flex-col gap-2">
+        <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
+          Single Select
+        </span>
+        <GlassCombobox items={FRAMEWORKS}>
+          <GlassComboboxInput
+            placeholder="Search framework..."
+            showClear
+            startAddon={<SearchIcon />}
+          />
+          <GlassComboboxContent>
+            <GlassComboboxEmpty>No framework found.</GlassComboboxEmpty>
+            <GlassComboboxList>
+              {(item: (typeof FRAMEWORKS)[number], index: number) => (
+                <GlassComboboxItem key={item.value} value={item} index={index}>
+                  {item.label}
+                </GlassComboboxItem>
+              )}
+            </GlassComboboxList>
+          </GlassComboboxContent>
+        </GlassCombobox>
       </div>
 
+      <div className="h-px w-full max-w-md bg-gradient-to-r from-transparent via-black/12 to-transparent dark:via-white/18" />
+
       {/* Multiple Chips */}
-      <div className="flex w-full max-w-md flex-col gap-2 border-t border-border/60 pt-6">
-        <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+      <div className="flex w-full max-w-md flex-col gap-2">
+        <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
           Multiple Chips
         </span>
         <GlassCombobox
           defaultValue={[FRAMEWORKS[0], FRAMEWORKS[2]]}
           items={FRAMEWORKS}
           multiple
-          opening="stretch"
         >
           <GlassComboboxChips startAddon={<SearchIcon />}>
             <GlassComboboxValue>

@@ -19,10 +19,12 @@ export function GlassCheckboxDemo() {
         description="Renders a refracting glass cap over the recessed box."
       />
 
-      <div className="grid w-full grid-cols-1 gap-8 border-t border-border/60 pt-6 sm:grid-cols-2">
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-black/12 to-transparent dark:via-white/18" />
+
+      <div className="grid w-full grid-cols-1 gap-8 sm:grid-cols-2">
         {/* Shapes & Sizes */}
         <div className="flex flex-col items-start gap-3.5">
-          <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+          <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
             Shapes & Sizes
           </span>
           <GlassCheckbox defaultChecked size="sm" label="Small (18px)" />
@@ -39,7 +41,7 @@ export function GlassCheckboxDemo() {
 
         {/* Indeterminate */}
         <div className="flex flex-col items-start gap-3">
-          <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+          <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
             Indeterminate State
           </span>
           <GlassCheckbox
