@@ -255,12 +255,18 @@ export function StudioCanvas({ item }: StudioCanvasProps) {
       className="relative flex h-full min-h-0 w-full flex-1 items-center justify-center"
     >
       {isGlassStage ? (
-        <img
-          src="/images/glass-stage-bg.jpg"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 size-full object-cover select-none dark:brightness-[0.82]"
-        />
+        <>
+          <img
+            src="/images/glass-stage-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 size-full object-cover brightness-[1.28] contrast-[0.86] saturate-[0.85] select-none dark:brightness-[0.82] dark:contrast-100 dark:saturate-100"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-white/50 select-none dark:bg-transparent"
+          />
+        </>
       ) : null}
 
       {/* Floating width readout badge when resized */}

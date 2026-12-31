@@ -33,7 +33,7 @@ function PopoverSample({
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+      <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
         {label}
       </span>
       <GlassPopover>

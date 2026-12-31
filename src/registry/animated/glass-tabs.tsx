@@ -109,7 +109,7 @@ export function GlassTabsList({
 }: GlassTabsListProps): React.ReactElement {
   const tabsContext = React.useContext(GlassTabsContext)
   const isVertical = tabsContext?.orientation === "vertical"
-  const usesLens = !isVertical
+  const usesLens = variant === "default" && !isVertical
 
   const tabValues = React.useMemo(() => {
     const vals: unknown[] = []
@@ -147,8 +147,8 @@ export function GlassTabsList({
           variant === "underline" && [
             "gap-1 bg-transparent pb-1.5",
             isVertical
-              ? "border-r border-black/10 pr-1.5 pb-0 dark:border-white/15"
-              : "border-b border-black/10 dark:border-white/15",
+              ? "border-r border-black/12 pr-1.5 pb-0 dark:border-white/15"
+              : "border-b border-black/12 dark:border-white/15",
           ],
           className
         )}
@@ -240,8 +240,12 @@ export function GlassTabsTab({
           : "rounded-lg",
         TAB_SIZE_CLASSES[size],
         isActive
-          ? "text-neutral-900 dark:text-white"
-          : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white",
+          ? "text-neutral-950 dark:text-white"
+          : cn(
+              "text-neutral-700/80 hover:text-neutral-950 dark:text-white/65 dark:hover:text-white",
+              variant === "underline" &&
+                "hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+            ),
         "focus-visible:ring-2 focus-visible:ring-[#3291FF]",
         "disabled:pointer-events-none disabled:opacity-40",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -249,7 +253,7 @@ export function GlassTabsTab({
       )}
       {...props}
     >
-      {isActive && !usesLens && (
+      {isActive && !usesLens && variant === "default" && (
         <motion.span
           layoutId={`glass-tabs-pill-${tabsContext?.tabsId}`}
           transition={{ type: "spring", stiffness: 420, damping: 32 }}
@@ -262,15 +266,13 @@ export function GlassTabsTab({
             interactive={false}
             width="100%"
             height="100%"
-            borderRadius={variant === "default" ? 12 : 8}
+            borderRadius={12}
             frost={6}
             shadow={0.35}
             className={cn(
-              "size-full border border-black/10 shadow-xs backdrop-blur-md dark:border-white/15",
+              "size-full rounded-xl border border-black/10 shadow-xs backdrop-blur-md dark:border-white/15",
               GLASS_READY_HANDOFF,
-              variant === "default"
-                ? cn("rounded-xl", highlightClassName)
-                : "rounded-lg bg-black/[0.06] dark:bg-white/[0.12]"
+              highlightClassName
             )}
           />
         </motion.span>

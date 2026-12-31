@@ -18,7 +18,7 @@ export function GlassSelectDemo() {
     <div className="flex w-full max-w-3xl flex-wrap items-center justify-center gap-8 p-6">
       {SIZES.map(({ size, label }) => (
         <div key={size} className="flex flex-col items-center gap-2">
-          <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+          <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
             {label}
           </span>
           <GlassSelect

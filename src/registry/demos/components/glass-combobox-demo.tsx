@@ -26,7 +26,7 @@ export function GlassComboboxDemo() {
     <div className="flex w-full max-w-2xl flex-col items-center justify-center gap-8 p-6">
       {/* Single Select */}
       <div className="flex w-full max-w-md flex-col gap-2">
-        <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+        <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
           Single Select
         </span>
         <GlassCombobox items={FRAMEWORKS}>
@@ -48,9 +48,11 @@ export function GlassComboboxDemo() {
         </GlassCombobox>
       </div>
 
+      <div className="h-px w-full max-w-md bg-gradient-to-r from-transparent via-black/12 to-transparent dark:via-white/18" />
+
       {/* Multiple Chips */}
-      <div className="flex w-full max-w-md flex-col gap-2 border-t border-border/60 pt-6">
-        <span className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
+      <div className="flex w-full max-w-md flex-col gap-2">
+        <span className="font-mono text-[10.5px] font-medium tracking-[0.18em] text-neutral-900/65 uppercase dark:text-white/65">
           Multiple Chips
         </span>
         <GlassCombobox
