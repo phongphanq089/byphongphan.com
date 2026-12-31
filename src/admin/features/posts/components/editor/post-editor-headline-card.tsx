@@ -69,22 +69,9 @@ export function PostEditorHeadlineCard({
 
           {/* Slug */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <Label htmlFor="post-slug" className="text-xs">
-                URL Slug
-              </Label>
-              <button
-                type="button"
-                onClick={() => {
-                  const next = slugifyTitle(values.title)
-                  if (next) onFieldChange("slug", next)
-                }}
-                className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <RefreshCw className="size-3" />
-                <span>Regenerate from title</span>
-              </button>
-            </div>
+            <Label htmlFor="post-slug" className="text-xs">
+              URL Slug
+            </Label>
             <InputGroup>
               <InputGroupAddon align="inline-start">
                 <span className="font-mono text-xs text-muted-foreground">
@@ -103,11 +90,29 @@ export function PostEditorHeadlineCard({
                 placeholder="article-url-slug"
                 className="font-mono text-xs"
               />
-              <InputGroupAddon align="inline-end">
+              <InputGroupAddon align="inline-end" className="gap-0.5">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-xs"
+                  title="Regenerate slug from title"
+                  aria-label="Regenerate slug from title"
+                  onClick={() => {
+                    const next = slugifyTitle(values.title)
+                    if (next) onFieldChange("slug", next)
+                  }}
+                >
+                  <RefreshCw className="size-3" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  title={
+                    isSlugLocked
+                      ? "Unlock slug editing"
+                      : "Lock slug to auto-sync"
+                  }
                   onClick={onToggleSlugLock}
                   aria-label={
                     isSlugLocked

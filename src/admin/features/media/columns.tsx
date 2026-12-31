@@ -9,7 +9,12 @@ import { MediaActionsMenu } from "./components/media-actions-menu"
 import { MediaKindBadge } from "./components/media-kind-badge"
 import { mediaColumnHelper } from "./table-config"
 import type { AdminMediaAsset, AdminMediaFolder } from "./types"
-import { formatDuration, formatFileSize, getMediaFolderLabel } from "./utils"
+import {
+  formatDuration,
+  formatFileSize,
+  getMediaFolderLabel,
+  getMediaPreviewUrl,
+} from "./utils"
 
 interface CreateMediaColumnsOptions {
   folders: AdminMediaFolder[]
@@ -61,7 +66,7 @@ export function createMediaColumns({
           <div className="flex min-w-0 items-center gap-3 py-0.5">
             {asset.kind === "image" ? (
               <AdminMediaThumbnail
-                src={asset.thumbnailUrl || asset.url}
+                src={getMediaPreviewUrl(asset.url, asset.thumbnailUrl, 160)}
                 alt={asset.altText}
                 title={asset.name}
                 className="size-10 shrink-0 rounded-lg"
